@@ -1047,22 +1047,22 @@ describe(".env additive reconciliation", () => {
   });
 
   test("server providers in non-interactive mode do not write DATABASE_URL to .env (user configures later)", async () => {
-    // In non-interactive mode, server providers do not get a default DATABASE_URL
-    // User must configure it manually in .env or via CLI flags
+    // In non-interactive mode, server providers NOW get a placeholder DATABASE_URL
+    // so users can "replace the placeholder" as instructed in next steps
     await seedProject(SATISFIED_PACKAGE_JSON);
     // Fresh project (no existing Prisma schema) — provider detection returns
     // installed: false, so no mismatch block occurs.
-    // In fresh project mode, .env is created with header but NO DATABASE_URL for server providers.
+    // In fresh project mode, .env is created with header AND placeholder DATABASE_URL for server providers.
     await databaseGenerator.run(
       { provider: "postgresql", installPrismaSkills: false },
       makeContext({ nonInteractive: true }),
     );
 
     const env = fsMockStore._files.get(".env")!;
-    // Fresh project: .env contains header but NO DATABASE_URL for server providers
-    // (user configures it manually later)
+    // Fresh project: .env contains header AND placeholder DATABASE_URL for server providers
     expect(env).toContain("Environment variables — declared by the database layer");
-    expect(env).not.toContain("DATABASE_URL");
+    expect(env).toContain("DATABASE_URL");
+    expect(env).toContain('DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"');
   });
 });
 

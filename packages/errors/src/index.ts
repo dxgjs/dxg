@@ -23,6 +23,44 @@ export interface DXGErrorOptions {
 }
 
 /**
+ * Centralized documentation URLs for DXG errors.
+ * These point to Prisma ORM v7 documentation and external references.
+ * When a dxg.dev documentation site exists, migrate to dxg.dev/errors/* URLs.
+ */
+export const ERROR_DOCS_URLS = {
+  PrismaVersionConflictError: "https://www.prisma.io/docs/guides/upgrade-prisma-orm/v7",
+  ProviderUnsupportedError: "https://www.prisma.io/docs/orm/v7/core-concepts/supported-databases",
+  ProviderMismatchError: "https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference",
+  BuildBlockedError: "https://www.prisma.io/docs/orm/v7/prisma-client/setup-and-configuration/generating-prisma-client",
+  TemplateMissingError: "https://github.com/dxgjs/dxg/issues",
+  InstallerFailureError: "https://www.prisma.io/docs/orm/v7/prisma-client/setup-and-configuration/introduction",
+  ValidationError: "https://www.prisma.io/docs/orm/v7/reference/errors",
+  GitError: "https://git-scm.com/doc",
+  SpawnError: "https://nodejs.org/docs/latest/api/child_process.html",
+} as const;
+
+export type ErrorName = keyof typeof ERROR_DOCS_URLS;
+
+/**
+ * Get the documentation URL for a given error name.
+ * Uses centralized ERROR_DOCS_URLS to avoid hardcoded URLs in error classes.
+ */
+export function getDocsUrl(errorName: ErrorName): string {
+  return ERROR_DOCS_URLS[errorName];
+}
+
+/**
+ * Allowed hostnames for documentation URLs.
+ * Used for validation in tests to ensure no unexpected external domains.
+ */
+export const ALLOWED_DOCS_HOSTNAMES = [
+  "www.prisma.io",
+  "github.com",
+  "git-scm.com",
+  "nodejs.org",
+] as const;
+
+/**
  * Base DXGError class with structured error information.
  */
 export class DXGError extends Error {
@@ -79,7 +117,7 @@ export class PrismaVersionConflictError extends DXGError {
         "Align the declared Prisma version to 7.x (e.g., ^7.10.1 for package.json, @7 for CLI)",
         "Run `dxg add database` again after fixing package.json",
       ],
-      docsUrl: "https://dxg.dev/errors/prisma-version-conflict",
+      docsUrl: getDocsUrl("PrismaVersionConflictError"),
       recoveryAction: "reconfigure",
       ...options,
     });
@@ -108,7 +146,7 @@ export class ProviderUnsupportedError extends DXGError {
                 `Rerun with a supported provider: --provider <name>`,
               ]
             : [`Rerun with a supported provider: --provider <name>`],
-        docsUrl: "https://dxg.dev/errors/provider-unsupported",
+        docsUrl: getDocsUrl("ProviderUnsupportedError"),
         recoveryAction: "reconfigure",
         ...options,
       },
@@ -129,6 +167,7 @@ export class ProviderMismatchError extends DXGError {
     requestedProvider: string,
     options: DXGErrorOptions = {},
   ) {
+    const docsUrl = getDocsUrl("ProviderMismatchError");
     super(
       "DXG_ERR_PROVIDER_MISMATCH",
       `Prisma is already configured with "${existingProvider}".\n  You requested "${requestedProvider}".`,
@@ -136,9 +175,9 @@ export class ProviderMismatchError extends DXGError {
         recoverable: false,
         hints: [
           `Rerun with the already configured provider: --provider ${existingProvider}`,
-          "To change provider, follow the Prisma guide: https://www.prisma.io/docs/orm/prisma-migrate/workflows/switching-databases",
+          `To change provider, follow the Prisma guide: ${docsUrl}`,
         ],
-        docsUrl: "https://dxg.dev/errors/provider-mismatch",
+        docsUrl,
         recoveryAction: "manual",
         ...options,
       },
@@ -165,7 +204,7 @@ export class BuildBlockedError extends DXGError {
           `Approve builds: pnpm approve-builds ${packageList} / npm install-scripts approve ${packageList} / bun pm trust ${packageList}`,
           "Then rebuild: pnpm rebuild / npm rebuild / bun install",
         ],
-        docsUrl: "https://dxg.dev/errors/build-blocked",
+        docsUrl: getDocsUrl("BuildBlockedError"),
         recoveryAction: "retry",
         ...options,
       },
@@ -189,7 +228,7 @@ export class TemplateMissingError extends DXGError {
           "Try reinstalling DXG: `npm install -g dxg@latest`",
           "If the problem persists, report an issue at https://github.com/dxgjs/dxg/issues",
         ],
-        docsUrl: "https://dxg.dev/errors/template-missing",
+        docsUrl: getDocsUrl("TemplateMissingError"),
         recoveryAction: "manual-intervention",
         ...options,
       },
@@ -213,7 +252,7 @@ export class InstallerFailureError extends DXGError {
           "Ensure you have network connectivity and the package registry is accessible",
           "Try running the suggested package manager command manually",
         ],
-        docsUrl: "https://dxg.dev/errors/installer-failure",
+        docsUrl: getDocsUrl("InstallerFailureError"),
         recoveryAction: "retry",
         ...options,
       },
@@ -233,7 +272,7 @@ export class ValidationError extends DXGError {
         "Check the error message for the specific validation failure",
         "Provide the required values and try again",
       ],
-      docsUrl: "https://dxg.dev/errors/validation",
+      docsUrl: getDocsUrl("ValidationError"),
       recoveryAction: "reconfigure",
       ...options,
     });
@@ -253,7 +292,7 @@ export class GitError extends DXGError {
         "Check that Git is installed and accessible in PATH",
         "Verify you have the necessary permissions",
       ],
-      docsUrl: "https://dxg.dev/errors/git",
+      docsUrl: getDocsUrl("GitError"),
       recoveryAction: "manual-intervention",
       ...options,
     });
@@ -281,7 +320,7 @@ export class SpawnError extends DXGError {
           "Check that the command arguments are valid",
           "Verify you have the necessary permissions to execute the command",
         ],
-        docsUrl: "https://dxg.dev/errors/spawn",
+        docsUrl: getDocsUrl("SpawnError"),
         recoveryAction: "manual-intervention",
         ...options,
       },

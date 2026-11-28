@@ -13,6 +13,10 @@ import {
   isDXGError,
   formatError,
   formatErrorJSON,
+  ERROR_DOCS_URLS,
+  getDocsUrl,
+  ALLOWED_DOCS_HOSTNAMES,
+  type ErrorName,
 } from "./index";
 
 /** Strip ANSI escape codes from a string. */
@@ -97,7 +101,9 @@ describe("ProviderMismatchError", () => {
     const formatted = formatError(error);
 
     // Check for clean format with providers in parentheses (strip ANSI codes for comparison)
-    expect(stripAnsi(formatted)).toContain('Error [DXG_ERR_PROVIDER_MISMATCH]: Prisma is already configured with "postgresql" (requested: "mysql")');
+    expect(stripAnsi(formatted)).toContain(
+      'Error [DXG_ERR_PROVIDER_MISMATCH]: Prisma is already configured with "postgresql" (requested: "mysql")',
+    );
 
     // Check for hints section
     expect(formatted).toContain("Hints:");
@@ -105,7 +111,7 @@ describe("ProviderMismatchError", () => {
     expect(formatted).toContain("To change provider, follow the Prisma guide");
 
     // Check for docs and recovery
-    expect(formatted).toContain("https://dxg.dev/errors/provider-mismatch");
+    expect(formatted).toContain("https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference");
     expect(formatted).toContain("Recovery: manual");
   });
 });
@@ -234,7 +240,7 @@ describe("formatErrorJSON", () => {
         "Check the error message for the specific validation failure",
         "Provide the required values and try again",
       ],
-      docsUrl: "https://dxg.dev/errors/validation",
+      docsUrl: "https://www.prisma.io/docs/orm/v7/reference/errors",
       recoveryAction: "reconfigure",
       stack: error.stack,
       cause: null,
@@ -280,5 +286,60 @@ describe("formatDXGError (legacy)", () => {
     const { formatDXGError } = await import("./index");
     const error = new ValidationError("test");
     expect(formatDXGError(error)).toBe(formatError(error));
+  });
+});
+
+describe("ERROR_DOCS_URLS centralized documentation URLs", () => {
+  const expectedUrls: Record<ErrorName, string> = {
+    PrismaVersionConflictError: "https://www.prisma.io/docs/guides/upgrade-prisma-orm/v7",
+    ProviderUnsupportedError: "https://www.prisma.io/docs/orm/v7/core-concepts/supported-databases",
+    ProviderMismatchError: "https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference",
+    BuildBlockedError: "https://www.prisma.io/docs/orm/v7/prisma-client/setup-and-configuration/generating-prisma-client",
+    TemplateMissingError: "https://github.com/dxgjs/dxg/issues",
+    InstallerFailureError: "https://www.prisma.io/docs/orm/v7/prisma-client/setup-and-configuration/introduction",
+    ValidationError: "https://www.prisma.io/docs/orm/v7/reference/errors",
+    GitError: "https://git-scm.com/doc",
+    SpawnError: "https://nodejs.org/docs/latest/api/child_process.html",
+  };
+
+  it("should have all error names defined with correct URLs", () => {
+    const errorNames = Object.keys(ERROR_DOCS_URLS) as ErrorName[];
+    expect(errorNames).toHaveLength(9);
+    expect(errorNames.sort()).toEqual(Object.keys(expectedUrls).sort());
+  });
+
+  it("should match the expected URL mapping exactly", () => {
+    for (const [errorName, expectedUrl] of Object.entries(expectedUrls)) {
+      expect(ERROR_DOCS_URLS[errorName as ErrorName]).toBe(expectedUrl);
+    }
+  });
+
+  it("should return correct URL via getDocsUrl helper", () => {
+    for (const [errorName, expectedUrl] of Object.entries(expectedUrls)) {
+      expect(getDocsUrl(errorName as ErrorName)).toBe(expectedUrl);
+    }
+  });
+
+  it("should have all URLs using HTTPS", () => {
+    for (const url of Object.values(ERROR_DOCS_URLS)) {
+      expect(url.startsWith("https://")).toBe(true);
+    }
+  });
+
+  it("should have all URLs with allowed hostnames", () => {
+    const allowedHostnames = ALLOWED_DOCS_HOSTNAMES;
+    for (const url of Object.values(ERROR_DOCS_URLS)) {
+      const hostname = new URL(url).hostname;
+      expect(allowedHostnames).toContain(hostname);
+    }
+  });
+
+  it("should export ALLOWED_DOCS_HOSTNAMES with correct values", () => {
+    expect(ALLOWED_DOCS_HOSTNAMES).toEqual([
+      "www.prisma.io",
+      "github.com",
+      "git-scm.com",
+      "nodejs.org",
+    ]);
   });
 });

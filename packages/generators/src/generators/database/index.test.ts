@@ -2620,3 +2620,99 @@ describe("Database Generator", () => {
     });
   });
 });
+
+describe("parseDatabaseUrl", () => {
+  let parseDatabaseUrl: (providerKey: string, databaseUrl: string) => {
+    host?: string;
+    user?: string;
+    password?: string;
+    database?: string;
+    port?: string;
+  } | null;
+
+  beforeAll(async () => {
+    const mod = await import("./index");
+    parseDatabaseUrl = mod.parseDatabaseUrl;
+  });
+
+  describe("mysql", () => {
+    test("parses standard mysql URL with user, password, host, port, database", () => {
+      const result = parseDatabaseUrl("mysql", "mysql://user:pass@localhost:3306/mydb");
+      expect(result).toEqual({
+        host: "localhost",
+        user: "user",
+        password: "pass",
+        database: "mydb",
+        port: "3306",
+      });
+    });
+
+    test("parses mysql URL with default port", () => {
+      const result = parseDatabaseUrl("mysql", "mysql://user:pass@localhost/mydb");
+      expect(result).toEqual({
+        host: "localhost",
+        user: "user",
+        password: "pass",
+        database: "mydb",
+        port: "3306",
+      });
+    });
+
+    test("parses mysql placeholder URL", () => {
+      const result = parseDatabaseUrl("mysql", "mysql://USER:PASSWORD@HOST:3306/DATABASE");
+      expect(result).toEqual({
+        host: "HOST",
+        user: "USER",
+        password: "PASSWORD",
+        database: "DATABASE",
+        port: "3306",
+      });
+    });
+  });
+
+  describe("sqlserver", () => {
+    test("parses standard sqlserver URL with host, port, database, user, password", () => {
+      const result = parseDatabaseUrl("sqlserver", "sqlserver://localhost:1433;database=mydb;user=SA;password=secret;encrypt=true");
+      expect(result).toEqual({
+        host: "localhost",
+        user: "SA",
+        password: "secret",
+        database: "mydb",
+        port: "1433",
+      });
+    });
+
+    test("parses sqlserver placeholder URL", () => {
+      const result = parseDatabaseUrl("sqlserver", "sqlserver://HOST:1433;database=DATABASE;user=USER;password=PASSWORD;encrypt=true");
+      expect(result).toEqual({
+        host: "HOST",
+        user: "USER",
+        password: "PASSWORD",
+        database: "DATABASE",
+        port: "1433",
+      });
+    });
+
+    test("parses sqlserver URL with custom port", () => {
+      const result = parseDatabaseUrl("sqlserver", "sqlserver://myserver:54321;database=testdb;user=admin;password=pwd;encrypt=false");
+      expect(result).toEqual({
+        host: "myserver",
+        user: "admin",
+        password: "pwd",
+        database: "testdb",
+        port: "54321",
+      });
+    });
+
+    test("parses sqlserver URL with missing optional params", () => {
+      const result = parseDatabaseUrl("sqlserver", "sqlserver://localhost:1433;database=mydb");
+      expect(result).toEqual({
+        host: "localhost",
+        user: undefined,
+        password: undefined,
+        database: "mydb",
+        port: "1433",
+      });
+    });
+  });
+});

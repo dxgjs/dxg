@@ -63,6 +63,7 @@ import {
   validateHelperPath,
   providersMatch,
   specName,
+  providerPlaceholders,
 } from "@dxgjs/database-meta";
 
 // Get the directory where this module is located
@@ -545,15 +546,19 @@ export function planDatabase(
         ? `DATABASE_URL="${sanitizeEnvValue((answers.databaseUrl as string) ?? "file:./dev.db")}"`
         : hasUserDatabaseUrl
           ? `DATABASE_URL="${sanitizeEnvValue(answers.databaseUrl as string)}"`
-          : "",
+          : `DATABASE_URL="${sanitizeEnvValue(providerPlaceholders[provider.key])}"`,
     helperPath,
     generatedClientImport,
     helperImportFromSeed,
     // Individual params env lines for providers using individualParams pattern (mysql, sqlserver).
     // These are written to .env alongside DATABASE_URL so the adapter works out-of-the-box.
+    // For server providers without user URL, use the placeholder to generate individual params too.
     envIndividualLines:
-      provider.instantiationPattern === "individualParams" && hasUserDatabaseUrl
-        ? buildIndividualEnvLines(provider.key, answers.databaseUrl as string)
+      provider.instantiationPattern === "individualParams" && (hasUserDatabaseUrl || provider.key !== "sqlite")
+        ? buildIndividualEnvLines(
+            provider.key,
+            hasUserDatabaseUrl ? (answers.databaseUrl as string) : providerPlaceholders[provider.key],
+          )
         : "",
   };
 }
@@ -791,24 +796,14 @@ export function parseDatabaseUrl(
     } else if (providerKey === "sqlserver") {
       // sqlserver://host:port;database=db;user=user;password=pass;encrypt=true
       // This format doesn't work with URL constructor, parse manually
-      const params = new URLSearchParams(
-        databaseUrl.replace("sqlserver://", "").replace(/;/g, "&"),
-      );
-      const hostPort =
-        params.get("")?.split(":") ||
-        databaseUrl.match(/sqlserver:\/\/([^:;]+):(\d+)/);
-      let host = "";
-      let port = "1433";
+      // First extract host:port from the beginning
+      const hostPortMatch = databaseUrl.match(/^sqlserver:\/\/([^:;]+):(\d+)/);
+      const host = hostPortMatch?.[1] ?? "";
+      const port = hostPortMatch?.[2] ?? "1433";
 
-      if (hostPort) {
-        if (Array.isArray(hostPort)) {
-          host = hostPort[0];
-          port = hostPort[1] || "1433";
-        } else {
-          host = hostPort[1] || "";
-          port = hostPort[2] || "1433";
-        }
-      }
+      // Then parse the remaining key=value parameters after the first semicolon
+      const paramsString = databaseUrl.replace(/^sqlserver:\/\/[^:;]+:\d+;?/, "");
+      const params = new URLSearchParams(paramsString.replace(/;/g, "&"));
 
       return {
         host: host || undefined,

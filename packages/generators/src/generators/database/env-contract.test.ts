@@ -662,16 +662,17 @@ describe("security/secret leakage prevention", () => {
   });
 
   describe("DATABASE_URL placeholders contain no real credentials", () => {
-    test("server providers in non-interactive mode do not write DATABASE_URL to .env (user configures later)", async () => {
+    test("server providers in non-interactive mode write placeholder DATABASE_URL to .env", async () => {
       await databaseGenerator.run(
         { ...ANSWERS, provider: "postgresql" },
         makeContext(),
       );
 
       const envContent = fsMockStore._files.get(".env") ?? "";
-      // In non-interactive mode, server providers do not get a default DATABASE_URL
-      // User must configure it manually in .env or via CLI flags
-      expect(envContent).not.toContain("DATABASE_URL");
+      // In non-interactive mode, server providers now get a placeholder DATABASE_URL
+      // so users can "replace the placeholder" as instructed in next steps
+      expect(envContent).toContain("DATABASE_URL");
+      expect(envContent).toContain('DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"');
     });
 
     test("sqlite gets file: URL placeholder (not real credentials)", async () => {
@@ -932,7 +933,19 @@ describe("security/secret leakage prevention", () => {
       const allContent = helper + envContent;
 
       // Connection strings with user:pass@host pattern
-      expect(allContent).not.toMatch(/[a-zA-Z]+:\/\/[^:]+:[^@]+@/);
+      // Exclude known placeholder patterns which are templates, not real credentials
+      // The regex captures up to the @ (e.g., "postgresql://USER:PASSWORD@")
+      const connectionStringPattern = /[a-zA-Z]+:\/\/[^:]+:[^@]+@/;
+      const matches = allContent.match(connectionStringPattern);
+      if (matches) {
+        // Only allow known placeholder patterns (the regex captures up to @)
+        const placeholderPatterns = [
+          "USER:PASSWORD@",
+          "user:pass@",
+        ];
+        const isPlaceholder = placeholderPatterns.some((p) => matches[0].includes(p));
+        expect(isPlaceholder).toBe(true);
+      }
       // MongoDB connection strings
       expect(allContent).not.toMatch(/mongodb\+srv:\/\/[^:]+:[^@]+@/);
       // Redis connection strings
