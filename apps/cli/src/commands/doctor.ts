@@ -13,9 +13,12 @@ import {
   type DoctorCliOptions,
   type DoctorContext,
 } from "@dxgjs/doctor";
-import { detectProjectAwarenessSilently, prepareContext, runInTargetDirectory, type CommanderOptions } from "../generator-run";
+import { detectProjectAwarenessSilently, prepareContext, runInTargetDirectory, type CommanderOptions, validateFrameworkSupport } from "../generator-run";
 import type { FSInterface } from "@dxgjs/doctor";
 import { executeCommand, type Options } from "@dxgjs/fs";
+import { formatError, isExpectedError, getBugReportUrl } from "@dxgjs/errors";
+import pkg from "../../package.json" with { type: "json" };
+import pc from "picocolors";
 
 /**
  * Registers the `doctor` command — runs diagnostic checks on the project.
@@ -32,18 +35,11 @@ export function registerDoctorCommand(program: Command): void {
     .option("--fix", "Attempt to automatically fix issues")
     .option("-y, --yes", "Skip confirmation prompts for fixes")
     .option("--dry-run", "Show what would be fixed without applying")
-    .option("--check-only", "Exit with code 1 if any issues found (for CI)")
+    .option("--check-only", "Exit with code 1 if any check fails (for CI)")
+    .option("--strict", "With --check-only, also exit with code 1 on warnings")
     .option("--non-interactive", "Do not prompt for input; fail if required values are missing")
     .option("--force", "Force overwrite of conflicting files")
-    .addHelpText("after", `
-Examples:
-  $ dxg doctor                          # Run all checks
-  $ dxg doctor --category env,project   # Run only env and project checks
-  $ dxg doctor --fix                    # Run all checks and fix issues
-  $ dxg doctor --check-only             # CI-friendly: exit 1 on any issue
-  $ dxg doctor --json                   # Machine-readable output
-`)
-    .action(async (_options, cmd) => {
+        .action(async (_options, cmd) => {
       // Merge local options with root's global options
       const mergedOptions = cmd.optsWithGlobals() as CommanderOptions & {
         category?: string;
@@ -52,6 +48,7 @@ Examples:
         yes?: boolean;
         dryRun?: boolean;
         checkOnly?: boolean;
+        strict?: boolean;
       };
 
       try {
@@ -60,6 +57,10 @@ Examples:
         // Detect project awareness first to get workspace root
         // The generator uses this to properly detect monorepo root
         const awareness = await detectProjectAwarenessSilently(targetDir);
+
+        // Validate framework support (App Router only)
+        validateFrameworkSupport(awareness);
+
         const projectRoot = awareness.workspaceRoot;
 
         // Register all checks
@@ -144,7 +145,7 @@ Examples:
                 if (!doctorOptions.json) {
                   showOutro(report, { fix: true, dryRun: false });
                 }
-                process.exitCode = determineExitCode(report, { checkOnly: doctorOptions.checkOnly, json: doctorOptions.json });
+                process.exitCode = determineExitCode(report, { checkOnly: doctorOptions.checkOnly, strict: doctorOptions.strict, json: doctorOptions.json });
                 return;
               }
             }
@@ -175,11 +176,21 @@ Examples:
         // Determine exit code
         process.exitCode = determineExitCode(report, {
           checkOnly: doctorOptions.checkOnly,
+          strict: doctorOptions.strict,
           json: doctorOptions.json,
         });
       } catch (err) {
-        const { formatError } = await import("@dxgjs/errors");
         console.error(formatError(err));
+
+        // Show bug report link for unexpected errors (potential bugs)
+        if (!isExpectedError(err)) {
+          const bugReportUrl = getBugReportUrl(err, pkg.version);
+          if (bugReportUrl) {
+            console.error(pc.dim(`\nIf this is unexpected, please report it:`));
+            console.error(pc.underline(bugReportUrl));
+          }
+        }
+
         process.exitCode = 2; // INVALID_USAGE
       }
     });

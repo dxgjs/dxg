@@ -117,12 +117,13 @@ export async function applyFixes(
  */
 export function determineExitCode(
   report: DoctorReport,
-  options: { checkOnly?: boolean; json?: boolean }
+  options: { checkOnly?: boolean; strict?: boolean; json?: boolean }
 ): DoctorExitCode {
   // Invalid usage is handled at CLI level
   if (options.checkOnly) {
-    // In check-only mode, exit with 1 if any errors or warnings
-    if (report.hasErrors || report.hasWarnings) {
+    // In check-only mode, exit with 1 if any errors
+    // With --strict, also exit with 1 on warnings
+    if (report.hasErrors || (options.strict && report.hasWarnings)) {
       return 1; // ISSUES_FOUND
     }
     return 0; // OK

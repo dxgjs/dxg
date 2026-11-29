@@ -6,13 +6,16 @@
 import type { DoctorCliOptions, DoctorCategory, DoctorExitCode } from "./types";
 import { ValidationError } from "@dxgjs/errors";
 
-/** Valid doctor categories. */
-const VALID_CATEGORIES: DoctorCategory[] = [
-  "env",
-  "project",
-  "database",
-  "scripts",
-];
+/** Category aliases (lowercase) mapped to their canonical category. */
+const CATEGORY_ALIASES: Record<string, DoctorCategory> = {
+  env: "env",
+  project: "project",
+  proj: "project",
+  database: "database",
+  db: "database",
+  scripts: "scripts",
+  scrpt: "scripts",
+};
 
 /** Valid doctor flags. */
 const DOCTOR_FLAGS = [
@@ -22,6 +25,7 @@ const DOCTOR_FLAGS = [
   "yes",
   "dryRun",
   "checkOnly",
+  "strict",
 ] as const;
 
 /**
@@ -67,6 +71,10 @@ export function validateDoctorOptions(
     options.checkOnly = parseBoolean(rawOptions.checkOnly, "--check-only");
   }
 
+  if (rawOptions.strict !== undefined) {
+    options.strict = parseBoolean(rawOptions.strict, "--strict");
+  }
+
   // Validate flag combinations
   validateFlagCombinations(options);
 
@@ -75,8 +83,9 @@ export function validateDoctorOptions(
 
 /**
  * Parse category value(s) into array of DoctorCategory.
+ * Exported for testing.
  */
-function parseCategories(value: unknown): DoctorCategory[] {
+export function parseCategories(value: unknown): DoctorCategory[] {
   if (typeof value === "string") {
     return value
       .split(",")
@@ -94,15 +103,30 @@ function parseCategories(value: unknown): DoctorCategory[] {
 
 /**
  * Validate a single category string.
+ * Accepts full names (env, project, database, scripts) and aliases (proj, db, scrpt), case-insensitive.
+ * Exported for testing.
  */
-function validateCategory(category: string): DoctorCategory {
+export function validateCategory(category: string): DoctorCategory {
   const normalized = category.toLowerCase();
-  if (!VALID_CATEGORIES.includes(normalized as DoctorCategory)) {
+  const canonical = CATEGORY_ALIASES[normalized];
+  if (!canonical) {
+    // Build list of valid values including aliases for error message
+    const validWithAliases = Object.entries(CATEGORY_ALIASES)
+      .reduce((acc, [alias, canonical]) => {
+        if (!acc[canonical]) acc[canonical] = [];
+        acc[canonical].push(alias);
+        return acc;
+      }, {} as Record<DoctorCategory, string[]>);
+    const validList = Object.entries(validWithAliases)
+      .map(([canonical, aliases]) =>
+        aliases.length > 1 ? `${canonical} (${aliases.filter(a => a !== canonical).join(", ")})` : canonical
+      )
+      .join(", ");
     throw new ValidationError(
-      `Invalid category: "${category}". Valid categories: ${VALID_CATEGORIES.join(", ")}`
+      `Invalid category: "${category}". Valid categories: ${validList}`
     );
   }
-  return normalized as DoctorCategory;
+  return canonical;
 }
 
 /**
@@ -142,6 +166,13 @@ function validateFlagCombinations(options: DoctorCliOptions): void {
   if (options.checkOnly && options.fix) {
     throw new ValidationError(
       "--check-only and --fix cannot be used together"
+    );
+  }
+
+  // --strict requires --check-only
+  if (options.strict && !options.checkOnly) {
+    throw new ValidationError(
+      "--strict requires --check-only"
     );
   }
 

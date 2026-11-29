@@ -94,8 +94,10 @@ export interface DoctorCliOptions {
   yes?: boolean;
   /** Dry run — show what would be fixed without applying. */
   dryRun?: boolean;
-  /** Exit with code 1 if any issues found (for CI). */
+  /** Exit with code 1 if any check fails (for CI). */
   checkOnly?: boolean;
+  /** With --check-only, also exit with code 1 on warnings. */
+  strict?: boolean;
   /** Non-interactive mode (from global options). */
   nonInteractive?: boolean;
   /** Force mode (from global options). */

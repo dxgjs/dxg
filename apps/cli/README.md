@@ -1,6 +1,6 @@
 # DXG CLI
 
-DXG is a command-line interface for generating project scaffolding. It currently sets up a database with Prisma ORM in an existing project (`dxg add db`) and can diagnose and repair the result (`dxg doctor`).
+DXG is a command-line interface for Next.js App Router projects. It sets up a database with Prisma ORM (`dxg add db`) and diagnoses and repairs the result (`dxg doctor`).
 
 ## Installation
 
@@ -52,20 +52,23 @@ Running `dxg` without arguments in an interactive terminal shows a welcome banne
 
 Runs health checks on your project and, with `--fix`, repairs what can be repaired. Checks are grouped in four categories: `env`, `project`, `database` and `scripts`.
 
-- `-c, --category <categories>` – Comma-separated list of categories to check (env, project, database, scripts)
+- `-c, --category <categories>` – Comma-separated list of categories to check (env, project, database, scripts). Accepts full names or aliases (proj, db, scrpt), case-insensitive.
 - `--json` – Output results as JSON
 - `--fix` – Attempt to automatically fix issues
 - `-y, --yes` – Skip confirmation prompts for fixes
 - `--dry-run` – Show what would be fixed without applying
-- `--check-only` – Exit with code 1 if any issues are found (for CI)
+- `--check-only` – Exit with code 1 if any check fails (for CI)
+- `--strict` – With --check-only, also exit with code 1 on warnings
 
 Exit codes: `0` all checks passed (or only informational/warning results), `1` issues found, `2` invalid usage.
 
 ```bash
-dxg doctor                          # Run all checks
-dxg doctor --category env,project   # Run only some categories
-dxg doctor --check-only             # CI-friendly: exit 1 on any issue
-dxg doctor --json                   # Machine-readable output
+dxg doctor                              # Run all checks
+dxg doctor --category env,project       # Run only some categories
+dxg doctor --category db,scrpt          # Using aliases (case-insensitive)
+dxg doctor --check-only                 # CI-friendly: exit 1 on failed checks
+dxg doctor --check-only --strict        # CI-friendly: exit 1 on failed checks or warnings
+dxg doctor --json                       # Machine-readable output
 ```
 
 ### Global Options (available on `dxg`, `dxg add` and `dxg doctor`)

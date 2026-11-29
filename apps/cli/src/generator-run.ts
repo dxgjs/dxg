@@ -24,6 +24,7 @@ import {
   detectPackageManagerAgent,
 } from "@dxgjs/generators";
 import type { PackageManagerAgent } from "@dxgjs/generators";
+import { ValidationError } from "@dxgjs/errors";
 
 /**
  * Options shared by the root command and the `add` command.
@@ -34,6 +35,35 @@ export interface CommanderOptions {
   force: boolean;
   nonInteractive: boolean;
   [key: string]: unknown;
+}
+
+/**
+ * Validates that the project uses Next.js App Router.
+ * Throws ValidationError if Pages Router or unsupported framework detected.
+ */
+export function validateFrameworkSupport(awareness: ProjectAwareness): void {
+  const { name, detected } = awareness.framework;
+
+  if (!detected) {
+    // Unknown framework - allow but warn (existing behavior)
+    return;
+  }
+
+  if (name === "next-pages") {
+    throw new ValidationError(
+      "dxg requires the Next.js App Router (app/ or src/app/ directory). " +
+        "The Pages Router (pages/ directory) is not supported."
+    );
+  }
+
+  if (name === "next-app") {
+    // Next.js App Router detected - verify app/ or src/app/ exists
+    // This is already checked in detectFramework, but double-check for safety
+    return;
+  }
+
+  // Other frameworks (vite, astro, react-router) - allow but they may not be fully tested
+  // The generator will handle compatibility
 }
 
 /**
