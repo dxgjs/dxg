@@ -1,6 +1,15 @@
 # DXG
 
-DXG is a command-line interface for generating project scaffolding. This repository is its monorepo.
+DXG is a command-line interface for Next.js App Router projects. It sets up a database with Prisma ORM (`dxg add db`) and diagnoses and repairs the result (`dxg doctor`).
+
+## Scope
+
+**dxg targets Next.js projects using the App Router.**
+
+- **Supported**: Next.js App Router (app/ or src/app/ directory)
+- **Not supported**: Next.js Pages Router (pages/ directory), other frameworks (Vite, Astro, React Router, etc.)
+
+The Pages Router and other frameworks are not supported at this time. There is no roadmap or promise for adding support.
 
 ## Using DXG
 
@@ -85,6 +94,12 @@ See [`.changeset/README.md`](./.changeset/README.md) for details.
 - [`docs/architecture/DEPENDENCIES.md`](./docs/architecture/DEPENDENCIES.md) – the dependency graph
 - [`docs/architecture/PACKAGES.md`](./docs/architecture/PACKAGES.md) – what each package is for
 - [`docs/architecture/PUBLIC-API.md`](./docs/architecture/PUBLIC-API.md) – the exported API of each library
+
+## Contributing
+
+Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for our development workflow, coding standards, and how to submit changes.
+
+Security issues should be reported via [GitHub Private Vulnerability Reporting](https://github.com/dxgjs/dxg/security/advisories/new) — see [SECURITY.md](./SECURITY.md) for details.
 
 ## License
 

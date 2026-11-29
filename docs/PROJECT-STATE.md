@@ -2,7 +2,24 @@
 
 _Last reviewed against the code: 2026-11-18 · Version: 0.1.0 (first npm release pending)_
 
-DXG is a command-line tool (`@dxgjs/cli`) built on nine supporting libraries that live in this monorepo. Today it automates one thing, setting up a database with Prisma ORM in an existing project, and it can diagnose and repair the result.
+DXG is a command-line interface for Next.js App Router projects. It sets up a database with Prisma ORM (`dxg add db`) and diagnoses and repairs the result (`dxg doctor`).
+
+## Scope
+
+**dxg targets Next.js projects using the App Router.**
+
+- **Supported**: Next.js App Router (app/ or src/app/ directory)
+- **Not supported**: Next.js Pages Router (pages/ directory), other frameworks (Vite, Astro, React Router, etc.)
+
+The Pages Router and other frameworks are not supported at this time. There is no roadmap or promise for adding support.
+
+## Prerequisites (detected from code)
+
+The following are required and detected by the CLI:
+
+- **Next.js**: >= 14 (App Router introduced in v13, stable in v14)
+- **TypeScript**: Required (JS projects not tested)
+- **Project structure**: `app/` or `src/app/` directory must exist for App Router detection
 
 ## Commands
 
@@ -57,6 +74,33 @@ Versions and changelogs are managed with changesets, one version per package (in
 - **Other generators.** `init`, `tailwind` and `auth` were considered earlier but are not part of DXG: the only generator is `database`.
 - **A generator registry.** `dxg add` resolves generators from a fixed map in `apps/cli/src/commands/add.ts`.
 - **Rollback or transactions.** A failed run is not rolled back. Use `--dry-run` first and rely on idempotence to re-run safely.
+
+## Error Handling and Bug Reporting
+
+DXG uses a structured error hierarchy (`@dxgjs/errors`) with typed error classes that carry recovery hints, documentation URLs, and recovery actions. All DXG errors inherit from `DXGError`.
+
+### Error Classification
+
+- **Expected errors (user errors):** DXGError subclasses with `expected: true` (default). These represent known failure conditions like invalid input, missing configuration, or doctor-detected issues. They don't trigger bug reports.
+- **Unexpected errors (potential bugs):** Regular `Error` instances, unknown errors, or DXGError with `expected: false`. These may indicate bugs in DXG.
+
+### Automatic Bug Reporting
+
+When an unexpected error occurs in `dxg add` or `dxg doctor`, the CLI:
+
+1. Formats the error with `formatError()` for user-friendly console output
+2. Builds a GitHub issue URL via `getBugReportUrl()` with:
+   - **Title:** Error code and message (truncated to 100 chars)
+   - **Logs:** Formatted error message + stack trace (anonymized, home directory → `~`)
+   - **Environment:** `@dxgjs/cli` version, Node.js version, OS/arch, package manager
+3. Displays the bug report link in the console (dimmed and underlined)
+4. Does **not** auto-open the browser — user decides whether to report
+
+The URL is constructed as a pure function (testable, no side effects), truncated to ~7000 characters to stay within GitHub's URL limits, and pre-fills the [bug report template](https://github.com/dxgjs/dxg/issues/new?template=bug_report.yml).
+
+### Documentation URLs
+
+Error documentation URLs currently point to Prisma ORM v7 docs (`https://www.prisma.io/docs/orm/v7/...`). When a `dxg.dev` documentation site exists, these will migrate to `dxg.dev/errors/*` URLs. See `ERROR_DOCS_URLS` in `@dxgjs/errors`.
 
 ## Known environment constraints
 
