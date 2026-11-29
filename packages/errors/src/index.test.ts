@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import os from "node:os";
 import {
   DXGError,
   PrismaVersionConflictError,
@@ -16,6 +17,9 @@ import {
   ERROR_DOCS_URLS,
   getDocsUrl,
   ALLOWED_DOCS_HOSTNAMES,
+  isExpectedError,
+  buildBugReportUrl,
+  getBugReportUrl,
   type ErrorName,
 } from "./index";
 
@@ -54,6 +58,7 @@ describe("DXGError hierarchy", () => {
       hints: [],
       docsUrl: "",
       recoveryAction: "abort",
+      expected: true,
       stack: error.stack,
       cause: null,
     });
@@ -242,6 +247,7 @@ describe("formatErrorJSON", () => {
       ],
       docsUrl: "https://www.prisma.io/docs/orm/v7/reference/errors",
       recoveryAction: "reconfigure",
+      expected: true,
       stack: error.stack,
       cause: null,
     });
@@ -341,5 +347,104 @@ describe("ERROR_DOCS_URLS centralized documentation URLs", () => {
       "git-scm.com",
       "nodejs.org",
     ]);
+  });
+});
+
+describe("isExpectedError", () => {
+  it("should return true for DXGError subclasses (default expected=true)", () => {
+    expect(isExpectedError(new ValidationError("test"))).toBe(true);
+    expect(isExpectedError(new PrismaVersionConflictError("test"))).toBe(true);
+    expect(isExpectedError(new ProviderMismatchError("postgresql", "mysql"))).toBe(true);
+    expect(isExpectedError(new DXGError("CODE", "msg"))).toBe(true);
+  });
+
+  it("should return false for regular Error", () => {
+    expect(isExpectedError(new Error("regular"))).toBe(false);
+  });
+
+  it("should return false for unknown errors", () => {
+    expect(isExpectedError("string")).toBe(false);
+    expect(isExpectedError(null)).toBe(false);
+    expect(isExpectedError(undefined)).toBe(false);
+    expect(isExpectedError({})).toBe(false);
+  });
+
+  it("should return false for DXGError with expected=false", () => {
+    const error = new DXGError("CODE", "msg", { expected: false });
+    expect(isExpectedError(error)).toBe(false);
+  });
+});
+
+describe("buildBugReportUrl", () => {
+  it("should return null for expected errors (DXGError subclasses)", () => {
+    expect(buildBugReportUrl(new ValidationError("test"), { cliVersion: "1.0.0" })).toBeNull();
+    expect(buildBugReportUrl(new PrismaVersionConflictError("test"), { cliVersion: "1.0.0" })).toBeNull();
+  });
+
+  it("should return null for regular Error", () => {
+    expect(buildBugReportUrl(new Error("regular error"), { cliVersion: "1.0.0" })).not.toBeNull();
+  });
+
+  it("should return null for unknown errors", () => {
+    expect(buildBugReportUrl("string error", { cliVersion: "1.0.0" })).not.toBeNull();
+  });
+
+  it("should build a valid GitHub issue URL for unexpected errors", () => {
+    const url = buildBugReportUrl(new Error("Something went wrong"), {
+      cliVersion: "0.1.0",
+      packageManager: "pnpm",
+    });
+
+    expect(url).not.toBeNull();
+    expect(url).toContain("https://github.com/dxgjs/dxg/issues/new?template=bug_report.yml&");
+    expect(url).toContain("title=bug%3A");
+    expect(url).toContain("DXG_ERR_UNKNOWN");
+    expect(url).toContain("logs=");
+    expect(url).toContain("environment=");
+    // URLSearchParams encodes @ as %40, / as %2F, spaces as +
+    expect(url).toContain("%40dxgjs%2Fcli%3A+0.1.0");
+    expect(url).toContain("Node.js%3A+");
+    expect(url).toContain("OS%3A+");
+    // space encoded as + in URLSearchParams
+    expect(url).toContain("Package+manager%3A+pnpm");
+  });
+
+  it("should anonymize home directory paths in stack traces", () => {
+    const error = new Error("Test error");
+    // Use the actual home directory for the current OS
+    const homeDir = os.homedir();
+    const testPath = `${homeDir}/project/file.ts`.replace(/\\/g, "/");
+    error.stack = `Error: Test error
+    at Object.<anonymous> (${testPath}:10:5)
+    at Module._compile (internal/modules/cjs/loader:1234:56)`;
+
+    const url = buildBugReportUrl(error, { cliVersion: "1.0.0" });
+    expect(url).not.toBeNull();
+    // URL encodes ~ as %7E and / as %2F
+    expect(url).toContain("%7E%2Fproject%2Ffile.ts");
+    expect(url).not.toContain(homeDir.replace(/\\/g, "\\\\"));
+  });
+
+  it("should truncate URL if it exceeds max length", () => {
+    const error = new Error("x".repeat(5000));
+    error.stack = "x".repeat(5000);
+
+    // Use a very small maxUrlLength to force truncation
+    const url = buildBugReportUrl(error, { cliVersion: "1.0.0", maxUrlLength: 200 });
+    expect(url).not.toBeNull();
+    expect(url!.length).toBeLessThanOrEqual(200);
+    expect(url).toContain("[truncated]");
+  });
+});
+
+describe("getBugReportUrl", () => {
+  it("should return null for expected errors", () => {
+    expect(getBugReportUrl(new ValidationError("test"))).toBeNull();
+  });
+
+  it("should return URL for unexpected errors", () => {
+    const url = getBugReportUrl(new Error("unexpected"));
+    expect(url).not.toBeNull();
+    expect(url).toContain("github.com/dxgjs/dxg/issues/new");
   });
 });

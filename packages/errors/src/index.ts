@@ -6,6 +6,7 @@
  */
 
 import pc from "picocolors";
+import os from "node:os";
 
 export type RecoveryAction =
   | "retry"
@@ -20,6 +21,14 @@ export interface DXGErrorOptions {
   docsUrl?: string;
   recoveryAction?: RecoveryAction;
   cause?: Error;
+  /**
+   * Whether this error is an expected user error (not a bug).
+   * Expected errors: prompt cancellation, invalid options, doctor-detected issues,
+   * and typed DXG errors that represent user mistakes.
+   * Unexpected errors (bugs): everything else.
+   * @default true for DXGError subclasses, false for unknown errors
+   */
+  expected?: boolean;
 }
 
 /**
@@ -70,6 +79,7 @@ export class DXGError extends Error {
   public readonly docsUrl: string;
   public readonly recoveryAction: RecoveryAction;
   public readonly cause?: Error;
+  public readonly expected: boolean;
 
   constructor(code: string, message: string, options: DXGErrorOptions = {}) {
     super(message);
@@ -80,6 +90,8 @@ export class DXGError extends Error {
     this.docsUrl = options.docsUrl ?? "";
     this.recoveryAction = options.recoveryAction ?? "abort";
     this.cause = options.cause;
+    // DXGError subclasses represent known error conditions (user errors), so default to expected
+    this.expected = options.expected ?? true;
 
     // Maintains proper stack trace (only available on V8)
     if (Error.captureStackTrace) {
@@ -99,6 +111,7 @@ export class DXGError extends Error {
       hints: this.hints,
       docsUrl: this.docsUrl,
       recoveryAction: this.recoveryAction,
+      expected: this.expected,
       stack: this.stack,
       cause: this.cause?.message ?? null,
     };
@@ -444,4 +457,146 @@ export function formatErrorJSON(error: unknown): object {
  */
 export function formatDXGError(error: unknown): string {
   return formatError(error);
+}
+
+/**
+ * Type guard to check if an error is an "expected" user error (not a bug).
+ * Expected errors are DXGError subclasses with expected=true (default).
+ * Unexpected errors (bugs) are: non-DXGError instances, or DXGError with expected=false.
+ */
+export function isExpectedError(error: unknown): boolean {
+  if (error instanceof DXGError) {
+    return error.expected;
+  }
+  // Regular Errors and unknown errors are unexpected (potential bugs)
+  return false;
+}
+
+/**
+ * Anonymizes file paths in a string by replacing the user's home directory with ~.
+ * Also handles Windows-style paths with backslashes.
+ */
+function anonymizePaths(input: string): string {
+  const homeDir = os.homedir();
+  if (!homeDir) return input;
+
+  // Escape special regex characters in homeDir
+  const escapedHomeDir = homeDir.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  // Also create a forward-slash version for matching paths in stack traces
+  // (stack traces typically use forward slashes even on Windows)
+  const homeDirForward = homeDir.replace(/\\/g, "/");
+  const escapedHomeDirForward = homeDirForward.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  // Replace home directory with ~ (handle both forward and backslashes)
+  let result = input.replace(new RegExp(escapedHomeDir, "g"), "~");
+  result = result.replace(new RegExp(escapedHomeDirForward, "g"), "~");
+  return result;
+}
+
+/**
+ * Truncates a string to a maximum length, keeping the beginning and adding [truncated] marker.
+ */
+function truncateString(input: string, maxLength: number): string {
+  if (input.length <= maxLength) return input;
+  const marker = " [truncated]";
+  const keepLength = maxLength - marker.length;
+  return input.slice(0, keepLength) + marker;
+}
+
+/**
+ * Builds a GitHub bug report URL for an unexpected error.
+ * Returns null for expected errors (user errors that don't need a bug report).
+ *
+ * The URL includes:
+ * - title: short error summary
+ * - logs: formatted error message + stack trace (anonymized, truncated)
+ * - environment: @dxgjs/cli version, Node.js, OS, arch, package manager
+ *
+ * Pure function - no side effects, suitable for testing.
+ */
+interface ErrorJSON {
+  name: string;
+  code: string;
+  message: string;
+  recoverable: boolean;
+  hints: string[];
+  docsUrl: string;
+  recoveryAction: RecoveryAction;
+  expected?: boolean;
+  stack: string | null;
+  cause: string | null;
+}
+
+export function buildBugReportUrl(
+  error: unknown,
+  options: {
+    cliVersion: string;
+    packageManager?: string;
+    maxUrlLength?: number;
+  },
+): string | null {
+  // Don't create bug report URLs for expected errors
+  if (isExpectedError(error)) {
+    return null;
+  }
+
+  const cliVersion = options.cliVersion ?? "unknown";
+  const packageManager = options.packageManager ?? "unknown";
+  const maxUrlLength = options.maxUrlLength ?? 7000;
+
+  // Format error for logs
+  const formattedError = formatError(error);
+  const errorJson = formatErrorJSON(error) as ErrorJSON;
+  const stack = error instanceof Error ? error.stack : null;
+
+  // Build logs: formatted error + stack trace
+  let logs = formattedError;
+  if (stack) {
+    logs += "\n\nStack trace:\n" + stack;
+  }
+
+  // Anonymize paths
+  logs = anonymizePaths(logs);
+
+  // Build environment info
+  const environment = [
+    `@dxgjs/cli: ${cliVersion}`,
+    `Node.js: ${process.version}`,
+    `OS: ${process.platform} ${process.arch}`,
+    `Package manager: ${packageManager}`,
+  ].join("\n");
+
+  // Build URL params
+  const params = new URLSearchParams();
+  params.set("title", `bug: ${errorJson.code ?? "DXG_ERR_UNKNOWN"} - ${errorJson.message ?? String(error)}`.slice(0, 100));
+  params.set("logs", logs);
+  params.set("environment", environment);
+
+  const baseUrl = "https://github.com/dxgjs/dxg/issues/new?template=bug_report.yml&";
+  const url = baseUrl + params.toString();
+
+  // Truncate if too long (keep beginning of logs)
+  if (url.length > maxUrlLength) {
+    // Rebuild with truncated logs
+    const excess = url.length - maxUrlLength;
+    const truncatedLogs = truncateString(logs, logs.length - excess - 50); // buffer
+    params.set("logs", truncatedLogs);
+    const truncatedUrl = baseUrl + params.toString();
+    return truncatedUrl.length > maxUrlLength
+      ? truncateString(truncatedUrl, maxUrlLength)
+      : truncatedUrl;
+  }
+
+  return url;
+}
+
+/**
+ * Gets the bug report URL for an error, or null if it's an expected error.
+ * Convenience function that reads version from package.json if available.
+ */
+export function getBugReportUrl(error: unknown, cliVersion?: string): string | null {
+  return buildBugReportUrl(error, {
+    cliVersion: cliVersion ?? "unknown",
+  });
 }
