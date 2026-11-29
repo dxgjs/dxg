@@ -2,12 +2,13 @@
 "@dxgjs/cli": minor
 ---
 
-Add framework validation to enforce Next.js App Router only:
+Refine framework validation for Next.js App Router only:
 
-- New `validateFrameworkSupport()` function in `generator-run.ts` validates project framework
-- CLI refuses to continue (`dxg add` and `dxg doctor`) when Next.js Pages Router (`pages/`) is detected
-- Throws `ValidationError` with clear message: "dxg requires the Next.js App Router (app/ or src/app/ directory). The Pages Router (pages/ directory) is not supported."
-- Exit code 1 for `dxg add`, exit code 2 for `dxg doctor`
-- Unknown frameworks and other frameworks (Vite, Astro, React Router) are allowed with a warning
-- `ValidationError` is classified as an expected error (`isExpectedError() === true`), so no automatic bug report link is shown
-- Added 5 tests covering all framework validation cases
+- `validateFrameworkSupport()` is now async and validates project framework in `dxg add` and `dxg doctor`
+- Next.js Pages Router (`pages/` or `src/pages/`) throws `ValidationError` with specific path: "dxg requires the Next.js App Router (app/ or src/app/ directory). Found pages/ directory with no app/ directory. Create or migrate to the App Router to use dxg."
+- Other frameworks (Vite, Astro, React Router) show a warning but are allowed: "DXG targets Next.js App Router projects. [Framework] was detected: DXG may not behave as expected."
+- No warning for Next.js App Router or unknown frameworks (detected: false)
+- Hybrid projects (both app/ and pages/) are treated as App Router (existing behavior)
+- `ValidationError` is an expected error (`isExpectedError() === true`), no automatic bug report link
+- Added 7 tests covering all framework validation cases including warning behavior
+- Exit code 1 for `dxg add`, exit code 2 for `dxg doctor` on Pages Router detection

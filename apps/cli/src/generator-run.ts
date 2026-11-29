@@ -25,6 +25,7 @@ import {
 } from "@dxgjs/generators";
 import type { PackageManagerAgent } from "@dxgjs/generators";
 import { ValidationError } from "@dxgjs/errors";
+import pc from "picocolors";
 
 /**
  * Options shared by the root command and the `add` command.
@@ -39,20 +40,42 @@ export interface CommanderOptions {
 
 /**
  * Validates that the project uses Next.js App Router.
- * Throws ValidationError if Pages Router or unsupported framework detected.
+ * Throws ValidationError if Pages Router detected.
+ * Warns for other frameworks (vite, astro, react-router) but allows them.
  */
-export function validateFrameworkSupport(awareness: ProjectAwareness): void {
+export async function validateFrameworkSupport(awareness: ProjectAwareness): Promise<void> {
   const { name, detected } = awareness.framework;
+  const projectRoot = awareness.projectRoot;
 
   if (!detected) {
-    // Unknown framework - allow but warn (existing behavior)
+    // Unknown framework - allow without warning (existing behavior)
     return;
   }
 
   if (name === "next-pages") {
+    // Determine which Pages Router directory was found for a more helpful message
+    let detectedPath = "pages/ directory";
+    const pagesPath = join(projectRoot, "pages");
+    const srcPagesPath = join(projectRoot, "src", "pages");
+    try {
+      if ((await statSync(pagesPath)).isDirectory()) {
+        detectedPath = "pages/ directory";
+      }
+    } catch {
+      // Ignore
+    }
+    try {
+      if ((await statSync(srcPagesPath)).isDirectory()) {
+        detectedPath = "src/pages/ directory";
+      }
+    } catch {
+      // Ignore
+    }
+
     throw new ValidationError(
       "dxg requires the Next.js App Router (app/ or src/app/ directory). " +
-        "The Pages Router (pages/ directory) is not supported."
+        `Found ${detectedPath} with no app/ directory. ` +
+        "Create or migrate to the App Router to use dxg."
     );
   }
 
@@ -62,8 +85,19 @@ export function validateFrameworkSupport(awareness: ProjectAwareness): void {
     return;
   }
 
-  // Other frameworks (vite, astro, react-router) - allow but they may not be fully tested
-  // The generator will handle compatibility
+  // Other frameworks (vite, astro, react-router) - warn but allow
+  const frameworkLabel =
+    name === "vite"
+      ? "Vite"
+      : name === "astro"
+        ? "Astro"
+        : name === "react-router"
+          ? "React Router"
+          : name;
+  console.warn(
+    pc.yellow("[WARN] ") +
+      `DXG targets Next.js App Router projects. ${frameworkLabel} was detected: DXG may not behave as expected.`
+  );
 }
 
 /**

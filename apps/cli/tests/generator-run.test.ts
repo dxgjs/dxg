@@ -117,10 +117,10 @@ describe("prepareContext — package-manager single source of truth", () => {
 });
 
 describe("validateFrameworkSupport — Next.js App Router only", () => {
-  function makeFrameworkAwareness(frameworkName: string, detected: boolean): ProjectAwareness {
+  function makeFrameworkAwareness(frameworkName: string, detected: boolean, projectRoot = process.cwd()): ProjectAwareness {
     return {
-      projectRoot: process.cwd(),
-      workspaceRoot: process.cwd(),
+      projectRoot,
+      workspaceRoot: projectRoot,
       framework: { name: frameworkName, detected },
       language: { name: "typescript", detected: false },
       packageManager: "npm",
@@ -136,36 +136,70 @@ describe("validateFrameworkSupport — Next.js App Router only", () => {
     };
   }
 
-  test("allows unknown framework (detected: false)", () => {
+  async function createTempPagesDir(): Promise<string> {
+    const { mkdtemp } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const tmpDir = await mkdtemp(`${tmpdir()}/dxg-test-`);
+    const { mkdir } = await import("node:fs/promises");
+    await mkdir(`${tmpDir}/pages`, { recursive: true });
+    return tmpDir;
+  }
+
+  test("allows unknown framework (detected: false)", async () => {
     const awareness = makeFrameworkAwareness("unknown", false);
-    expect(() => validateFrameworkSupport(awareness)).not.toThrow();
+    await expect(validateFrameworkSupport(awareness)).resolves.not.toThrow();
   });
 
-  test("allows Next.js App Router (next-app)", () => {
+  test("allows Next.js App Router (next-app)", async () => {
     const awareness = makeFrameworkAwareness("next-app", true);
-    expect(() => validateFrameworkSupport(awareness)).not.toThrow();
+    await expect(validateFrameworkSupport(awareness)).resolves.not.toThrow();
   });
 
-  test("throws ValidationError for Next.js Pages Router (next-pages)", () => {
-    const awareness = makeFrameworkAwareness("next-pages", true);
-    expect(() => validateFrameworkSupport(awareness)).toThrow(ValidationError);
-    expect(() => validateFrameworkSupport(awareness)).toThrow(
-      "dxg requires the Next.js App Router (app/ or src/app/ directory). The Pages Router (pages/ directory) is not supported."
+  test("throws ValidationError for Next.js Pages Router (next-pages)", async () => {
+    // Create a temp directory with pages/ but no app/ to test the error message
+    const tmpDir = await createTempPagesDir();
+    const awareness = makeFrameworkAwareness("next-pages", true, tmpDir);
+    await expect(validateFrameworkSupport(awareness)).rejects.toThrow(ValidationError);
+    await expect(validateFrameworkSupport(awareness)).rejects.toThrow(
+      "dxg requires the Next.js App Router (app/ or src/app/ directory). Found pages/ directory with no app/ directory. Create or migrate to the App Router to use dxg."
     );
   });
 
-  test("allows other frameworks (vite, astro, react-router)", () => {
+  test("allows other frameworks (vite, astro, react-router) with warning", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     for (const name of ["vite", "astro", "react-router"] as const) {
       const awareness = makeFrameworkAwareness(name, true);
-      expect(() => validateFrameworkSupport(awareness)).not.toThrow();
+      await expect(validateFrameworkSupport(awareness)).resolves.not.toThrow();
+      expect(warnSpy).toHaveBeenCalledWith(
+        expect.stringContaining(`DXG targets Next.js App Router projects. ${name === "vite" ? "Vite" : name === "astro" ? "Astro" : "React Router"} was detected: DXG may not behave as expected.`)
+      );
+      warnSpy.mockClear();
     }
+    warnSpy.mockRestore();
+  });
+
+  test("no warning for Next.js App Router", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const awareness = makeFrameworkAwareness("next-app", true);
+    await expect(validateFrameworkSupport(awareness)).resolves.not.toThrow();
+    expect(warnSpy).not.toHaveBeenCalled();
+    warnSpy.mockRestore();
+  });
+
+  test("no warning for unknown framework (detected: false)", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const awareness = makeFrameworkAwareness("unknown", false);
+    await expect(validateFrameworkSupport(awareness)).resolves.not.toThrow();
+    expect(warnSpy).not.toHaveBeenCalled();
+    warnSpy.mockRestore();
   });
 
   test("ValidationError is an expected error (no bug report link)", async () => {
-    const awareness = makeFrameworkAwareness("next-pages", true);
+    const tmpDir = await createTempPagesDir();
+    const awareness = makeFrameworkAwareness("next-pages", true, tmpDir);
     let caughtError: Error | null = null;
     try {
-      validateFrameworkSupport(awareness);
+      await validateFrameworkSupport(awareness);
     } catch (err) {
       caughtError = err as Error;
     }
