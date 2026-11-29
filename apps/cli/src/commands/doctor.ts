@@ -59,7 +59,7 @@ export function registerDoctorCommand(program: Command): void {
         const awareness = await detectProjectAwarenessSilently(targetDir);
 
         // Validate framework support (App Router only)
-        validateFrameworkSupport(awareness);
+        await validateFrameworkSupport(awareness);
 
         const projectRoot = awareness.workspaceRoot;
 

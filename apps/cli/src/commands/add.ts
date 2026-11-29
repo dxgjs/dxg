@@ -63,7 +63,7 @@ export function registerAddCommand(program: Command): void {
         const awareness = await detectProjectAwarenessSilently(projectRoot);
 
         // Validate framework support (App Router only)
-        validateFrameworkSupport(awareness);
+        await validateFrameworkSupport(awareness);
 
         // Get generator instance - support both "db" (primary) and "database" (alias)
         const generatorMap: Record<string, Generator> = {
