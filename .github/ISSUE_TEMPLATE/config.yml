@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "Ask a question"
+    url: https://github.com/dxgjs/dxg/discussions/categories/q-a
+    about: "Ask questions about DXG usage, configuration, or troubleshooting"
+  - name: "Share an idea"
+    url: https://github.com/dxgjs/dxg/discussions/categories/ideas
+    about: "Propose new features, generators, or discuss DXG's future direction"
+  - name: "Report a vulnerability"
+    url: https://github.com/dxgjs/dxg/security/advisories/new
+    about: "Report security vulnerabilities privately"

@@ -1,0 +1,58 @@
+name: "Feature Request"
+description: "Request a new feature or generator for DXG"
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a new feature! Please describe what you'd like to see added to DXG.
+
+        **Note**: DXG currently targets **Next.js App Router only**. The Pages Router and other frameworks (Vite, Astro, React Router, etc.) are not supported and not planned for the near future. Feature requests for other frameworks are welcome as proposals but will be evaluated against the current scope.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Problem statement"
+      description: "What problem does this solve? What's the use case?"
+      placeholder: |
+        I want to add a generator for setting up authentication with NextAuth.js.
+        Currently I have to manually configure providers, callbacks, and database adapters.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: "Proposed solution"
+      description: "Describe the feature or generator you'd like to see"
+      placeholder: |
+        A new `dxg add auth` generator that:
+        - Prompts for auth provider (GitHub, Google, Email, etc.)
+        - Sets up NextAuth.js with Prisma adapter
+        - Creates auth schema and API routes
+        - Configures session handling
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: "Alternatives considered"
+      description: "Any other solutions or workarounds you've tried"
+      placeholder: |
+        I've tried manually setting up NextAuth.js but it's time-consuming and error-prone.
+        There's also a community template but it's not maintained.
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: "Additional context"
+      description: "Any other information, mockups, or references"
+      placeholder: |
+        - NextAuth.js v5 migration guide: https://next-auth.js.org/getting-started/migrating-to-v5
+        - Prisma adapter docs: https://authjs.dev/getting-started/adapters/prisma
+    validations:
+      required: false

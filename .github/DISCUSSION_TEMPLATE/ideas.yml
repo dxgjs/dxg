@@ -1,0 +1,46 @@
+name: "Share an idea"
+description: "Propose a new feature, generator, or discuss DXG's future direction"
+title: "[Idea]: "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing an idea! This is the place for open-ended discussion about:
+        - New generators (e.g., authentication, API layer, testing setup)
+        - Improvements to existing generators
+        - Architecture or design discussions
+        - Integrations with other tools
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: "Your idea"
+      description: "Describe what you're thinking about"
+      placeholder: |
+        What if we had a `dxg add api` generator that sets up a tRPC or GraphQL API layer?
+        It could generate routers, procedures, and integrate with the Prisma schema from `dxg add db`.
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: "Motivation / Use case"
+      description: "Why would this be valuable?"
+      placeholder: |
+        Many DXG users build full-stack apps and need an API layer.
+        Currently they have to set this up manually after running dxg add db.
+    validations:
+      required: false
+
+  - type: textarea
+    id: references
+    attributes:
+      label: "References (optional)"
+      description: "Links to related tools, RFCs, or prior art"
+      placeholder: |
+        - tRPC docs: https://trpc.io/docs
+        - GraphQL Yoga: https://www.graphql-yoga.com/
+    validations:
+      required: false

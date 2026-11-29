@@ -1,0 +1,36 @@
+name: "Ask a question"
+description: "Ask a question about DXG usage, configuration, or troubleshooting"
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for asking a question! Before you post:
+        - Check the [documentation](https://github.com/dxgjs/dxg/tree/main/docs)
+        - Run `dxg doctor` in your project for diagnostics
+        - Search [existing discussions](https://github.com/dxgjs/dxg/discussions) for similar questions
+
+  - type: textarea
+    id: question
+    attributes:
+      label: "Your question"
+      description: "What do you need help with?"
+      placeholder: |
+        How do I configure dxg add db to use a custom Prisma schema path?
+        I want to keep my schema in a different directory than the default.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: "Context (optional)"
+      description: "Any relevant details about your setup"
+      placeholder: |
+        @dxgjs/cli: 0.1.0
+        Node.js: v22.13.0
+        OS: Windows 11
+        Package manager: pnpm 11.18.0
+    validations:
+      required: false

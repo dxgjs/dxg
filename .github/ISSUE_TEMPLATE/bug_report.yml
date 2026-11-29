@@ -1,0 +1,68 @@
+name: "Bug Report"
+description: "Report a bug in @dxgjs/cli or its generators"
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please fill out the form below with as much detail as possible.
+
+        **Before you submit:**
+        - Run `dxg doctor` in your project and include its output
+        - Check if the issue already exists in [open issues](https://github.com/dxgjs/dxg/issues)
+        - Make sure you're using the latest version of @dxgjs/cli
+
+  - type: input
+    id: command
+    attributes:
+      label: "Command executed"
+      description: "The exact command you ran (e.g., npx @dxgjs/cli, dxg add db, dxg doctor)"
+      placeholder: "dxg add db --provider postgresql"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: "Description"
+      description: "What happened vs. what you expected to happen"
+      placeholder: |
+        I ran `dxg add db --provider postgresql` and expected it to configure Prisma with PostgreSQL.
+        Instead, I got an error saying "Provider mismatch: Prisma is already configured with sqlite".
+        I haven't run any Prisma commands before this.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Error output and dxg doctor logs"
+      description: "Full error output, and output of `dxg doctor` if applicable"
+      render: shell
+      placeholder: |
+        $ dxg add db --provider postgresql
+        Error [DXG_ERR_PROVIDER_MISMATCH]: Prisma is already configured with "sqlite", but you requested "postgresql"
+        ...
+
+        $ dxg doctor
+        Checking environment...
+        [✓] Node.js 22.13.0
+        [✓] pnpm 11.18.0
+        ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: "Environment"
+      description: "@dxgjs/cli version, Node.js, OS, package manager, Next.js version (if applicable)"
+      placeholder: |
+        @dxgjs/cli: 0.1.0
+        Node.js: v22.13.0
+        OS: Windows 11 (or Ubuntu 24.04, macOS 15, etc.)
+        Package manager: pnpm 11.18.0 (or npm, yarn, bun)
+        Next.js: 15.2.0 (or N/A if not a Next.js project)
+    validations:
+      required: true
