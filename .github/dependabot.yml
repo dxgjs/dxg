@@ -1,0 +1,53 @@
+version: 2
+updates:
+  # GitHub Actions updates
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "04:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(ci)"
+
+  # npm/pnpm updates (Dependabot reads pnpm-lock.yaml with npm ecosystem)
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "04:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      # Group development dependencies together
+      dev-dependencies:
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
+      # Group production dependencies together
+      production-dependencies:
+        dependency-type: "production"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # Stay on Prisma ORM v7 until v8 is supported by dxg
+      - dependency-name: "prisma"
+        update-type: "version-update:semver-major"
+      - dependency-name: "@prisma/*"
+        update-type: "version-update:semver-major"
+    directories:
+      # Root package.json
+      - "/"
+      # All packages in packages/*
+      - "packages/*"
+      # All apps in apps/*
+      - "apps/*"
+      # Tooling packages
+      - "tooling/*"
