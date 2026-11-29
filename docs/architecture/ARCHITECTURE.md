@@ -2,6 +2,15 @@
 
 DXG is a CLI built from small libraries. The CLI parses commands and wires everything together; features (generators, doctor) sit on top of domain knowledge and low-level foundations. Dependencies only point downwards.
 
+## Scope
+
+**dxg targets Next.js projects using the App Router.**
+
+- **Supported**: Next.js App Router (app/ or src/app/ directory)
+- **Not supported**: Next.js Pages Router (pages/ directory), other frameworks (Vite, Astro, React Router, etc.)
+
+The Pages Router and other frameworks are not supported at this time. There is no roadmap or promise for adding support.
+
 ## Layers
 
 | Layer | Packages | Responsibility |
