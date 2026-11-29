@@ -500,13 +500,13 @@ describe("Workspace Detection", () => {
       }
     });
 
-    test("should detect framework (Next.js)", async () => {
+    test("should detect framework (Next.js App Router)", async () => {
       // Create a temporary directory for testing
       const testDir = path.join(tmpdir(), `dxg-awareness-test-${Date.now()}`);
       await mkdir(testDir, { recursive: true });
 
       try {
-        // Create a package.json with Next.js dependency
+        // Create a package.json with Next.js dependency and app/ directory
         await writeFile(
           path.join(testDir, "package.json"),
           JSON.stringify({
@@ -520,13 +520,62 @@ describe("Workspace Detection", () => {
           }),
           { encoding: "utf8" },
         );
+        await mkdir(path.join(testDir, "app"), { recursive: true });
+        await writeFile(
+          path.join(testDir, "app", "page.tsx"),
+          "export default function Page() { return <div>Hello</div> }",
+          { encoding: "utf8" },
+        );
 
         const result = await detectProjectAwareness(testDir);
 
-        // Should detect Next.js framework
+        // Should detect Next.js App Router framework
         expect(result.framework).toEqual(
           expect.objectContaining({
-            name: "next",
+            name: "next-app",
+            detected: true,
+            version: "13.0.0",
+          }),
+        );
+      } finally {
+        // Clean up test directory
+        await rm(testDir, { recursive: true, force: true });
+      }
+    });
+
+    test("should detect framework (Next.js Pages Router)", async () => {
+      // Create a temporary directory for testing
+      const testDir = path.join(tmpdir(), `dxg-awareness-test-${Date.now()}`);
+      await mkdir(testDir, { recursive: true });
+
+      try {
+        // Create a package.json with Next.js dependency and pages/ directory
+        await writeFile(
+          path.join(testDir, "package.json"),
+          JSON.stringify({
+            name: "nextjs-pages",
+            version: "1.0.0",
+            dependencies: {
+              next: "^13.0.0",
+              react: "^18.0.0",
+              "react-dom": "^18.0.0",
+            },
+          }),
+          { encoding: "utf8" },
+        );
+        await mkdir(path.join(testDir, "pages"), { recursive: true });
+        await writeFile(
+          path.join(testDir, "pages", "index.tsx"),
+          "export default function Page() { return <div>Hello</div> }",
+          { encoding: "utf8" },
+        );
+
+        const result = await detectProjectAwareness(testDir);
+
+        // Should detect Next.js Pages Router framework
+        expect(result.framework).toEqual(
+          expect.objectContaining({
+            name: "next-pages",
             detected: true,
             version: "13.0.0",
           }),

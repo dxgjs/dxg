@@ -19,9 +19,6 @@ import { stat, glob } from "@dxgjs/fs";
     const nextVersionRaw = dependencies.next ?? undefined;
     // Strip version prefix (^, ~, >, <, =, etc.) to get clean version number
     const nextVersion = nextVersionRaw?.replace(/^[~^><=]+/, '') ?? undefined;
-    if (nextVersion) {
-      return { name: "next", detected: true, version: nextVersion };
-    }
 
     // Check for Next.js via config files
     const nextConfigMatches = await glob("next.config.*", { cwd: projectRoot });
@@ -63,16 +60,62 @@ import { stat, glob } from "@dxgjs/fs";
         }
 
         if (nextAppRouter) {
-          return { name: "next", detected: true, version: nextVersion };
+          return { name: "next-app", detected: true, version: nextVersion };
         } else if (nextPagesRouter) {
-          return { name: "next", detected: true, version: nextVersion };
+          return { name: "next-pages", detected: true, version: nextVersion };
         } else {
-          // Default to next if we have a Next.js config but no app/pages?
-          // We'll assume next for safety.
-          return { name: "next", detected: true, version: nextVersion };
+          // Next.js config exists but no app/ or pages/ directory found.
+          // Default to next-app for safety (will be caught by CLI validation).
+          return { name: "next-app", detected: true, version: nextVersion };
         }
       } catch {
         // Config not found, continue
+      }
+    }
+
+    // Fallback: check for Next.js via dependency alone (no config file found)
+    if (nextVersion) {
+      // Check for app/ or pages/ directories to determine router type
+      const appDirPath = join(projectRoot, "app");
+      const srcAppDirPath = join(projectRoot, "src", "app");
+      const pagesDirPath = join(projectRoot, "pages");
+      const srcPagesDirPath = join(projectRoot, "src", "pages");
+
+      let nextAppRouter = false;
+      let nextPagesRouter = false;
+
+      try {
+        await stat(appDirPath);
+        nextAppRouter = true;
+      } catch {
+        // Ignore
+      }
+      try {
+        await stat(srcAppDirPath);
+        nextAppRouter = true;
+      } catch {
+        // Ignore
+      }
+      try {
+        await stat(pagesDirPath);
+        nextPagesRouter = true;
+      } catch {
+        // Ignore
+      }
+      try {
+        await stat(srcPagesDirPath);
+        nextPagesRouter = true;
+      } catch {
+        // Ignore
+      }
+
+      if (nextAppRouter) {
+        return { name: "next-app", detected: true, version: nextVersion };
+      } else if (nextPagesRouter) {
+        return { name: "next-pages", detected: true, version: nextVersion };
+      } else {
+        // Next.js dependency but no app/ or pages/ directory
+        return { name: "next-app", detected: true, version: nextVersion };
       }
     }
 
