@@ -15,9 +15,10 @@ vi.mock("@dxgjs/generators", () => ({
   detectPackageManagerAgent: mocks.detectPackageManagerAgent,
 }));
 
-import { prepareContext } from "../src/generator-run";
+import { prepareContext, validateFrameworkSupport } from "../src/generator-run";
 import type { ProjectAwareness } from "@dxgjs/workspace";
 import type { CommanderOptions } from "../src/generator-run";
+import { ValidationError } from "@dxgjs/errors";
 
 /** Minimal awareness — prepareContext only consumes projectRoot. */
 function makeAwareness(packageManager: string): ProjectAwareness {
@@ -112,5 +113,66 @@ describe("prepareContext — package-manager single source of truth", () => {
     expect(context.awareness.packageManager).toBe("npm");
     expect(mocks.createDependencyInstaller).not.toHaveBeenCalled();
     expect(context.installer).toBeUndefined();
+  });
+});
+
+describe("validateFrameworkSupport — Next.js App Router only", () => {
+  function makeFrameworkAwareness(frameworkName: string, detected: boolean): ProjectAwareness {
+    return {
+      projectRoot: process.cwd(),
+      workspaceRoot: process.cwd(),
+      framework: { name: frameworkName, detected },
+      language: { name: "typescript", detected: false },
+      packageManager: "npm",
+      styling: { name: "", detected: false, version: null, configFile: null },
+      capabilities: {
+        hasTests: false,
+        hasLinting: false,
+        hasFormatter: false,
+        hasCI: false,
+        hasDocker: false,
+      },
+      packageJson: { name: "test", private: true },
+    };
+  }
+
+  test("allows unknown framework (detected: false)", () => {
+    const awareness = makeFrameworkAwareness("unknown", false);
+    expect(() => validateFrameworkSupport(awareness)).not.toThrow();
+  });
+
+  test("allows Next.js App Router (next-app)", () => {
+    const awareness = makeFrameworkAwareness("next-app", true);
+    expect(() => validateFrameworkSupport(awareness)).not.toThrow();
+  });
+
+  test("throws ValidationError for Next.js Pages Router (next-pages)", () => {
+    const awareness = makeFrameworkAwareness("next-pages", true);
+    expect(() => validateFrameworkSupport(awareness)).toThrow(ValidationError);
+    expect(() => validateFrameworkSupport(awareness)).toThrow(
+      "dxg requires the Next.js App Router (app/ or src/app/ directory). The Pages Router (pages/ directory) is not supported."
+    );
+  });
+
+  test("allows other frameworks (vite, astro, react-router)", () => {
+    for (const name of ["vite", "astro", "react-router"] as const) {
+      const awareness = makeFrameworkAwareness(name, true);
+      expect(() => validateFrameworkSupport(awareness)).not.toThrow();
+    }
+  });
+
+  test("ValidationError is an expected error (no bug report link)", async () => {
+    const awareness = makeFrameworkAwareness("next-pages", true);
+    let caughtError: Error | null = null;
+    try {
+      validateFrameworkSupport(awareness);
+    } catch (err) {
+      caughtError = err as Error;
+    }
+    expect(caughtError).toBeInstanceOf(ValidationError);
+    // ValidationError extends DXGError with expected=true by default
+    // This ensures no automatic bug report link is shown
+    const { isExpectedError } = await import("@dxgjs/errors");
+    expect(isExpectedError(caughtError)).toBe(true);
   });
 });
