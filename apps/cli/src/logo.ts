@@ -25,7 +25,7 @@ const GRAYS = [
   "\x1b[38;5;238m",
 ] as const;
 
-const TAGLINE = "Generate project scaffolding";
+const TAGLINE = "Database setup with Prisma ORM for Next.js App Router";
 
 const BANNER_COMMANDS = [
   { command: "dxg add db", description: "Set up a database with Prisma ORM" },

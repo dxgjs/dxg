@@ -75,7 +75,9 @@ describe("npm link regression", () => {
       env: { ...process.env, VITEST: undefined },
     });
 
-    expect(output).toContain("DXG CLI for generating project scaffolding");
+    // Description wraps to two lines in 80-column help output
+    expect(output).toContain("CLI that sets up a database with Prisma ORM in Next.js App Router projects, and");
+    expect(output).toContain("diagnoses and repairs the result.");
     expect(output).toContain("add");
   });
 

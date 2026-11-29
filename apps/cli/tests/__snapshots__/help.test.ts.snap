@@ -1,0 +1,86 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`help output snapshots (ANSI-stripped) > add command help (dxg add --help) matches snapshot 1`] = `
+"Usage: dxg add [options] <generator>
+
+Add a generator to the Next.js App Router project
+
+Options:
+  --database-url <url>  Database connection URL (DATABASE_URL) for
+                        non-interactive mode
+  --dry-run             Perform a dry run without making any changes
+  --force               Force overwrite of conflicting files
+  -h, --help            Display help for command
+  --non-interactive     Do not prompt for input; fail if required values are
+                        missing
+  --orm <type>          ORM to use: prisma (drizzle is coming soon) (default:
+                        "prisma")
+  --provider <value>    Provider to use (for database: sqlite, postgresql,
+                        mysql, sqlserver, cockroachdb, planetscale,
+                        prisma-postgres)
+
+Examples:
+  dxg add db --provider postgresql  Set up database with PostgreSQL
+"
+`;
+
+exports[`help output snapshots (ANSI-stripped) > doctor command help (dxg doctor --help) matches snapshot 1`] = `
+"Usage: dxg doctor [options]
+
+Diagnose and repair DXG project configuration
+
+Options:
+  -c, --category <categories>  Comma-separated list of categories to check (env,
+                               project, database, scripts)
+  --check-only                 Exit with code 1 if any check fails (for CI)
+  --dry-run                    Show what would be fixed without applying
+  --fix                        Attempt to automatically fix issues
+  --force                      Force overwrite of conflicting files
+  -h, --help                   Display help for command
+  --json                       Output results as JSON
+  --non-interactive            Do not prompt for input; fail if required values
+                               are missing
+  --strict                     With --check-only, also exit with code 1 on
+                               warnings
+  -y, --yes                    Skip confirmation prompts for fixes
+
+Examples:
+  dxg doctor                         Run all checks
+  dxg doctor --category env,project  Run only env and project checks
+  dxg doctor --fix                   Diagnose and repair issues
+  dxg doctor --check-only            CI-friendly: exit 1 on any issue
+  dxg doctor --json                  Machine-readable output
+"
+`;
+
+exports[`help output snapshots (ANSI-stripped) > root help (dxg --help) matches snapshot 1`] = `
+"Usage: dxg [options] [command]
+
+CLI that sets up a database with Prisma ORM in Next.js App Router projects, and
+diagnoses and repairs the result.
+
+Options:
+  --dry-run                  Perform a dry run without making any changes
+  --force                    Force overwrite of conflicting files
+  -h, --help                 Display help for command
+  --non-interactive          Do not prompt for input; fail if required values
+                             are missing
+  -v, --version              Output the version number
+
+Commands:
+  add [options] <generator>  Add a generator to the Next.js App Router project
+  doctor [options]           Diagnose and repair DXG project configuration
+  help [command]             Display help for command
+
+Examples:
+  npx @dxgjs/cli    Run DXG without installing
+  dxg add db        Set up database with Prisma ORM
+  dxg doctor        Diagnose project configuration
+  dxg doctor --fix  Diagnose and repair issues
+
+Links:
+  Repository:   https://github.com/dxgjs/dxg
+  Issues:       https://github.com/dxgjs/dxg/issues
+  Discussions:  https://github.com/dxgjs/dxg/discussions
+"
+`;

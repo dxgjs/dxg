@@ -5,6 +5,8 @@ import {
   formatError,
   ValidationError,
   ProviderMismatchError,
+  isExpectedError,
+  getBugReportUrl,
 } from "@dxgjs/errors";
 import type { GeneratorContext } from "@dxgjs/generators";
 import {
@@ -13,8 +15,10 @@ import {
   prepareContext,
   runInTargetDirectory,
   findProjectRoot,
+  validateFrameworkSupport,
 } from "../generator-run";
 import pc from "picocolors";
+import pkg from "../../package.json" with { type: "json" };
 
 /**
  * Registers the `add` command — runs a specific generator on the project.
@@ -22,10 +26,10 @@ import pc from "picocolors";
 export function registerAddCommand(program: Command): void {
   program
     .command("add <generator>")
-    .description("Add a generator to the project")
+    .description("Add a generator to the Next.js App Router project")
     .option(
       "--provider <value>",
-      "Provider to use (for database: sqlite|postgresql|mysql|sqlserver|cockroachdb|planetscale|prisma-postgres)",
+      "Provider to use (for database: sqlite, postgresql, mysql, sqlserver, cockroachdb, planetscale, prisma-postgres)",
     )
     .option(
       "--orm <type>",
@@ -57,6 +61,9 @@ export function registerAddCommand(program: Command): void {
 
         // Shared setup
         const awareness = await detectProjectAwarenessSilently(projectRoot);
+
+        // Validate framework support (App Router only)
+        validateFrameworkSupport(awareness);
 
         // Get generator instance - support both "db" (primary) and "database" (alias)
         const generatorMap: Record<string, Generator> = {
@@ -130,6 +137,16 @@ export function registerAddCommand(program: Command): void {
 
         // Default formatting for other errors
         console.error(formatError(err));
+
+        // Show bug report link for unexpected errors (potential bugs)
+        if (!isExpectedError(err)) {
+          const bugReportUrl = getBugReportUrl(err, pkg.version);
+          if (bugReportUrl) {
+            console.error(pc.dim(`\nIf this is unexpected, please report it:`));
+            console.error(pc.underline(bugReportUrl));
+          }
+        }
+
         process.exitCode = 1;
       }
     });

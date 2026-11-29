@@ -1,7 +1,7 @@
 {
   "name": "@dxgjs/cli",
   "version": "0.1.0",
-  "description": "DXG command-line interface",
+  "description": "CLI that sets up a database with Prisma ORM in Next.js App Router projects, and diagnoses and repairs the result.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -12,6 +12,15 @@
   "bugs": {
     "url": "https://github.com/dxgjs/dxg/issues"
   },
+  "keywords": [
+    "nextjs",
+    "app-router",
+    "prisma",
+    "orm",
+    "database",
+    "generator",
+    "database-setup"
+  ],
   "type": "module",
   "exports": {
     ".": {
