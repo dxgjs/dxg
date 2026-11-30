@@ -5,7 +5,7 @@
  */
 
 import type { DoctorContext, DoctorCheckResult, DoctorCategory } from "../types";
-import { readFileSync, existsSync } from "fs";
+import { readFileSync, existsSync, statSync } from "fs";
 import { join } from "path";
 
 const PROJECT_CHECKS = {
@@ -135,6 +135,88 @@ async function checkGitignore(ctx: DoctorContext): Promise<DoctorCheckResult> {
 }
 
 /**
+ * Check framework support (Next.js App Router only).
+ * Pages Router projects get an error; other frameworks get a warning.
+ */
+export async function checkFrameworkSupport(ctx: DoctorContext): Promise<DoctorCheckResult> {
+  const { framework } = ctx.awareness;
+
+  if (!framework.detected) {
+    // Unknown framework - allow without warning (existing behavior)
+    return {
+      id: "project:framework",
+      name: "Framework support",
+      category: "project",
+      severity: "ok",
+      message: "Framework detection: unknown (allowed)",
+      fixable: false,
+    };
+  }
+
+  if (framework.name === "next-pages") {
+    // Determine which Pages Router directory was found for a more helpful message
+    let detectedPath = "pages/ directory";
+    const pagesPath = join(ctx.cwd, "pages");
+    const srcPagesPath = join(ctx.cwd, "src", "pages");
+    try {
+      if (statSync(pagesPath).isDirectory()) {
+        detectedPath = "pages/ directory";
+      }
+    } catch {
+      // Ignore
+    }
+    try {
+      if (statSync(srcPagesPath).isDirectory()) {
+        detectedPath = "src/pages/ directory";
+      }
+    } catch {
+      // Ignore
+    }
+
+    return {
+      id: "project:framework",
+      name: "Framework support",
+      category: "project",
+      severity: "error",
+      message: `dxg requires the Next.js App Router (app/ or src/app/ directory). Found ${detectedPath} with no app/ directory. Create or migrate to the App Router to use dxg.`,
+      detail: "Next.js Pages Router is not supported. Migrate to App Router to use dxg.",
+      fixable: false,
+    };
+  }
+
+  if (framework.name === "next-app") {
+    return {
+      id: "project:framework",
+      name: "Framework support",
+      category: "project",
+      severity: "ok",
+      message: "Framework: Next.js App Router (supported)",
+      fixable: false,
+    };
+  }
+
+  // Other frameworks (vite, astro, react-router) - warn but allow
+  const frameworkLabel =
+    framework.name === "vite"
+      ? "Vite"
+      : framework.name === "astro"
+        ? "Astro"
+        : framework.name === "react-router"
+          ? "React Router"
+          : framework.name;
+
+  return {
+    id: "project:framework",
+    name: "Framework support",
+    category: "project",
+    severity: "warn",
+    message: `DXG targets Next.js App Router projects. ${frameworkLabel} was detected: DXG may not behave as expected.`,
+    detail: "This project uses a non-Next.js framework. DXG is designed for Next.js App Router and may not work correctly.",
+    fixable: false,
+  };
+}
+
+/**
  * Register all project checks.
  */
 export async function registerProjectChecks(): Promise<void> {
@@ -142,4 +224,5 @@ export async function registerProjectChecks(): Promise<void> {
 
   registerCheck("project:package-json", checkPackageJson, "project");
   registerCheck("project:gitignore", checkGitignore, "project");
+  registerCheck("project:framework", checkFrameworkSupport, "project");
 }

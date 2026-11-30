@@ -55,12 +55,13 @@ export function registerAddCommand(program: Command): void {
       // dropped (the classic `dxg add db --dry-run` prompt bug).
       const options = cmd.optsWithGlobals() as CommanderOptions;
 
-      try {
-        const targetDir = process.cwd();
-        const projectRoot = await findProjectRoot(targetDir);
+      const targetDir = process.cwd();
+      const projectRoot = await findProjectRoot(targetDir);
 
-        // Shared setup
-        const awareness = await detectProjectAwarenessSilently(projectRoot);
+      // Shared setup - declare outside try so it's accessible in catch
+      const awareness = await detectProjectAwarenessSilently(projectRoot);
+
+      try {
 
         // Validate framework support (App Router only)
         await validateFrameworkSupport(awareness);
@@ -140,7 +141,10 @@ export function registerAddCommand(program: Command): void {
 
         // Show bug report link for unexpected errors (potential bugs)
         if (!isExpectedError(err)) {
-          const bugReportUrl = getBugReportUrl(err, pkg.version);
+          const bugReportUrl = getBugReportUrl(err, {
+            cliVersion: pkg.version,
+            framework: awareness.framework,
+          });
           if (bugReportUrl) {
             console.error(pc.dim(`\nIf this is unexpected, please report it:`));
             console.error(pc.underline(bugReportUrl));

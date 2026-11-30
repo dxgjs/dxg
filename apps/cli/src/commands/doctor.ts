@@ -13,7 +13,7 @@ import {
   type DoctorCliOptions,
   type DoctorContext,
 } from "@dxgjs/doctor";
-import { detectProjectAwarenessSilently, prepareContext, runInTargetDirectory, type CommanderOptions, validateFrameworkSupport } from "../generator-run";
+import { detectProjectAwarenessSilently, prepareContext, runInTargetDirectory, type CommanderOptions } from "../generator-run";
 import type { FSInterface } from "@dxgjs/doctor";
 import { executeCommand, type Options } from "@dxgjs/fs";
 import { formatError, isExpectedError, getBugReportUrl } from "@dxgjs/errors";
@@ -51,17 +51,16 @@ export function registerDoctorCommand(program: Command): void {
         strict?: boolean;
       };
 
+      const targetDir = process.cwd();
+
+      // Detect project awareness first to get workspace root
+      // The generator uses this to properly detect monorepo root
+      // Declare outside try so it's accessible in catch
+      const awareness = await detectProjectAwarenessSilently(targetDir);
+
+      const projectRoot = awareness.workspaceRoot;
+
       try {
-        const targetDir = process.cwd();
-
-        // Detect project awareness first to get workspace root
-        // The generator uses this to properly detect monorepo root
-        const awareness = await detectProjectAwarenessSilently(targetDir);
-
-        // Validate framework support (App Router only)
-        await validateFrameworkSupport(awareness);
-
-        const projectRoot = awareness.workspaceRoot;
 
         // Register all checks
         await registerAllChecks();
@@ -184,7 +183,10 @@ export function registerDoctorCommand(program: Command): void {
 
         // Show bug report link for unexpected errors (potential bugs)
         if (!isExpectedError(err)) {
-          const bugReportUrl = getBugReportUrl(err, pkg.version);
+          const bugReportUrl = getBugReportUrl(err, {
+            cliVersion: pkg.version,
+            framework: awareness.framework,
+          });
           if (bugReportUrl) {
             console.error(pc.dim(`\nIf this is unexpected, please report it:`));
             console.error(pc.underline(bugReportUrl));

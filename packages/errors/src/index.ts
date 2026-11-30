@@ -528,13 +528,20 @@ interface ErrorJSON {
   cause: string | null;
 }
 
+interface BugReportOptions {
+  cliVersion: string;
+  packageManager?: string;
+  maxUrlLength?: number;
+  framework?: {
+    name: string;
+    detected: boolean;
+    version?: string;
+  };
+}
+
 export function buildBugReportUrl(
   error: unknown,
-  options: {
-    cliVersion: string;
-    packageManager?: string;
-    maxUrlLength?: number;
-  },
+  options: BugReportOptions,
 ): string | null {
   // Don't create bug report URLs for expected errors
   if (isExpectedError(error)) {
@@ -560,12 +567,31 @@ export function buildBugReportUrl(
   logs = anonymizePaths(logs);
 
   // Build environment info
-  const environment = [
+  const environmentLines = [
     `@dxgjs/cli: ${cliVersion}`,
     `Node.js: ${process.version}`,
     `OS: ${process.platform} ${process.arch}`,
     `Package manager: ${packageManager}`,
-  ].join("\n");
+  ];
+
+  // Add framework info if available
+  if (options.framework && options.framework.detected) {
+    const fw = options.framework;
+    if (fw.name === "next-app") {
+      const fwVersion = fw.version ? ` ${fw.version}` : "";
+      environmentLines.push(`Framework: Next.js${fwVersion} (App Router)`);
+    } else if (fw.name === "next-pages") {
+      const fwVersion = fw.version ? ` ${fw.version}` : "";
+      environmentLines.push(`Framework: Next.js${fwVersion} (Pages Router)`);
+    } else if (fw.name.startsWith("next")) {
+      const fwVersion = fw.version ? ` ${fw.version}` : "";
+      environmentLines.push(`Framework: Next.js${fwVersion} (${fw.name})`);
+    } else {
+      environmentLines.push(`Framework: ${fw.name}`);
+    }
+  }
+
+  const environment = environmentLines.join("\n");
 
   // Build URL params
   const params = new URLSearchParams();
@@ -595,8 +621,12 @@ export function buildBugReportUrl(
  * Gets the bug report URL for an error, or null if it's an expected error.
  * Convenience function that reads version from package.json if available.
  */
-export function getBugReportUrl(error: unknown, cliVersion?: string): string | null {
+export function getBugReportUrl(
+  error: unknown,
+  options: { cliVersion?: string; framework?: { name: string; detected: boolean; version?: string } } = {}
+): string | null {
   return buildBugReportUrl(error, {
-    cliVersion: cliVersion ?? "unknown",
+    cliVersion: options.cliVersion ?? "unknown",
+    framework: options.framework,
   });
 }

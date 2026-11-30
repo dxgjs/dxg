@@ -448,3 +448,70 @@ describe("getBugReportUrl", () => {
     expect(url).toContain("github.com/dxgjs/dxg/issues/new");
   });
 });
+
+describe("buildBugReportUrl with framework info", () => {
+  it("includes Next.js App Router framework and version in environment", () => {
+    const error = new Error("Something unexpected");
+    const url = buildBugReportUrl(error, {
+      cliVersion: "1.0.0",
+      packageManager: "pnpm",
+      framework: { name: "next-app", detected: true, version: "14.2.3" },
+    });
+
+    expect(url).not.toBeNull();
+    const environment = new URL(url!).searchParams.get("environment");
+    expect(environment).toContain("Framework: Next.js 14.2.3 (App Router)");
+  });
+
+  it("includes Next.js Pages Router framework and version in environment", () => {
+    const error = new Error("Something unexpected");
+    const url = buildBugReportUrl(error, {
+      cliVersion: "1.0.0",
+      packageManager: "pnpm",
+      framework: { name: "next-pages", detected: true, version: "13.5.0" },
+    });
+
+    expect(url).not.toBeNull();
+    const environment = new URL(url!).searchParams.get("environment");
+    expect(environment).toContain("Framework: Next.js 13.5.0 (Pages Router)");
+  });
+
+  it("includes generic framework name when not Next.js", () => {
+    const error = new Error("Something unexpected");
+    const url = buildBugReportUrl(error, {
+      cliVersion: "1.0.0",
+      packageManager: "pnpm",
+      framework: { name: "vite", detected: true, version: "5.0.0" },
+    });
+
+    expect(url).not.toBeNull();
+    const environment = new URL(url!).searchParams.get("environment");
+    expect(environment).toContain("Framework: vite");
+  });
+
+  it("does not include framework line when not detected", () => {
+    const error = new Error("Something unexpected");
+    const url = buildBugReportUrl(error, {
+      cliVersion: "1.0.0",
+      packageManager: "pnpm",
+      framework: { name: "unknown", detected: false },
+    });
+
+    expect(url).not.toBeNull();
+    const environment = new URL(url!).searchParams.get("environment");
+    expect(environment).not.toContain("Framework:");
+  });
+
+  it("includes framework without version when version is missing", () => {
+    const error = new Error("Something unexpected");
+    const url = buildBugReportUrl(error, {
+      cliVersion: "1.0.0",
+      packageManager: "pnpm",
+      framework: { name: "next-app", detected: true },
+    });
+
+    expect(url).not.toBeNull();
+    const environment = new URL(url!).searchParams.get("environment");
+    expect(environment).toContain("Framework: Next.js (App Router)");
+  });
+});
