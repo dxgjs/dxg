@@ -240,4 +240,158 @@ describe("npm link regression", () => {
       expect(output).not.toContain("Error: Cannot find module");
     }
   }, 30000);
+
+  /**
+   * Framework validation integration tests (converted from root test-fixtures.mjs).
+   * These test the actual CLI binary with different framework project structures.
+   */
+  describe("framework validation integration", () => {
+    const frameworks: Array<{
+      name: string;
+      dirs: string[];
+      pkg: Record<string, unknown>;
+      extraFiles?: Record<string, string>;
+      expectExitCode?: number;
+      expectStdout?: string;
+    }> = [
+      {
+        name: "app-only",
+        dirs: ["app"],
+        pkg: { name: "test", private: true, dependencies: { next: "^15.0.0" } },
+        expectExitCode: 0,
+        expectStdout: "Operation Summary",
+      },
+      {
+        name: "pages-only",
+        dirs: ["pages"],
+        pkg: { name: "test", private: true, dependencies: { next: "^15.0.0" } },
+        expectExitCode: 1,
+        expectStdout: "dxg requires the Next.js App Router",
+      },
+      {
+        name: "app-pages-hybrid",
+        dirs: ["app", "pages"],
+        pkg: { name: "test", private: true, dependencies: { next: "^15.0.0" } },
+        expectExitCode: 0,
+        expectStdout: "Operation Summary",
+      },
+      {
+        name: "src-app-only",
+        dirs: ["src/app"],
+        pkg: { name: "test", private: true, dependencies: { next: "^15.0.0" } },
+        expectExitCode: 0,
+        expectStdout: "Operation Summary",
+      },
+      {
+        name: "src-pages-only",
+        dirs: ["src/pages"],
+        pkg: { name: "test", private: true, dependencies: { next: "^15.0.0" } },
+        expectExitCode: 1,
+        expectStdout: "dxg requires the Next.js App Router",
+      },
+      {
+        name: "src-app-pages-hybrid",
+        dirs: ["src/app", "src/pages"],
+        pkg: { name: "test", private: true, dependencies: { next: "^15.0.0" } },
+        expectExitCode: 0,
+        expectStdout: "Operation Summary",
+      },
+      {
+        name: "next-no-app-no-pages",
+        dirs: [],
+        pkg: { name: "test", private: true, dependencies: { next: "^15.0.0" } },
+        expectExitCode: 0,
+        expectStdout: "Operation Summary",
+      },
+      {
+        name: "vite",
+        dirs: [],
+        pkg: { name: "test", private: true, dependencies: { vite: "^5.0.0" } },
+        extraFiles: { "vite.config.ts": "export default {};" },
+        expectExitCode: 0,
+        expectStdout: "Operation Summary",
+      },
+      {
+        name: "astro",
+        dirs: [],
+        pkg: { name: "test", private: true, dependencies: { astro: "^5.0.0" } },
+        extraFiles: { "astro.config.mjs": "export default {};" },
+        expectExitCode: 0,
+        expectStdout: "Operation Summary",
+      },
+      {
+        name: "no-framework",
+        dirs: [],
+        pkg: { name: "test", private: true, dependencies: {} },
+        expectExitCode: 0,
+        expectStdout: "Operation Summary",
+      },
+    ];
+
+    for (const f of frameworks) {
+      test(`dxg add db --dry-run with ${f.name} project`, { timeout: 60000 }, () => {
+        const tmpDir = join(tmpdir(), `dxg-framework-test-${f.name}-${Date.now()}`);
+        mkdirSync(tmpDir, { recursive: true });
+
+        try {
+          for (const d of f.dirs) {
+            mkdirSync(join(tmpDir, d), { recursive: true });
+          }
+
+          writeFileSync(join(tmpDir, "package.json"), JSON.stringify(f.pkg, null, 2));
+
+          if (f.extraFiles) {
+            for (const [file, content] of Object.entries(f.extraFiles)) {
+              writeFileSync(join(tmpDir, file), content);
+            }
+          }
+
+          // Add Prisma scripts to avoid scripts warning
+          const pkgWithScripts = {
+            ...f.pkg,
+            scripts: {
+              "db:generate": "prisma generate",
+              "db:push": "prisma db push",
+              "db:studio": "prisma studio",
+              "db:pull": "prisma db pull",
+            },
+          };
+          writeFileSync(join(tmpDir, "package.json"), JSON.stringify(pkgWithScripts, null, 2));
+
+          let output = "";
+          let exitCode = 0;
+          try {
+            output = execSync(
+              `node "${cliDistIndex}" add db --dry-run --non-interactive --orm prisma --provider sqlite`,
+              {
+                cwd: tmpDir,
+                encoding: "utf8",
+                stdio: "pipe",
+                timeout: 60000,
+                env: { ...process.env, VITEST: undefined },
+              },
+            );
+          } catch (err: unknown) {
+            const error = err as { stdout?: Buffer; stderr?: Buffer; status?: number };
+            output = (error.stdout?.toString() || "") + (error.stderr?.toString() || "");
+            exitCode = error.status ?? 1;
+          }
+
+          expect(exitCode).toBe(f.expectExitCode ?? 0);
+          if (f.expectStdout) {
+            expect(output).toContain(f.expectStdout);
+          }
+          // Should not have module resolution errors
+          expect(output).not.toContain("Cannot find module");
+          expect(output).not.toContain("Module not found");
+        } finally {
+          try {
+            rmSync(tmpDir, { recursive: true, force: true });
+          } catch {
+            // Ignore cleanup errors
+          }
+        }
+      });
+    }
+  });
 });

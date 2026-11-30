@@ -288,3 +288,188 @@ describe("add command (dxg add <generator>)", () => {
     expect(answers.orm).toBe("prisma");
   });
 });
+
+describe("add command — framework validation", () => {
+  const originalCwd = process.cwd();
+  let tmpDir: string;
+
+  async function createTempDir(dirs: string[] = [], files: Record<string, string> = {}): Promise<string> {
+    const { mkdtemp } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { mkdir, writeFile } = await import("node:fs/promises");
+    const dir = await mkdtemp(`${tmpdir()}/dxg-cli-test-`);
+    for (const d of dirs) {
+      await mkdir(`${dir}/${d}`, { recursive: true });
+    }
+    for (const [file, content] of Object.entries(files)) {
+      await writeFile(`${dir}/${file}`, content);
+    }
+    return dir;
+  }
+
+  afterEach(async () => {
+    process.chdir(originalCwd);
+    if (tmpDir) {
+      const { rm } = await import("node:fs/promises");
+      await rm(tmpDir, { recursive: true, force: true });
+    }
+    vi.restoreAllMocks();
+  });
+
+  test("blocks Pages Router (pages/) with ValidationError and no bug report link", async () => {
+    tmpDir = await createTempDir(
+      ["pages"],
+      {
+        "pages/index.tsx": "export default function() { return <div>Hi</div>; }",
+        "package.json": JSON.stringify({ name: "test", private: true, dependencies: { next: "^15.0.0" } }, null, 2),
+      }
+    );
+    process.chdir(tmpDir);
+
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const before = process.exitCode;
+    try {
+      await runCli(["add", "db", "--dry-run", "--non-interactive", "--orm", "prisma", "--provider", "sqlite"]);
+      expect(process.exitCode).toBe(1);
+    } catch (e) {
+      expect(process.exitCode).toBe(1);
+    } finally {
+      process.exitCode = before;
+    }
+
+    expect(errorSpy).toHaveBeenCalled();
+    const errorOutput = errorSpy.mock.calls.join("\n");
+    expect(errorOutput).toContain("DXG_ERR_VALIDATION");
+    expect(errorOutput).toContain("Found pages/ directory with no app/ directory");
+    expect(errorOutput).toContain("Create or migrate to the App Router to use dxg");
+    expect(errorOutput).not.toContain("github.com/dxgjs/dxg/issues");
+  });
+
+  test("blocks Pages Router (src/pages/) with ValidationError", async () => {
+    tmpDir = await createTempDir(
+      ["src/pages"],
+      {
+        "src/pages/index.tsx": "export default function() { return <div>Hi</div>; }",
+        "package.json": JSON.stringify({ name: "test", private: true, dependencies: { next: "^15.0.0" } }, null, 2),
+      }
+    );
+    process.chdir(tmpDir);
+
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const before = process.exitCode;
+    try {
+      await runCli(["add", "db", "--dry-run", "--non-interactive", "--orm", "prisma", "--provider", "sqlite"]);
+      expect(process.exitCode).toBe(1);
+    } catch (e) {
+      expect(process.exitCode).toBe(1);
+    } finally {
+      process.exitCode = before;
+    }
+
+    const errorOutput = errorSpy.mock.calls.join("\n");
+    expect(errorOutput).toContain("DXG_ERR_VALIDATION");
+    expect(errorOutput).toContain("Found src/pages/ directory with no app/ directory");
+  });
+
+  test("warns for Vite but allows execution", async () => {
+    tmpDir = await createTempDir(
+      [],
+      {
+        "vite.config.ts": "export default {};",
+        "package.json": JSON.stringify({ name: "test", private: true, dependencies: { vite: "^5.0.0" } }, null, 2),
+      }
+    );
+    process.chdir(tmpDir);
+
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const before = process.exitCode;
+    try {
+      await runCli(["add", "db", "--dry-run", "--non-interactive", "--orm", "prisma", "--provider", "sqlite"]);
+    } catch (e) {
+      // May throw due to missing dependencies in test env, but framework validation should pass
+    } finally {
+      process.exitCode = before;
+    }
+
+    expect(warnSpy).toHaveBeenCalled();
+    const warnOutput = warnSpy.mock.calls.join("\n");
+    expect(warnOutput).toContain("DXG targets Next.js App Router projects. Vite was detected: DXG may not behave as expected.");
+  });
+
+  test("warns for Astro but allows execution", async () => {
+    tmpDir = await createTempDir(
+      [],
+      {
+        "astro.config.mjs": "export default {};",
+        "package.json": JSON.stringify({ name: "test", private: true, dependencies: { astro: "^5.0.0" } }, null, 2),
+      }
+    );
+    process.chdir(tmpDir);
+
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const before = process.exitCode;
+    try {
+      await runCli(["add", "db", "--dry-run", "--non-interactive", "--orm", "prisma", "--provider", "sqlite"]);
+    } catch (e) {
+      // Ignore
+    } finally {
+      process.exitCode = before;
+    }
+
+    expect(warnSpy).toHaveBeenCalled();
+    const warnOutput = warnSpy.mock.calls.join("\n");
+    expect(warnOutput).toContain("Astro was detected");
+  });
+
+  test("no warning for Next.js App Router", async () => {
+    tmpDir = await createTempDir(
+      ["app"],
+      {
+        "app/page.tsx": "export default function() { return <div>Hi</div>; }",
+        "package.json": JSON.stringify({ name: "test", private: true, dependencies: { next: "^15.0.0" } }, null, 2),
+      }
+    );
+    process.chdir(tmpDir);
+
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const before = process.exitCode;
+    try {
+      await runCli(["add", "db", "--dry-run", "--non-interactive", "--orm", "prisma", "--provider", "sqlite"]);
+    } catch (e) {
+      // Ignore
+    } finally {
+      process.exitCode = before;
+    }
+
+    expect(warnSpy).not.toHaveBeenCalled();
+  });
+
+  test("no warning for unknown framework (no framework detected)", async () => {
+    tmpDir = await createTempDir(
+      [],
+      {
+        "package.json": JSON.stringify({ name: "test", private: true, dependencies: {} }, null, 2),
+      }
+    );
+    process.chdir(tmpDir);
+
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const before = process.exitCode;
+    try {
+      await runCli(["add", "db", "--dry-run", "--non-interactive", "--orm", "prisma", "--provider", "sqlite"]);
+    } catch (e) {
+      // Ignore
+    } finally {
+      process.exitCode = before;
+    }
+
+    expect(warnSpy).not.toHaveBeenCalled();
+  });
+});
