@@ -11,4 +11,4 @@ Refine framework validation for Next.js App Router only:
 - Hybrid projects (both app/ and pages/) are treated as App Router (existing behavior)
 - `ValidationError` is an expected error (`isExpectedError() === true`), no automatic bug report link
 - Added 7 tests covering all framework validation cases including warning behavior
-- Exit code 1 for `dxg add`, exit code 2 for `dxg doctor` on Pages Router detection
+- Exit code 1 for both `dxg add` and `dxg doctor` on Pages Router detection (doctor shows [ERR] in report)
