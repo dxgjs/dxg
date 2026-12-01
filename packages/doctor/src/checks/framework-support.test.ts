@@ -1,13 +1,15 @@
 import { describe, test, expect, vi, beforeEach } from "vitest";
 import { checkFrameworkSupport } from "./project";
-import type { DoctorContext } from "../../index";
+import type { DoctorContext } from "../index";
+import type { FrameworkInfo } from "@dxgjs/workspace";
+import type { TemplateRenderer } from "../types";
 import * as fs from "fs/promises";
 import * as path from "path";
 import { tmpdir } from "os";
 
 function makeContext(
   cwd: string,
-  framework: { name: string; detected: boolean; version?: string }
+  framework: FrameworkInfo
 ): DoctorContext {
   return {
     cwd,
@@ -47,7 +49,15 @@ function makeContext(
       globSync: vi.fn(),
       executeCommand: vi.fn(),
     },
-    templates: new Map(),
+    templates: {
+      render: (template: string, data: Record<string, unknown>) => {
+        let result = template;
+        for (const [key, value] of Object.entries(data)) {
+          result = result.replace(new RegExp(`{{${key}}}`, "g"), String(value));
+        }
+        return result;
+      },
+    } as TemplateRenderer,
     options: {
       nonInteractive: false,
       dryRun: false,

@@ -1,16 +1,59 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
 import { runDoctor, registerAllChecks } from "./index";
-import type { DoctorContext } from "./index";
+import type { DoctorContext, DoctorCliOptions, FSInterface, TemplateRenderer } from "./types";
+import type { FrameworkInfo } from "@dxgjs/workspace";
 import * as fs from "fs/promises";
+import * as fsSync from "fs";
 import * as path from "path";
 import { tmpdir } from "os";
 import { join, dirname } from "path";
+import { glob } from "fast-glob";
 
 function makeContext(
   cwd: string,
-  framework: { name: string; detected: boolean; version?: string },
-  overrides: Partial<DoctorContext> = {}
+  framework: FrameworkInfo,
+  overrides: Partial<DoctorCliOptions> = {}
 ): DoctorContext {
+  const fsInterface: FSInterface = {
+    readFile: fs.readFile,
+    readFileSync: fsSync.readFileSync,
+    writeFile: fs.writeFile,
+    writeFileSync: fsSync.writeFileSync,
+    readJson: async (p: string) => JSON.parse(await fs.readFile(p, "utf-8")),
+    writeJson: async (p: string, data: unknown) => fs.writeFile(p, JSON.stringify(data, null, 2)),
+    pathExists: async (p: string) => { try { await fs.access(p); return true; } catch { return false; } },
+    pathExistsSync: (p: string) => { try { fsSync.accessSync(p); return true; } catch { return false; } },
+    stat: fs.stat,
+    statSync: fsSync.statSync,
+    mkdir: fs.mkdir,
+    mkdirSync: fsSync.mkdirSync,
+    readdir: fs.readdir,
+    readdirSync: (filePath: string, options?: { encoding?: BufferEncoding | null } | BufferEncoding | null) => fsSync.readdirSync(filePath, options as any),
+    glob: async (pattern: string) => glob(pattern, { cwd, absolute: false }),
+    globSync: (pattern: string) => glob.sync(pattern, { cwd, absolute: false }),
+    executeCommand: async (command: string, args?: string[]) => {
+      const { spawn } = await import("node:child_process");
+      return new Promise<{ stdout: string; stderr: string; exitCode: number }>((resolve) => {
+        const child = spawn(command, args ?? [], { cwd, stdio: ["ignore", "pipe", "pipe"] as const });
+        let stdout = "";
+        let stderr = "";
+        child.stdout.on("data", (d: Buffer) => (stdout += d.toString()));
+        child.stderr.on("data", (d: Buffer) => (stderr += d.toString()));
+        child.on("close", (code: number | null) => resolve({ stdout, stderr, exitCode: code ?? 0 }));
+      });
+    },
+  };
+
+  const templateRenderer: TemplateRenderer = {
+    render: (template: string, data: Record<string, unknown>) => {
+      let result = template;
+      for (const [key, value] of Object.entries(data)) {
+        result = result.replace(new RegExp(`{{${key}}}`, "g"), String(value));
+      }
+      return result;
+    },
+  };
+
   return {
     cwd,
     packageJson: { name: "test", private: true },
@@ -30,42 +73,8 @@ function makeContext(
       },
       packageJson: { name: "test", private: true },
     },
-    fs: {
-      readFile: fs.readFile,
-      readFileSync: fs.readFileSync,
-      writeFile: fs.writeFile,
-      writeFileSync: fs.writeFileSync,
-      readJson: async (p: string) => JSON.parse(await fs.readFile(p, "utf-8")),
-      writeJson: async (p: string, data: unknown) => fs.writeFile(p, JSON.stringify(data, null, 2)),
-      pathExists: async (p: string) => { try { await fs.access(p); return true; } catch { return false; } },
-      pathExistsSync: (p: string) => { try { fs.accessSync(p); return true; } catch { return false; } },
-      stat: fs.stat,
-      statSync: fs.statSync,
-      mkdir: fs.mkdir,
-      mkdirSync: fs.mkdirSync,
-      readdir: fs.readdir,
-      readdirSync: fs.readdirSync,
-      glob: async (pattern: string) => {
-        const { glob } = await import("fast-glob");
-        return glob(pattern, { cwd, absolute: false });
-      },
-      globSync: (pattern: string) => {
-        const { globSync } = require("fast-glob");
-        return globSync(pattern, { cwd, absolute: false });
-      },
-      executeCommand: async (command: string, args?: string[]) => {
-        const { spawn } = await import("child_process");
-        return new Promise((resolve) => {
-          const child = spawn(command, args, { cwd, stdio: ["ignore", "pipe", "pipe"] });
-          let stdout = "";
-          let stderr = "";
-          child.stdout.on("data", (d) => (stdout += d.toString()));
-          child.stderr.on("data", (d) => (stderr += d.toString()));
-          child.on("close", (code) => resolve({ stdout, stderr, exitCode: code ?? 0 }));
-        });
-      },
-    },
-    templates: new Map(),
+    fs: fsInterface,
+    templates: templateRenderer,
     options: {
       nonInteractive: false,
       dryRun: false,
