@@ -577,17 +577,27 @@ export function buildBugReportUrl(
   // Add framework info if available
   if (options.framework && options.framework.detected) {
     const fw = options.framework;
+    const fwVersion = fw.version ? ` ${fw.version}` : "";
+
+    // Display name mapping for non-Next.js frameworks
+    const frameworkDisplayNames: Record<string, string> = {
+      vite: "Vite",
+      astro: "Astro",
+      "react-router": "React Router",
+    };
+
     if (fw.name === "next-app") {
-      const fwVersion = fw.version ? ` ${fw.version}` : "";
       environmentLines.push(`Framework: Next.js${fwVersion} (App Router)`);
     } else if (fw.name === "next-pages") {
-      const fwVersion = fw.version ? ` ${fw.version}` : "";
       environmentLines.push(`Framework: Next.js${fwVersion} (Pages Router)`);
     } else if (fw.name.startsWith("next")) {
-      const fwVersion = fw.version ? ` ${fw.version}` : "";
       environmentLines.push(`Framework: Next.js${fwVersion} (${fw.name})`);
+    } else if (frameworkDisplayNames[fw.name]) {
+      // Non-Next.js frameworks with display names and versions
+      environmentLines.push(`Framework: ${frameworkDisplayNames[fw.name]}${fwVersion}`);
     } else {
-      environmentLines.push(`Framework: ${fw.name}`);
+      // Fallback for any other framework
+      environmentLines.push(`Framework: ${fw.name}${fwVersion}`);
     }
   }
 
