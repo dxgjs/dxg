@@ -345,18 +345,26 @@ describe("doctor CLI integration", () => {
     }
   });
 
-  test("dxg doctor with Vite project shows warning", async () => {
+  test("dxg doctor with Vite project shows warning in JSON output", async () => {
     const tmpDir = await fs.mkdtemp(path.join(tmpdir(), "dxg-doctor-cli-vite-"));
     try {
       await fs.writeFile(path.join(tmpDir, "package.json"), JSON.stringify({ name: "test", private: true, dependencies: { vite: "^5.0.0" } }, null, 2));
       await fs.writeFile(path.join(tmpDir, "vite.config.ts"), "export default {};");
       await fs.writeFile(path.join(tmpDir, ".gitignore"), ".env\n");
 
-      const result = await runCliCommand(["doctor"], tmpDir);
+      const result = await runCliCommand(["doctor", "--json"], tmpDir);
 
-      // Exit code may be non-zero due to warnings, but should show framework warning
-      // The message is split across two lines in the box drawing output
-      expect(result.stdout).toContain("DXG targets Next.js App Router projects. Vite");
+      // JSON output is robust and doesn't depend on terminal width or box drawing
+      expect(result.stdout).toBeTruthy();
+      const parsed = JSON.parse(result.stdout.trim());
+      expect(parsed.results).toBeDefined();
+      expect(parsed.hasWarnings).toBe(true);
+
+      // Find framework check in project results
+      const frameworkCheck = parsed.results.project?.find((r: any) => r.id === "project:framework");
+      expect(frameworkCheck).toBeDefined();
+      expect(frameworkCheck.severity).toBe("warn");
+      expect(frameworkCheck.message).toContain("Vite was detected");
     } finally {
       await fs.rm(tmpDir, { recursive: true, force: true });
     }

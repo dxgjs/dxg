@@ -476,7 +476,7 @@ describe("buildBugReportUrl with framework info", () => {
     expect(environment).toContain("Framework: Next.js 13.5.0 (Pages Router)");
   });
 
-  it("includes generic framework name when not Next.js", () => {
+  it("includes display name and version for Vite framework", () => {
     const error = new Error("Something unexpected");
     const url = buildBugReportUrl(error, {
       cliVersion: "1.0.0",
@@ -486,7 +486,59 @@ describe("buildBugReportUrl with framework info", () => {
 
     expect(url).not.toBeNull();
     const environment = new URL(url!).searchParams.get("environment");
-    expect(environment).toContain("Framework: vite");
+    expect(environment).toContain("Framework: Vite 5.0.0");
+  });
+
+  it("includes display name and version for Astro framework", () => {
+    const error = new Error("Something unexpected");
+    const url = buildBugReportUrl(error, {
+      cliVersion: "1.0.0",
+      packageManager: "pnpm",
+      framework: { name: "astro", detected: true, version: "4.5.0" },
+    });
+
+    expect(url).not.toBeNull();
+    const environment = new URL(url!).searchParams.get("environment");
+    expect(environment).toContain("Framework: Astro 4.5.0");
+  });
+
+  it("includes display name and version for React Router framework", () => {
+    const error = new Error("Something unexpected");
+    const url = buildBugReportUrl(error, {
+      cliVersion: "1.0.0",
+      packageManager: "pnpm",
+      framework: { name: "react-router", detected: true, version: "6.20.0" },
+    });
+
+    expect(url).not.toBeNull();
+    const environment = new URL(url!).searchParams.get("environment");
+    expect(environment).toContain("Framework: React Router 6.20.0");
+  });
+
+  it("includes fallback framework name with version when not in display name mapping", () => {
+    const error = new Error("Something unexpected");
+    const url = buildBugReportUrl(error, {
+      cliVersion: "1.0.0",
+      packageManager: "pnpm",
+      framework: { name: "custom-framework", detected: true, version: "1.0.0" },
+    });
+
+    expect(url).not.toBeNull();
+    const environment = new URL(url!).searchParams.get("environment");
+    expect(environment).toContain("Framework: custom-framework 1.0.0");
+  });
+
+  it("includes fallback framework name without version when version is missing", () => {
+    const error = new Error("Something unexpected");
+    const url = buildBugReportUrl(error, {
+      cliVersion: "1.0.0",
+      packageManager: "pnpm",
+      framework: { name: "custom-framework", detected: true },
+    });
+
+    expect(url).not.toBeNull();
+    const environment = new URL(url!).searchParams.get("environment");
+    expect(environment).toContain("Framework: custom-framework");
   });
 
   it("does not include framework line when not detected", () => {
