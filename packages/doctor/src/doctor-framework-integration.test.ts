@@ -1,7 +1,12 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
 import { runDoctor, registerAllChecks } from "./index";
-import type { DoctorContext, DoctorCliOptions, FSInterface, TemplateRenderer } from "./types";
+import type { DoctorContext, DoctorCliOptions, FSInterface, TemplateRenderer, DoctorCategory, DoctorCheckResult, DoctorReport } from "./types";
 import type { FrameworkInfo } from "@dxgjs/workspace";
+
+type DoctorJsonOutput = Pick<DoctorReport, "summary" | "hasErrors" | "hasWarnings"> & {
+  results: Partial<Record<DoctorCategory, DoctorCheckResult[]>>;
+};
+
 import * as fs from "fs/promises";
 import * as fsSync from "fs";
 import * as path from "path";
@@ -28,7 +33,7 @@ function makeContext(
     mkdir: fs.mkdir,
     mkdirSync: fsSync.mkdirSync,
     readdir: fs.readdir,
-    readdirSync: (filePath: string, options?: { encoding?: BufferEncoding | null } | BufferEncoding | null) => fsSync.readdirSync(filePath, options as any),
+    readdirSync: (filePath: string) => fsSync.readdirSync(filePath),
     glob: async (pattern: string) => glob(pattern, { cwd, absolute: false }),
     globSync: (pattern: string) => glob.sync(pattern, { cwd, absolute: false }),
     executeCommand: async (command: string, args?: string[]) => {
@@ -272,16 +277,16 @@ describe("doctor CLI integration", () => {
 
       // Exit code may be non-zero due to warnings, but JSON should be valid
       expect(result.stdout).toBeTruthy();
-      const parsed = JSON.parse(result.stdout.trim());
+      const parsed = JSON.parse(result.stdout.trim()) as DoctorJsonOutput;
       expect(parsed.results).toBeDefined();
       expect(parsed.summary).toBeDefined();
       expect(parsed.hasWarnings).toBe(true);
 
       // Find framework check
-      const frameworkCheck = parsed.results.project?.find((r: any) => r.id === "project:framework");
+      const frameworkCheck = parsed.results.project?.find((r) => r.id === "project:framework");
       expect(frameworkCheck).toBeDefined();
-      expect(frameworkCheck.severity).toBe("warn");
-      expect(frameworkCheck.message).toContain("Vite was detected");
+      expect(frameworkCheck?.severity).toBe("warn");
+      expect(frameworkCheck?.message).toContain("Vite was detected");
     } finally {
       await fs.rm(tmpDir, { recursive: true, force: true });
     }
@@ -332,14 +337,14 @@ describe("doctor CLI integration", () => {
 
       // Exit code may be non-zero due to error, but JSON should be valid
       expect(result.stdout).toBeTruthy();
-      const parsed = JSON.parse(result.stdout.trim());
+      const parsed = JSON.parse(result.stdout.trim()) as DoctorJsonOutput;
       expect(parsed.results).toBeDefined();
       expect(parsed.hasErrors).toBe(true);
 
-      const frameworkCheck = parsed.results.project?.find((r: any) => r.id === "project:framework");
+      const frameworkCheck = parsed.results.project?.find((r) => r.id === "project:framework");
       expect(frameworkCheck).toBeDefined();
-      expect(frameworkCheck.severity).toBe("error");
-      expect(frameworkCheck.message).toContain("Found pages/ directory with no app/ directory");
+      expect(frameworkCheck?.severity).toBe("error");
+      expect(frameworkCheck?.message).toContain("Found pages/ directory with no app/ directory");
     } finally {
       await fs.rm(tmpDir, { recursive: true, force: true });
     }
@@ -356,15 +361,15 @@ describe("doctor CLI integration", () => {
 
       // JSON output is robust and doesn't depend on terminal width or box drawing
       expect(result.stdout).toBeTruthy();
-      const parsed = JSON.parse(result.stdout.trim());
+      const parsed = JSON.parse(result.stdout.trim()) as DoctorJsonOutput;
       expect(parsed.results).toBeDefined();
       expect(parsed.hasWarnings).toBe(true);
 
       // Find framework check in project results
-      const frameworkCheck = parsed.results.project?.find((r: any) => r.id === "project:framework");
+      const frameworkCheck = parsed.results.project?.find((r) => r.id === "project:framework");
       expect(frameworkCheck).toBeDefined();
-      expect(frameworkCheck.severity).toBe("warn");
-      expect(frameworkCheck.message).toContain("Vite was detected");
+      expect(frameworkCheck?.severity).toBe("warn");
+      expect(frameworkCheck?.message).toContain("Vite was detected");
     } finally {
       await fs.rm(tmpDir, { recursive: true, force: true });
     }
