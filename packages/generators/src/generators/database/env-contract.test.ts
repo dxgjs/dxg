@@ -45,6 +45,7 @@ import * as path from "path";
 import * as os from "os";
 import type { FSInterface, Generator } from "../../types";
 import type { ProjectAwareness } from "@dxgjs/workspace";
+import { planDatabase } from "./index";
 
 type PackageJson = ProjectAwareness["packageJson"];
 
@@ -950,6 +951,225 @@ describe("security/secret leakage prevention", () => {
       expect(allContent).not.toMatch(/mongodb\+srv:\/\/[^:]+:[^@]+@/);
       // Redis connection strings
       expect(allContent).not.toMatch(/redis:\/\/[^:]+:[^@]+@/);
+    });
+  });
+});
+
+/**
+ * Tests for deterministic .env writing via decideEnvDatabaseUrl (Task 2)
+ * These tests verify that planDatabase uses the new decideEnvDatabaseUrl function
+ * from @dxgjs/database-meta and populates the correct fields in the plan.
+ */
+describe("planDatabase uses decideEnvDatabaseUrl for deterministic .env writing", () => {
+  // Helper to create a minimal inspection for fresh project state
+  function makeFreshInspection(overrides: Record<string, unknown> = {}) {
+    return {
+      schemaExists: false,
+      configExists: false,
+      prismaDirExists: false,
+      prismaDirEmpty: false,
+      schemaHasGenerator: false,
+      generatorOutput: "lib/generated/prisma",
+      generatorOutputEscapesRoot: false,
+      datasourceLegacyForm: false,
+      prismaVersion: "missing",
+      prismaDeclaredSpec: undefined,
+      clientVersion: "missing",
+      clientDeclaredSpec: undefined,
+      providerDependenciesMissing: [],
+      seedRunnerDeclared: false,
+      prismaInstalled: false,
+      clientInstalled: false,
+      envExists: false,
+      envHasDatabaseUrl: false,
+      helperCandidates: [],
+      defaultHelperPath: "lib/prisma.ts",
+      ...overrides,
+    };
+  }
+
+  describe("sqlite provider", () => {
+    test("without user URL returns file:./dev.db and wrotePlaceholder=true", () => {
+      const answers = { provider: "sqlite" };
+      const inspection = makeFreshInspection();
+      const plan = planDatabase(answers, inspection);
+
+      expect(plan.envDatabaseUrlLine).toBe('DATABASE_URL="file:./dev.db"');
+      // sqlite doesn't use individualParams, so individualLines is null
+      expect(plan.envIndividualLines).toBeNull();
+      expect(plan.envWrotePlaceholder).toBe(true);
+    });
+
+    test("with user URL returns user URL and wrotePlaceholder=false", () => {
+      const answers = { provider: "sqlite", databaseUrl: "file:./custom.db" };
+      const inspection = makeFreshInspection();
+      const plan = planDatabase(answers, inspection);
+
+      expect(plan.envDatabaseUrlLine).toBe('DATABASE_URL="file:./custom.db"');
+      // sqlite doesn't use individualParams, so individualLines is null
+      expect(plan.envIndividualLines).toBeNull();
+      expect(plan.envWrotePlaceholder).toBe(false);
+    });
+
+    test("existing .env with DATABASE_URL returns null (no write)", () => {
+      const answers = { provider: "sqlite" };
+      const inspection = makeFreshInspection({ envExists: true, envHasDatabaseUrl: true });
+      const plan = planDatabase(answers, inspection);
+
+      expect(plan.envDatabaseUrlLine).toBeNull();
+      expect(plan.envIndividualLines).toBeNull();
+      expect(plan.envWrotePlaceholder).toBe(false);
+    });
+  });
+
+  describe("server providers (postgresql)", () => {
+    test("without user URL returns placeholder and wrotePlaceholder=true", () => {
+      const answers = { provider: "postgresql" };
+      const inspection = makeFreshInspection();
+      const plan = planDatabase(answers, inspection);
+
+      // Should get the placeholder from providerPlaceholders
+      expect(plan.envDatabaseUrlLine).toBe('DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"');
+      // postgresql doesn't use individualParams, so individualLines is null
+      expect(plan.envIndividualLines).toBeNull();
+      expect(plan.envWrotePlaceholder).toBe(true);
+    });
+
+    test("with user URL returns user URL and wrotePlaceholder=false", () => {
+      const answers = {
+        provider: "postgresql",
+        databaseUrl: "postgresql://user:pass@localhost:5432/mydb",
+      };
+      const inspection = makeFreshInspection();
+      const plan = planDatabase(answers, inspection);
+
+      expect(plan.envDatabaseUrlLine).toBe(
+        'DATABASE_URL="postgresql://user:pass@localhost:5432/mydb"'
+      );
+      // postgresql doesn't use individualParams, so individualLines is null
+      expect(plan.envIndividualLines).toBeNull();
+      expect(plan.envWrotePlaceholder).toBe(false);
+    });
+
+    test("existing .env with DATABASE_URL returns null (no write)", () => {
+      const answers = { provider: "postgresql" };
+      const inspection = makeFreshInspection({ envExists: true, envHasDatabaseUrl: true });
+      const plan = planDatabase(answers, inspection);
+
+      expect(plan.envDatabaseUrlLine).toBeNull();
+      expect(plan.envIndividualLines).toBeNull();
+      expect(plan.envWrotePlaceholder).toBe(false);
+    });
+  });
+
+  describe("individualParams providers (mysql, sqlserver)", () => {
+    test("mysql without user URL includes individual params and wrotePlaceholder=true", () => {
+      const answers = { provider: "mysql" };
+      const inspection = makeFreshInspection();
+      const plan = planDatabase(answers, inspection);
+
+      expect(plan.envDatabaseUrlLine).toBe(
+        'DATABASE_URL="mysql://USER:PASSWORD@HOST:3306/DATABASE"'
+      );
+      expect(plan.envIndividualLines).toContain("DATABASE_HOST");
+      expect(plan.envIndividualLines).toContain("DATABASE_USER");
+      expect(plan.envIndividualLines).toContain("DATABASE_PASSWORD");
+      expect(plan.envIndividualLines).toContain("DATABASE_NAME");
+      expect(plan.envIndividualLines).toContain("DATABASE_PORT");
+      expect(plan.envWrotePlaceholder).toBe(true);
+    });
+
+    test("mysql with user URL includes individual params and wrotePlaceholder=false", () => {
+      const answers = {
+        provider: "mysql",
+        databaseUrl: "mysql://user:pass@localhost:3306/mydb",
+      };
+      const inspection = makeFreshInspection();
+      const plan = planDatabase(answers, inspection);
+
+      expect(plan.envDatabaseUrlLine).toBe(
+        'DATABASE_URL="mysql://user:pass@localhost:3306/mydb"'
+      );
+      expect(plan.envIndividualLines).toContain("DATABASE_HOST");
+      expect(plan.envIndividualLines).toContain("DATABASE_USER");
+      expect(plan.envIndividualLines).toContain("DATABASE_PASSWORD");
+      expect(plan.envIndividualLines).toContain("DATABASE_NAME");
+      expect(plan.envIndividualLines).toContain("DATABASE_PORT");
+      expect(plan.envWrotePlaceholder).toBe(false);
+    });
+
+    test("sqlserver without user URL includes individual params and wrotePlaceholder=true", () => {
+      const answers = { provider: "sqlserver" };
+      const inspection = makeFreshInspection();
+      const plan = planDatabase(answers, inspection);
+
+      expect(plan.envDatabaseUrlLine).toBe(
+        'DATABASE_URL="sqlserver://HOST:1433;database=DATABASE;user=USER;password=PASSWORD;encrypt=true"'
+      );
+      expect(plan.envIndividualLines).toContain("HOST");
+      expect(plan.envIndividualLines).toContain("DB_USER");
+      expect(plan.envIndividualLines).toContain("DB_PASSWORD");
+      expect(plan.envIndividualLines).toContain("DB_NAME");
+      expect(plan.envWrotePlaceholder).toBe(true);
+    });
+
+    test("sqlserver with user URL includes individual params and wrotePlaceholder=false", () => {
+      const answers = {
+        provider: "sqlserver",
+        databaseUrl: "sqlserver://localhost:1433;database=mydb;user=SA;password=secret;encrypt=true",
+      };
+      const inspection = makeFreshInspection();
+      const plan = planDatabase(answers, inspection);
+
+      expect(plan.envDatabaseUrlLine).toBe(
+        'DATABASE_URL="sqlserver://localhost:1433;database=mydb;user=SA;password=secret;encrypt=true"'
+      );
+      expect(plan.envIndividualLines).toContain("HOST");
+      expect(plan.envIndividualLines).toContain("DB_USER");
+      expect(plan.envIndividualLines).toContain("DB_PASSWORD");
+      expect(plan.envIndividualLines).toContain("DB_NAME");
+      expect(plan.envWrotePlaceholder).toBe(false);
+    });
+  });
+
+  describe("other server providers", () => {
+    test("cockroachdb without user URL returns placeholder and wrotePlaceholder=true", () => {
+      const answers = { provider: "cockroachdb" };
+      const inspection = makeFreshInspection();
+      const plan = planDatabase(answers, inspection);
+
+      expect(plan.envDatabaseUrlLine).toBe(
+        'DATABASE_URL="postgresql://USER:PASSWORD@HOST:26257/DATABASE?sslmode=require"'
+      );
+      // cockroachdb doesn't use individualParams, so individualLines is null
+      expect(plan.envIndividualLines).toBeNull();
+      expect(plan.envWrotePlaceholder).toBe(true);
+    });
+
+    test("planetscale without user URL returns placeholder and wrotePlaceholder=true", () => {
+      const answers = { provider: "planetscale" };
+      const inspection = makeFreshInspection();
+      const plan = planDatabase(answers, inspection);
+
+      expect(plan.envDatabaseUrlLine).toBe(
+        'DATABASE_URL="mysql://USER:PASSWORD@HOST:3306/DATABASE?sslaccept=strict"'
+      );
+      // planetscale doesn't use individualParams, so individualLines is null
+      expect(plan.envIndividualLines).toBeNull();
+      expect(plan.envWrotePlaceholder).toBe(true);
+    });
+
+    test("prismapostgres without user URL returns placeholder and wrotePlaceholder=true", () => {
+      const answers = { provider: "prismapostgres" };
+      const inspection = makeFreshInspection();
+      const plan = planDatabase(answers, inspection);
+
+      expect(plan.envDatabaseUrlLine).toBe(
+        'DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require"'
+      );
+      // prismapostgres doesn't use individualParams, so individualLines is null
+      expect(plan.envIndividualLines).toBeNull();
+      expect(plan.envWrotePlaceholder).toBe(true);
     });
   });
 });

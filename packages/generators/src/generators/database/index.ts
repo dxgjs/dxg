@@ -63,7 +63,8 @@ import {
   validateHelperPath,
   providersMatch,
   specName,
-  providerPlaceholders,
+  decideEnvDatabaseUrl,
+  type EnvDecisionOutput,
 } from "@dxgjs/database-meta";
 
 // Get the directory where this module is located
@@ -490,17 +491,18 @@ export function planDatabase(
   const prismaDeclarationsSatisfied =
     inspection === undefined ? false : (prismaSatisfied || clientSatisfied);
 
-  // Determine if we need to write DATABASE_URL to .env:
-  // - SQLite: always needs a DATABASE_URL (default file:./dev.db if not provided)
-  // - Server providers: only needs DATABASE_URL if user provided one (interactive or CLI)
-  //   In non-interactive mode without explicit databaseUrl, user configures later.
-  const isServerProvider = provider.key !== "sqlite";
-  const hasUserDatabaseUrl =
-    typeof answers.databaseUrl === "string" &&
-    answers.databaseUrl.trim() !== "";
-  const envNeedsDatabaseUrl =
-    inspection?.envHasDatabaseUrl === false &&
-    (!isServerProvider || hasUserDatabaseUrl);
+  // Use the centralized decideEnvDatabaseUrl function from database-meta
+  // for deterministic .env writing decisions (Task 2).
+  const envDecision: EnvDecisionOutput = decideEnvDatabaseUrl({
+    providerKey: provider.key,
+    userDatabaseUrl: answers.databaseUrl as string | undefined,
+    envExists: inspection?.envExists ?? false,
+    envHasDatabaseUrl: inspection?.envHasDatabaseUrl ?? false,
+  });
+
+  // Derive envNeedsDatabaseUrl for backward compatibility with executeDatabase's dry-run logic.
+  // We need to write DATABASE_URL when the decision returns a non-null line.
+  const envNeedsDatabaseUrl = envDecision.databaseUrlLine !== null;
 
   return {
     ...data,
@@ -534,32 +536,24 @@ export function planDatabase(
     // inspection-driven). Surfaced in the summary so a rerun reads as a
     // no-op for them too, not as a silent omission.
     declaredProviderDepsDropped,
-    // The .env declaration line: SQLite gets the conventional file URL so
-    // the recommended chain works out-of-the-box — an empty URL fails
-    // `prisma db push` with `Connection url is empty` (live-proven, e2e
-    // sqlite-native 2026-10-10, kept project
-    // dxg-e2e-sqlite-native-npm-zYRENi: prisma7.config.ts reads
-    // process.env["DATABASE_URL"]). Server providers only get a DATABASE_URL
-    // line when the user explicitly provides one (interactive opt-in or CLI).
-    envDatabaseUrlLine:
-      provider.key === "sqlite"
-        ? `DATABASE_URL="${sanitizeEnvValue((answers.databaseUrl as string) ?? "file:./dev.db")}"`
-        : hasUserDatabaseUrl
-          ? `DATABASE_URL="${sanitizeEnvValue(answers.databaseUrl as string)}"`
-          : `DATABASE_URL="${sanitizeEnvValue(providerPlaceholders[provider.key])}"`,
+    // The .env declaration line from the centralized decision function.
+    // SQLite gets the conventional file URL so the recommended chain works
+    // out-of-the-box — an empty URL fails `prisma db push` with
+    // `Connection url is empty` (live-proven, e2e sqlite-native 2026-10-10).
+    // Server providers only get a DATABASE_URL line when the user explicitly
+    // provides one (interactive opt-in or CLI), or a placeholder when they
+    // don't (so users can "replace the placeholder" as instructed in next steps).
+    envDatabaseUrlLine: envDecision.databaseUrlLine,
+    // Whether the plan wrote a placeholder (as opposed to a user-provided URL).
+    // Used for telemetry/next-steps messaging.
+    envWrotePlaceholder: envDecision.wrotePlaceholder,
     helperPath,
     generatedClientImport,
     helperImportFromSeed,
     // Individual params env lines for providers using individualParams pattern (mysql, sqlserver).
     // These are written to .env alongside DATABASE_URL so the adapter works out-of-the-box.
-    // For server providers without user URL, use the placeholder to generate individual params too.
-    envIndividualLines:
-      provider.instantiationPattern === "individualParams" && (hasUserDatabaseUrl || provider.key !== "sqlite")
-        ? buildIndividualEnvLines(
-            provider.key,
-            hasUserDatabaseUrl ? (answers.databaseUrl as string) : providerPlaceholders[provider.key],
-          )
-        : "",
+    // null means "no write needed" (existing .env already has DATABASE_URL).
+    envIndividualLines: envDecision.individualLines,
   };
 }
 
