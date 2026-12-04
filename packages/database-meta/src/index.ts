@@ -100,6 +100,18 @@ export {
   validateDatabase,
 } from "./utils";
 
+// Env decision (deterministic .env content for dxg add db)
+export {
+  decideEnvDatabaseUrl,
+  type EnvDecisionInput,
+  type EnvDecisionOutput,
+} from "./env-decision";
+
+export {
+  buildIndividualEnvLines,
+  parseDatabaseUrl,
+} from "./individual-env-lines";
+
 // Types - DatabaseInspection is only defined in types.ts, re-export from there
 export type {
   DatabaseInspection,
