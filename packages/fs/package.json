@@ -1,6 +1,6 @@
 {
   "name": "@dxgjs/fs",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Filesystem abstraction layer for DXG",
   "license": "MIT",
   "repository": {
