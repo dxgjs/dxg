@@ -20,6 +20,7 @@ import {
   databaseScriptCatalog,
   SEED_SCRIPT_NAME,
 } from "@dxgjs/database-meta";
+import { SUGGESTED_ADD_DB_COMMAND } from "../constants";
 
 const SCRIPTS_CHECKS = {
   "scripts:package-json-scripts": {
@@ -153,7 +154,7 @@ async function checkPrismaScripts(ctx: DoctorContext): Promise<DoctorCheckResult
       category: "scripts",
       severity: "warn",
       message: "No Prisma scripts configured",
-      detail: "Run 'dxg add database' to add all Prisma scripts",
+      detail: `Run ${SUGGESTED_ADD_DB_COMMAND} to add all Prisma scripts`,
       fixable: true,
       fix: async () => {
         await addNpmScripts(ctx.fs, requiredScripts);
@@ -172,7 +173,7 @@ async function checkPrismaScripts(ctx: DoctorContext): Promise<DoctorCheckResult
       category: "scripts",
       severity: "warn",
       message: `Missing Prisma scripts: ${otherMissing.join(", ")}`,
-      detail: `Generator adds ${allCatalogScripts.length} scripts. Run 'dxg add database' to add missing ones${isSeedMissing ? " (db:seed is optional)" : ""}`,
+      detail: `Generator adds ${allCatalogScripts.length} scripts. Run ${SUGGESTED_ADD_DB_COMMAND} to add missing ones${isSeedMissing ? " (db:seed is optional)" : ""}`,
       fixable: true,
       fix: async () => {
         await addNpmScripts(ctx.fs, toAdd);

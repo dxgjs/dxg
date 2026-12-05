@@ -17,6 +17,7 @@ import {
   normalizePrismaProvider,
 } from "@dxgjs/database-meta";
 import { SCHEMA_PATH, PRISMA_CONFIG_PATH } from "@dxgjs/database-meta";
+import { SUGGESTED_ADD_DB_COMMAND } from "../constants";
 
 const ENV_CHECKS = {
   "env:dotenv-exists": {
@@ -180,7 +181,7 @@ async function checkDatabaseUrl(ctx: DoctorContext): Promise<DoctorCheckResult> 
       category: "env",
       severity: "info",
       message: "Cannot check DATABASE_URL — no .env file",
-      detail: "Run dxg add database to create .env with appropriate DATABASE_URL",
+      detail: `Run ${SUGGESTED_ADD_DB_COMMAND} to create .env with appropriate DATABASE_URL`,
       fixable: false,
     };
   }
@@ -198,7 +199,7 @@ async function checkDatabaseUrl(ctx: DoctorContext): Promise<DoctorCheckResult> 
       category: "env",
       severity: "warn",
       message: "DATABASE_URL not set in .env",
-      detail: "Run dxg add database to configure DATABASE_URL for your provider",
+      detail: `Run ${SUGGESTED_ADD_DB_COMMAND} to configure DATABASE_URL for your provider`,
       fixable: false, // Generator handles this, not doctor
     };
   }

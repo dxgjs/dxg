@@ -25,6 +25,7 @@ import {
   SEED_SCRIPT_NAME,
   SEED_CONFIG_COMMAND,
 } from "@dxgjs/database-meta";
+import { SUGGESTED_ADD_DB_COMMAND } from "../constants";
 
 const DATABASE_CHECKS = {
   "database:prisma-schema": {
@@ -263,7 +264,7 @@ async function checkProvider(ctx: DoctorContext): Promise<DoctorCheckResult> {
       category: "database",
       severity: "error",
       message: "No provider specified in Prisma schema or config",
-      detail: "Run 'dxg add database' to configure a provider",
+      detail: `Run ${SUGGESTED_ADD_DB_COMMAND} to configure a provider`,
       fixable: canFix,
       fix: canFix
         ? async () => {
@@ -428,7 +429,7 @@ async function checkPrismaClient(ctx: DoctorContext): Promise<DoctorCheckResult>
       category: "database",
       severity: "warn",
       message: "Prisma Client not generated and generator block missing in schema.prisma",
-      detail: "Run 'dxg add database' to add generator block with output path, then run 'pnpm prisma generate'",
+      detail: `Run ${SUGGESTED_ADD_DB_COMMAND} to add generator block with output path, then run 'pnpm prisma generate'`,
       fixable: true,
       fix: async () => {
         await fixGeneratorBlockInSchema(ctx.cwd, schemaPath!);
@@ -459,7 +460,7 @@ async function checkPrismaClient(ctx: DoctorContext): Promise<DoctorCheckResult>
       category: "database",
       severity: "warn",
       message: "Prisma Client not generated",
-      detail: "Run 'pnpm prisma generate' or 'dxg add database' to generate client",
+      detail: `Run 'pnpm prisma generate' or ${SUGGESTED_ADD_DB_COMMAND} to generate client`,
       fixable: true,
       fix: async () => {
         const { executeCommand } = await import("@dxgjs/fs");
@@ -580,7 +581,7 @@ async function checkHelperFile(ctx: DoctorContext): Promise<DoctorCheckResult> {
       category: "database",
       severity: "warn",
       message: "Prisma helper file not found",
-      detail: "Run 'dxg add database' to create the Prisma client helper (lib/prisma.ts)",
+      detail: `Run ${SUGGESTED_ADD_DB_COMMAND} to create the Prisma client helper (lib/prisma.ts)`,
       fixable: true,
       fix: async () => {
         await fixHelperFile(ctx.cwd, provider, providerData?.templateOutputPath || DEFAULT_HELPER_PATH);
@@ -920,7 +921,7 @@ async function checkSeedConfig(ctx: DoctorContext): Promise<DoctorCheckResult> {
       category: "database",
       severity: "warn",
       message: "db:seed script present but prisma7.config.ts not found",
-      detail: "Run 'dxg add database' to create Prisma config with seed",
+      detail: `Run ${SUGGESTED_ADD_DB_COMMAND} to create Prisma config with seed`,
       fixable: false,
     };
   }
@@ -936,7 +937,7 @@ async function checkSeedConfig(ctx: DoctorContext): Promise<DoctorCheckResult> {
         category: "database",
         severity: "warn",
         message: "db:seed script configured but migrations.seed missing in prisma7.config.ts",
-        detail: "Run 'dxg add database' to add seed configuration",
+        detail: `Run ${SUGGESTED_ADD_DB_COMMAND} to add seed configuration`,
         fixable: false,
       };
     }

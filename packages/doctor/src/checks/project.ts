@@ -7,6 +7,7 @@
 import type { DoctorContext, DoctorCheckResult, DoctorCategory } from "../types";
 import { readFileSync, existsSync, statSync } from "fs";
 import { join } from "path";
+import { SUGGESTED_ADD_DB_COMMAND } from "../constants";
 
 const PROJECT_CHECKS = {
   "project:package-json": {
@@ -33,7 +34,7 @@ async function checkPackageJson(ctx: DoctorContext): Promise<DoctorCheckResult> 
       category: "project",
       severity: "error",
       message: "package.json not found",
-      detail: "Initialize your project (e.g., pnpm init) before running dxg add database",
+      detail: `Initialize your project (e.g., pnpm init) before running ${SUGGESTED_ADD_DB_COMMAND}`,
       fixable: false,
     };
   }
