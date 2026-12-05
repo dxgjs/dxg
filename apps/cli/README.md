@@ -19,6 +19,31 @@ npm i -g @dxgjs/cli
 pnpm add -g @dxgjs/cli
 ```
 
+## Quickstart
+
+In an existing Next.js App Router project:
+
+```bash
+# Add SQLite (local file database, zero-config)
+dxg add db --provider sqlite
+
+# Add PostgreSQL (requires running server)
+dxg add db --provider postgresql --database-url "postgresql://user:password@localhost:5432/mydb" --non-interactive
+
+# Verify the setup
+dxg doctor
+```
+
+### SQLite vs Server Databases
+
+| Aspect | SQLite | PostgreSQL / MySQL / SQL Server / CockroachDB / PlanetScale / Prisma Postgres |
+|--------|--------|-------------------------------------------------------------------------------|
+| **DATABASE_URL** | Auto-filled (`file:./dev.db`) | Must be provided via `--database-url` or added to `.env` manually |
+| **Database creation** | `prisma db push` runs automatically (creates `dev.db`) | **Not automatic** — you run `prisma migrate dev` or `db:push` yourself |
+| **Migrations** | Not used (schema pushed directly) | **Not created automatically** — you manage migrations via Prisma CLI |
+
+**Security reminder**: Never commit a `.env` file containing real credentials. DXG adds `.env` to `.gitignore` when it creates or updates the file, but verify your `.gitignore` before pushing.
+
 ## Usage
 
 ```bash
@@ -52,20 +77,50 @@ Running `dxg` without arguments in an interactive terminal shows a welcome banne
 
 Runs health checks on your project and, with `--fix`, repairs what can be repaired. Checks are grouped in four categories: `env`, `project`, `database` and `scripts`.
 
-- `-c, --category <categories>` – Comma-separated list of categories to check (env, project, database, scripts). Accepts full names or aliases (proj, db, scrpt), case-insensitive.
-- `--json` – Output results as JSON
-- `--fix` – Attempt to automatically fix issues
-- `-y, --yes` – Skip confirmation prompts for fixes
-- `--dry-run` – Show what would be fixed without applying
-- `--check-only` – Exit with code 1 if any check fails (for CI)
-- `--strict` – With --check-only, also exit with code 1 on warnings
+| Option | Description |
+|--------|-------------|
+| `-c, --category <categories>` | Comma-separated list of categories to check (env, project, database, scripts). Accepts full names or aliases (proj, db, scrpt), case-insensitive. |
+| `--json` | Output results as JSON (machine-readable). |
+| `--fix` | Attempt to automatically fix issues that can be repaired. |
+| `-y, --yes` | Skip confirmation prompts for fixes. |
+| `--dry-run` | Show what would be fixed without applying changes. |
+| `--check-only` | Exit with code 1 if any check fails (CI-friendly). |
+| `--strict` | With `--check-only`, also exit with code 1 on warnings. |
 
-Exit codes: `0` all checks passed (or only informational/warning results), `1` issues found, `2` invalid usage.
+**Exit codes**: `0` = all checks passed (or only informational/warning results), `1` = issues found, `2` = invalid usage.
+
+#### `dxg doctor --fix`
+
+Automatically repairs issues where possible, such as:
+- Adding missing `DATABASE_URL` to `.env` (SQLite only; server providers require manual configuration)
+- Adding missing database scripts to `package.json`
+- Adding `.env` to `.gitignore`
+- Installing missing dependencies
+
+Use `--dry-run` first to preview changes, and `--yes` to skip confirmations.
+
+#### `dxg doctor --check-only`
+
+Exits with code `1` if any check fails. Use this in CI pipelines to fail the build on configuration issues.
+
+#### `dxg doctor --check-only --strict`
+
+Like `--check-only`, but also exits with code `1` on warnings (not just errors).
+
+#### `dxg doctor --json`
+
+Outputs machine-readable JSON with all check results, including:
+- Check name, category, severity (error/warning/info)
+- Message and remediation hint
+- Whether the check can be auto-fixed
 
 ```bash
 dxg doctor                              # Run all checks
 dxg doctor --category env,project       # Run only some categories
 dxg doctor --category db,scrpt          # Using aliases (case-insensitive)
+dxg doctor --fix                        # Run all checks and fix what can be fixed
+dxg doctor --fix --yes                  # Fix without confirmation prompts
+dxg doctor --dry-run                    # Preview what would be fixed
 dxg doctor --check-only                 # CI-friendly: exit 1 on failed checks
 dxg doctor --check-only --strict        # CI-friendly: exit 1 on failed checks or warnings
 dxg doctor --json                       # Machine-readable output
@@ -76,6 +131,23 @@ dxg doctor --json                       # Machine-readable output
 - `--non-interactive` – Do not prompt for input; fail if required values are missing
 - `--dry-run` – Perform a dry run without making any changes
 - `--force` – Force overwrite of conflicting files
+
+## What DXG Creates
+
+When you run `dxg add db`, the following are added to your project:
+
+| File / Change | Description |
+|---------------|-------------|
+| `lib/prisma.ts` (default) | Prisma Client singleton helper. Path configurable via `--helper-path`. |
+| `prisma/seed.ts` (optional) | Seed script skeleton — created only when you select the `db:seed` script. |
+| `package.json` scripts | Adds `db:generate`, `db:push`, `db:studio`, `db:pull` (recommended set). `db:seed` is opt-in via `--database-scripts customize`. |
+| `.env` | Created or updated with `DATABASE_URL` (SQLite gets the file URL; server providers get a placeholder you must replace). |
+| `.gitignore` | `.env` added if DXG created/updated `.env` (additive, preserves existing content). |
+| `prisma/schema.prisma` | Created by `prisma init` (Prisma-owned). |
+| `prisma7.config.ts` | Created by `prisma init` (Prisma-owned). |
+| Generated Prisma Client | Written to the generator output path (default: `lib/generated/prisma`). |
+
+**Note**: Files marked "Prisma-owned" are managed by the Prisma CLI, not DXG. DXG runs `prisma init`, `prisma db push` (SQLite only), and `prisma generate` on your behalf.
 
 ## Requirements
 

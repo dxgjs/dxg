@@ -110,6 +110,8 @@ export interface DoctorContext {
   cwd: string;
   /** Parsed package.json content (fresh read after any fixes). */
   packageJson: Record<string, unknown>;
+  /** Whether package.json is missing (to suppress cascading errors). */
+  packageJsonMissing: boolean;
   /** Project awareness data. */
   awareness: ProjectAwareness;
   /** FS abstraction for reading/writing files. */

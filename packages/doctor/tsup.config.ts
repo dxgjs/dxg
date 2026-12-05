@@ -1,5 +1,17 @@
 export default {
-  entry: ["src/index.ts"],
+  entry: [
+    "src/index.ts",
+    "src/checks/env.ts",
+    "src/checks/project.ts",
+    "src/checks/database.ts",
+    "src/checks/scripts.ts",
+    "src/runtime-checks/index.ts",
+    "src/flags.ts",
+    "src/runner.ts",
+    "src/renderers.ts",
+    "src/types.ts",
+    "src/registry.ts",
+  ],
   splitting: false,
   sourcemap: true,
   clean: true,

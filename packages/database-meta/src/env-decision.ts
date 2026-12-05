@@ -8,6 +8,8 @@ export interface EnvDecisionInput {
   userDatabaseUrl?: string;
   envExists: boolean;
   envHasDatabaseUrl: boolean;
+  /** If true, the existing DATABASE_URL in .env is a placeholder (written by DXG previously) */
+  envHasPlaceholder?: boolean;
 }
 
 export interface EnvDecisionOutput {
@@ -17,11 +19,11 @@ export interface EnvDecisionOutput {
 }
 
 export function decideEnvDatabaseUrl(input: EnvDecisionInput): EnvDecisionOutput {
-  const { providerKey, userDatabaseUrl, envExists, envHasDatabaseUrl } = input;
+  const { providerKey, userDatabaseUrl, envExists, envHasDatabaseUrl, envHasPlaceholder } = input;
   const provider = providerData[providerKey as keyof typeof providerData];
 
-  // If .env already has DATABASE_URL, don't write anything
-  if (envExists && envHasDatabaseUrl) {
+  // If .env already has a real DATABASE_URL (not a placeholder), don't write anything
+  if (envExists && envHasDatabaseUrl && !envHasPlaceholder) {
     return {
       databaseUrlLine: null,
       individualLines: null,
@@ -29,7 +31,19 @@ export function decideEnvDatabaseUrl(input: EnvDecisionInput): EnvDecisionOutput
     };
   }
 
+  // If .env has a placeholder and user provides explicit URL, override the placeholder
   const hasUserDatabaseUrl = typeof userDatabaseUrl === "string" && userDatabaseUrl.trim() !== "";
+  if (envExists && envHasPlaceholder && hasUserDatabaseUrl) {
+    // Fall through to write the user URL
+  } else if (envExists && envHasDatabaseUrl && envHasPlaceholder && !hasUserDatabaseUrl) {
+    // Placeholder exists but no user URL - keep placeholder (idempotent)
+    return {
+      databaseUrlLine: null,
+      individualLines: null,
+      wrotePlaceholder: true,
+    };
+  }
+
   let databaseUrlLine: string | null;
   let individualLines: string | null = null;
   let wrotePlaceholder: boolean;

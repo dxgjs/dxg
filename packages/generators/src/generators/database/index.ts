@@ -43,6 +43,7 @@ import { setupDrizzleFlow } from "./drizzle-flow";
 // Shared database meta (single source of truth for Prisma version, providers, scripts, paths)
 import {
   providerData,
+  providerPlaceholders,
   databaseScriptCatalog,
   SEED_SCRIPT_NAME,
   SEED_FILE_PATH,
@@ -493,11 +494,27 @@ export function planDatabase(
 
   // Use the centralized decideEnvDatabaseUrl function from database-meta
   // for deterministic .env writing decisions (Task 2).
+  // Detect if existing DATABASE_URL is a placeholder (written by DXG previously)
+  // so that user-provided URLs can override placeholders but not real URLs.
+  let envHasPlaceholder = false;
+  if (inspection?.envExists && inspection?.envHasDatabaseUrl && inspection?.envContent) {
+    const providerPlaceholder = providerPlaceholders[provider.key];
+    if (providerPlaceholder) {
+      const placeholderLine = `DATABASE_URL="${providerPlaceholder}"`;
+      // Check if the .env content contains the exact placeholder line
+      envHasPlaceholder = inspection.envContent.includes(placeholderLine);
+    }
+  }
+
+  // DEBUG: Log the values for troubleshooting
+  // console.log('[planDatabase] envExists:', inspection?.envExists, 'envHasDatabaseUrl:', inspection?.envHasDatabaseUrl, 'envContent:', inspection?.envContent?.substring(0, 100), 'envHasPlaceholder:', envHasPlaceholder);
+
   const envDecision: EnvDecisionOutput = decideEnvDatabaseUrl({
     providerKey: provider.key,
     userDatabaseUrl: answers.databaseUrl as string | undefined,
     envExists: inspection?.envExists ?? false,
     envHasDatabaseUrl: inspection?.envHasDatabaseUrl ?? false,
+    envHasPlaceholder,
   });
 
   // Derive envNeedsDatabaseUrl for backward compatibility with executeDatabase's dry-run logic.
@@ -1143,33 +1160,60 @@ export async function executeDatabase(
         );
       }
     } else {
-      // .env already has DATABASE_URL — check if individual params are missing.
+      // .env already has DATABASE_URL — check if it's a placeholder that should be overridden
+      // by a user-provided URL, and check if individual params are missing.
+      const providerPlaceholder = providerPlaceholders[planToUse.provider];
+      let envTextToWrite = envText;
+      let wroteDatabaseUrl = false;
+
+      // If we have a DATABASE_URL line to write (from decideEnvDatabaseUrl) and the existing
+      // .env contains a placeholder, replace the placeholder with the user URL.
+      if (
+        planToUse.envDatabaseUrlLine &&
+        providerPlaceholder &&
+        envText.includes(`DATABASE_URL="${providerPlaceholder}"`)
+      ) {
+        envTextToWrite = envText.replace(
+          `DATABASE_URL="${providerPlaceholder}"`,
+          planToUse.envDatabaseUrlLine,
+        );
+        wroteDatabaseUrl = true;
+      }
+
       if (planToUse.envIndividualLines) {
-        const lineEnding = detectLineEnding(envText);
+        const lineEnding = detectLineEnding(envTextToWrite);
         const individualLines = planToUse.envIndividualLines.split("\n");
         const missingLines: string[] = [];
         for (const line of individualLines) {
           const varName = line.split("=")[0];
           if (
-            !new RegExp(`^\\s*(?:export\\s+)?${varName}\\s*=`).test(envText)
+            !new RegExp(`^\\s*(?:export\\s+)?${varName}\\s*=`).test(envTextToWrite)
           ) {
             missingLines.push(line);
           }
         }
-        if (missingLines.length > 0) {
+        if (missingLines.length > 0 || wroteDatabaseUrl) {
           const needsLeadingNewline =
-            envText.length > 0 && !endsWithLineEnding(envText);
+            envTextToWrite.length > 0 && !endsWithLineEnding(envTextToWrite);
           await writeSecureFile(
             envPath,
-            `${envText}${needsLeadingNewline ? lineEnding : ""}${missingLines.join(lineEnding)}${lineEnding}`,
+            `${envTextToWrite}${needsLeadingNewline ? lineEnding : ""}${missingLines.join(lineEnding)}${lineEnding}`,
           );
           envCreatedOrUpdated = true;
-          result.updated.push(".env (appended individual params)");
+          const parts = [];
+          if (wroteDatabaseUrl) parts.push("DATABASE_URL (replaced placeholder)");
+          if (missingLines.length > 0) parts.push("individual params");
+          result.updated.push(`.env (${parts.join(" + ")})`);
         } else {
           result.skipped.push(
             ".env (already has DATABASE_URL and individual params)",
           );
         }
+      } else if (wroteDatabaseUrl) {
+        // Only placeholder replacement, no individual params
+        await writeSecureFile(envPath, envTextToWrite);
+        envCreatedOrUpdated = true;
+        result.updated.push(".env (replaced placeholder DATABASE_URL)");
       } else {
         result.skipped.push(".env (already has DATABASE_URL)");
       }

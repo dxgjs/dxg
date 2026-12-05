@@ -45,6 +45,7 @@ import * as path from "path";
 import * as os from "os";
 import type { FSInterface, Generator } from "../../types";
 import type { ProjectAwareness } from "@dxgjs/workspace";
+import type { DatabaseInspection, PrismaVersionClass } from "@dxgjs/database-meta";
 import { planDatabase } from "./index";
 
 type PackageJson = ProjectAwareness["packageJson"];
@@ -962,7 +963,7 @@ describe("security/secret leakage prevention", () => {
  */
 describe("planDatabase uses decideEnvDatabaseUrl for deterministic .env writing", () => {
   // Helper to create a minimal inspection for fresh project state
-  function makeFreshInspection(overrides: Record<string, unknown> = {}) {
+  function makeFreshInspection(overrides: Partial<DatabaseInspection> = {}): DatabaseInspection {
     return {
       schemaExists: false,
       configExists: false,
@@ -972,9 +973,9 @@ describe("planDatabase uses decideEnvDatabaseUrl for deterministic .env writing"
       generatorOutput: "lib/generated/prisma",
       generatorOutputEscapesRoot: false,
       datasourceLegacyForm: false,
-      prismaVersion: "missing",
+      prismaVersion: "missing" as PrismaVersionClass,
       prismaDeclaredSpec: undefined,
-      clientVersion: "missing",
+      clientVersion: "missing" as PrismaVersionClass,
       clientDeclaredSpec: undefined,
       providerDependenciesMissing: [],
       seedRunnerDeclared: false,
@@ -1272,5 +1273,700 @@ describe("Task 7: .gitignore WARN for non-placeholder .env not covered", () => {
     // Should NOT contain a warning - DXG didn't write .env this run
     expect(summary).not.toContain("WARN");
     expect(summary).toContain(".env (already has DATABASE_URL)");
+  });
+});
+
+/**
+ * Task 8: Update Next Steps to mention placeholder only when DXG wrote it this run
+ * Only show "replace the placeholder" instruction when plan.envWrotePlaceholder === true
+ */
+describe("Task 8: Next Steps conditional placeholder mention", () => {
+  let originalCwd: string;
+  let tempDir: string;
+
+  beforeEach(async () => {
+    originalCwd = process.cwd();
+    tempDir = path.join(
+      os.tmpdir(),
+      `dxg-next-steps-placeholder-${Date.now()}-${Math.random()
+        .toString(36)
+        .substring(2, 15)}`,
+    );
+    fs.mkdirSync(tempDir, { recursive: true });
+    process.chdir(tempDir);
+    vi.clearAllMocks();
+    fsMockStore._files.clear();
+    fsMockStore._directories.clear();
+    await seedProject();
+  });
+
+  afterEach(() => {
+    process.chdir(originalCwd);
+    fs.rmSync(tempDir, { recursive: true, force: true });
+    vi.restoreAllMocks();
+  });
+
+  test("Next Steps shows placeholder instruction when DXG wrote placeholder", async () => {
+    // Fresh project without databaseUrl - gets placeholder
+    await databaseGenerator.run(
+      { ...ANSWERS, provider: "postgresql" },
+      makeContext(),
+    );
+
+    const notes = (noteMock as Mock).mock.calls.map((call) => String(call[0]));
+    // Each run produces 2 notes: Operation Summary + Next Steps
+    // Next Steps is the second note (index 1)
+    expect(notes.length).toBe(2);
+    const nextSteps = notes[1];
+    // Should contain "replace the placeholder"
+    expect(nextSteps).toContain("replace the placeholder");
+  });
+
+  test("Next Steps does NOT show placeholder instruction when DXG wrote real URL", async () => {
+    // Fresh project WITH databaseUrl - gets real URL, not placeholder
+    await databaseGenerator.run(
+      {
+        ...ANSWERS,
+        provider: "postgresql",
+        databaseUrl: "postgresql://user:pass@localhost:5432/mydb",
+      },
+      makeContext(),
+    );
+
+    const notes = (noteMock as Mock).mock.calls.map((call) => String(call[0]));
+    expect(notes.length).toBe(2);
+    const nextSteps = notes[1];
+    // Should NOT contain "replace the placeholder"
+    expect(nextSteps).not.toContain("replace the placeholder");
+    // Should still show configuration steps but without placeholder reference
+    expect(nextSteps).toContain("Configure your connection string");
+  });
+
+  test("Next Steps does NOT show placeholder instruction for user-owned .env", async () => {
+    // User already has .env with real DATABASE_URL
+    const userEnv = "DATABASE_URL=postgresql://realuser:realpass@prod.db:5432/proddb\n";
+    await fs.writeFile(".env", userEnv, "utf8");
+
+    await databaseGenerator.run(
+      { ...ANSWERS, provider: "postgresql" },
+      makeContext(),
+    );
+
+    const notes = (noteMock as Mock).mock.calls.map((call) => String(call[0]));
+    expect(notes.length).toBe(2);
+    const nextSteps = notes[1];
+    // Should NOT contain "replace the placeholder"
+    expect(nextSteps).not.toContain("replace the placeholder");
+  });
+
+  test("SQLite Next Steps never shows placeholder instruction", async () => {
+    // SQLite always gets file: URL, not a placeholder
+    await databaseGenerator.run(
+      { ...ANSWERS, provider: "sqlite" },
+      makeContext(),
+    );
+
+    const notes = (noteMock as Mock).mock.calls.map((call) => String(call[0]));
+    expect(notes.length).toBe(2);
+    const nextSteps = notes[1];
+    // Should NOT contain "replace the placeholder"
+    expect(nextSteps).not.toContain("replace the placeholder");
+    // Should say "SQLite is ready"
+    expect(nextSteps).toContain("SQLite is ready");
+  });
+});
+
+/**
+ * Task 9: Comprehensive env-contract tests (full matrix)
+ * Covers all combinations of:
+ * - Provider: sqlite, postgresql, mysql, planetscale
+ * - User URL: provided, not provided
+ * - .env state: absent, without DATABASE_URL, with real URL, with placeholder
+ * - Rerun (idempotence)
+ * - .env without trailing newline
+ * - .env with CRLF line endings
+ * Each test verifies: final .env content, user variables preserved, line endings preserved, placeholder only when DXG wrote it
+ */
+describe("Task 9: Comprehensive env-contract tests (full matrix)", () => {
+  let originalCwd: string;
+  let tempDir: string;
+
+  beforeEach(async () => {
+    originalCwd = process.cwd();
+    tempDir = path.join(
+      os.tmpdir(),
+      `dxg-env-contract-full-matrix-${Date.now()}-${Math.random()
+        .toString(36)
+        .substring(2, 15)}`,
+    );
+    fs.mkdirSync(tempDir, { recursive: true });
+    process.chdir(tempDir);
+    vi.clearAllMocks();
+    fsMockStore._files.clear();
+    fsMockStore._directories.clear();
+    await seedProject();
+  });
+
+  afterEach(() => {
+    process.chdir(originalCwd);
+    fs.rmSync(tempDir, { recursive: true, force: true });
+    vi.restoreAllMocks();
+  });
+
+  /**
+   * Helper to get .env content and verify line endings
+   */
+  function getEnvContent(): string | undefined {
+    return fsMockStore._files.get(".env");
+  }
+
+  /**
+   * Helper to verify user variables are preserved in .env
+   */
+  function expectUserVarsPreserved(envContent: string, userVars: string[]) {
+    for (const userVar of userVars) {
+      expect(envContent).toContain(userVar);
+    }
+  }
+
+  /**
+   * Helper to verify line endings are preserved
+   */
+  function expectLineEndingsPreserved(envContent: string, expectedEnding: "lf" | "crlf") {
+    if (expectedEnding === "crlf") {
+      expect(envContent).toMatch(/\r\n/);
+    } else {
+      // LF-only should not have CRLF
+      expect(envContent).not.toMatch(/\r\n/);
+    }
+  }
+
+  // ============================================================
+  // Provider: postgresql
+  // ============================================================
+
+  describe("postgresql provider", () => {
+    // Fresh .env (absent) - no user URL
+    test("fresh .env, no user URL → writes placeholder DATABASE_URL", async () => {
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "postgresql" },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expect(envContent).toContain('DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"');
+      // Verify placeholder was written (not real credentials)
+      expect(envContent).not.toMatch(/DATABASE_URL=postgresql:\/\/[^:]+:[^@]+@/);
+    });
+
+    // Fresh .env (absent) - with user URL
+    test("fresh .env, with user URL → writes user URL", async () => {
+      const userUrl = "postgresql://myuser:mypass@mydb:5432/mydatabase";
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "postgresql", databaseUrl: userUrl },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expect(envContent).toContain(`DATABASE_URL="${userUrl}"`);
+      expect(envContent).not.toContain("USER:PASSWORD@HOST");
+    });
+
+    // Existing .env without DATABASE_URL - no user URL
+    test("existing .env without DATABASE_URL, no user URL → adds placeholder DATABASE_URL", async () => {
+      const existingEnv = "ANOTHER_VAR=value\n";
+      await fs.writeFile(".env", existingEnv, "utf8");
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "postgresql" },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expect(envContent).toContain("ANOTHER_VAR=value");
+      expect(envContent).toContain('DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"');
+      // Verify user vars preserved
+      expectUserVarsPreserved(envContent!, ["ANOTHER_VAR=value"]);
+    });
+
+    // Existing .env without DATABASE_URL - with user URL
+    test("existing .env without DATABASE_URL, with user URL → adds user URL", async () => {
+      const existingEnv = "ANOTHER_VAR=value\n";
+      const userUrl = "postgresql://myuser:mypass@mydb:5432/mydatabase";
+      await fs.writeFile(".env", existingEnv, "utf8");
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "postgresql", databaseUrl: userUrl },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expect(envContent).toContain("ANOTHER_VAR=value");
+      expect(envContent).toContain(`DATABASE_URL="${userUrl}"`);
+      expectUserVarsPreserved(envContent!, ["ANOTHER_VAR=value"]);
+    });
+
+    // Existing .env with real DATABASE_URL - no user URL (user-owned)
+    test("existing .env with real DATABASE_URL, no user URL → leaves .env untouched", async () => {
+      const userEnv = "DATABASE_URL=postgresql://realuser:realpass@prod.db:5432/proddb\n";
+      await fs.writeFile(".env", userEnv, "utf8");
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "postgresql" },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBe(userEnv);
+    });
+
+    // Existing .env with real DATABASE_URL - with user URL (user-owned, DXG shouldn't override)
+    test("existing .env with real DATABASE_URL, with user URL → leaves .env untouched", async () => {
+      const userEnv = "DATABASE_URL=postgresql://realuser:realpass@prod.db:5432/proddb\n";
+      const userUrl = "postgresql://myuser:mypass@mydb:5432/mydatabase";
+      await fs.writeFile(".env", userEnv, "utf8");
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "postgresql", databaseUrl: userUrl },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBe(userEnv);
+      expect(envContent).not.toContain(userUrl);
+    });
+
+    // Existing .env with placeholder DATABASE_URL - no user URL (rerun scenario)
+    test("existing .env with placeholder DATABASE_URL, no user URL → replaces placeholder with new placeholder (idempotent)", async () => {
+      const placeholderEnv = 'DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"\n';
+      await fs.writeFile(".env", placeholderEnv, "utf8");
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "postgresql" },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBe(placeholderEnv);
+    });
+
+    // Existing .env with placeholder DATABASE_URL - with user URL
+    test("existing .env with placeholder DATABASE_URL, with user URL → replaces placeholder with user URL", async () => {
+      const placeholderEnv = 'DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"\n';
+      const userUrl = "postgresql://myuser:mypass@mydb:5432/mydatabase";
+      await fs.writeFile(".env", placeholderEnv, "utf8");
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "postgresql", databaseUrl: userUrl },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expect(envContent).toContain(`DATABASE_URL="${userUrl}"`);
+      expect(envContent).not.toContain("USER:PASSWORD@HOST");
+    });
+
+    // Rerun test: first run writes placeholder, second run should be idempotent
+    test("rerun idempotence: first run writes placeholder, second run leaves .env unchanged", async () => {
+      const context = makeContext();
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "postgresql" },
+        context,
+      );
+
+      const afterFirstRun = getEnvContent();
+      expect(afterFirstRun).toContain('DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"');
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "postgresql" },
+        context,
+      );
+
+      const afterSecondRun = getEnvContent();
+      expect(afterSecondRun).toBe(afterFirstRun);
+    });
+
+    // Rerun test: first run writes user URL, second run should be idempotent
+    test("rerun idempotence: first run writes user URL, second run leaves .env unchanged", async () => {
+      const userUrl = "postgresql://myuser:mypass@mydb:5432/mydatabase";
+      const context = makeContext();
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "postgresql", databaseUrl: userUrl },
+        context,
+      );
+
+      const afterFirstRun = getEnvContent();
+      expect(afterFirstRun).toContain(`DATABASE_URL="${userUrl}"`);
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "postgresql", databaseUrl: userUrl },
+        context,
+      );
+
+      const afterSecondRun = getEnvContent();
+      expect(afterSecondRun).toBe(afterFirstRun);
+    });
+
+    // .env without trailing newline
+    test("existing .env without trailing newline → preserves no trailing newline, adds DATABASE_URL with newline", async () => {
+      const existingEnv = "ANOTHER_VAR=value"; // No trailing newline
+      await fs.writeFile(".env", existingEnv, "utf8");
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "postgresql" },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expect(envContent).toContain("ANOTHER_VAR=value");
+      expect(envContent).toContain('DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"');
+      // Should end with newline after adding DATABASE_URL
+      expect(envContent!.endsWith("\n")).toBe(true);
+    });
+
+    // .env with CRLF line endings
+    test("existing .env with CRLF line endings → preserves CRLF line endings", async () => {
+      const existingEnv = "ANOTHER_VAR=value\r\nSECOND_VAR=value2\r\n";
+      await fs.writeFile(".env", existingEnv, "utf8");
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "postgresql" },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expect(envContent).toContain("ANOTHER_VAR=value");
+      expect(envContent).toContain("SECOND_VAR=value2");
+      expect(envContent).toContain('DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"');
+      expectLineEndingsPreserved(envContent!, "crlf");
+    });
+
+    // .env with CRLF line endings and user URL
+    test("existing .env with CRLF, with user URL → preserves CRLF, writes user URL", async () => {
+      const existingEnv = "ANOTHER_VAR=value\r\n";
+      const userUrl = "postgresql://myuser:mypass@mydb:5432/mydatabase";
+      await fs.writeFile(".env", existingEnv, "utf8");
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "postgresql", databaseUrl: userUrl },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expect(envContent).toContain("ANOTHER_VAR=value");
+      expect(envContent).toContain(`DATABASE_URL="${userUrl}"`);
+      expectLineEndingsPreserved(envContent!, "crlf");
+    });
+  });
+
+  // ============================================================
+  // Provider: mysql (individualParams pattern)
+  // ============================================================
+
+  describe("mysql provider (individualParams)", () => {
+    // Fresh .env (absent) - no user URL
+    test("fresh .env, no user URL → writes placeholder DATABASE_URL + individual params", async () => {
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "mysql" },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expect(envContent).toContain('DATABASE_URL="mysql://USER:PASSWORD@HOST:3306/DATABASE"');
+      expect(envContent).toContain('DATABASE_HOST="HOST"');
+      expect(envContent).toContain('DATABASE_USER="USER"');
+      expect(envContent).toContain('DATABASE_PASSWORD="PASSWORD"');
+      expect(envContent).toContain('DATABASE_NAME="DATABASE"');
+      expect(envContent).toContain('DATABASE_PORT="3306"');
+    });
+
+    // Fresh .env (absent) - with user URL
+    test("fresh .env, with user URL → writes user URL + individual params from URL", async () => {
+      const userUrl = "mysql://myuser:mypass@mydb:3306/mydatabase";
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "mysql", databaseUrl: userUrl },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expect(envContent).toContain(`DATABASE_URL="${userUrl}"`);
+      // Individual params should be derived from the URL
+      expect(envContent).toContain('DATABASE_HOST="mydb"');
+      expect(envContent).toContain('DATABASE_USER="myuser"');
+      expect(envContent).toContain('DATABASE_PASSWORD="mypass"');
+      expect(envContent).toContain('DATABASE_NAME="mydatabase"');
+      expect(envContent).toContain('DATABASE_PORT="3306"');
+    });
+
+    // Existing .env without DATABASE_URL - no user URL
+    test("existing .env without DATABASE_URL, no user URL → adds placeholder DATABASE_URL + individual params", async () => {
+      const existingEnv = "ANOTHER_VAR=value\n";
+      await fs.writeFile(".env", existingEnv, "utf8");
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "mysql" },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expect(envContent).toContain("ANOTHER_VAR=value");
+      expect(envContent).toContain('DATABASE_URL="mysql://USER:PASSWORD@HOST:3306/DATABASE"');
+      expectUserVarsPreserved(envContent!, ["ANOTHER_VAR=value"]);
+    });
+
+    // Existing .env with real DATABASE_URL - user-owned
+    test("existing .env with real DATABASE_URL, no user URL → leaves .env untouched", async () => {
+      const userEnv = "DATABASE_URL=mysql://realuser:realpass@prod.db:3306/proddb\n";
+      await fs.writeFile(".env", userEnv, "utf8");
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "mysql" },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBe(userEnv);
+    });
+
+    // Rerun idempotence
+    test("rerun idempotence: first run writes placeholder, second run leaves .env unchanged", async () => {
+      const context = makeContext();
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "mysql" },
+        context,
+      );
+
+      const afterFirstRun = getEnvContent();
+      expect(afterFirstRun).toContain('DATABASE_URL="mysql://USER:PASSWORD@HOST:3306/DATABASE"');
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "mysql" },
+        context,
+      );
+
+      const afterSecondRun = getEnvContent();
+      expect(afterSecondRun).toBe(afterFirstRun);
+    });
+
+    // .env with CRLF line endings
+    test("existing .env with CRLF line endings → preserves CRLF line endings", async () => {
+      const existingEnv = "ANOTHER_VAR=value\r\n";
+      await fs.writeFile(".env", existingEnv, "utf8");
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "mysql" },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expect(envContent).toContain("ANOTHER_VAR=value");
+      expectLineEndingsPreserved(envContent!, "crlf");
+    });
+  });
+
+  // ============================================================
+  // Provider: planetscale
+  // ============================================================
+
+  describe("planetscale provider", () => {
+    // Fresh .env (absent) - no user URL
+    test("fresh .env, no user URL → writes placeholder DATABASE_URL", async () => {
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "planetscale" },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expect(envContent).toContain('DATABASE_URL="mysql://USER:PASSWORD@HOST:3306/DATABASE?sslaccept=strict"');
+    });
+
+    // Fresh .env (absent) - with user URL
+    test("fresh .env, with user URL → writes user URL", async () => {
+      const userUrl = "mysql://myuser:mypass@mydb:3306/mydatabase?sslaccept=strict";
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "planetscale", databaseUrl: userUrl },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expect(envContent).toContain(`DATABASE_URL="${userUrl}"`);
+    });
+
+    // Existing .env with real DATABASE_URL - user-owned
+    test("existing .env with real DATABASE_URL, no user URL → leaves .env untouched", async () => {
+      const userEnv = "DATABASE_URL=mysql://realuser:realpass@prod.db:3306/proddb?sslaccept=strict\n";
+      await fs.writeFile(".env", userEnv, "utf8");
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "planetscale" },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBe(userEnv);
+    });
+
+    // Rerun idempotence
+    test("rerun idempotence: first run writes placeholder, second run leaves .env unchanged", async () => {
+      const context = makeContext();
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "planetscale" },
+        context,
+      );
+
+      const afterFirstRun = getEnvContent();
+      expect(afterFirstRun).toContain('DATABASE_URL="mysql://USER:PASSWORD@HOST:3306/DATABASE?sslaccept=strict"');
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "planetscale" },
+        context,
+      );
+
+      const afterSecondRun = getEnvContent();
+      expect(afterSecondRun).toBe(afterFirstRun);
+    });
+
+    // .env with CRLF line endings
+    test("existing .env with CRLF line endings → preserves CRLF line endings", async () => {
+      const existingEnv = "ANOTHER_VAR=value\r\n";
+      await fs.writeFile(".env", existingEnv, "utf8");
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "planetscale" },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expectLineEndingsPreserved(envContent!, "crlf");
+    });
+  });
+
+  // ============================================================
+  // Provider: sqlite
+  // ============================================================
+
+  describe("sqlite provider", () => {
+    // Fresh .env (absent) - no user URL
+    test("fresh .env, no user URL → writes file: URL", async () => {
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "sqlite" },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expect(envContent).toContain('DATABASE_URL="file:./dev.db"');
+    });
+
+    // Fresh .env (absent) - with user URL
+    test("fresh .env, with user URL → writes user URL", async () => {
+      const userUrl = "file:./custom.db";
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "sqlite", databaseUrl: userUrl },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expect(envContent).toContain(`DATABASE_URL="${userUrl}"`);
+    });
+
+    // Existing .env without DATABASE_URL - no user URL
+    test("existing .env without DATABASE_URL, no user URL → adds file: URL", async () => {
+      const existingEnv = "ANOTHER_VAR=value\n";
+      await fs.writeFile(".env", existingEnv, "utf8");
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "sqlite" },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expect(envContent).toContain("ANOTHER_VAR=value");
+      expect(envContent).toContain('DATABASE_URL="file:./dev.db"');
+      expectUserVarsPreserved(envContent!, ["ANOTHER_VAR=value"]);
+    });
+
+    // Existing .env with real DATABASE_URL - user-owned
+    test("existing .env with real DATABASE_URL, no user URL → leaves .env untouched", async () => {
+      const userEnv = "DATABASE_URL=file:./my.db\n";
+      await fs.writeFile(".env", userEnv, "utf8");
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "sqlite" },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBe(userEnv);
+    });
+
+    // Rerun idempotence
+    test("rerun idempotence: first run writes file: URL, second run leaves .env unchanged", async () => {
+      const context = makeContext();
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "sqlite" },
+        context,
+      );
+
+      const afterFirstRun = getEnvContent();
+      expect(afterFirstRun).toContain('DATABASE_URL="file:./dev.db"');
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "sqlite" },
+        context,
+      );
+
+      const afterSecondRun = getEnvContent();
+      expect(afterSecondRun).toBe(afterFirstRun);
+    });
+
+    // .env without trailing newline
+    test("existing .env without trailing newline → preserves no trailing newline, adds DATABASE_URL with newline", async () => {
+      const existingEnv = "ANOTHER_VAR=value"; // No trailing newline
+      await fs.writeFile(".env", existingEnv, "utf8");
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "sqlite" },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expect(envContent).toContain("ANOTHER_VAR=value");
+      expect(envContent).toContain('DATABASE_URL="file:./dev.db"');
+      expect(envContent!.endsWith("\n")).toBe(true);
+    });
+
+    // .env with CRLF line endings
+    test("existing .env with CRLF line endings → preserves CRLF line endings", async () => {
+      const existingEnv = "ANOTHER_VAR=value\r\n";
+      await fs.writeFile(".env", existingEnv, "utf8");
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "sqlite" },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expectLineEndingsPreserved(envContent!, "crlf");
+    });
   });
 });

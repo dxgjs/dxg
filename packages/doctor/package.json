@@ -17,6 +17,46 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./checks/env": {
+      "types": "./dist/checks/env.d.ts",
+      "import": "./dist/checks/env.js"
+    },
+    "./checks/project": {
+      "types": "./dist/checks/project.d.ts",
+      "import": "./dist/checks/project.js"
+    },
+    "./checks/database": {
+      "types": "./dist/checks/database.d.ts",
+      "import": "./dist/checks/database.js"
+    },
+    "./checks/scripts": {
+      "types": "./dist/checks/scripts.d.ts",
+      "import": "./dist/checks/scripts.js"
+    },
+    "./runtime-checks": {
+      "types": "./dist/runtime-checks/index.d.ts",
+      "import": "./dist/runtime-checks/index.js"
+    },
+    "./flags": {
+      "types": "./dist/flags.d.ts",
+      "import": "./dist/flags.js"
+    },
+    "./runner": {
+      "types": "./dist/runner.d.ts",
+      "import": "./dist/runner.js"
+    },
+    "./renderers": {
+      "types": "./dist/renderers.d.ts",
+      "import": "./dist/renderers.js"
+    },
+    "./types": {
+      "types": "./dist/types.d.ts",
+      "import": "./dist/types.js"
+    },
+    "./registry": {
+      "types": "./dist/registry.d.ts",
+      "import": "./dist/registry.js"
     }
   },
   "files": [

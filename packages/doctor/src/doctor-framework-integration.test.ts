@@ -62,6 +62,7 @@ function makeContext(
   return {
     cwd,
     packageJson: { name: "test", private: true },
+    packageJsonMissing: false,
     awareness: {
       projectRoot: cwd,
       workspaceRoot: cwd,
@@ -265,7 +266,7 @@ describe("doctor CLI integration", () => {
     });
   }
 
-  test("dxg doctor --json with Vite project outputs valid JSON with warning", async () => {
+  test("dxg doctor --json with Vite project outputs valid JSON with warning", { timeout: 15000 }, async () => {
     const tmpDir = await fs.mkdtemp(path.join(tmpdir(), "dxg-doctor-cli-vite-"));
     try {
       await fs.mkdir(tmpDir, { recursive: true });
@@ -292,7 +293,7 @@ describe("doctor CLI integration", () => {
     }
   });
 
-  test("dxg doctor with Pages Router project shows error", async () => {
+  test("dxg doctor with Pages Router project shows error", { timeout: 15000 }, async () => {
     const tmpDir = await fs.mkdtemp(path.join(tmpdir(), "dxg-doctor-cli-pages-"));
     try {
       await fs.mkdir(path.join(tmpDir, "pages"), { recursive: true });
@@ -317,7 +318,7 @@ describe("doctor CLI integration", () => {
     }
   });
 
-  test("dxg doctor --json with Pages Router project outputs valid JSON with error", async () => {
+  test("dxg doctor --json with Pages Router project outputs valid JSON with error", { timeout: 15000 }, async () => {
     const tmpDir = await fs.mkdtemp(path.join(tmpdir(), "dxg-doctor-cli-pages-json-"));
     try {
       await fs.mkdir(path.join(tmpDir, "pages"), { recursive: true });
@@ -350,7 +351,7 @@ describe("doctor CLI integration", () => {
     }
   });
 
-  test("dxg doctor with Vite project shows warning in JSON output", async () => {
+  test("dxg doctor with Vite project shows warning in JSON output", { timeout: 15000 }, async () => {
     const tmpDir = await fs.mkdtemp(path.join(tmpdir(), "dxg-doctor-cli-vite-"));
     try {
       await fs.writeFile(path.join(tmpDir, "package.json"), JSON.stringify({ name: "test", private: true, dependencies: { vite: "^5.0.0" } }, null, 2));

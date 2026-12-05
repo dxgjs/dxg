@@ -64,9 +64,11 @@ const fsMockStore = vi.hoisted(() => {
   return {
     _files: new Map<string, string>(),
     _directories: new Set<string>(),
+    _prismaInitConfig: "",
   } as unknown as {
     _files: Map<string, string>;
     _directories: Set<string>;
+    _prismaInitConfig: string;
   };
 });
 

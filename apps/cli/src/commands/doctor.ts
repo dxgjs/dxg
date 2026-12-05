@@ -1,7 +1,12 @@
 import type { Command } from "commander";
+import { join } from "path";
 import {
   registerAllChecks,
+  registerAllRuntimeChecksForDoctor,
   runDoctor,
+  runRuntimeDoctor,
+  runFullDoctor,
+  combineReports,
   applyFixes,
   determineExitCode,
   showIntro,
@@ -12,6 +17,7 @@ import {
   showFixPreview,
   type DoctorCliOptions,
   type DoctorContext,
+  type RuntimeCheckContext,
 } from "@dxgjs/doctor";
 import { detectProjectAwarenessSilently, prepareContext, runInTargetDirectory, type CommanderOptions } from "../generator-run";
 import type { FSInterface } from "@dxgjs/doctor";
@@ -35,10 +41,15 @@ export function registerDoctorCommand(program: Command): void {
     .option("--fix", "Attempt to automatically fix issues")
     .option("-y, --yes", "Skip confirmation prompts for fixes")
     .option("--dry-run", "Show what would be fixed without applying")
-    .option("--check-only", "Exit with code 1 if any check fails (for CI)")
+    .option("--check-only", "Exit with code 1 on errors; with --strict, also on warnings (for CI)")
     .option("--strict", "With --check-only, also exit with code 1 on warnings")
     .option("--non-interactive", "Do not prompt for input; fail if required values are missing")
     .option("--force", "Force overwrite of conflicting files")
+    // Runtime check options
+    .option("--runtime-only", "Run only runtime checks (requires live database)")
+    .option("--no-runtime", "Skip runtime checks (run only static checks)")
+    .option("--doctor-timeout <ms>", "Timeout for runtime checks in milliseconds (default: 30000)")
+    .option("--verbose", "Verbose output for debugging runtime checks")
         .action(async (_options, cmd) => {
       // Merge local options with root's global options
       const mergedOptions = cmd.optsWithGlobals() as CommanderOptions & {
@@ -49,6 +60,10 @@ export function registerDoctorCommand(program: Command): void {
         dryRun?: boolean;
         checkOnly?: boolean;
         strict?: boolean;
+        runtimeOnly?: boolean;
+        noRuntime?: boolean;
+        doctorTimeout?: string;
+        verbose?: boolean;
       };
 
       const targetDir = process.cwd();
@@ -62,8 +77,9 @@ export function registerDoctorCommand(program: Command): void {
 
       try {
 
-        // Register all checks
+        // Register all checks (static and runtime)
         await registerAllChecks();
+        await registerAllRuntimeChecksForDoctor();
 
         // Validate and normalize CLI options
         const doctorOptions = validateDoctorOptions(mergedOptions, {
@@ -82,6 +98,9 @@ export function registerDoctorCommand(program: Command): void {
 
         // Build context
         const context = await prepareContext(mergedOptions, awareness);
+        // Check if package.json exists to suppress cascading errors
+        const pkgPath = join(projectRoot, "package.json");
+        const packageJsonMissing = !(await context.fs.pathExists(pkgPath));
         // Add executeCommand only for doctor context (not exposed to generators)
         // Explicitly construct FSInterface to avoid type inference issues from spreading
         const doctorFs: FSInterface = {
@@ -109,10 +128,57 @@ export function registerDoctorCommand(program: Command): void {
         const doctorContext: DoctorContext = {
           cwd: projectRoot,
           packageJson: awareness.packageJson,
+          packageJsonMissing,
           awareness,
           fs: doctorFs,
           templates: context.templates,
           options: doctorOptions,
+        };
+
+        // Build runtime check context
+        // Extract DATABASE_URL from .env or environment
+        let databaseUrl = "";
+        const envPath = join(projectRoot, ".env");
+        if (await context.fs.pathExists(envPath)) {
+          const envContent = await context.fs.readFile(envPath, "utf-8");
+          const lines = String(envContent).split("\n");
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (trimmed.startsWith("DATABASE_URL") && trimmed.includes("=")) {
+              databaseUrl = trimmed.split("=")[1]?.trim().replace(/^["']|["']$/g, "") || "";
+              break;
+            }
+          }
+        }
+        // Fallback to environment variable
+        if (!databaseUrl) {
+          databaseUrl = process.env.DATABASE_URL ?? "";
+        }
+
+        // Find prisma schema path
+        const { findPrismaSchema } = await import("@dxgjs/doctor/checks/database");
+        const prismaSchemaPath = findPrismaSchema(projectRoot) ?? join(projectRoot, "prisma", "schema.prisma");
+
+        // Find prisma client path (default)
+        const prismaClientPath = join(projectRoot, "lib", "generated", "prisma");
+
+        // Detect package manager
+        let packageManager: "npm" | "pnpm" | "yarn" | "bun" = "pnpm";
+        if (await context.fs.pathExists(join(projectRoot, "pnpm-lock.yaml"))) packageManager = "pnpm";
+        else if (await context.fs.pathExists(join(projectRoot, "yarn.lock"))) packageManager = "yarn";
+        else if (await context.fs.pathExists(join(projectRoot, "package-lock.json"))) packageManager = "npm";
+        else if (await context.fs.pathExists(join(projectRoot, "bun.lockb")) || await context.fs.pathExists(join(projectRoot, "bun.lock"))) packageManager = "bun";
+
+        const runtimeContext: RuntimeCheckContext = {
+          cwd: projectRoot,
+          databaseUrl,
+          prismaSchemaPath,
+          prismaClientPath,
+          packageManager,
+          fs: doctorFs,
+          options: doctorOptions,
+          dryRun: doctorOptions.dryRun ?? false,
+          nonInteractive: doctorOptions.nonInteractive ?? false,
         };
 
         // Run doctor
@@ -120,38 +186,65 @@ export function registerDoctorCommand(program: Command): void {
           showIntro();
         }
 
-        const report = await runInTargetDirectory(projectRoot, async () => {
-          return runDoctor(doctorContext);
-        });
+        // Determine which checks to run based on flags
+        const runtimeOnly = doctorOptions.runtimeOnly ?? false;
+        const noRuntime = doctorOptions.noRuntime ?? false;
+
+        let staticReport;
+        let runtimeReport;
+
+        if (runtimeOnly) {
+          // Run only runtime checks
+          runtimeReport = await runInTargetDirectory(projectRoot, async () => {
+            return runRuntimeDoctor(runtimeContext);
+          });
+          staticReport = null;
+        } else if (noRuntime) {
+          // Run only static checks
+          staticReport = await runInTargetDirectory(projectRoot, async () => {
+            return runDoctor(doctorContext);
+          });
+          runtimeReport = null;
+        } else {
+          // Run both static and runtime checks
+          const { static: sReport, runtime: rReport } = await runInTargetDirectory(projectRoot, async () => {
+            return runFullDoctor(doctorContext, runtimeContext);
+          });
+          staticReport = sReport;
+          runtimeReport = rReport;
+        }
+
+        // Combine reports for rendering
+        const combinedReport = combineReports(staticReport, runtimeReport);
 
         // Render results
         if (doctorOptions.json) {
-          renderJson(report);
+          renderJson(combinedReport);
         } else {
-          renderReport(report);
+          renderReport(combinedReport);
         }
 
-        // Apply fixes if requested
-        if (doctorOptions.fix && report.hasFixes) {
+        // Apply fixes if requested (only for static checks for now)
+        if (doctorOptions.fix && staticReport && staticReport.hasFixes) {
           if (!doctorOptions.dryRun) {
             if (!doctorOptions.yes && !doctorOptions.nonInteractive) {
               const { confirm } = await import("@dxgjs/prompts");
               const confirmed = await confirm({
-                message: `Apply ${report.summary.fixable} fix${report.summary.fixable === 1 ? "" : "es"}?`,
+                message: `Apply ${staticReport.summary.fixable} fix${staticReport.summary.fixable === 1 ? "" : "es"}?`,
                 initialValue: true,
               });
               if (!confirmed) {
                 if (!doctorOptions.json) {
-                  showOutro(report, { fix: true, dryRun: false });
+                  showOutro(combinedReport, { fix: true, dryRun: false });
                 }
-                process.exitCode = determineExitCode(report, { checkOnly: doctorOptions.checkOnly, strict: doctorOptions.strict, json: doctorOptions.json });
+                process.exitCode = determineExitCode(combinedReport, { checkOnly: doctorOptions.checkOnly, strict: doctorOptions.strict, json: doctorOptions.json });
                 return;
               }
             }
           }
 
           const applied = await runInTargetDirectory(projectRoot, async () => {
-            return applyFixes(report, doctorContext);
+            return applyFixes(staticReport, doctorContext);
           });
 
           if (!doctorOptions.json) {
@@ -165,19 +258,20 @@ export function registerDoctorCommand(program: Command): void {
 
         // Show outro
         if (!doctorOptions.json) {
-          showOutro(report, {
+          showOutro(combinedReport, {
             fix: doctorOptions.fix,
             dryRun: doctorOptions.dryRun,
             checkOnly: doctorOptions.checkOnly,
           });
         }
 
-        // Determine exit code
-        process.exitCode = determineExitCode(report, {
-          checkOnly: doctorOptions.checkOnly,
-          strict: doctorOptions.strict,
-          json: doctorOptions.json,
-        });
+        // Determine exit code (consider both static and runtime reports)
+        const hasErrors = (staticReport?.hasErrors ?? false) || (runtimeReport?.hasErrors ?? false);
+        const hasWarnings = (staticReport?.hasWarnings ?? false) || (runtimeReport?.hasWarnings ?? false);
+        process.exitCode = determineExitCode(
+          { ...combinedReport, hasErrors, hasWarnings },
+          { checkOnly: doctorOptions.checkOnly, strict: doctorOptions.strict, json: doctorOptions.json }
+        );
       } catch (err) {
         console.error(formatError(err));
 

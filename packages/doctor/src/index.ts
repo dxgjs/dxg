@@ -5,6 +5,7 @@
 
 // Types
 export * from "./types";
+export * from "./runtime-checks/types";
 
 // Registry
 export {
@@ -17,9 +18,24 @@ export {
   runCheck,
 } from "./registry";
 
+export {
+  registerRuntimeCheck,
+  getRuntimeCheck,
+  getRuntimeChecksByCategory,
+  getAllRuntimeChecks,
+  getDefaultRuntimeChecks,
+  getRuntimeChecksByDbRequirement,
+  clearRuntimeRegistry,
+  runRuntimeCheck,
+  runRuntimeChecks,
+} from "./runtime-checks/registry";
+
 // Runner
 export {
   runDoctor,
+  runRuntimeDoctor,
+  runFullDoctor,
+  combineReports,
   applyFixes,
   determineExitCode,
   runCategoryChecks,
@@ -48,8 +64,11 @@ export {
 // Check registration functions (called by CLI to register checks)
 export { registerEnvChecks } from "./checks/env";
 export { registerProjectChecks } from "./checks/project";
-export { registerDatabaseChecks } from "./checks/database";
+export { registerDatabaseChecks, findPrismaSchema } from "./checks/database";
 export { registerScriptsChecks } from "./checks/scripts";
+
+// Runtime check registration functions
+export { registerAllRuntimeChecks } from "./runtime-checks";
 
 /**
  * Register all default checks.
@@ -69,4 +88,16 @@ export async function registerAllChecks(): Promise<void> {
   await registerProjectChecks();
   await registerDatabaseChecks();
   await registerScriptsChecks();
+}
+
+/**
+ * Register all runtime checks.
+ * Call this to populate the runtime check registry.
+ */
+export async function registerAllRuntimeChecksForDoctor(): Promise<void> {
+  const { clearRuntimeRegistry } = await import("./runtime-checks/registry");
+  clearRuntimeRegistry();
+
+  const { registerAllRuntimeChecks } = await import("./runtime-checks");
+  await registerAllRuntimeChecks();
 }

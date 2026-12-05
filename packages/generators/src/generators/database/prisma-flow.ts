@@ -485,12 +485,21 @@ export async function setupPrismaFlow(
         `     ${pc.cyan(`${cmds.run} db:studio`)}  ${pc.dim(`# or: ${cmds.exec} prisma studio`)}`,
       );
     } else {
+      // Determine configuration step text based on whether DXG wrote a placeholder
+      const showPlaceholderInstruction = plan.envWrotePlaceholder === true;
+      const configureStepTitle = showPlaceholderInstruction
+        ? "Configure your connection"
+        : "Configure your connection string";
+      const placeholderInstruction = showPlaceholderInstruction
+        ? `Edit ${pc.cyan(".env")} and replace the placeholder:`
+        : `Edit ${pc.cyan(".env")} with your connection string:`;
+
       // Provider-specific configuration steps
       if (answers.provider === "mysql") {
         // MySQL uses individual params pattern: writes DATABASE_URL + individual vars
         lines.push(
-          "  1. Configure your connection",
-          `     Edit ${pc.cyan(".env")} and replace the placeholders:`,
+          `  1. ${configureStepTitle}`,
+          `     ${placeholderInstruction}`,
           `     ${pc.cyan(`DATABASE_HOST="HOST"`)}`,
           `     ${pc.cyan(`DATABASE_USER="USER"`)}`,
           `     ${pc.cyan(`DATABASE_PASSWORD="PASSWORD"`)}`,
@@ -510,8 +519,8 @@ export async function setupPrismaFlow(
       } else if (answers.provider === "sqlserver") {
         // SQL Server uses individual params pattern: writes DATABASE_URL + individual vars
         lines.push(
-          "  1. Configure your connection",
-          `     Edit ${pc.cyan(".env")} and replace the placeholders:`,
+          `  1. ${configureStepTitle}`,
+          `     ${placeholderInstruction}`,
           `     ${pc.cyan(`HOST="HOST"`)}`,
           `     ${pc.cyan(`DB_USER="USER"`)}`,
           `     ${pc.cyan(`DB_PASSWORD="PASSWORD"`)}`,
@@ -531,8 +540,8 @@ export async function setupPrismaFlow(
         // Other server providers (postgresql, planetscale, cockroachdb, prismapostgres)
         // use DATABASE_URL only
         lines.push(
-          "  1. Configure your connection string",
-          `     Edit ${pc.cyan(".env")} and replace the placeholder:`,
+          `  1. ${configureStepTitle}`,
+          `     ${placeholderInstruction}`,
           `     ${pc.cyan(`DATABASE_URL="${placeholder}"`)}`,
           "",
           "  2. Push schema to database:",

@@ -38,6 +38,18 @@ const SCRIPTS_CHECKS = {
  * Only validates structure; generator doesn't require specific non-DB scripts.
  */
 async function checkPackageJsonScripts(ctx: DoctorContext): Promise<DoctorCheckResult> {
+  if (ctx.packageJsonMissing) {
+    return {
+      id: "scripts:package-json-scripts",
+      name: SCRIPTS_CHECKS["scripts:package-json-scripts"].name,
+      category: "scripts",
+      severity: "info",
+      message: "Skipped — package.json not found",
+      detail: "Run pnpm init to create package.json",
+      fixable: false,
+    };
+  }
+
   const pkgPath = join(ctx.cwd, "package.json");
 
   if (!existsSync(pkgPath)) {
@@ -100,6 +112,18 @@ async function checkPackageJsonScripts(ctx: DoctorContext): Promise<DoctorCheckR
  * Users who need migrations run the Prisma CLI directly.
  */
 async function checkPrismaScripts(ctx: DoctorContext): Promise<DoctorCheckResult> {
+  if (ctx.packageJsonMissing) {
+    return {
+      id: "scripts:prisma-scripts",
+      name: SCRIPTS_CHECKS["scripts:prisma-scripts"].name,
+      category: "scripts",
+      severity: "info",
+      message: "Skipped — package.json not found",
+      detail: "Run pnpm init to create package.json",
+      fixable: false,
+    };
+  }
+
   const pkgPath = join(ctx.cwd, "package.json");
 
   if (!existsSync(pkgPath)) {

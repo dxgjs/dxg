@@ -16,6 +16,16 @@ import {
   extractProviderFromConfig,
   normalizePrismaProvider,
 } from "@dxgjs/database-meta";
+
+/**
+ * Check if a DATABASE_URL value is a placeholder (template) that needs user input.
+ * Placeholders contain template tokens like USER, PASSWORD, HOST, DATABASE.
+ */
+function isPlaceholderUrl(value: string): boolean {
+  const placeholderTokens = ["USER", "PASSWORD", "HOST", "DATABASE"];
+  const upperValue = value.toUpperCase();
+  return placeholderTokens.some((token) => upperValue.includes(token));
+}
 import { SCHEMA_PATH, PRISMA_CONFIG_PATH } from "@dxgjs/database-meta";
 import { SUGGESTED_ADD_DB_COMMAND } from "../constants";
 
@@ -34,6 +44,10 @@ const ENV_CHECKS = {
   },
   "env:no-secrets-in-git": {
     name: "No secrets committed to git",
+    category: "env" as DoctorCategory,
+  },
+  "env:dotenv-local": {
+    name: ".env.local not recommended",
     category: "env" as DoctorCategory,
   },
 } as const;
@@ -170,6 +184,7 @@ async function checkDotenvExists(ctx: DoctorContext): Promise<DoctorCheckResult>
 /**
  * Check if DATABASE_URL is configured in .env.
  * Generator behavior: SQLite gets valid file URL (file:./dev.db), server providers get empty placeholder.
+ * Detects placeholder URLs (with USER/PASSWORD/HOST/DATABASE tokens) from DXG generator or prisma init.
  */
 async function checkDatabaseUrl(ctx: DoctorContext): Promise<DoctorCheckResult> {
   const envPath = join(ctx.cwd, ".env");
@@ -217,6 +232,19 @@ async function checkDatabaseUrl(ctx: DoctorContext): Promise<DoctorCheckResult> 
       message: "DATABASE_URL is empty in .env",
       detail: "For SQLite: use file:./dev.db. For server providers: add your connection string",
       fixable: false, // User must provide real connection string
+    };
+  }
+
+  // Detect placeholder URLs (template values with USER/PASSWORD/HOST/DATABASE tokens)
+  if (isPlaceholderUrl(value)) {
+    return {
+      id: "env:database-url",
+      name: ENV_CHECKS["env:database-url"].name,
+      category: "env",
+      severity: "warn",
+      message: "DATABASE_URL appears to be a placeholder",
+      detail: "Replace USER, PASSWORD, HOST, DATABASE with your actual connection details",
+      fixable: false,
     };
   }
 
@@ -273,6 +301,19 @@ async function checkDatabaseUrlFormat(ctx: DoctorContext): Promise<DoctorCheckRe
       category: "env",
       severity: "info",
       message: "Skipped — DATABASE_URL is empty",
+      fixable: false,
+    };
+  }
+
+  // Skip format validation for placeholder URLs (they're templates, not real URLs)
+  if (isPlaceholderUrl(value)) {
+    return {
+      id: "env:database-url-format",
+      name: ENV_CHECKS["env:database-url-format"].name,
+      category: "env",
+      severity: "info",
+      message: "Skipped — DATABASE_URL is a placeholder",
+      detail: "Format validation skipped for placeholder URL",
       fixable: false,
     };
   }
@@ -380,6 +421,36 @@ async function checkDatabaseUrlFormat(ctx: DoctorContext): Promise<DoctorCheckRe
 }
 
 /**
+ * Check if .env.local exists.
+ * .env.local is not recommended because it can contain secrets that might be committed.
+ * The generator uses .env (which is gitignored) for environment variables.
+ */
+async function checkDotenvLocal(ctx: DoctorContext): Promise<DoctorCheckResult> {
+  const envLocalPath = join(ctx.cwd, ".env.local");
+
+  if (existsSync(envLocalPath)) {
+    return {
+      id: "env:dotenv-local",
+      name: ENV_CHECKS["env:dotenv-local"].name,
+      category: "env",
+      severity: "warn",
+      message: ".env.local file found",
+      detail: "Use .env instead (gitignored by generator). .env.local may not be gitignored and could leak secrets.",
+      fixable: false,
+    };
+  }
+
+  return {
+    id: "env:dotenv-local",
+    name: ENV_CHECKS["env:dotenv-local"].name,
+    category: "env",
+    severity: "ok",
+    message: "No .env.local file (recommended)",
+    fixable: false,
+  };
+}
+
+/**
  * Check for secrets committed to git.
  */
 async function checkNoSecretsInGit(ctx: DoctorContext): Promise<DoctorCheckResult> {
@@ -455,4 +526,5 @@ export async function registerEnvChecks(): Promise<void> {
   registerCheck("env:database-url", checkDatabaseUrl, "env");
   registerCheck("env:database-url-format", checkDatabaseUrlFormat, "env");
   registerCheck("env:no-secrets-in-git", checkNoSecretsInGit, "env");
+  registerCheck("env:dotenv-local", checkDotenvLocal, "env");
 }

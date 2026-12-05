@@ -145,25 +145,26 @@ function findHelperFile(cwd: string): string | null {
  * Generator creates prisma/schema.prisma OR prisma7.config.ts (Prisma 7).
  * Returns INFO if no Prisma at all (optional feature), ERR if partial setup.
  */
-async function checkPrismaSchema(ctx: DoctorContext): Promise<DoctorCheckResult> {
+async function checkPrismaSchema(ctx: DoctorContext): Promise<DoctorCheckResult[]> {
   const schemaPath = findPrismaSchema(ctx.cwd);
   const configPath = findPrismaConfig(ctx.cwd);
 
   if (!schemaPath && !configPath) {
     // No Prisma at all - optional feature, not an error
-    return {
+    // Return consolidated message for all database checks
+    return [{
       id: "database:prisma-schema",
       name: DATABASE_CHECKS["database:prisma-schema"].name,
       category: "database",
       severity: "info",
-      message: "Skipped — no Prisma schema or config (database not configured)",
+      message: `Database checks skipped — no Prisma schema or config found. Run \`${SUGGESTED_ADD_DB_COMMAND}\`.`,
       fixable: false,
-    };
+    }];
   }
 
   // Partial setup: schema exists but no config, or config exists but no schema
   if (!schemaPath || !configPath) {
-    return {
+    return [{
       id: "database:prisma-schema",
       name: DATABASE_CHECKS["database:prisma-schema"].name,
       category: "database",
@@ -173,17 +174,17 @@ async function checkPrismaSchema(ctx: DoctorContext): Promise<DoctorCheckResult>
         ? "prisma/schema.prisma missing but prisma7.config.ts exists"
         : "prisma7.config.ts missing but prisma/schema.prisma exists",
       fixable: false,
-    };
+    }];
   }
 
-  return {
+  return [{
     id: "database:prisma-schema",
     name: DATABASE_CHECKS["database:prisma-schema"].name,
     category: "database",
     severity: "ok",
     message: `Prisma schema found at ${toDisplayPath(schemaPath, ctx.cwd)}`,
     fixable: false,
-  };
+  }];
 }
 
 /**
@@ -191,25 +192,18 @@ async function checkPrismaSchema(ctx: DoctorContext): Promise<DoctorCheckResult>
  * Generator creates prisma7.config.ts when running prisma init.
  * Returns INFO if no Prisma at all, WARN if schema exists but no config.
  */
-async function checkPrismaConfig(ctx: DoctorContext): Promise<DoctorCheckResult> {
+async function checkPrismaConfig(ctx: DoctorContext): Promise<DoctorCheckResult[]> {
   const schemaPath = findPrismaSchema(ctx.cwd);
   const configPath = findPrismaConfig(ctx.cwd);
 
   if (!schemaPath && !configPath) {
-    // No Prisma at all - optional feature
-    return {
-      id: "database:prisma-config",
-      name: DATABASE_CHECKS["database:prisma-config"].name,
-      category: "database",
-      severity: "info",
-      message: "Skipped — no Prisma schema or config (database not configured)",
-      fixable: false,
-    };
+    // No Prisma at all - consolidated message already shown by checkPrismaSchema
+    return [];
   }
 
   if (!configPath && schemaPath) {
     // Schema exists but no config - partial setup
-    return {
+    return [{
       id: "database:prisma-config",
       name: DATABASE_CHECKS["database:prisma-config"].name,
       category: "database",
@@ -217,37 +211,30 @@ async function checkPrismaConfig(ctx: DoctorContext): Promise<DoctorCheckResult>
       message: "Prisma 7 config (prisma7.config.ts) not found",
       detail: "prisma/schema.prisma exists but prisma7.config.ts is missing",
       fixable: false,
-    };
+    }];
   }
 
-  return {
+  return [{
     id: "database:prisma-config",
     name: DATABASE_CHECKS["database:prisma-config"].name,
     category: "database",
     severity: "ok",
     message: `Prisma config found at ${toDisplayPath(configPath!, ctx.cwd)}`,
     fixable: false,
-  };
+  }];
 }
 
 /**
  * Check if database provider is configured in schema/config.
  * Returns INFO if no Prisma at all, ERR if schema exists but no provider.
  */
-async function checkProvider(ctx: DoctorContext): Promise<DoctorCheckResult> {
+async function checkProvider(ctx: DoctorContext): Promise<DoctorCheckResult[]> {
   const schemaPath = findPrismaSchema(ctx.cwd);
   const configPath = findPrismaConfig(ctx.cwd);
 
   if (!schemaPath && !configPath) {
-    // No Prisma at all - optional feature
-    return {
-      id: "database:provider",
-      name: DATABASE_CHECKS["database:provider"].name,
-      category: "database",
-      severity: "info",
-      message: "Skipped — no Prisma schema or config (database not configured)",
-      fixable: false,
-    };
+    // No Prisma at all - consolidated message already shown by checkPrismaSchema
+    return [];
   }
 
   const provider = extractProvider(ctx.cwd);
@@ -258,7 +245,7 @@ async function checkProvider(ctx: DoctorContext): Promise<DoctorCheckResult> {
     // For now, we can only fix schema.prisma (not config)
     const canFix = !!schemaPath && !configPath;
 
-    return {
+    return [{
       id: "database:provider",
       name: DATABASE_CHECKS["database:provider"].name,
       category: "database",
@@ -272,11 +259,11 @@ async function checkProvider(ctx: DoctorContext): Promise<DoctorCheckResult> {
             await fixProviderInSchema(ctx.cwd, schemaPath!);
           }
         : undefined,
-    };
+    }];
   }
 
   if (!isSupportedProvider(provider)) {
-    return {
+    return [{
       id: "database:provider",
       name: DATABASE_CHECKS["database:provider"].name,
       category: "database",
@@ -284,18 +271,18 @@ async function checkProvider(ctx: DoctorContext): Promise<DoctorCheckResult> {
       message: `Unknown provider: ${provider}`,
       detail: `Valid providers: ${SUPPORTED_PROVIDERS.join(", ")}`,
       fixable: false,
-    };
+    }];
   }
 
   const providerData = getProviderData(provider);
-  return {
+  return [{
     id: "database:provider",
     name: DATABASE_CHECKS["database:provider"].name,
     category: "database",
     severity: "ok",
     message: `Provider configured: ${providerData?.displayName ?? provider}`,
     fixable: false,
-  };
+  }];
 }
 
 /**
@@ -344,19 +331,25 @@ async function fixProviderInSchema(_cwd: string, schemaPath: string): Promise<vo
  * Generator runs `prisma generate` every time; output path is dynamic
  * (from schema's generator block or helper-derived default).
  */
-async function checkPrismaClient(ctx: DoctorContext): Promise<DoctorCheckResult> {
+async function checkPrismaClient(ctx: DoctorContext): Promise<DoctorCheckResult[]> {
   const schemaPath = findPrismaSchema(ctx.cwd);
   const configPath = findPrismaConfig(ctx.cwd);
 
   if (!schemaPath && !configPath) {
-    return {
+    // No Prisma at all - consolidated message already shown by checkPrismaSchema
+    return [];
+  }
+
+  if (ctx.packageJsonMissing) {
+    return [{
       id: "database:prisma-client",
       name: DATABASE_CHECKS["database:prisma-client"].name,
       category: "database",
       severity: "info",
-      message: "Skipped — no Prisma schema or config",
+      message: "Skipped — package.json not found",
+      detail: "Run pnpm init to create package.json",
       fixable: false,
-    };
+    }];
   }
 
   // Determine generator output path using database-meta utilities
@@ -423,7 +416,7 @@ async function checkPrismaClient(ctx: DoctorContext): Promise<DoctorCheckResult>
 
   // Case 1: Generator block missing entirely - can fix by adding generator block
   if (!found && !hasDependency && schemaPath && generatorBlockMissing) {
-    return {
+    return [{
       id: "database:prisma-client",
       name: DATABASE_CHECKS["database:prisma-client"].name,
       category: "database",
@@ -434,12 +427,12 @@ async function checkPrismaClient(ctx: DoctorContext): Promise<DoctorCheckResult>
       fix: async () => {
         await fixGeneratorBlockInSchema(ctx.cwd, schemaPath!);
       },
-    };
+    }];
   }
 
   // Case 2: Generator block exists but output missing - can fix by adding output
   if (!found && !hasDependency && schemaPath && generatorOutputMissing) {
-    return {
+    return [{
       id: "database:prisma-client",
       name: DATABASE_CHECKS["database:prisma-client"].name,
       category: "database",
@@ -450,11 +443,11 @@ async function checkPrismaClient(ctx: DoctorContext): Promise<DoctorCheckResult>
       fix: async () => {
         await fixGeneratorOutputInSchema(ctx.cwd, schemaPath!);
       },
-    };
+    }];
   }
 
   if (!found && !hasDependency) {
-    return {
+    return [{
       id: "database:prisma-client",
       name: DATABASE_CHECKS["database:prisma-client"].name,
       category: "database",
@@ -466,11 +459,11 @@ async function checkPrismaClient(ctx: DoctorContext): Promise<DoctorCheckResult>
         const { executeCommand } = await import("@dxgjs/fs");
         await executeCommand("pnpm", ["prisma", "generate"], { cwd: ctx.cwd });
       },
-    };
+    }];
   }
 
   if (!found && hasDependency) {
-    return {
+    return [{
       id: "database:prisma-client",
       name: DATABASE_CHECKS["database:prisma-client"].name,
       category: "database",
@@ -482,17 +475,17 @@ async function checkPrismaClient(ctx: DoctorContext): Promise<DoctorCheckResult>
         const { executeCommand } = await import("@dxgjs/fs");
         await executeCommand("pnpm", ["prisma", "generate"], { cwd: ctx.cwd });
       },
-    };
+    }];
   }
 
-  return {
+  return [{
     id: "database:prisma-client",
     name: DATABASE_CHECKS["database:prisma-client"].name,
     category: "database",
     severity: "ok",
     message: "Prisma Client is generated",
     fixable: false,
-  };
+  }];
 }
 
 /**
@@ -553,19 +546,19 @@ async function fixGeneratorOutputInSchema(_cwd: string, schemaPath: string): Pro
  * Check if Prisma helper file exists (DXG-owned artifact).
  * Generator creates helper at resolved path with import to generated client.
  */
-async function checkHelperFile(ctx: DoctorContext): Promise<DoctorCheckResult> {
+async function checkHelperFile(ctx: DoctorContext): Promise<DoctorCheckResult[]> {
   const schemaPath = findPrismaSchema(ctx.cwd);
   const configPath = findPrismaConfig(ctx.cwd);
 
   if (!schemaPath && !configPath) {
-    return {
+    return [{
       id: "database:helper-file",
       name: DATABASE_CHECKS["database:helper-file"].name,
       category: "database",
       severity: "info",
       message: "Skipped — no Prisma schema or config",
       fixable: false,
-    };
+    }];
   }
 
   const helperPath = findHelperFile(ctx.cwd);
@@ -575,7 +568,7 @@ async function checkHelperFile(ctx: DoctorContext): Promise<DoctorCheckResult> {
     const provider = extractProvider(ctx.cwd) || "postgresql";
     const providerData = getProviderData(provider);
 
-    return {
+    return [{
       id: "database:helper-file",
       name: DATABASE_CHECKS["database:helper-file"].name,
       category: "database",
@@ -586,14 +579,14 @@ async function checkHelperFile(ctx: DoctorContext): Promise<DoctorCheckResult> {
       fix: async () => {
         await fixHelperFile(ctx.cwd, provider, providerData?.templateOutputPath || DEFAULT_HELPER_PATH);
       },
-    };
+    }];
   }
 
   // Verify helper content imports generated client correctly
   try {
     const content = readFileSync(helperPath, "utf-8");
     if (!isValidPrismaClientHelper(content)) {
-      return {
+      return [{
         id: "database:helper-file",
         name: DATABASE_CHECKS["database:helper-file"].name,
         category: "database",
@@ -606,20 +599,20 @@ async function checkHelperFile(ctx: DoctorContext): Promise<DoctorCheckResult> {
           const providerData = getProviderData(provider);
           await fixHelperFile(ctx.cwd, provider, providerData?.templateOutputPath || DEFAULT_HELPER_PATH);
         },
-      };
+      }];
     }
   } catch {
     // ignore read errors
   }
 
-  return {
+  return [{
     id: "database:helper-file",
     name: DATABASE_CHECKS["database:helper-file"].name,
     category: "database",
     severity: "ok",
     message: `Prisma helper found at ${toDisplayPath(helperPath, ctx.cwd)}`,
     fixable: false,
-  };
+  }];
 }
 
 /**
@@ -879,19 +872,31 @@ async function checkSqliteDbFile(ctx: DoctorContext): Promise<DoctorCheckResult[
  * Check if seed configuration is present in Prisma config.
  * Generator adds migrations.seed entry when db:seed script is selected.
  */
-async function checkSeedConfig(ctx: DoctorContext): Promise<DoctorCheckResult> {
+async function checkSeedConfig(ctx: DoctorContext): Promise<DoctorCheckResult[]> {
   const configPath = findPrismaConfig(ctx.cwd);
   const schemaPath = findPrismaSchema(ctx.cwd);
 
   if (!configPath && !schemaPath) {
-    return {
+    return [{
       id: "database:seed-config",
       name: DATABASE_CHECKS["database:seed-config"].name,
       category: "database",
       severity: "info",
       message: "Skipped — no Prisma schema or config",
       fixable: false,
-    };
+    }];
+  }
+
+  if (ctx.packageJsonMissing) {
+    return [{
+      id: "database:seed-config",
+      name: DATABASE_CHECKS["database:seed-config"].name,
+      category: "database",
+      severity: "info",
+      message: "Skipped — package.json not found",
+      detail: "Run pnpm init to create package.json",
+      fixable: false,
+    }];
   }
 
   // Check package.json for db:seed script using constant from database-meta
@@ -903,7 +908,7 @@ async function checkSeedConfig(ctx: DoctorContext): Promise<DoctorCheckResult> {
   }
 
   if (!hasSeedScript) {
-    return {
+    return [{
       id: "database:seed-config",
       name: DATABASE_CHECKS["database:seed-config"].name,
       category: "database",
@@ -911,11 +916,11 @@ async function checkSeedConfig(ctx: DoctorContext): Promise<DoctorCheckResult> {
       message: "Skipped — db:seed script not configured",
       detail: "Generator adds seed config when db:seed script is selected",
       fixable: false,
-    };
+    }];
   }
 
   if (!configPath) {
-    return {
+    return [{
       id: "database:seed-config",
       name: DATABASE_CHECKS["database:seed-config"].name,
       category: "database",
@@ -923,7 +928,7 @@ async function checkSeedConfig(ctx: DoctorContext): Promise<DoctorCheckResult> {
       message: "db:seed script present but prisma7.config.ts not found",
       detail: `Run ${SUGGESTED_ADD_DB_COMMAND} to create Prisma config with seed`,
       fixable: false,
-    };
+    }];
   }
 
   try {
@@ -931,7 +936,7 @@ async function checkSeedConfig(ctx: DoctorContext): Promise<DoctorCheckResult> {
     const hasSeed = new RegExp(`seed\\s*:\\s*["']${SEED_CONFIG_COMMAND.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']`).test(content);
 
     if (!hasSeed) {
-      return {
+      return [{
         id: "database:seed-config",
         name: DATABASE_CHECKS["database:seed-config"].name,
         category: "database",
@@ -939,26 +944,26 @@ async function checkSeedConfig(ctx: DoctorContext): Promise<DoctorCheckResult> {
         message: "db:seed script configured but migrations.seed missing in prisma7.config.ts",
         detail: `Run ${SUGGESTED_ADD_DB_COMMAND} to add seed configuration`,
         fixable: false,
-      };
+      }];
     }
 
-    return {
+    return [{
       id: "database:seed-config",
       name: DATABASE_CHECKS["database:seed-config"].name,
       category: "database",
       severity: "ok",
       message: "Seed configuration present in prisma7.config.ts",
       fixable: false,
-    };
+    }];
   } catch {
-    return {
+    return [{
       id: "database:seed-config",
       name: DATABASE_CHECKS["database:seed-config"].name,
       category: "database",
       severity: "error",
       message: "Failed to read prisma7.config.ts",
       fixable: false,
-    };
+    }];
   }
 }
 
@@ -967,19 +972,19 @@ async function checkSeedConfig(ctx: DoctorContext): Promise<DoctorCheckResult> {
  * Only testable with real DB server; generator doesn't test connectivity.
  * Conditional: only if DATABASE_URL is configured and not file-based.
  */
-async function checkConnectivity(ctx: DoctorContext): Promise<DoctorCheckResult> {
+async function checkConnectivity(ctx: DoctorContext): Promise<DoctorCheckResult[]> {
   const schemaPath = findPrismaSchema(ctx.cwd);
   const configPath = findPrismaConfig(ctx.cwd);
 
   if (!schemaPath && !configPath) {
-    return {
+    return [{
       id: "database:connectivity",
       name: DATABASE_CHECKS["database:connectivity"].name,
       category: "database",
       severity: "info",
       message: "Skipped — no Prisma schema or config",
       fixable: false,
-    };
+    }];
   }
 
   // Check if DATABASE_URL is set in env
@@ -1000,7 +1005,7 @@ async function checkConnectivity(ctx: DoctorContext): Promise<DoctorCheckResult>
   }
 
   if (!databaseUrl) {
-    return {
+    return [{
       id: "database:connectivity",
       name: DATABASE_CHECKS["database:connectivity"].name,
       category: "database",
@@ -1008,11 +1013,11 @@ async function checkConnectivity(ctx: DoctorContext): Promise<DoctorCheckResult>
       message: "Skipped — DATABASE_URL not set in .env",
       detail: "Configure DATABASE_URL to enable connectivity check",
       fixable: false,
-    };
+    }];
   }
 
   if (isFileBased) {
-    return {
+    return [{
       id: "database:connectivity",
       name: DATABASE_CHECKS["database:connectivity"].name,
       category: "database",
@@ -1020,7 +1025,7 @@ async function checkConnectivity(ctx: DoctorContext): Promise<DoctorCheckResult>
       message: "Skipped — file-based database (SQLite)",
       detail: "Connectivity check only for server databases",
       fixable: false,
-    };
+    }];
   }
 
   // Try to connect using Prisma with strict stdio isolation and short timeout
@@ -1039,17 +1044,17 @@ async function checkConnectivity(ctx: DoctorContext): Promise<DoctorCheckResult>
     });
 
     if (result.exitCode === 0) {
-      return {
+      return [{
         id: "database:connectivity",
         name: DATABASE_CHECKS["database:connectivity"].name,
         category: "database",
         severity: "ok",
         message: "Database connection established successfully",
         fixable: false,
-      };
+      }];
     }
 
-    return {
+    return [{
       id: "database:connectivity",
       name: DATABASE_CHECKS["database:connectivity"].name,
       category: "database",
@@ -1057,12 +1062,12 @@ async function checkConnectivity(ctx: DoctorContext): Promise<DoctorCheckResult>
       message: "Database connection failed",
       detail: typeof result.stderr === "string" ? result.stderr.trim() : "An unknown database connection error occurred.",
       fixable: false,
-    };
+    }];
   } catch (error) {
     const execaError = error as Error & { code?: string; timedOut?: boolean; exitCode?: number; stdout?: string; stderr?: string };
     // Handle explicit timeout
     if (execaError.code === "ETIMEDOUT" || execaError.timedOut) {
-      return {
+      return [{
         id: "database:connectivity",
         name: DATABASE_CHECKS["database:connectivity"].name,
         category: "database",
@@ -1070,11 +1075,11 @@ async function checkConnectivity(ctx: DoctorContext): Promise<DoctorCheckResult>
         message: "Connection failed: timeout",
         detail: `The database did not respond within ${TIMEOUT_MS}ms. Ensure your instance is running and reachable.`,
         fixable: false,
-      };
+      }];
     }
 
     // Handle other execution failures (wrong credentials, network down, etc.)
-    return {
+    return [{
       id: "database:connectivity",
       name: DATABASE_CHECKS["database:connectivity"].name,
       category: "database",
@@ -1082,7 +1087,7 @@ async function checkConnectivity(ctx: DoctorContext): Promise<DoctorCheckResult>
       message: "Database connection failed",
       detail: execaError.message || "An unknown database connection error occurred.",
       fixable: false,
-    };
+    }];
   }
 }
 
@@ -1101,3 +1106,9 @@ export async function registerDatabaseChecks(): Promise<void> {
   registerCheck("database:seed-config", checkSeedConfig, "database");
   registerCheck("database:connectivity", checkConnectivity, "database");
 }
+
+/**
+ * Find Prisma schema file.
+ * Exported for use by CLI when building runtime check context.
+ */
+export { findPrismaSchema };

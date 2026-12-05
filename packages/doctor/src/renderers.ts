@@ -38,6 +38,47 @@ function stripAnsi(str: string): string {
 }
 
 /**
+ * Word-wrap a line to fit within a maximum width.
+ * Preserves ANSI color codes by measuring visual length only.
+ * @param line - The line to wrap
+ * @param maxWidth - Maximum visual width (default: 100)
+ * @param indent - Indent string for wrapped lines
+ * @returns Array of wrapped lines
+ */
+function wrapLine(line: string, maxWidth: number = 100, indent: string = ""): string[] {
+  const words = line.split(" ");
+  const wrappedLines: string[] = [];
+  let currentLine = "";
+  let currentVisualLength = 0;
+
+  for (const word of words) {
+    const wordVisualLength = stripAnsi(word).length;
+    const spaceLength = currentLine.length > 0 ? 1 : 0;
+
+    if (currentVisualLength + spaceLength + wordVisualLength > maxWidth) {
+      // Wrap to next line
+      wrappedLines.push(currentLine);
+      currentLine = indent + word;
+      currentVisualLength = stripAnsi(indent).length + wordVisualLength;
+    } else {
+      if (currentLine.length > 0) {
+        currentLine += " " + word;
+        currentVisualLength += 1 + wordVisualLength;
+      } else {
+        currentLine = word;
+        currentVisualLength = wordVisualLength;
+      }
+    }
+  }
+
+  if (currentLine.length > 0) {
+    wrappedLines.push(currentLine);
+  }
+
+  return wrappedLines.length > 0 ? wrappedLines : [""];
+}
+
+/**
  * Format check result lines for display.
  * @param result - The check result to format
  * @param showCategory - Whether to prefix with category label (true for individual render, false for grouped report)
@@ -62,17 +103,22 @@ function formatCheckLines(
   // In report mode (showCategory=false): note() adds box padding, tag starts at box margin + tagVisualLength,
   // so indent = tagVisualLength to align with tag position
   const detailIndent = tagVisualLength;
+  const indentStr = " ".repeat(detailIndent);
 
-  const lines: string[] = [`${prefix}${message}`];
+  const lines: string[] = [];
+
+  // Wrap main message line
+  const mainLine = `${prefix}${message}`;
+  lines.push(...wrapLine(mainLine, 100, indentStr));
 
   if (result.detail) {
-    const indent = " ".repeat(detailIndent);
-    lines.push(`${indent}${pc.gray(result.detail)}`);
+    const detailLine = `${indentStr}${pc.gray(result.detail)}`;
+    lines.push(...wrapLine(detailLine, 100, indentStr));
   }
 
   if (result.fixable) {
-    const indent = " ".repeat(detailIndent);
-    lines.push(`${indent}${pc.cyan("→ Fixable with --fix")}`);
+    const fixableLine = `${indentStr}${pc.cyan("→ Fixable with --fix")}`;
+    lines.push(...wrapLine(fixableLine, 100, indentStr));
   }
 
   return lines;

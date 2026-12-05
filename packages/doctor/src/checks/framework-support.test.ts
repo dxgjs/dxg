@@ -14,6 +14,7 @@ function makeContext(
   return {
     cwd,
     packageJson: { name: "test", private: true },
+    packageJsonMissing: false,
     awareness: {
       projectRoot: cwd,
       workspaceRoot: cwd,

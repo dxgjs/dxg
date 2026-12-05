@@ -4,6 +4,7 @@
  */
 
 import type { DoctorCliOptions, DoctorCategory, DoctorExitCode } from "./types";
+import type { RuntimeCliOptions } from "./runtime-checks/types";
 import { ValidationError } from "@dxgjs/errors";
 
 /** Category aliases (lowercase) mapped to their canonical category. */
@@ -17,7 +18,7 @@ const CATEGORY_ALIASES: Record<string, DoctorCategory> = {
   scrpt: "scripts",
 };
 
-/** Valid doctor flags. */
+/** Valid doctor flags (including runtime check flags). */
 const DOCTOR_FLAGS = [
   "category",
   "json",
@@ -26,11 +27,16 @@ const DOCTOR_FLAGS = [
   "dryRun",
   "checkOnly",
   "strict",
+  "runtimeOnly",
+  "runtime", // Commander.js normalizes --no-runtime to runtime: false
+  "doctorTimeout",
+  "verbose",
 ] as const;
 
 /**
  * Validate and normalize doctor CLI options.
  * Merges global options (--non-interactive, --dry-run, --force) with doctor-specific flags.
+ * Returns RuntimeCliOptions which includes both static and runtime check options.
  */
 export function validateDoctorOptions(
   rawOptions: Record<string, unknown>,
@@ -39,8 +45,8 @@ export function validateDoctorOptions(
     dryRun?: boolean;
     force?: boolean;
   }
-): DoctorCliOptions {
-  const options: DoctorCliOptions = {
+): RuntimeCliOptions {
+  const options: RuntimeCliOptions = {
     ...globalOptions,
   };
 
@@ -75,10 +81,46 @@ export function validateDoctorOptions(
     options.strict = parseBoolean(rawOptions.strict, "--strict");
   }
 
+  // Parse runtime check flags
+  if (rawOptions.runtimeOnly !== undefined) {
+    options.runtimeOnly = parseBoolean(rawOptions.runtimeOnly, "--runtime-only");
+  }
+
+  // Commander.js normalizes --no-runtime to runtime: false
+  if (rawOptions.runtime !== undefined) {
+    options.noRuntime = rawOptions.runtime === false;
+  } else if (rawOptions.noRuntime !== undefined) {
+    options.noRuntime = parseBoolean(rawOptions.noRuntime, "--no-runtime");
+  }
+
+  if (rawOptions.doctorTimeout !== undefined) {
+    const timeout = parseNumber(rawOptions.doctorTimeout, "--doctor-timeout");
+    if (timeout < 1000 || timeout > 300000) {
+      throw new ValidationError("--doctor-timeout must be between 1000 and 300000 milliseconds");
+    }
+    options.doctorTimeout = timeout;
+  }
+
+  if (rawOptions.verbose !== undefined) {
+    options.verbose = parseBoolean(rawOptions.verbose, "--verbose");
+  }
+
   // Validate flag combinations
   validateFlagCombinations(options);
 
   return options;
+}
+
+/**
+ * Parse a value as number.
+ */
+function parseNumber(value: unknown, flagName: string): number {
+  if (typeof value === "number") return value;
+  if (typeof value === "string") {
+    const parsed = Number(value);
+    if (!Number.isNaN(parsed)) return parsed;
+  }
+  throw new ValidationError(`${flagName} must be a number, got ${JSON.stringify(value)}`);
 }
 
 /**

@@ -32,16 +32,22 @@ Diagnose and repair DXG project configuration
 Options:
   -c, --category <categories>  Comma-separated list of categories to check (env,
                                project, database, scripts)
-  --check-only                 Exit with code 1 if any check fails (for CI)
+  --check-only                 Exit with code 1 on errors; with --strict, also
+                               on warnings (for CI)
+  --doctor-timeout <ms>        Timeout for runtime checks in milliseconds
+                               (default: 30000)
   --dry-run                    Show what would be fixed without applying
   --fix                        Attempt to automatically fix issues
   --force                      Force overwrite of conflicting files
   -h, --help                   Display help for command
   --json                       Output results as JSON
+  --no-runtime                 Skip runtime checks (run only static checks)
   --non-interactive            Do not prompt for input; fail if required values
                                are missing
+  --runtime-only               Run only runtime checks (requires live database)
   --strict                     With --check-only, also exit with code 1 on
                                warnings
+  --verbose                    Verbose output for debugging runtime checks
   -y, --yes                    Skip confirmation prompts for fixes
 
 Examples:

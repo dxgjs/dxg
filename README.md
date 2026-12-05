@@ -2,14 +2,58 @@
 
 DXG is a command-line interface for Next.js App Router projects. It sets up a database with Prisma ORM (`dxg add db`) and diagnoses and repairs the result (`dxg doctor`).
 
-## Scope
+## Quickstart
 
-**dxg targets Next.js projects using the App Router.**
+The fastest way to try DXG is in a fresh Next.js App Router project:
 
-- **Supported**: Next.js App Router (app/ or src/app/ directory)
-- **Not supported**: Next.js Pages Router (pages/ directory), other frameworks (Vite, Astro, React Router, etc.)
+```bash
+# 1. Create a Next.js App Router project
+npx create-next-app@latest my-app
+cd my-app
 
-The Pages Router and other frameworks are not supported at this time. There is no roadmap or promise for adding support.
+# 2. Add SQLite database (local file, zero-config)
+npx @dxgjs/cli add db --provider sqlite
+
+# 3. Verify the setup
+npx @dxgjs/cli doctor
+```
+
+For a PostgreSQL (or other server) database in a CI or scripted environment:
+
+```bash
+npx @dxgjs/cli add db \
+  --provider postgresql \
+  --database-url "postgresql://user:password@localhost:5432/mydb" \
+  --non-interactive
+```
+
+### SQLite vs Server Databases
+
+| Aspect | SQLite (`--provider sqlite`) | PostgreSQL / MySQL / SQL Server / CockroachDB / PlanetScale / Prisma Postgres |
+|--------|------------------------------|-------------------------------------------------------------------------------|
+| **Setup** | Zero-config: creates `dev.db` locally | Requires a running database server and valid `DATABASE_URL` |
+| **DATABASE_URL** | Auto-filled (`file:./dev.db`) | Must be provided via `--database-url` or added to `.env` manually |
+| **Migrations** | `prisma db push` runs automatically | **Not created automatically** — you run `prisma migrate dev` or `db:push` yourself |
+| **Use case** | Local development, prototypes, tests | Production, team development, CI/CD |
+
+**Security reminder**: Never commit a `.env` file containing real credentials. DXG adds `.env` to `.gitignore` when it creates or updates the file, but verify your `.gitignore` before pushing.
+
+## What DXG Adds
+
+Running `dxg add db` creates or modifies the following in your project:
+
+| File / Change | Description |
+|---------------|-------------|
+| `lib/prisma.ts` (default) | Prisma Client singleton helper. Path configurable via `--helper-path`. |
+| `prisma/seed.ts` (optional) | Seed script skeleton — created only when you select the `db:seed` script. |
+| `package.json` scripts | Adds `db:generate`, `db:push`, `db:studio`, `db:pull` (recommended set). `db:seed` is opt-in via `--database-scripts customize`. |
+| `.env` | Created or updated with `DATABASE_URL` (SQLite gets the file URL; server providers get a placeholder you must replace). |
+| `.gitignore` | `.env` added if DXG created/updated `.env` (additive, preserves existing content). |
+| `prisma/schema.prisma` | Created by `prisma init` (Prisma-owned). |
+| `prisma7.config.ts` | Created by `prisma init` (Prisma-owned). |
+| Generated Prisma Client | Written to the generator output path (default: `lib/generated/prisma`). |
+
+**Note**: Files marked "Prisma-owned" are managed by the Prisma CLI, not DXG. DXG runs `prisma init`, `prisma db push` (SQLite only), and `prisma generate` on your behalf.
 
 ## Using DXG
 
@@ -22,6 +66,15 @@ pnpm dlx @dxgjs/cli
 ```
 
 DXG sets up a database with Prisma ORM via `dxg add db` and diagnoses and repairs the result (`dxg doctor`). Usage and options are documented in the [CLI README](./apps/cli/README.md).
+
+## Scope
+
+**dxg targets Next.js projects using the App Router.**
+
+- **Supported**: Next.js App Router (app/ or src/app/ directory)
+- **Not supported**: Next.js Pages Router (pages/ directory), other frameworks (Vite, Astro, React Router, etc.)
+
+The Pages Router and other frameworks are not supported at this time. There is no roadmap or promise for adding support.
 
 ## Repository layout
 
