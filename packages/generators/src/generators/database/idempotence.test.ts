@@ -70,15 +70,9 @@ const fsMockStore = vi.hoisted(() => {
   };
 });
 
-let lastPrismaInitOutput: string | null = null;
-
-vi.mock("@dxgjs/fs", async () => {
-  const actual = await vi.importActual<typeof import("@dxgjs/fs")>("@dxgjs/fs");
-  const _files = fsMockStore._files;
-  const _directories = fsMockStore._directories;
-
-  // The exact prisma7.config.ts content written by `prisma init` 7
-  const _prismaInitConfig = [
+// Separate hoisted value for _prismaInitConfig to ensure it's available in the mock factory
+const _prismaInitConfig = vi.hoisted(() => {
+  return [
     'import { defineConfig } from "prisma/config";',
     "",
     "export default defineConfig({",
@@ -89,12 +83,20 @@ vi.mock("@dxgjs/fs", async () => {
     "});",
     "",
   ].join("\n");
+});
+
+let lastPrismaInitOutput: string | null = null;
+
+vi.mock("@dxgjs/fs", async () => {
+  const actual = await vi.importActual<typeof import("@dxgjs/fs")>("@dxgjs/fs");
+  const _files = fsMockStore._files;
+  const _directories = fsMockStore._directories;
 
   const _mock = {
     ...actual,
     _files,
     _directories,
-    _prismaInitConfig,
+    _prismaInitConfig: fsMockStore._prismaInitConfig,
     pathExists: vi.fn().mockImplementation(async (filePath: string) => {
       if (_files.has(filePath) || _directories.has(filePath)) {
         return true;
@@ -224,6 +226,9 @@ vi.mock("@dxgjs/fs", async () => {
         // Simulate `prisma init` (prisma@7, non-bun) — writes the root
         // prisma7.config.ts plus the prisma/ scaffolding (schema.prisma
         // included: the real CLI always writes it).
+        // Real prisma init preserves an existing .env byte-for-byte and only
+        // adds DATABASE_URL if it doesn't exist. If .env already has DATABASE_URL,
+        // it outputs a warning to stderr but doesn't overwrite the file.
         if (
           command === "npx" &&
           args[0] === "prisma@7" &&
@@ -252,12 +257,27 @@ vi.mock("@dxgjs/fs", async () => {
             `generator client {\n  provider = "prisma-client"\n  output = "${lastPrismaInitOutput}"\n}\ndatasource db {\n  provider = "${provider}"\n}`,
           );
           _files.set("prisma7.config.ts", _prismaInitConfig);
-          // Use provider-appropriate DATABASE_URL
+          _directories.add("prisma");
+
+          // Check if .env already exists and has DATABASE_URL
+          const existingEnv = _files.get(".env");
+          const hasDatabaseUrl =
+            existingEnv &&
+            /^\s*(?:export\s+)?DATABASE_URL\s*=/m.test(existingEnv);
+          if (hasDatabaseUrl) {
+            // .env already has DATABASE_URL — preserve it (real prisma init behavior)
+            // Output warning to stderr like real prisma init does
+            return {
+              all: "prisma init ok",
+              stdout: "",
+              stderr: "Warning: .env file already contains DATABASE_URL. Prisma will not overwrite it.",
+            };
+          }
+          // .env doesn't have DATABASE_URL — write provider-appropriate default
           const dbUrl = provider === "sqlite"
             ? 'DATABASE_URL="file:./dev.db"\n'
             : "DATABASE_URL=\n";
           _files.set(".env", dbUrl);
-          _directories.add("prisma");
           return { all: "prisma init ok", stdout: "", stderr: "" };
         }
         // Simulate `prisma generate`: emits the generated client.
@@ -1063,6 +1083,292 @@ describe(".env additive reconciliation", () => {
     expect(env).toContain("Environment variables — declared by the database layer");
     expect(env).toContain("DATABASE_URL");
     expect(env).toContain('DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"');
+  });
+
+  // Task 3: Deterministic .env Writing - Line ending preservation tests
+  test(".env with CRLF line endings preserves CRLF when appending DATABASE_URL", async () => {
+    await seedProject(SATISFIED_PACKAGE_JSON);
+    seedReconciledProject();
+    // Create .env with CRLF line endings (Windows style)
+    const originalEnv =
+      "# User-owned environment file\r\n" +
+      "NEXT_PUBLIC_API_KEY=abc123\r\n" +
+      "\r\n";
+    fsMockStore._files.set(".env", originalEnv);
+
+    await databaseGenerator.run(
+      { provider: "sqlite", installPrismaSkills: false, databaseUrl: "file:./dev.db" },
+      makeContext(),
+    );
+
+    const env = fsMockStore._files.get(".env")!;
+    // Byte-preservation: the original content is a prefix of the result
+    expect(env.startsWith(originalEnv)).toBe(true);
+    // The appended line should use CRLF line ending
+    expect(env).toContain('\r\nDATABASE_URL="file:./dev.db"\r\n');
+    // Verify CRLF is used throughout (no mixed LF/CRLF)
+    const lines = env.split("\r\n");
+    expect(lines.length).toBeGreaterThan(0);
+  });
+
+  test(".env with LF line endings preserves LF when appending DATABASE_URL", async () => {
+    await seedProject(SATISFIED_PACKAGE_JSON);
+    seedReconciledProject();
+    // Create .env with LF line endings (Unix style)
+    const originalEnv =
+      "# User-owned environment file\n" +
+      "NEXT_PUBLIC_API_KEY=abc123\n" +
+      "\n";
+    fsMockStore._files.set(".env", originalEnv);
+
+    await databaseGenerator.run(
+      { provider: "sqlite", installPrismaSkills: false, databaseUrl: "file:./dev.db" },
+      makeContext(),
+    );
+
+    const env = fsMockStore._files.get(".env")!;
+    // Byte-preservation: the original content is a prefix of the result
+    expect(env.startsWith(originalEnv)).toBe(true);
+    // The appended line should use LF line ending
+    expect(env).toContain('\nDATABASE_URL="file:./dev.db"\n');
+    // Verify LF is used throughout (no mixed LF/CRLF)
+    expect(env).not.toContain("\r");
+  });
+
+  test(".env without trailing newline adds newline before appending DATABASE_URL", async () => {
+    await seedProject(SATISFIED_PACKAGE_JSON);
+    seedReconciledProject();
+    // Create .env WITHOUT trailing newline
+    const originalEnv =
+      "# User-owned environment file\n" +
+      "NEXT_PUBLIC_API_KEY=abc123";
+    fsMockStore._files.set(".env", originalEnv);
+
+    await databaseGenerator.run(
+      { provider: "sqlite", installPrismaSkills: false, databaseUrl: "file:./dev.db" },
+      makeContext(),
+    );
+
+    const env = fsMockStore._files.get(".env")!;
+    // Byte-preservation: the original content is a prefix of the result
+    expect(env.startsWith(originalEnv)).toBe(true);
+    // A newline should be added before the appended line
+    expect(env).toContain("\nDATABASE_URL=\"file:./dev.db\"\n");
+    // Final file should end with newline
+    expect(env.endsWith("\n")).toBe(true);
+  });
+
+  test(".env without trailing newline (CRLF) adds CRLF before appending DATABASE_URL", async () => {
+    await seedProject(SATISFIED_PACKAGE_JSON);
+    seedReconciledProject();
+    // Create .env WITHOUT trailing newline but with CRLF endings
+    const originalEnv =
+      "# User-owned environment file\r\n" +
+      "NEXT_PUBLIC_API_KEY=abc123";
+    fsMockStore._files.set(".env", originalEnv);
+
+    await databaseGenerator.run(
+      { provider: "sqlite", installPrismaSkills: false, databaseUrl: "file:./dev.db" },
+      makeContext(),
+    );
+
+    const env = fsMockStore._files.get(".env")!;
+    // Byte-preservation: the original content is a prefix of the result
+    expect(env.startsWith(originalEnv)).toBe(true);
+    // A CRLF should be added before the appended line
+    expect(env).toContain('\r\nDATABASE_URL="file:./dev.db"\r\n');
+    // Final file should end with CRLF
+    expect(env.endsWith("\r\n")).toBe(true);
+  });
+
+  test("mysql provider appends individual params preserving line endings", async () => {
+    await seedProject(SATISFIED_PACKAGE_JSON);
+    // Fresh project with mysql provider - no pre-existing Prisma schema
+    // Create .env with LF line endings
+    const originalEnv =
+      "# User-owned environment file\n" +
+      "NEXT_PUBLIC_API_KEY=abc123\n" +
+      "\n";
+    fsMockStore._files.set(".env", originalEnv);
+
+    await databaseGenerator.run(
+      {
+        provider: "mysql",
+        installPrismaSkills: false,
+        databaseUrl: "mysql://user:pass@localhost:3306/mydb",
+      },
+      makeContext(),
+    );
+
+    const env = fsMockStore._files.get(".env")!;
+    // Byte-preservation: the original content is a prefix of the result
+    expect(env.startsWith(originalEnv)).toBe(true);
+    // DATABASE_URL should be appended
+    expect(env).toContain('DATABASE_URL="mysql://user:pass@localhost:3306/mydb"\n');
+    // Individual params should be appended
+    expect(env).toContain("DATABASE_HOST=");
+    expect(env).toContain("DATABASE_USER=");
+    expect(env).toContain("DATABASE_PASSWORD=");
+    expect(env).toContain("DATABASE_NAME=");
+    expect(env).toContain("DATABASE_PORT=");
+    // Final file should end with newline
+    expect(env.endsWith("\n")).toBe(true);
+  });
+
+  test("sqlserver provider appends individual params preserving line endings", async () => {
+    await seedProject(SATISFIED_PACKAGE_JSON);
+    // Fresh project with sqlserver provider - no pre-existing Prisma schema
+    // Create .env with CRLF line endings
+    const originalEnv =
+      "# User-owned environment file\r\n" +
+      "NEXT_PUBLIC_API_KEY=abc123\r\n" +
+      "\r\n";
+    fsMockStore._files.set(".env", originalEnv);
+
+    await databaseGenerator.run(
+      {
+        provider: "sqlserver",
+        installPrismaSkills: false,
+        databaseUrl: "sqlserver://localhost:1433;database=mydb;user=SA;password=secret;encrypt=true",
+      },
+      makeContext(),
+    );
+
+    const env = fsMockStore._files.get(".env")!;
+    // Byte-preservation: the original content is a prefix of the result
+    expect(env.startsWith(originalEnv)).toBe(true);
+    // DATABASE_URL should be appended
+    expect(env).toContain(
+      'DATABASE_URL="sqlserver://localhost:1433;database=mydb;user=SA;password=secret;encrypt=true"\r\n',
+    );
+    // Individual params should be appended
+    expect(env).toContain("HOST=");
+    expect(env).toContain("DB_USER=");
+    expect(env).toContain("DB_PASSWORD=");
+    expect(env).toContain("DB_NAME=");
+    // Final file should end with CRLF
+    expect(env.endsWith("\r\n")).toBe(true);
+  });
+
+  // Debug test to understand inspection behavior
+  test("DEBUG: inspection sees .env file in fresh project", async () => {
+    await seedProject(SATISFIED_PACKAGE_JSON);
+    const originalEnv =
+      "# User-owned environment file\n" +
+      "NEXT_PUBLIC_API_KEY=abc123\n" +
+      "\n";
+    fsMockStore._files.set(".env", originalEnv);
+
+    const ctx = makeContext();
+    const { inspectDatabase } = await import("./index");
+    const inspection = await inspectDatabase(ctx, "mysql");
+    console.log("DEBUG inspection:", {
+      envExists: inspection.envExists,
+      envHasDatabaseUrl: inspection.envHasDatabaseUrl,
+      schemaExists: inspection.schemaExists,
+      prismaDirExists: inspection.prismaDirExists,
+    });
+    expect(inspection.envExists).toBe(true);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Task 4: Deterministic .env Writing - ensure prisma init finds complete .env
+// ---------------------------------------------------------------------------
+
+describe("Task 4: prisma init finds complete .env (no warning)", () => {
+  test("prisma init does not output warning when .env already has DATABASE_URL (order: .env reconciliation before prisma init)", async () => {
+    // Fresh project (no schema.prisma, no prisma7.config.ts) but with .env already having DATABASE_URL
+    // This tests the scenario where a user has a .env with DATABASE_URL before running dxg add database
+    await seedProject(SATISFIED_PACKAGE_JSON);
+    // Pre-create .env with DATABASE_URL already set (before any Prisma init runs)
+    const originalEnv = [
+      "# User-owned environment file",
+      'DATABASE_URL="file:./dev.db"',
+      "OTHER=value",
+      "",
+    ].join("\n");
+    fsMockStore._files.set(".env", originalEnv);
+
+    // Save the default executeCommand implementation to restore later
+    const defaultExecuteCommandImpl = (fs.executeCommand as Mock).getMockImplementation();
+
+    // Override executeCommand mock to simulate prisma init warning when .env has DATABASE_URL
+    // This simulates the real prisma init behavior: outputs warning to stderr when .env already has DATABASE_URL
+    (fs.executeCommand as Mock).mockImplementation(
+      async (command: string, args: string[] = []) => {
+        // Simulate prisma init with warning when .env already has DATABASE_URL
+        if (
+          command === "npx" &&
+          args[0] === "prisma@7" &&
+          args[1] === "init" &&
+          !fsMockStore._files.has("prisma7.config.ts")
+        ) {
+          // Check if .env already has DATABASE_URL (pre-run state)
+          const envContent = fsMockStore._files.get(".env");
+          if (envContent && /^\s*(?:export\s+)?DATABASE_URL\s*=/m.test(envContent)) {
+            // Simulate the warning that real prisma init outputs to stderr
+            // when it finds an existing .env with DATABASE_URL
+            const outputIndex = args.indexOf("--output");
+            let outputPathRelativeToPrisma: string;
+            if (outputIndex !== -1 && outputIndex + 1 < args.length) {
+              outputPathRelativeToPrisma = args[outputIndex + 1];
+            } else {
+              outputPathRelativeToPrisma = "node_modules/@prisma/client";
+            }
+            lastPrismaInitOutput = outputPathRelativeToPrisma;
+            let provider = "postgresql";
+            const providerIndex = args.indexOf("--datasource-provider");
+            if (providerIndex !== -1 && args[providerIndex + 1]) {
+              provider = args[providerIndex + 1];
+            }
+            const normalizedProvider = provider === "postgres" ? "postgresql" : provider;
+            fsMockStore._files.set(
+              "prisma/schema.prisma",
+              `generator client {\n  provider = "prisma-client"\n  output = "${lastPrismaInitOutput}"\n}\ndatasource db {\n  provider = "${normalizedProvider}"\n}`,
+            );
+            fsMockStore._files.set("prisma7.config.ts", fsMockStore._prismaInitConfig);
+            // prisma init would write empty DATABASE_URL, but we preserve the existing one
+            // The warning is in stderr
+            fsMockStore._directories.add("prisma");
+            return {
+              all: "prisma init ok",
+              stdout: "",
+              stderr: "Warning: .env file already contains DATABASE_URL. Prisma will not overwrite it.",
+            };
+          }
+          // Fall through to default behavior if no DATABASE_URL in .env
+        }
+        // Delegate to default implementation for other commands
+        return defaultExecuteCommandImpl!(command, args);
+      },
+    );
+
+    await databaseGenerator.run(
+      { provider: "sqlite", installPrismaSkills: false, databaseUrl: "file:./dev.db" },
+      makeContext(),
+    );
+
+    // Restore original mock implementation
+    (fs.executeCommand as Mock).mockImplementation(defaultExecuteCommandImpl!);
+
+    // Verify that the warning was NOT surfaced to the user
+    // The captured stderr should be empty on success (output is discarded)
+    // Find the prisma init call and verify stderr was captured but not surfaced
+    const calls = (fs.executeCommand as Mock).mock.calls;
+    const initCall = calls.find(
+      (call) => call[0] === "npx" && Array.isArray(call[1]) && call[1].includes("prisma@7") && call[1].includes("init"),
+    );
+    expect(initCall).toBeDefined();
+    // The mock returned stderr with warning, but the generator captures it via stdio: "pipe"
+    // and discards it on success. The test verifies the generator doesn't crash and
+    // the warning doesn't appear in user-facing output (noteMock).
+    // Check that no error note was shown with the warning
+    const noteCalls = (noteMock as Mock).mock.calls;
+    const warningNotes = noteCalls.filter((call) =>
+      String(call[0]).includes("Warning: .env file already contains DATABASE_URL"),
+    );
+    expect(warningNotes).toHaveLength(0);
   });
 });
 

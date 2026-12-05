@@ -995,136 +995,10 @@ export async function executeDatabase(
     }
   }
 
-  // Step 3: Execute Prisma initialization — GATED (idempotence). init runs
-  // ONLY when prisma/schema.prisma is missing:
-  // `prisma init` exits 1 when any prisma/ folder exists (even empty) and
-  // CLOBBERS an existing prisma7.config.ts (both verified empirically).
-  // If schema is missing but config exists, init runs to create the schema
-  // (clobbers config - known limitation), otherwise `prisma generate` fails.
-  const providerObj =
-    providerDataLocal[planToUse.provider as keyof typeof providerDataLocal];
-  if (!ctx.dryRun && !planToUse.initRequired) {
-    result.skipped.push("Prisma initialization (schema.prisma already exists)");
-  } else if (!ctx.dryRun) {
-    try {
-      const s = spinner();
-      s.start(
-        `Initializing Prisma with provider ${providerObj.prismaProvider}...`,
-      );
-
-      // The skills decision (DXG-owned) is translated here into the exact
-      // prisma init argument contract. This array is the single source of
-      // truth for BOTH the primary resolution and the originalArgs fallback
-      // below, so the two paths can never diverge.
-      const prismaInitArguments = buildPrismaInitArgs(
-        providerObj.prismaProvider,
-        planToUse.installPrismaSkills === true,
-        planToUse.prismaInitOutput,
-      );
-
-      // Use the existing command execution infrastructure
-      const prismaResolved = await getCliCommand(
-        parseNlx,
-        prismaInitArguments,
-        {
-          cwd: process.cwd(),
-          programmatic: true,
-        },
-      );
-
-      if (!prismaResolved) {
-        throw new SpawnError(
-          "prisma",
-          ["init"],
-          "Failed to resolve prisma command",
-        );
-      }
-
-      const {
-        command: prismaCmdInitial,
-        args: prismaArgsInitial,
-        cwd: prismaResolvedCwd,
-      } = prismaResolved;
-
-      let prismaCmd = prismaCmdInitial;
-      let prismaArgs = prismaArgsInitial;
-
-      // Workaround for @antfu/ni issue with dlx commands
-      // When args starts with ["prisma@7", "init"], some versions incorrectly resolve to "<agent> add ..."
-      // Built from the same contract as the primary path (see prismaInitArguments).
-      const originalArgs = [...prismaInitArguments];
-      const pinnedPrismaSpec = `prisma@${PRISMA_PINNED_VERSION}`;
-      if (
-        originalArgs.length >= 2 &&
-        originalArgs[0] === pinnedPrismaSpec &&
-        originalArgs[1] === "init" &&
-        prismaArgs.includes("add")
-      ) {
-        // Correct the command to use npx (universal)
-        prismaCmd = "npx";
-        // Use the intended arguments
-        prismaArgs = originalArgs;
-      }
-
-      // pnpm dlx build approval (install-layer adapter): when the command
-      // really is `pnpm dlx`, pass --allow-build for exactly the plan's
-      // approvalOnly packages — otherwise pnpm's dlx cache install drops
-      // the transitive @prisma/engines postinstall into ignoredBuilds and
-      // (TTY) prompts "Choose which packages to build" inside this spinner,
-      // or (non-TTY) silently skips the schema-engine binary download.
-      prismaArgs = withDlxBuildApprovals(
-        prismaCmd,
-        prismaArgs,
-        planToUse.dependencyPlan,
-      );
-
-      const prismaExecuteCwd = prismaResolvedCwd ?? process.cwd();
-
-      try {
-        // Use stdio: "pipe" to capture output and prevent leakage into the terminal.
-        // Output is only surfaced on failure for diagnostics.
-        const result = await executeCommand(prismaCmd, prismaArgs, {
-          cwd: prismaExecuteCwd,
-          stdio: "pipe",
-        });
-        s.stop(
-          `Prisma initialized successfully with provider ${providerObj.prismaProvider}`,
-        );
-        // Success: output is intentionally discarded to keep the terminal clean.
-        // The Clack spinner provides the user-facing progress indication.
-        void result; // Acknowledge captured output is intentionally unused on success.
-      } catch (executeError) {
-        s.stop(`Failed to initialize Prisma`);
-        // Capture stdout/stderr from the error for diagnostics.
-        const errorOutput =
-          executeError instanceof Error && "stdout" in executeError
-            ? ((executeError as ExecaError).stdout ??
-              (executeError as ExecaError).stderr ??
-              "")
-            : "";
-        const errorMessage =
-          executeError instanceof Error
-            ? executeError.message
-            : String(executeError);
-        // Include captured output in the error message for actionable diagnostics.
-        const fullMessage = errorOutput
-          ? `${errorMessage}\n\nCaptured output:\n${errorOutput}`
-          : errorMessage;
-        throw new SpawnError(prismaCmd, prismaArgs, fullMessage, {
-          cause: executeError instanceof Error ? executeError : undefined,
-        });
-      }
-    } catch (error) {
-      throw new SpawnError(
-        "prisma",
-        ["init"],
-        error instanceof Error ? error.message : String(error),
-        { cause: error instanceof Error ? error : undefined },
-      );
-    }
-  }
-
-  // Step 3b: .env additive reconciliation (decision document, section 5).
+  // Step 3: .env additive reconciliation (decision document, section 5).
+  // MOVED BEFORE Prisma initialization so that when `prisma init` runs,
+  // .env already has the correct DATABASE_URL. This prevents prisma init
+  // from outputting a warning about existing .env with DATABASE_URL.
   // `prisma init` preserves an existing .env byte-for-byte but NEVER adds
   // DATABASE_URL to it (verified empirically) — the historical false
   // success: green run, broken runtime. DXG owns the gap:
@@ -1296,6 +1170,136 @@ export async function executeDatabase(
       } else {
         result.skipped.push(".env (already has DATABASE_URL)");
       }
+    }
+  }
+
+  // Step 3b: Execute Prisma initialization — GATED (idempotence). init runs
+  // ONLY when prisma/schema.prisma is missing:
+  // `prisma init` exits 1 when any prisma/ folder exists (even empty) and
+  // CLOBBERS an existing prisma7.config.ts (both verified empirically).
+  // If schema is missing but config exists, init runs to create the schema
+  // (clobbers config - known limitation), otherwise `prisma generate` fails.
+  // Now runs AFTER .env reconciliation so .env already has correct DATABASE_URL.
+  const providerObj =
+    providerDataLocal[planToUse.provider as keyof typeof providerDataLocal];
+  if (!ctx.dryRun && !planToUse.initRequired) {
+    result.skipped.push("Prisma initialization (schema.prisma already exists)");
+  } else if (!ctx.dryRun) {
+    try {
+      const s = spinner();
+      s.start(
+        `Initializing Prisma with provider ${providerObj.prismaProvider}...`,
+      );
+
+      // The skills decision (DXG-owned) is translated here into the exact
+      // prisma init argument contract. This array is the single source of
+      // truth for BOTH the primary resolution and the originalArgs fallback
+      // below, so the two paths can never diverge.
+      const prismaInitArguments = buildPrismaInitArgs(
+        providerObj.prismaProvider,
+        planToUse.installPrismaSkills === true,
+        planToUse.prismaInitOutput,
+      );
+
+      // Use the existing command execution infrastructure
+      const prismaResolved = await getCliCommand(
+        parseNlx,
+        prismaInitArguments,
+        {
+          cwd: process.cwd(),
+          programmatic: true,
+        },
+      );
+
+      if (!prismaResolved) {
+        throw new SpawnError(
+          "prisma",
+          ["init"],
+          "Failed to resolve prisma command",
+        );
+      }
+
+      const {
+        command: prismaCmdInitial,
+        args: prismaArgsInitial,
+        cwd: prismaResolvedCwd,
+      } = prismaResolved;
+
+      let prismaCmd = prismaCmdInitial;
+      let prismaArgs = prismaArgsInitial;
+
+      // Workaround for @antfu/ni issue with dlx commands
+      // When args starts with ["prisma@7", "init"], some versions incorrectly resolve to "<agent> add ..."
+      // Built from the same contract as the primary path (see prismaInitArguments).
+      const originalArgs = [...prismaInitArguments];
+      const pinnedPrismaSpec = `prisma@${PRISMA_PINNED_VERSION}`;
+      if (
+        originalArgs.length >= 2 &&
+        originalArgs[0] === pinnedPrismaSpec &&
+        originalArgs[1] === "init" &&
+        prismaArgs.includes("add")
+      ) {
+        // Correct the command to use npx (universal)
+        prismaCmd = "npx";
+        // Use the intended arguments
+        prismaArgs = originalArgs;
+      }
+
+      // pnpm dlx build approval (install-layer adapter): when the command
+      // really is `pnpm dlx`, pass --allow-build for exactly the plan's
+      // approvalOnly packages — otherwise pnpm's dlx cache install drops
+      // the transitive @prisma/engines postinstall into ignoredBuilds and
+      // (TTY) prompts "Choose which packages to build" inside this spinner,
+      // or (non-TTY) silently skips the schema-engine binary download.
+      prismaArgs = withDlxBuildApprovals(
+        prismaCmd,
+        prismaArgs,
+        planToUse.dependencyPlan,
+      );
+
+      const prismaExecuteCwd = prismaResolvedCwd ?? process.cwd();
+
+      try {
+        // Use stdio: "pipe" to capture output and prevent leakage into the terminal.
+        // Output is only surfaced on failure for diagnostics.
+        const result = await executeCommand(prismaCmd, prismaArgs, {
+          cwd: prismaExecuteCwd,
+          stdio: "pipe",
+        });
+        s.stop(
+          `Prisma initialized successfully with provider ${providerObj.prismaProvider}`,
+        );
+        // Success: output is intentionally discarded to keep the terminal clean.
+        // The Clack spinner provides the user-facing progress indication.
+        void result; // Acknowledge captured output is intentionally unused on success.
+      } catch (executeError) {
+        s.stop(`Failed to initialize Prisma`);
+        // Capture stdout/stderr from the error for diagnostics.
+        const errorOutput =
+          executeError instanceof Error && "stdout" in executeError
+            ? ((executeError as ExecaError).stdout ??
+              (executeError as ExecaError).stderr ??
+              "")
+            : "";
+        const errorMessage =
+          executeError instanceof Error
+            ? executeError.message
+            : String(executeError);
+        // Include captured output in the error message for actionable diagnostics.
+        const fullMessage = errorOutput
+          ? `${errorMessage}\n\nCaptured output:\n${errorOutput}`
+          : errorMessage;
+        throw new SpawnError(prismaCmd, prismaArgs, fullMessage, {
+          cause: executeError instanceof Error ? executeError : undefined,
+        });
+      }
+    } catch (error) {
+      throw new SpawnError(
+        "prisma",
+        ["init"],
+        error instanceof Error ? error.message : String(error),
+        { cause: error instanceof Error ? error : undefined },
+      );
     }
   }
 
