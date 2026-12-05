@@ -116,3 +116,8 @@ export {
 export type {
   DatabaseInspection,
 } from "./types";
+
+// Docs URLs
+export {
+  getDocsUrl,
+} from "./docs-urls";
