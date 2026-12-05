@@ -188,13 +188,14 @@ export async function inspectDatabase(
 
   const envExists = await fs.pathExists(ENV_PATH);
   let envHasDatabaseUrl = false;
+  let envContent: string | undefined;
   if (envExists) {
-    const envText = (await fs.readFile(ENV_PATH, { encoding: "utf8" })) as
+    envContent = (await fs.readFile(ENV_PATH, { encoding: "utf8" })) as
       | string
       | undefined;
     envHasDatabaseUrl =
-      typeof envText === "string" &&
-      /^\s*(?:export\s+)?DATABASE_URL\s*=/m.test(envText);
+      typeof envContent === "string" &&
+      /^\s*(?:export\s+)?DATABASE_URL\s*=/m.test(envContent);
   }
 
   // Helper candidates: paths a previous DXG run may have created. Discovery
@@ -235,6 +236,7 @@ export async function inspectDatabase(
     clientInstalled,
     envExists,
     envHasDatabaseUrl,
+    envContent,
     helperCandidates,
     defaultHelperPath: DEFAULT_HELPER_PATH,
   };
