@@ -530,6 +530,7 @@ export function planDatabase(
     prismaInitOutput: posix.join("..", generatorOutput),
     envExists: inspection?.envExists ?? false,
     envHasDatabaseUrl: inspection?.envHasDatabaseUrl ?? false,
+    envContent: inspection?.envContent,
     envNeedsDatabaseUrl,
     // Non-Prisma provider dependencies dropped from the install batches
     // because the manifest already declares them (name-only check,
@@ -1175,19 +1176,36 @@ export async function executeDatabase(
     }
   } else {
     const envPath = join(ctx.awareness.projectRoot, ".env");
-    // envExists comes from the inspection (pre-run truth); when init
-    // just created .env it holds DATABASE_URL already (marker false).
-    const envText = planToUse.envExists
-      ? ((await fs.readFile(envPath, {
-          encoding: "utf8",
-        })) as string | undefined)
-      : undefined;
+    // Use pre-read envContent from inspection (pre-run truth).
+    // This preserves user content even when prisma init overwrites .env.
+    const envText = planToUse.envContent;
+
+    /**
+     * Detects the line ending style from existing file content.
+     * Returns "\r\n" for CRLF (Windows), "\n" for LF (Unix).
+     * Defaults to "\n" if no line endings detected.
+     */
+    function detectLineEnding(text: string): "\r\n" | "\n" {
+      if (text.includes("\r\n")) {
+        return "\r\n";
+      }
+      return "\n";
+    }
+
+    /**
+     * Checks if text ends with a line ending (either LF or CRLF).
+     */
+    function endsWithLineEnding(text: string): boolean {
+      return text.endsWith("\n") || text.endsWith("\r\n");
+    }
 
     if (typeof envText !== "string") {
       // No .env at all: create minimal file with header.
       // For SQLite, include DATABASE_URL; for server providers without
       // explicit databaseUrl, create header only (user configures later).
       // For individualParams providers (mysql, sqlserver), also include individual params.
+      // Use LF by default for new files (will be preserved on subsequent appends).
+      const lineEnding = "\n";
       const lines = [
         "# Environment variables — declared by the database layer",
       ];
@@ -1198,7 +1216,7 @@ export async function executeDatabase(
         lines.push(planToUse.envIndividualLines);
       }
       lines.push("");
-      await writeSecureFile(envPath, lines.join("\n"));
+      await writeSecureFile(envPath, lines.join(lineEnding));
       envCreatedOrUpdated = true;
       const parts = [];
       if (planToUse.envDatabaseUrlLine) parts.push("DATABASE_URL");
@@ -1212,6 +1230,7 @@ export async function executeDatabase(
       // .env exists but no DATABASE_URL.
       // SQLite: append DATABASE_URL. Server providers without databaseUrl: do nothing.
       // For individualParams providers (mysql, sqlserver), also append individual params.
+      const lineEnding = detectLineEnding(envText);
       const linesToAppend: string[] = [];
       if (planToUse.envDatabaseUrlLine) {
         linesToAppend.push(planToUse.envDatabaseUrlLine);
@@ -1231,10 +1250,10 @@ export async function executeDatabase(
 
       if (linesToAppend.length > 0) {
         const needsLeadingNewline =
-          envText.length > 0 && !envText.endsWith("\n");
+          envText.length > 0 && !endsWithLineEnding(envText);
         await writeSecureFile(
           envPath,
-          `${envText}${needsLeadingNewline ? "\n" : ""}${linesToAppend.join("\n")}\n`,
+          `${envText}${needsLeadingNewline ? lineEnding : ""}${linesToAppend.join(lineEnding)}${lineEnding}`,
         );
         envCreatedOrUpdated = true;
         const parts = [];
@@ -1249,6 +1268,7 @@ export async function executeDatabase(
     } else {
       // .env already has DATABASE_URL — check if individual params are missing.
       if (planToUse.envIndividualLines) {
+        const lineEnding = detectLineEnding(envText);
         const individualLines = planToUse.envIndividualLines.split("\n");
         const missingLines: string[] = [];
         for (const line of individualLines) {
@@ -1261,10 +1281,10 @@ export async function executeDatabase(
         }
         if (missingLines.length > 0) {
           const needsLeadingNewline =
-            envText.length > 0 && !envText.endsWith("\n");
+            envText.length > 0 && !endsWithLineEnding(envText);
           await writeSecureFile(
             envPath,
-            `${envText}${needsLeadingNewline ? "\n" : ""}${missingLines.join("\n")}\n`,
+            `${envText}${needsLeadingNewline ? lineEnding : ""}${missingLines.join(lineEnding)}${lineEnding}`,
           );
           envCreatedOrUpdated = true;
           result.updated.push(".env (appended individual params)");
