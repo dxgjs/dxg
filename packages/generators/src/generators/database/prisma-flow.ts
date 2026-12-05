@@ -17,6 +17,7 @@ import {
   recommendedScripts,
   validateDatabase,
   PRISMA_PACKAGE_VERSION,
+  getDocsUrl,
 } from "@dxgjs/database-meta";
 
 // Import from local modules
@@ -595,9 +596,7 @@ export async function setupPrismaFlow(
 
     lines.push(
       "",
-      pc.dim(
-        `Docs: https://www.prisma.io/docs/orm/v7/core-concepts/supported-databases/${answers.provider}`,
-      ),
+      pc.dim(`Docs: ${getDocsUrl(answers.provider as string)}`),
     );
 
     // Render Next steps in a separate note box
