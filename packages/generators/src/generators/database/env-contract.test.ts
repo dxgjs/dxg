@@ -1173,3 +1173,104 @@ describe("planDatabase uses decideEnvDatabaseUrl for deterministic .env writing"
     });
   });
 });
+
+/**
+ * Task 7: .gitignore WARN for non-placeholder .env not covered
+ * When DXG writes a real DATABASE_URL (not a placeholder) and .gitignore doesn't cover .env,
+ * a warning should be added to the Operation Summary.
+ */
+describe("Task 7: .gitignore WARN for non-placeholder .env not covered", () => {
+  let originalCwd: string;
+  let tempDir: string;
+
+  beforeEach(async () => {
+    originalCwd = process.cwd();
+    tempDir = path.join(
+      os.tmpdir(),
+      `dxg-gitignore-warn-${Date.now()}-${Math.random()
+        .toString(36)
+        .substring(2, 15)}`,
+    );
+    fs.mkdirSync(tempDir, { recursive: true });
+    process.chdir(tempDir);
+    vi.clearAllMocks();
+    fsMockStore._files.clear();
+    fsMockStore._directories.clear();
+    await seedProject();
+  });
+
+  afterEach(() => {
+    process.chdir(originalCwd);
+    fs.rmSync(tempDir, { recursive: true, force: true });
+    vi.restoreAllMocks();
+  });
+
+  test("WARN in summary when DXG writes real DATABASE_URL and .gitignore missing", async () => {
+    // Fresh project with explicit databaseUrl (real URL, not placeholder)
+    // No .gitignore exists
+    await databaseGenerator.run(
+      {
+        ...ANSWERS,
+        provider: "postgresql",
+        databaseUrl: "postgresql://user:pass@localhost:5432/mydb",
+      },
+      makeContext(),
+    );
+
+    const summary = operationSummary();
+    // Should contain a warning about .gitignore not covering .env
+    expect(summary).toContain("WARN");
+    expect(summary.toLowerCase()).toContain(".gitignore");
+    expect(summary.toLowerCase()).toContain(".env");
+  });
+
+  test("no WARN when DXG writes placeholder DATABASE_URL (user hasn't provided real credentials)", async () => {
+    // Fresh project without databaseUrl - gets placeholder
+    // No .gitignore exists
+    await databaseGenerator.run(
+      { ...ANSWERS, provider: "postgresql" },
+      makeContext(),
+    );
+
+    const summary = operationSummary();
+    // Should NOT contain a warning - placeholder is not a real secret
+    expect(summary).not.toContain("WARN");
+  });
+
+  test("no WARN when .gitignore already covers .env", async () => {
+    // Fresh project with explicit databaseUrl (real URL)
+    // .gitignore already covers .env
+    await fs.writeFile(".gitignore", "node_modules/\n.env\n", "utf8");
+
+    await databaseGenerator.run(
+      {
+        ...ANSWERS,
+        provider: "postgresql",
+        databaseUrl: "postgresql://user:pass@localhost:5432/mydb",
+      },
+      makeContext(),
+    );
+
+    const summary = operationSummary();
+    // Should NOT contain a warning - .gitignore already covers .env
+    expect(summary).not.toContain("WARN");
+    expect(summary).toContain(".gitignore (already covers .env)");
+  });
+
+  test("no WARN when .env already existed with DATABASE_URL (user-owned)", async () => {
+    // User already has .env with real DATABASE_URL
+    const userEnv = "DATABASE_URL=postgresql://realuser:realpass@prod.db:5432/proddb\n";
+    await fs.writeFile(".env", userEnv, "utf8");
+    // No .gitignore
+
+    await databaseGenerator.run(
+      { ...ANSWERS, provider: "postgresql" },
+      makeContext(),
+    );
+
+    const summary = operationSummary();
+    // Should NOT contain a warning - DXG didn't write .env this run
+    expect(summary).not.toContain("WARN");
+    expect(summary).toContain(".env (already has DATABASE_URL)");
+  });
+});

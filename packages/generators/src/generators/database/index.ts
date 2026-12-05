@@ -825,6 +825,7 @@ export async function executeDatabase(
   skipped: string[];
   conflicts: { path: string; existsAs: "file" | "directory" }[];
   wouldRun: string[];
+  warnings: string[];
 }> {
   const { fs } = ctx;
   const planToUse = plan ?? planDatabase(answers);
@@ -834,12 +835,14 @@ export async function executeDatabase(
     skipped: string[];
     conflicts: { path: string; existsAs: "file" | "directory" }[];
     wouldRun: string[];
+    warnings: string[];
   } = {
     created: [],
     updated: [],
     skipped: [],
     conflicts: [],
     wouldRun: [],
+    warnings: [],
   };
 
   // Steps 1-2: Install dependencies through the installer seam. The seam
@@ -1361,6 +1364,14 @@ export async function executeDatabase(
         // .gitignore already covers .env — nothing to do
         result.skipped.push(".gitignore (already covers .env)");
       }
+
+      // Task 7: Add WARN when DXG writes real DATABASE_URL (not placeholder)
+      // and .gitignore doesn't cover .env
+      if (!planToUse.envWrotePlaceholder && !coversEnv && !negatesEnv) {
+        result.warnings.push(
+          "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
+        );
+      }
     }
   } else if (planToUse.envExists && planToUse.envHasDatabaseUrl) {
     // .env already has DATABASE_URL — check if .gitignore covers it for summary
@@ -1830,6 +1841,7 @@ export interface SummarizeDatabaseOptions {
   skipped: string[];
   conflicts: { path: string; existsAs: "file" | "directory" }[];
   wouldRun?: string[];
+  warnings?: string[];
   /** Detected Prisma provider (for the "Detected" section in dry-run). */
   detectedProvider?: string | null;
   /** Requested provider (for the "Detected" section in dry-run). */
@@ -1847,6 +1859,7 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
     skipped,
     conflicts,
     wouldRun,
+    warnings,
     detectedProvider,
     requestedProvider,
   } = options;
@@ -1897,6 +1910,11 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
         ...conflicts.map((c) => `  • ${c.path} (${c.existsAs})`),
       ].join("\n"),
     );
+  }
+
+  // Warnings section (e.g., .gitignore not covering .env with real DATABASE_URL)
+  if (warnings && warnings.length > 0) {
+    sections.push(["Warnings:", ...warnings.map((w) => `  • ${w}`)].join("\n"));
   }
 
   // Dry-run plan: the operations that WOULD be performed, described
