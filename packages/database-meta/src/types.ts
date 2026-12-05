@@ -76,6 +76,8 @@ export interface DatabaseInspection {
   envExists: boolean;
   /** .env exists and defines DATABASE_URL. */
   envHasDatabaseUrl: boolean;
+  /** .env file content (read during inspection, before any writes). Used for additive reconciliation. */
+  envContent?: string;
   /** Helper file candidates found on disk, normalized. */
   helperCandidates: string[];
   /** The default helper path, already normalized. */
