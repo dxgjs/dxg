@@ -1,5 +1,132 @@
 # @dxgjs/cli
 
+## 0.2.0
+
+### Minor Changes
+
+- [`48c93ae`](https://github.com/dxgjs/dxg/commit/48c93ae75c7a42798914e19a0234840fe0c3461a) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - Integrate automatic bug reporting in CLI commands:
+  
+  - `dxg add` command: catch unexpected errors and display GitHub bug report link via `getBugReportUrl()`
+  - `dxg doctor` command: catch unexpected errors and display GitHub bug report link via `getBugReportUrl()`
+  - Use `isExpectedError()` to suppress bug report link for expected user errors (validation errors, doctor-detected issues, prompt cancellations)
+  - Show dimmed, underlined bug report URL in console output for unexpected errors only
+
+- [`2ba2a24`](https://github.com/dxgjs/dxg/commit/2ba2a248c1bb5bf4add019f6e6529f757cb4e9c0) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - Update `dxg doctor` behavior for `--check-only` and `--category`:
+  
+  ## `--check-only` behavior change (BREAKING)
+  - **Before**: `--check-only` exited with code 1 on both errors AND warnings
+  - **After**: `--check-only` now exits with code 1 **only on errors** (warnings are ignored)
+  - **New `--strict` flag**: Use `--check-only --strict` to also exit with code 1 on warnings
+  
+  Updated descriptions:
+  - `--check-only`: "Exit with code 1 if any check fails (for CI)"
+  - `--strict`: "With --check-only, also exit with code 1 on warnings"
+  
+  ## `--category` improvements
+  - Now accepts **case-insensitive** full names: `env`, `project`, `database`, `scripts`
+  - Now accepts **aliases** (displayed in output): `proj`, `db`, `scrpt`
+  - Mixed lists work: `--category env,proj,db,SCRPT`
+  - Invalid values show descriptive error listing all valid options with aliases
+  
+  ## Tests
+  - Added 23 new tests covering `--check-only`, `--strict`, `--category` with aliases, case-insensitivity, invalid values, and flag combinations
+  - Updated help text snapshots
+  
+  ## Documentation
+  - Updated `apps/cli/README.md` with new `--strict` option and updated `--check-only` behavior
+  - Updated `--category` description to mention aliases
+
+- [`661d489`](https://github.com/dxgjs/dxg/commit/661d4897370d620394977382759d4eb6d50009df) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - Refine framework validation for Next.js App Router only:
+  
+  - `dxg add` blocks Pages Router (`pages/` or `src/pages/` without `app/`): exits with code 1, shows expected error "dxg requires the Next.js App Router (app/ or src/app/ directory). Found pages/ directory with no app/ directory. Create or migrate to the App Router to use dxg." — no bug report link
+  - `dxg doctor` reports `[ERR] Framework support` for Pages Router and continues (exit code 1)
+  - Vite, Astro, React Router are allowed with a warning: "DXG targets Next.js App Router projects. [Framework] was detected: DXG may not behave as expected."
+  - In `dxg doctor`, this appears as a warning in the report and in the `--json` output. Because it is a warning, `dxg doctor --check-only --strict` exits with code 1 on these projects even when every other check passes. Without `--strict`, exit codes are unchanged.
+  - Hybrid projects (both `app/` and `pages/`) are treated as App Router (existing behavior)
+
+### Patch Changes
+
+- [`afba442`](https://github.com/dxgjs/dxg/commit/afba442c8111349fae023181e1adda3573451c0e) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - Align project descriptions across monorepo to verified formulations:
+  
+  - Update root README.md intro to: "DXG is a command-line interface for Next.js App Router projects. It sets up a database with Prisma ORM (`dxg add db`) and diagnoses and repairs the result (`dxg doctor`)."
+  - Update apps/cli/README.md with same intro version
+  - Update apps/cli/package.json description to short version: "CLI that sets up a database with Prisma ORM in Next.js App Router projects, and diagnoses and repairs the result."
+  - Replace "scaffolding" keyword with "database-setup" in apps/cli/package.json
+  - Update CLI help description in apps/cli/src/index.ts to match short version
+  - Update welcome banner tagline in apps/cli/src/logo.ts to "Database setup with Prisma ORM for Next.js App Router"
+  - Update tests and snapshots to match new descriptions
+  - Update docs/PROJECT-STATE.md first paragraph to match intro version
+
+- [`c648608`](https://github.com/dxgjs/dxg/commit/c64860877fd295a3d6a332b0f964ec29bf571d57) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - Deterministic .env writing with comprehensive test coverage:
+  
+  **@dxgjs/database-meta:**
+  - Added centralized `decideEnvDatabaseUrl()` function as single source of truth for DATABASE_URL decisions
+  - New `envHasPlaceholder` input to distinguish DXG-written placeholders from user-provided URLs
+  - Added `getDocsUrl()` function with Prisma v7 documentation URLs for all supported providers
+  - All docs URLs are HTTPS and use the allowed prisma.io domain
+  - Added `sanitizeEnvValue()` to prevent environment variable injection (escapes newlines, $, backticks, quotes, backslashes)
+  
+  **@dxgjs/generators:**
+  - Refactored `planDatabase()` to use centralized `decideEnvDatabaseUrl()` for deterministic .env writing
+  - Fixed `executeDatabase()` to replace DXG-written placeholders when user provides explicit URL (idempotent override)
+  - Preserves line endings (CRLF/LF) and user variables during .env reconciliation
+  - Added comprehensive env-contract test matrix (87 tests) covering all providers, user URL states, .env states, rerun idempotence, edge cases
+  - Added idempotence tests verifying reruns leave .env unchanged
+  - Added .gitignore WARN for non-placeholder .env files not covered by gitignore rules
+  
+  **@dxgjs/doctor:**
+  - Added framework validation check (Next.js App Router required, Pages Router/Vite/Astro/React Router warned)
+  - Added `--check-only` and `--strict` flags for CI integration
+  - Added `--json` output for machine-readable reports
+  - Added `packageJsonMissing` context property to suppress cascading errors
+  - Added runtime checks for Prisma connectivity, validation, client generation, migration status, query roundtrip, relation integrity, seed executable, shadow DB, drift detection
+  - Fixed type errors in test files (packageJsonMissing, PrismaVersionClass types)
+  
+  **@dxgjs/cli:**
+  - Updated doctor command with new flags and JSON output
+  - Fixed help text and command parsing for new options
+
+- [`323136e`](https://github.com/dxgjs/dxg/commit/323136ec46eebc64fd74bd46e3de6d915f6434c3) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - Fix `dxg --help` and subcommand help rendering to match Commander's native output:
+  
+  - Remove all colors/ANSI escape sequences from help text (plain text only, respects NO_COLOR/FORCE_COLOR)
+  - Format Examples sections as two aligned columns (like Commands section), no `$ ` prefix, no `# ` comments
+  - Use plural "Examples:" consistently for all commands
+  - Align Links section as two columns (Repository, Issues, Discussions)
+  - Add blank line before each section (Options, Commands, Examples, Links) — fixed missing blank line before Links
+  - Capitalize Commander-provided descriptions via Commander APIs:
+    - `-h, --help` → "Display help for command" (was "display help for command")
+    - `-v, --version` → "Output the version number" (was "output the version number")
+    - `help [command]` → "Display help for command" (was "display help for command")
+  - Change `--provider` description from `|` separators to `, ` for proper line wrapping in 80-column terminals
+  - Update snapshots to match new output format
+  - Add test verifying no ANSI escape sequences in any `--help` output (including with FORCE_COLOR=1)
+
+- [`fe86d5c`](https://github.com/dxgjs/dxg/commit/fe86d5c68c87007983fe7461f9f82e61e3060e8b) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - Resolve lint and typecheck warnings for npm publication:
+  
+  ## @dxgjs/cli
+  - Increase link-regression test timeout from 30s to 120s for Windows compatibility
+  
+  ## @dxgjs/ast
+  - Fix unused `_encoding` params in test files with eslint-disable
+  - Add eslint-disable for explicit any in `json.ts`, `json.test.ts`, `ts-injection.ts`, `ts-injection.test.ts`
+  - Fix misplaced eslint-disable directives (move to correct lines)
+  
+  ## @dxgjs/doctor
+  - Fix control char warnings in `renderers.ts` and `runner.ts`
+  
+  ## @dxgjs/errors
+  - Fix control char warning in `index.test.ts`
+  
+  ## @dxgjs/fs
+  - Fix unused `_encoding` param in `testing.ts` with eslint-disable
+- Updated dependencies [[`ff417ea`](https://github.com/dxgjs/dxg/commit/ff417ea52d37f2b1139c64230944b4ec1e9b8c83), [`c648608`](https://github.com/dxgjs/dxg/commit/c64860877fd295a3d6a332b0f964ec29bf571d57), [`2ba2a24`](https://github.com/dxgjs/dxg/commit/2ba2a248c1bb5bf4add019f6e6529f757cb4e9c0), [`fe86d5c`](https://github.com/dxgjs/dxg/commit/fe86d5c68c87007983fe7461f9f82e61e3060e8b), [`2bf0634`](https://github.com/dxgjs/dxg/commit/2bf0634ebfb93cdb9d7a96d43da52d703fd26fb7), [`661d489`](https://github.com/dxgjs/dxg/commit/661d4897370d620394977382759d4eb6d50009df), [`fe86d5c`](https://github.com/dxgjs/dxg/commit/fe86d5c68c87007983fe7461f9f82e61e3060e8b), [`fe86d5c`](https://github.com/dxgjs/dxg/commit/fe86d5c68c87007983fe7461f9f82e61e3060e8b), [`2abf1b3`](https://github.com/dxgjs/dxg/commit/2abf1b31d3c2135e37fa7db91f27c24bcc7c91bc)]:
+  - @dxgjs/errors@0.2.0
+  - @dxgjs/doctor@0.2.0
+  - @dxgjs/generators@0.2.0
+  - @dxgjs/fs@0.1.1
+  - @dxgjs/workspace@0.1.1
+  - @dxgjs/templates@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes

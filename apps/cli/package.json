@@ -1,6 +1,6 @@
 {
   "name": "@dxgjs/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "CLI that sets up a database with Prisma ORM in Next.js App Router projects, and diagnoses and repairs the result.",
   "license": "MIT",
   "repository": {
