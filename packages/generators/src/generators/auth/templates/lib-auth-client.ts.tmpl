@@ -1,0 +1,30 @@
+import { createAuthClient } from "better-auth/react"
+import {
+  lastLoginMethodClient,
+  multiSessionClient,
+{{#if withOrganization}}
+  organizationClient,
+{{/if}}
+{{#if with2FA}}
+  twoFactorClient,
+{{/if}}
+} from "better-auth/client/plugins"
+import { redirect } from "next/navigation"
+import { DEFAULT_TWO_FACTOR_TOTP_PAGE } from "./auth-routes"
+
+export const authClient = createAuthClient({
+  plugins: [
+    lastLoginMethodClient(),
+{{#if with2FA}}
+    twoFactorClient({
+      onTwoFactorRedirect() {
+        redirect(DEFAULT_TWO_FACTOR_TOTP_PAGE)
+      },
+    }),
+{{/if}}
+{{#if withOrganization}}
+    organizationClient(),
+{{/if}}
+    multiSessionClient(),
+  ],
+})

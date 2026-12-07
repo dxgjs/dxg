@@ -1,0 +1,10 @@
+import { TwoFactorEmailOtpForm } from "@/components/auth/forms/two-factor-email-otp-form"
+import { type Metadata } from "next"
+
+export const metadata: Metadata = {
+  title: "Two-Factor Authentication",
+}
+
+export default function TwoFactorEmailOtpPage() {
+  return <TwoFactorEmailOtpForm />
+}

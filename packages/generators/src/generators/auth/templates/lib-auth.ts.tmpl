@@ -1,0 +1,216 @@
+import { betterAuth } from "better-auth"
+import { prismaAdapter } from "better-auth/adapters/prisma"
+import { prisma } from "@/lib/prisma"
+import { nextCookies } from "better-auth/next-js"
+import { isDisposableEmail } from "./email/validate-email"
+import {
+  sendResetPasswordEmail,
+  sendVerificationEmail,
+  sendTwoFactorOtpEmail,
+  sendExistingUserSignUpEmail,
+} from "./email/senders"
+import { lastLoginMethod, multiSession, organization, twoFactor } from "better-auth/plugins"
+import { hashPassword, verifyPassword } from "./hash"
+
+// Social providers are only registered when their credentials are set.
+// Registering a provider with undefined credentials crashes the server
+// the first time an auth route is hit.
+function buildSocialProviders() {
+  const providers: Record<string, { clientId: string; clientSecret: string }> = {}
+
+{{#each oauthProviders}}
+  if (process.env.{{this.clientIdEnv}} && process.env.{{this.clientSecretEnv}}) {
+    providers.{{this.key}} = {
+      clientId: process.env.{{this.clientIdEnv}},
+      clientSecret: process.env.{{this.clientSecretEnv}},
+    }
+  }
+{{/each}}
+
+  return providers
+}
+
+export const auth = betterAuth({
+  database: prismaAdapter(prisma, {
+    provider: "postgresql",
+  }),
+  emailAndPassword: {
+    enabled: true,
+    requireEmailVerification: {{withEmailVerification}},
+
+    password: {
+      hash: async (password) => await hashPassword(password),
+      verify: async ({ hash, password }) => await verifyPassword(hash, password),
+    },
+
+    sendResetPassword: async ({ user, token }) => {
+      await sendResetPasswordEmail({
+        token,
+        email: user.email,
+      })
+    },
+
+    onExistingUserSignUp: async ({ user }, _request) => {
+      await sendExistingUserSignUpEmail({
+        email: user.email,
+      })
+    },
+  },
+  emailVerification: {
+    sendOnSignIn: true,
+    sendOnSignUp: true,
+    sendVerificationEmail: async ({ user, token }) => {
+      // Create a VerificationContext entry to allow resend on expired/invalid token
+      const context = await prisma.verificationContext.create({
+        data: {
+          email: user.email,
+        },
+      })
+
+      // Inject the ctx parameter into the verification URL
+      await sendVerificationEmail({
+        token,
+        email: user.email,
+        ctx: context.id,
+      })
+    },
+  },
+  socialProviders: buildSocialProviders(),
+  rateLimit: {
+    enabled: true,
+    // Default: 100 requests per minute for general auth endpoints
+    window: 60,
+    max: 100,
+    customRules: {
+      // Login / Sign in - OWASP: max 5 attempts per 15 minutes per IP
+      "/sign-in/email": {
+        window: 900, // 15 minutes
+        max: 5,
+      },
+      "/sign-in/social": {
+        window: 900,
+        max: 10,
+      },
+      // Registration / Sign up - OWASP: max 3-5 attempts per hour per IP
+      "/sign-up/email": {
+        window: 3600, // 1 hour
+        max: 5,
+      },
+      "/sign-up/social": {
+        window: 3600,
+        max: 10,
+      },
+      // Password reset request - OWASP: max 1 per 15 minutes per IP/email
+      "/request-password-reset": {
+        window: 900, // 15 minutes
+        max: 1,
+      },
+      // Password reset confirmation - max 3 per 15 minutes
+      "/reset-password": {
+        window: 900,
+        max: 3,
+      },
+      // Email verification - max 3 per hour per IP/email
+      "/verify-email": {
+        window: 3600, // 1 hour
+        max: 3,
+      },
+      "/send-verification-email": {
+        window: 3600,
+        max: 3,
+      },
+      // Two-factor authentication - max 5 per 15 minutes
+      "/two-factor/sign-in": {
+        window: 900,
+        max: 5,
+      },
+      "/two-factor/enable": {
+        window: 900,
+        max: 3,
+      },
+      "/two-factor/disable": {
+        window: 900,
+        max: 3,
+      },
+      // Session management - generous but protected
+      "/revoke-session": {
+        window: 60,
+        max: 10,
+      },
+      "/revoke-sessions": {
+        window: 3600,
+        max: 5,
+      },
+      // User management
+      "/delete-user": {
+        window: 3600,
+        max: 3,
+      },
+      "/update-user": {
+        window: 300,
+        max: 10,
+      },
+{{#if withOrganization}}
+      // Organization (if enabled)
+      "/organization/create": {
+        window: 3600,
+        max: 3,
+      },
+      "/organization/invite": {
+        window: 3600,
+        max: 10,
+      },
+{{/if}}
+    },
+  },
+  user: {
+    deleteUser: {
+      enabled: true,
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          if (isDisposableEmail(user.email)) {
+            throw new Error("Email domain could not be verified.")
+          }
+
+          return {
+            data: user,
+          }
+        },
+      },
+    },
+  },
+  session: {
+    cookieCache: {
+      enabled: true,
+      maxAge: 60,
+    },
+  },
+  plugins: [
+    lastLoginMethod(),
+{{#if with2FA}}
+    twoFactor({
+      otpOptions: {
+        sendOTP: async ({ user, otp }) => {
+          await sendTwoFactorOtpEmail({ token: otp, email: user.email })
+        },
+      },
+    }),
+{{/if}}
+{{#if withOrganization}}
+    organization(),
+{{/if}}
+    multiSession({ maximumSessions: 3 }),
+    nextCookies(),
+  ],
+})
+
+export type Session = typeof auth.$Infer.Session
+export type User = typeof auth.$Infer.Session.user
+{{#if withOrganization}}
+export type Organization = typeof auth.$Infer.Organization
+export type ActiveOrganization = typeof auth.$Infer.ActiveOrganization
+{{/if}}

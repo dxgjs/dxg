@@ -1,0 +1,57 @@
+"use client"
+
+import { useState, useEffect, useCallback } from "react"
+
+interface UseEmailVerificationOptions {
+  initialCountdown?: number
+}
+
+interface UseEmailVerificationReturn {
+  emailSent: boolean
+  countdown: number
+  setEmailSent: (value: boolean) => void
+  setCountdown: (value: number) => void
+  /** Call this when starting a resend operation. Returns a cleanup function to call on success/error. */
+  startResend: () => () => void
+  /** Reset to initial state */
+  reset: () => void
+}
+
+export function useEmailVerification({
+  initialCountdown = 30,
+}: UseEmailVerificationOptions = {}): UseEmailVerificationReturn {
+  const [emailSent, setEmailSent] = useState(false)
+  const [countdown, setCountdown] = useState(initialCountdown)
+
+  // Handle the ticking countdown for resending limit
+  useEffect(() => {
+    if (countdown <= 0) return
+
+    const timer = setInterval(() => {
+      setCountdown((prev) => prev - 1)
+    }, 1000)
+
+    return () => clearInterval(timer)
+  }, [countdown])
+
+  const startResend = useCallback(() => {
+    return () => {
+      setCountdown(initialCountdown)
+      setEmailSent(true)
+    }
+  }, [initialCountdown])
+
+  const reset = useCallback(() => {
+    setEmailSent(false)
+    setCountdown(0)
+  }, [])
+
+  return {
+    emailSent,
+    countdown,
+    setEmailSent,
+    setCountdown,
+    startResend,
+    reset,
+  }
+}

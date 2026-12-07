@@ -1,7 +1,7 @@
 import { copy } from "esbuild-plugin-copy";
 
 export default {
-  entry: ["src/index.ts"],
+  entry: ["src/index.ts", "src/generators/auth/index.ts"],
   splitting: false,
   sourcemap: true,
   clean: true,

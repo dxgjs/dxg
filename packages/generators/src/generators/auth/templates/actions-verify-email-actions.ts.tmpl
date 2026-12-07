@@ -1,0 +1,26 @@
+"use server"
+
+import { prisma } from "@/lib/prisma"
+
+export async function getUserEmailFromContextToken(ctx: string): Promise<string | null> {
+  if (!ctx) return null
+
+  const context = await prisma.verificationContext.findUnique({
+    where: { id: ctx },
+  })
+
+  if (!context) {
+    return null
+  }
+
+  const userData = await prisma.user.findUnique({
+    where: {
+      email: context.email,
+    },
+    select: {
+      email: true,
+    },
+  })
+
+  return userData?.email ?? null
+}

@@ -1,0 +1,55 @@
+"use client"
+
+import React from "react"
+import { Check } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { FieldGroup } from "@/components/ui/field"
+import { Spinner } from "@/components/ui/spinner"
+
+interface EmailSentViewProps {
+  email: string
+  countdown: number
+  isResending: boolean
+  onResend: () => void
+  /** Custom message template with {email} placeholder */
+  message?: string
+  actionLabel?: string
+  disabled?: boolean
+}
+
+function renderMessage(template: string, email: string) {
+  const parts = template.split("{email}")
+  return parts.map((part, index) => (
+    <React.Fragment key={index}>
+      {part}
+      {index < parts.length - 1 && <span className="font-medium">{email}</span>}
+    </React.Fragment>
+  ))
+}
+
+export function EmailSentView({
+  email,
+  countdown,
+  isResending,
+  onResend,
+  message = "If an account exists for {email}, you will receive a verification link shortly. Please click the link in the email to activate your account.",
+  actionLabel = "Resend link",
+  disabled = false,
+}: EmailSentViewProps) {
+  return (
+    <FieldGroup className="flex items-center justify-center text-center">
+      <Button variant="outline" className="size-8 pointer-events-none" aria-hidden="true">
+        <Check className="size-5 text-muted-foreground" />
+      </Button>
+      <p className="text-muted-foreground">{renderMessage(message, email)}</p>
+      <Button
+        className="w-full"
+        onClick={onResend}
+        disabled={countdown > 0 || isResending || disabled}
+      >
+        {isResending && <Spinner />}
+        {countdown > 0 ? `${actionLabel} (${countdown}s)` : actionLabel}
+      </Button>
+    </FieldGroup>
+  )
+}

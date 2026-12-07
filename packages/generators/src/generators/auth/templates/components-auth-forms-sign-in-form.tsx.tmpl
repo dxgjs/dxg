@@ -1,0 +1,215 @@
+"use client"
+
+import { useForm, Controller, useWatch } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { type SignInFormData, signInSchema } from "@/schemas/auth-schemas"
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/shared/password-input"
+import { AuthCard } from "@/components/auth/cards/auth-card"
+import Link from "next/link"
+import {
+  DEFAULT_FORGOT_PASSWORD_PAGE,
+  DEFAULT_SIGN_IN_REDIRECT,
+  DEFAULT_SIGN_UP_PAGE,
+} from "@/lib/auth-routes"
+import { Button } from "@/components/ui/button"
+import { type SocialProvider, SocialButtons, SocialSeparator } from "../buttons/social-buttons"
+import { useEffect, useState, useTransition } from "react"
+import { Spinner } from "@/components/ui/spinner"
+import { authClient } from "@/lib/auth-client"
+import { ArrowLeft } from "lucide-react"
+import { toast } from "sonner"
+import { LastUsedBadge } from "../last-used-badge"
+import { getCallbackURL } from "@/lib/shared"
+import { useSearchParams, useRouter } from "next/navigation"
+import { useEmailVerification } from "@/hooks/use-email-verification"
+import { EmailSentView } from "@/components/shared/email-sent-view"
+
+export function SignInForm() {
+  const [isResending, startTransitionResending] = useTransition()
+  const [isPending, startTransition] = useTransition()
+  const [lastUsedMethod, setLastUsedMethod] = useState<SocialProvider | "email" | null>(null)
+
+  const { emailSent, countdown, startResend, setEmailSent, setCountdown, reset } =
+    useEmailVerification()
+
+  const router = useRouter()
+  const params = useSearchParams()
+  const callbackUrl = getCallbackURL(params)
+
+  const form = useForm<SignInFormData>({
+    resolver: zodResolver(signInSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  })
+
+  const emailValue = useWatch({
+    control: form.control,
+    name: "email",
+  })
+
+  useEffect(() => {
+    const method = authClient.getLastUsedLoginMethod()
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLastUsedMethod(method as SocialProvider)
+  }, [])
+
+  function sendVerificationLink(email: string) {
+    const completeResend = startResend()
+
+    startTransitionResending(async () => {
+      await authClient.sendVerificationEmail(
+        {
+          email: email,
+        },
+        {
+          onError: (ctx) => {
+            toast.error(ctx.error.message)
+            console.error(ctx.error)
+          },
+          onSuccess: () => {
+            toast.success("A new link has been sent.")
+            completeResend()
+          },
+        }
+      )
+    })
+  }
+
+  function handleSubmit(data: SignInFormData) {
+    startTransition(async () => {
+      await authClient.signIn.email(
+        {
+          email: data.email,
+          password: data.password,
+          callbackURL: callbackUrl ?? DEFAULT_SIGN_IN_REDIRECT,
+        },
+        {
+          onError: (ctx) => {
+            if (ctx.error.code === "EMAIL_NOT_VERIFIED") {
+              setCountdown(30)
+              setEmailSent(true)
+              return
+            }
+
+            toast.error(ctx.error.message)
+            console.error(ctx.error)
+          },
+          onSuccess: () => {
+            router.push(callbackUrl)
+          },
+        }
+      )
+    })
+  }
+
+  return (
+    <AuthCard
+      title={emailSent ? "Check your email" : "Sign in"}
+      description={emailSent ? "" : "Sign in to your account."}
+      className="sm:max-w-md w-full"
+      footer={
+        emailSent ? (
+          <Button
+            variant="link"
+            onClick={() => {
+              reset()
+              form.reset()
+            }}
+            className="hover:underline underline-offset-4 px-0"
+          >
+            <ArrowLeft />
+            Back to sign in
+          </Button>
+        ) : (
+          <p className="text-center text-muted-foreground">
+            Don&apos;t have account?{" "}
+            <Link
+              href={DEFAULT_SIGN_UP_PAGE}
+              className="hover:underline underline-offset-4 text-primary font-medium"
+            >
+              Sign up
+            </Link>
+          </p>
+        )
+      }
+    >
+      {emailSent ? (
+        <EmailSentView
+          email={emailValue}
+          countdown={countdown}
+          isResending={isResending}
+          onResend={() => sendVerificationLink(emailValue)}
+        />
+      ) : (
+        <form id="sign-in-form" autoComplete="off" onSubmit={form.handleSubmit(handleSubmit)}>
+          <FieldGroup>
+            <Controller
+              name="email"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="email">Email</FieldLabel>
+                  <Input
+                    id="email"
+                    type="email"
+                    aria-invalid={fieldState.invalid}
+                    {...field}
+                    placeholder="user@email.com"
+                  />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
+            <Controller
+              name="password"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <div className="flex items-center justify-between">
+                    <FieldLabel htmlFor="password">Password</FieldLabel>
+                    <Link
+                      className="hover:underline underline-offset-4 text-foreground"
+                      href={DEFAULT_FORGOT_PASSWORD_PAGE}
+                    >
+                      Forgot your password?
+                    </Link>
+                  </div>
+                  <PasswordInput
+                    id="password"
+                    aria-invalid={fieldState.invalid}
+                    {...field}
+                    placeholder="••••••••••••"
+                  />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
+            <Field>
+              {lastUsedMethod === "email" ? (
+                <LastUsedBadge>
+                  <Button type="submit" disabled={isPending} className="w-full">
+                    {isPending && <Spinner />}
+                    Sign in
+                  </Button>
+                </LastUsedBadge>
+              ) : (
+                <Button type="submit" disabled={isPending} className="w-full">
+                  {isPending && <Spinner />}
+                  Sign in
+                </Button>
+              )}
+            </Field>
+            <SocialSeparator text="Or continue with" />
+            <Field className="grid grid-cols-2 gap-3">
+              <SocialButtons providers={["google", "github"]} />
+            </Field>
+          </FieldGroup>
+        </form>
+      )}
+    </AuthCard>
+  )
+}

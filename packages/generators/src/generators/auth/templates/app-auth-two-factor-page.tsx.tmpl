@@ -1,0 +1,10 @@
+import { TwoFactorTotpForm } from "@/components/auth/forms/two-factor-totp-form"
+import { type Metadata } from "next"
+
+export const metadata: Metadata = {
+  title: "TOTP Verification",
+}
+
+export default function TwoFactorTotpPage() {
+  return <TwoFactorTotpForm />
+}

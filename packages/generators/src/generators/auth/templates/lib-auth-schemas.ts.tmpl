@@ -1,0 +1,71 @@
+import * as z from "zod"
+import { isDisposableEmail } from "@/lib/email/validate-email"
+
+export const signInSchema = z.object({
+  email: z
+    .string()
+    .min(1, "Email is required.")
+    .pipe(
+      z.email("Email is invalid.").refine((val) => !isDisposableEmail(val), {
+        message: "Email domain could not be verified.",
+      })
+    ),
+  password: z
+    .string()
+    .min(1, "Password is required.")
+    .min(8, "Password must be at least 8 characters."),
+})
+
+export const signUpSchema = z.object({
+  fullname: z.string().min(1, "Full name is required."),
+  email: z
+    .string()
+    .min(1, "Email is required.")
+    .pipe(
+      z.email("Email is invalid.").refine((val) => !isDisposableEmail(val), {
+        message: "Email domain could not be verified.",
+      })
+    ),
+  password: z
+    .string()
+    .min(1, "Password is required.")
+    .min(8, "Password must be at least 8 characters."),
+})
+
+export const forgotPasswordSchema = z.object({
+  email: z
+    .string()
+    .min(1, "Email is required.")
+    .pipe(
+      z.email("Email is invalid.").refine((val) => !isDisposableEmail(val), {
+        message: "Email domain could not be verified.",
+      })
+    ),
+})
+
+export const resetPasswordSchema = z.object({
+  password: z.string().min(8, "Password must be at least 8 characters."),
+})
+
+export const otpSchema = z.object({
+  code: z
+    .string()
+    .min(1, "Code is required.")
+    .length(6, "OTP code must be 6 digits.")
+    .regex(/^\d+$/, "OTP code must be digits only."),
+})
+
+export const totpSchema = z.object({
+  code: z
+    .string()
+    .min(1, "Code is required.")
+    .length(6, "TOTP code must be 6 digits.")
+    .regex(/^\d+$/, "TOTP code must be digits only."),
+})
+
+export type SignInFormData = z.infer<typeof signInSchema>
+export type SignUpFormData = z.infer<typeof signUpSchema>
+export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>
+export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>
+export type OtpFormData = z.infer<typeof otpSchema>
+export type TotpFormData = z.infer<typeof totpSchema>

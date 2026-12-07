@@ -1,0 +1,187 @@
+"use client"
+
+import { useForm, Controller } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { type OtpFormData, otpSchema } from "@/schemas/auth-schemas"
+import { Field, FieldError, FieldGroup } from "@/components/ui/field"
+import { AuthCard } from "@/components/auth/cards/auth-card"
+import Link from "next/link"
+import {
+  DEFAULT_SIGN_IN_PAGE,
+  DEFAULT_TWO_FACTOR_TOTP_PAGE,
+  DEFAULT_SIGN_IN_REDIRECT,
+} from "@/lib/auth-routes"
+import { Button } from "@/components/ui/button"
+import { ArrowLeft } from "lucide-react"
+import { useTransition } from "react"
+import { toast } from "sonner"
+import { Spinner } from "@/components/ui/spinner"
+import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp"
+import { useSearchParams, useRouter } from "next/navigation"
+import { useEmailVerification } from "@/hooks/use-email-verification"
+import { EmailSentView } from "@/components/shared/email-sent-view"
+import { authClient } from "@/lib/auth-client"
+
+export function TwoFactorEmailOtpForm() {
+  const [isVerifying, startTransitionVerify] = useTransition()
+  const [isResending, startTransitionResending] = useTransition()
+
+  const router = useRouter()
+  const params = useSearchParams()
+
+  // Get email from URL params (passed from sign-in flow)
+  const email = params.get("email") || ""
+
+  const { emailSent, countdown, startResend } = useEmailVerification()
+
+  const form = useForm<OtpFormData>({
+    resolver: zodResolver(otpSchema),
+    defaultValues: {
+      code: "",
+    },
+  })
+
+  function handleSendCode() {
+    const completeResend = startResend()
+
+    startTransitionResending(async () => {
+      await authClient.twoFactor.sendOtp({
+        fetchOptions: {
+          onError: (ctx) => {
+            toast.error(ctx.error.message || "Failed to send code. Please try again.")
+            console.error(ctx.error)
+          },
+          onSuccess: () => {
+            toast.success("A new code has been sent.")
+
+            completeResend()
+          },
+        },
+      })
+    })
+  }
+
+  async function handleSubmit(data: OtpFormData) {
+    startTransitionVerify(async () => {
+      await authClient.twoFactor.verifyOtp(
+        { code: data.code },
+        {
+          onError: (ctx) => {
+            toast.error(ctx.error.message || "Invalid code. Please try again.")
+            console.error(ctx.error)
+          },
+          onSuccess: () => {
+            toast.success("OTP validated successfully.")
+            router.push(DEFAULT_SIGN_IN_REDIRECT)
+          },
+        }
+      )
+    })
+  }
+
+  return (
+    <AuthCard
+      className="sm:max-w-md w-full"
+      title={emailSent ? "Check your email" : "Two-Factor Authentication"}
+      description={
+        emailSent ? "" : "Enter the 6-digit verification code that was sent to your email."
+      }
+      footer={
+        <Button variant="link">
+          <ArrowLeft />
+          <Link href={DEFAULT_SIGN_IN_PAGE}>Back to sign in</Link>
+        </Button>
+      }
+    >
+      {emailSent ? (
+        <EmailSentView
+          email={email}
+          countdown={countdown}
+          isResending={isResending}
+          onResend={handleSendCode}
+          message="We've sent a 6-digit code to {email}. Please enter it below."
+          actionLabel="Resend code"
+        />
+      ) : (
+        <form
+          id="two-factor-email-otp-form"
+          autoComplete="off"
+          onSubmit={form.handleSubmit(handleSubmit)}
+        >
+          <FieldGroup className="text-center flex items-center justify-center">
+            <Controller
+              name="code"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <InputOTP maxLength={6} aria-invalid={fieldState.invalid} {...field}>
+                    <InputOTPGroup className="w-full">
+                      <InputOTPSlot
+                        className="w-full"
+                        aria-invalid={fieldState.invalid}
+                        index={0}
+                      />
+                      <InputOTPSlot
+                        className="w-full"
+                        aria-invalid={fieldState.invalid}
+                        index={1}
+                      />
+                      <InputOTPSlot
+                        className="w-full"
+                        aria-invalid={fieldState.invalid}
+                        index={2}
+                      />
+                    </InputOTPGroup>
+                    <InputOTPSeparator />
+                    <InputOTPGroup className="w-full">
+                      <InputOTPSlot
+                        className="w-full"
+                        aria-invalid={fieldState.invalid}
+                        index={3}
+                      />
+                      <InputOTPSlot
+                        className="w-full"
+                        aria-invalid={fieldState.invalid}
+                        index={4}
+                      />
+                      <InputOTPSlot
+                        className="w-full"
+                        aria-invalid={fieldState.invalid}
+                        index={5}
+                      />
+                    </InputOTPGroup>
+                  </InputOTP>
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
+            <Field>
+              <Button type="submit" disabled={isVerifying} className="w-full">
+                {isVerifying && <Spinner />}
+                Verify
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={handleSendCode}
+                disabled={countdown > 0 || isResending}
+              >
+                {isResending && <Spinner />}
+                {countdown > 0 ? `Resend code (${countdown}s)` : "Resend code"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={() => router.push(DEFAULT_TWO_FACTOR_TOTP_PAGE)}
+              >
+                Use authenticator app
+              </Button>
+            </Field>
+          </FieldGroup>
+        </form>
+      )}
+    </AuthCard>
+  )
+}

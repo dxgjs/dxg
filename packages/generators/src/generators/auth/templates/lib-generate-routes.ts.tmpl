@@ -1,0 +1,276 @@
+import fs from "fs"
+import path from "path"
+import { fileURLToPath } from "url"
+import {
+  DEFAULT_FORGOT_PASSWORD_PAGE,
+  DEFAULT_RESET_PASSWORD_PAGE,
+  DEFAULT_SIGN_IN_PAGE,
+  DEFAULT_SIGN_UP_PAGE,
+  DEFAULT_TWO_FACTOR_OTP_PAGE,
+  DEFAULT_TWO_FACTOR_TOTP_PAGE,
+  DEFAULT_VERIFY_EMAIL_PAGE,
+} from "./auth-routes"
+
+/**
+ * Types for route configuration
+ */
+type RouteType = "public" | "protected" | null
+
+interface ScannedRoute {
+  route: string
+  type: RouteType
+  isDynamic: boolean
+}
+
+interface RoutesConfig {
+  public: string[]
+  protected: string[]
+  auth: string[]
+  dynamic: string[]
+  generatedAt: string
+}
+
+interface ScannerConfig {
+  appDir?: string
+  excludePatterns?: string[]
+  outputDir?: string
+}
+
+/**
+ * Default configuration for the scanner.
+ * Paths are resolved relative to the project root at generation time
+ * (matching DXG's detected project structure — src/ or not).
+ */
+const DEFAULT_CONFIG: Required<ScannerConfig> = {
+  appDir: path.join(process.cwd(), "app"),
+  excludePatterns: ["_", "api", ".", "components"],
+  outputDir: path.join(process.cwd(), "lib"),
+}
+
+function shouldExclude(item: string, patterns: string[]): boolean {
+  return patterns.some((pattern) => {
+    if (pattern.startsWith("*")) {
+      return item.endsWith(pattern.slice(1))
+    }
+    return item.startsWith(pattern) || item === pattern
+  })
+}
+
+function parseRouteSegment(item: string): {
+  segment: string
+  isDynamic: boolean
+} {
+  if (item.startsWith("[") && item.endsWith("]")) {
+    return { segment: `:${item.slice(1, -1)}`, isDynamic: true }
+  }
+  if (item.startsWith("(") && item.endsWith(")")) {
+    return { segment: "", isDynamic: false }
+  }
+  return { segment: item, isDynamic: false }
+}
+
+function normalizeRoute(route: string): string {
+  const normalized = route.replace(/\\/g, "/").replace(/\/+/g, "/")
+  if (!normalized || normalized === "/") return "/"
+  const withLeadingSlash = normalized.startsWith("/") ? normalized : `/${normalized}`
+  return withLeadingSlash !== "/" && withLeadingSlash.endsWith("/")
+    ? withLeadingSlash.slice(0, -1)
+    : withLeadingSlash
+}
+
+function scanAppRoutes(config: ScannerConfig = {}): ScannedRoute[] {
+  const finalConfig = { ...DEFAULT_CONFIG, ...config }
+  const routes: ScannedRoute[] = []
+  const appDir = finalConfig.appDir
+
+  if (!fs.existsSync(appDir)) {
+    console.warn(`⚠️  App directory not found: ${appDir}`)
+    return routes
+  }
+
+  function scanDirectory(dir: string, baseRoute = "", parentGroup: RouteType = null) {
+    try {
+      const items = fs.readdirSync(dir)
+
+      for (const item of items) {
+        if (shouldExclude(item, finalConfig.excludePatterns)) continue
+
+        const fullPath = path.join(dir, item)
+        let stat: fs.Stats
+
+        try {
+          stat = fs.statSync(fullPath)
+        } catch {
+          console.warn(`⚠️  Could not stat: ${fullPath}`)
+          continue
+        }
+
+        if (stat.isDirectory()) {
+          const { segment } = parseRouteSegment(item)
+          let currentGroup: RouteType = parentGroup
+
+          if (item.startsWith("(") && item.endsWith(")")) {
+            const groupName = item.slice(1, -1)
+            if (groupName === "public" || groupName === "protected") {
+              currentGroup = groupName
+            }
+          }
+
+          const newBaseRoute = segment ? path.posix.join(baseRoute, segment) : baseRoute
+          scanDirectory(fullPath, newBaseRoute, currentGroup)
+        } else if (/^page\.(tsx|ts|jsx|js)$/.test(item)) {
+          const route = normalizeRoute(baseRoute) || "/"
+
+          if (!routes.some((r) => r.route === route)) {
+            const isDynamic = route.includes(":")
+            routes.push({ route, type: parentGroup, isDynamic })
+          }
+        }
+      }
+    } catch (error) {
+      console.error(`❌ Error scanning directory ${dir}:`, error)
+    }
+  }
+
+  scanDirectory(appDir)
+  return routes.sort((a, b) => a.route.localeCompare(b.route))
+}
+
+function buildRoutesConfig(routes: ScannedRoute[]): RoutesConfig {
+  const authRouteSet = new Set([
+    DEFAULT_SIGN_IN_PAGE,
+    DEFAULT_SIGN_UP_PAGE,
+    DEFAULT_FORGOT_PASSWORD_PAGE,
+    DEFAULT_RESET_PASSWORD_PAGE,
+    DEFAULT_VERIFY_EMAIL_PAGE,
+    DEFAULT_TWO_FACTOR_TOTP_PAGE,
+    DEFAULT_TWO_FACTOR_OTP_PAGE,
+  ])
+
+  return {
+    public: routes.filter((r) => r.type !== "protected").map((r) => r.route),
+    protected: routes.filter((r) => r.type === "protected").map((r) => r.route),
+    auth: routes
+      .filter((r) => r.route.startsWith("/auth/") || authRouteSet.has(normalizeRoute(r.route)))
+      .map((r) => r.route),
+    dynamic: routes.filter((r) => r.isDynamic).map((r) => r.route),
+    generatedAt: new Date().toISOString(),
+  }
+}
+
+function generateTypesContent(config: RoutesConfig, isTs: boolean): string {
+  const constAssertion = isTs ? " as const" : ""
+  const typeExport = isTs ? "\nexport type GeneratedRoutes = typeof generatedRoutes;\n" : ""
+  const paramType = isTs ? ": string" : ""
+  const returnType = isTs ? ": boolean" : ""
+  const castArray = (expr: string) => (isTs ? `(${expr} as readonly string[])` : expr)
+
+  return `// ⚠️ Auto-generated file. Do not edit manually.
+// Generated at: ${config.generatedAt}
+
+export const generatedRoutes = {
+  public: ${JSON.stringify(config.public, null, 2)},
+  protected: ${JSON.stringify(config.protected, null, 2)},
+  auth: ${JSON.stringify(config.auth, null, 2)},
+  dynamic: ${JSON.stringify(config.dynamic, null, 2)},
+  generatedAt: '${config.generatedAt}'
+}${constAssertion};
+${typeExport}
+export function isProtectedRoute(route${paramType})${returnType} {
+  return ${castArray("generatedRoutes.protected")}.includes(route);
+}
+
+export function isPublicRoute(route${paramType})${returnType} {
+  return ${castArray("generatedRoutes.public")}.includes(route);
+}
+
+export function isAuthRoute(route${paramType})${returnType} {
+  return ${castArray("generatedRoutes.auth")}.includes(route);
+}
+
+export function isDynamicRoute(route${paramType})${returnType} {
+  return ${castArray("generatedRoutes.dynamic")}.includes(route);
+}
+`
+}
+
+function validateRoutes(config: RoutesConfig): {
+  valid: boolean
+  errors: string[]
+} {
+  const errors: string[] = []
+
+  if (config.public.length === 0 && config.protected.length === 0) {
+    errors.push("❌ No routes found. Check your app directory structure.")
+  }
+
+  const allRoutes = [...config.public, ...config.protected]
+  const duplicates = allRoutes.filter((route, index) => allRoutes.indexOf(route) !== index)
+  if (duplicates.length > 0) {
+    errors.push(`❌ Duplicate routes found: ${duplicates.join(", ")}`)
+  }
+
+  return { valid: errors.length === 0, errors }
+}
+
+function logStatistics(config: RoutesConfig) {
+  console.table({
+    "📍 Public Routes": config.public.length,
+    "🔒 Protected Routes": config.protected.length,
+    "🔐 Auth Routes": config.auth.length,
+    "🔄 Dynamic Routes": config.dynamic.length,
+    "📊 Total Routes": config.public.length + config.protected.length + config.auth.length,
+  })
+}
+
+function generateRoutesFile(config?: ScannerConfig) {
+  try {
+    console.log("🔍 Scanning app directory for routes...")
+
+    const scannedRoutes = scanAppRoutes(config)
+
+    if (scannedRoutes.length === 0) {
+      console.warn("⚠️  No routes found during scan.")
+    }
+
+    const routesConfig = buildRoutesConfig(scannedRoutes)
+
+    const validation = validateRoutes(routesConfig)
+    if (!validation.valid) {
+      validation.errors.forEach((error) => console.error(error))
+    }
+
+    // This script runs standalone (via tsx, outside DXG's own process),
+    // so it has no access to DXG's context.language — it infers its own
+    // language from its own file extension instead, and generates
+    // matching output (both the file extension and, since JavaScript
+    // can't parse "as const"/"export type", the syntax of the file
+    // itself). DXG always generates this script and its output file
+    // with matching extensions (both .ts or both .js), so this stays
+    // self-consistent.
+    const selfPath = fileURLToPath(import.meta.url)
+    const selfExt = selfPath.endsWith(".ts") ? "ts" : "js"
+
+    const output = generateTypesContent(routesConfig, selfExt === "ts")
+
+    const finalConfig = { ...DEFAULT_CONFIG, ...config }
+    fs.mkdirSync(finalConfig.outputDir, { recursive: true })
+
+    const outputPath = path.join(finalConfig.outputDir, `generated-routes.${selfExt}`)
+    fs.writeFileSync(outputPath, output)
+
+    console.log("✅ Routes generated successfully!")
+    logStatistics(routesConfig)
+    console.log(`📁 Output: ${outputPath}\n`)
+
+    return routesConfig
+  } catch (error) {
+    console.error(
+      "❌ Fatal error generating routes:",
+      error instanceof Error ? error.message : error
+    )
+    process.exit(1)
+  }
+}
+
+generateRoutesFile()

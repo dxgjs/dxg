@@ -1,0 +1,153 @@
+import { DEFAULT_FORGOT_PASSWORD_PAGE } from "@/lib/auth-routes"
+import {
+  Body,
+  Container,
+  Head,
+  Heading,
+  Hr,
+  Html,
+  Img,
+  Link,
+  Preview,
+  Section,
+  Tailwind,
+  Text,
+} from "@react-email/components"
+
+export interface TwoFactorEmailProps {
+  token: string
+  email: string
+  /** Request context shown in the footer ("Request details" block). */
+  requestDetails?: {
+    deviceInfo?: string
+    location?: string
+    requestTime?: string
+  }
+  /** Public site origin used to build the verification link. */
+  baseUrl?: string
+  /** Application name to display in the email. */
+  appName?: string
+  /** Human-readable expiration time for the OTP code (e.g., "3 minutes"). */
+  expiresIn?: string
+  /** Logo URLs for light and dark modes. */
+  logoUrl?: {
+    light?: string
+    dark?: string
+  }
+}
+
+function TwoFactorOTPEmailImpl({
+  token,
+  requestDetails,
+  baseUrl,
+  appName,
+  expiresIn,
+  logoUrl,
+}: TwoFactorEmailProps) {
+  const year = new Date().getFullYear()
+  const forgotPasswordUrl = `${baseUrl}${DEFAULT_FORGOT_PASSWORD_PAGE}`
+
+  return (
+    <Html lang="en">
+      <Tailwind>
+        <Head />
+        <Body className="m-auto bg-white p-0 font-sans ">
+          <Preview>Enter this code to complete your sign-in.</Preview>
+          <Container className="mx-auto bg-white px-4 py-6 text-zinc-800">
+            {logoUrl && (
+              <Section className="mb-8 flex items-center justify-center">
+                <Img
+                  src={`${baseUrl}/logo${logoUrl.light}`}
+                  width="48"
+                  height="48"
+                  alt={`${appName} Logo`}
+                />
+              </Section>
+            )}
+
+            <Heading as="h1" className="mb-2 text-[20px] font-bold leading-[1.44em] text-zinc-950">
+              Verify your identity
+            </Heading>
+
+            <Text className="mt-4 mb-6 text-[14px] leading-[1.55em] text-zinc-600">
+              We received a request to sign in to your {appName} account. Use the verification code
+              below to complete your sign-in.
+            </Text>
+
+            <Section className="mb-6  border border-solid border-zinc-200 bg-zinc-50 px-6 py-6 text-center">
+              <Text className="my-1 text-[12px] font-semibold tracking-[1px] uppercase text-zinc-500">
+                Verification code
+              </Text>
+              <Text className="my-4 text-[24px] font-bold tracking-[8px] text-zinc-950">
+                {token}
+              </Text>
+              <Text className="my-1 text-[14px] text-zinc-500">
+                (This code expires in {expiresIn})
+              </Text>
+            </Section>
+
+            <Text className="mt-4 mb-6 text-[14px] leading-[1.55em] text-zinc-600">
+              For your security, never share this code with anyone. Our team will never ask you for
+              your verification code.
+            </Text>
+
+            {requestDetails && (
+              <>
+                <Text className="m-0 text-[14px] leading-[1.55em]  font-semibold text-zinc-500">
+                  Request details:
+                </Text>
+                {requestDetails.deviceInfo && (
+                  <Text className="m-0 text-[14px] leading-[1.55em] text-zinc-500">
+                    Device: {requestDetails.deviceInfo}
+                  </Text>
+                )}
+                {requestDetails.location && (
+                  <Text className="m-0 text-[14px] leading-[1.55em] text-zinc-500">
+                    Location: {requestDetails.location}
+                  </Text>
+                )}
+                {requestDetails.requestTime && (
+                  <Text className="m-0 mb-6 text-[14px] leading-[1.55em] text-zinc-500">
+                    Time: {requestDetails.requestTime}
+                  </Text>
+                )}
+              </>
+            )}
+
+            <Hr className="my-6 border-zinc-200" />
+            <Text className="m-0 text-[12px] text-zinc-400">
+              If you didn&apos;t request this email, someone may be attempting to access your
+              account. Please <Link href={forgotPasswordUrl}>reset your password</Link> immediately
+              and contact support.
+            </Text>
+            <Text className="mt-6 text-[12px] text-center text-zinc-400">
+              © {year} {appName}. All rights reserved.
+            </Text>
+          </Container>
+        </Body>
+      </Tailwind>
+    </Html>
+  )
+}
+
+// Preview props for `pnpm email:dev`.
+export const TwoFactorOTPEmail = Object.assign(TwoFactorOTPEmailImpl, {
+  PreviewProps: {
+    token: "468597",
+    email: "user@example.com",
+    requestDetails: {
+      deviceInfo: "Chrome on Windows",
+      location: "Paris, France",
+      requestTime: "September 2, 2026 at 10:24 AM",
+    },
+    baseUrl: "http://localhost:3000",
+    appName: "Next App",
+    expiresIn: "5 minutes",
+    logoUrl: {
+      light: "/favicon-96x96.png",
+      dark: "/favicon-96x96-inverted.png",
+    },
+  } satisfies TwoFactorEmailProps,
+})
+
+export default TwoFactorOTPEmail

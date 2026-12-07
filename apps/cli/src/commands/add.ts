@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 import { intro, isCancel, cancel, note, outro } from "@dxgjs/prompts";
 import { databaseGenerator, type Generator } from "@dxgjs/generators";
+import { authGenerator } from "@dxgjs/generators/auth";
 import {
   formatError,
   ValidationError,
@@ -40,6 +41,35 @@ export function registerAddCommand(program: Command): void {
       "--database-url <url>",
       "Database connection URL (DATABASE_URL) for non-interactive mode",
     )
+    // Auth-specific options
+    .option(
+      "--oauth <providers>",
+      "Comma-separated OAuth providers to enable (github,google,gitlab,discord,twitter,microsoft,apple)",
+    )
+    .option(
+      "--with-2fa",
+      "Enable Two-Factor Authentication (TOTP + Email OTP)",
+    )
+    .option(
+      "--no-2fa",
+      "Disable Two-Factor Authentication",
+    )
+    .option(
+      "--with-email-verification",
+      "Require email verification for all accounts",
+    )
+    .option(
+      "--no-email-verification",
+      "Disable email verification requirement",
+    )
+    .option(
+      "--email-provider <provider>",
+      "Email provider preset: gmail, sendgrid, mailgun, custom",
+    )
+    .option(
+      "--with-org",
+      "Include Organization/Team support",
+    )
     .option(
       "--non-interactive",
       "Do not prompt for input; fail if required values are missing",
@@ -67,9 +97,11 @@ export function registerAddCommand(program: Command): void {
         await validateFrameworkSupport(awareness);
 
         // Get generator instance - support both "db" (primary) and "database" (alias)
+        // Also support "auth" for Better Auth generator
         const generatorMap: Record<string, Generator> = {
           db: databaseGenerator,
           database: databaseGenerator,
+          auth: authGenerator,
         };
 
         const generator = generatorMap[generatorName];
@@ -84,10 +116,11 @@ export function registerAddCommand(program: Command): void {
         };
         const cliAnswers = { ...options, ...configAnswers };
 
-        // Show "DXG Database Setup" intro for the database generator in interactive terminals
+        // Show generator-specific intro for interactive terminals
         // (matches the logo visibility: skipped in CI, when piped, or with --json)
         const isDatabaseGenerator =
           generatorName === "db" || generatorName === "database";
+        const isAuthGenerator = generatorName === "auth";
         const isInteractive =
           process.stdout.isTTY &&
           !process.env.CI &&
@@ -95,6 +128,9 @@ export function registerAddCommand(program: Command): void {
           !options.nonInteractive;
         if (isDatabaseGenerator && isInteractive) {
           intro(pc.bgCyan(pc.black(" DXG Database Setup ")));
+        }
+        if (isAuthGenerator && isInteractive) {
+          intro(pc.bgMagenta(pc.white(" DXG Auth Setup ")));
         }
 
         // Run generator in project root directory

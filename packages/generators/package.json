@@ -17,6 +17,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./auth": {
+      "types": "./dist/generators/auth/index.d.ts",
+      "import": "./dist/generators/auth/index.js"
     }
   },
   "files": [
@@ -46,6 +50,7 @@
     "@dxgjs/prompts": "workspace:*",
     "@dxgjs/templates": "workspace:*",
     "@dxgjs/workspace": "workspace:*",
+    "@mrleebo/prisma-ast": "^0.16.0",
     "picocolors": "^1.1.1"
   },
   "devDependencies": {

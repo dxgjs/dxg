@@ -1,0 +1,15 @@
+import { VerifyEmailForm } from "@/components/auth/forms/verify-email-form"
+import { type Metadata } from "next"
+import { Suspense } from "react"
+
+export const metadata: Metadata = {
+  title: "Verify email",
+}
+
+export default function VerifyEmailPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <VerifyEmailForm />
+    </Suspense>
+  )
+}

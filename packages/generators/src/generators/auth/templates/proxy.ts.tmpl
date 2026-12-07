@@ -1,0 +1,106 @@
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
+import { getSessionCookie } from "better-auth/cookies";
+import { generatedRoutes } from "@/lib/generated-routes";
+import {
+  DEFAULT_FORGOT_PASSWORD_PAGE,
+  DEFAULT_RESET_PASSWORD_PAGE,
+  DEFAULT_SIGN_IN_PAGE,
+  DEFAULT_SIGN_IN_REDIRECT,
+  DEFAULT_SIGN_UP_PAGE,
+  DEFAULT_VERIFY_EMAIL_PAGE,
+} from "@/lib/auth-routes";
+
+function normalizePath(pathName: string): string {
+  const withLeadingSlash = pathName.startsWith("/") ? pathName : `/${pathName}`;
+  if (withLeadingSlash !== "/" && withLeadingSlash.endsWith("/")) {
+    return withLeadingSlash.slice(0, -1);
+  }
+  return withLeadingSlash;
+}
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function routeToRegex(page: string): RegExp {
+  const normalizedPage = normalizePath(page);
+  const segments = normalizedPage.split("/").filter(Boolean);
+
+  if (segments.length === 0) {
+    return /^\/?$/i;
+  }
+
+  const pattern = segments
+    .map((segment) => {
+      // Catch-all segment: :...name (from [...name] folder) — matches any number of segments
+      if (segment.startsWith(":...")) return ".*";
+      // Single dynamic segment: :name (from [name] folder) — matches one segment
+      if (segment.startsWith(":")) return "[^/]+";
+      return escapeRegex(segment);
+    })
+    .join("/");
+
+  return new RegExp(`^/${pattern}/?$`, "i");
+}
+
+// Precompile regexes once at module load time
+const compiledAuthPages: { page: string; regex: RegExp }[] =
+  (generatedRoutes.auth.length > 0
+    ? [...generatedRoutes.auth]
+    : [
+        DEFAULT_SIGN_IN_PAGE,
+        DEFAULT_SIGN_UP_PAGE,
+        DEFAULT_FORGOT_PASSWORD_PAGE,
+        DEFAULT_RESET_PASSWORD_PAGE,
+        DEFAULT_VERIFY_EMAIL_PAGE,
+      ]
+  ).map((page) => ({ page, regex: routeToRegex(page) }));
+
+const compiledProtectedPages: { page: string; regex: RegExp }[] =
+  generatedRoutes.protected.map((page) => ({ page, regex: routeToRegex(page) }));
+
+function testCompiledPatterns(
+  compiled: { page: string; regex: RegExp }[],
+  pathName: string,
+): boolean {
+  const normalized = normalizePath(pathName);
+  return compiled.some(({ regex }) => regex.test(normalized));
+}
+
+export function proxy(req: NextRequest) {
+  const { nextUrl } = req;
+
+  const hasSession = !!getSessionCookie(req);
+
+  const isAuthRoute = testCompiledPatterns(compiledAuthPages, nextUrl.pathname);
+  const isProtectedRoute = testCompiledPatterns(compiledProtectedPages, nextUrl.pathname);
+
+  if (!hasSession && isProtectedRoute) {
+    // Only same-origin relative paths are passed along. Anything absolute
+    // (an attacker-controlled ?callback_url=https://evil.com is never the
+    // concern here since we build the URL ourselves from nextUrl — but a
+    // crafted path like "//evil.com" is) falls back to "/".
+    const callbackUrl = `${nextUrl.pathname}${nextUrl.search || ""}`;
+    const safeCallback =
+      callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
+        ? callbackUrl
+        : "/";
+    return NextResponse.redirect(
+      new URL(
+        `${DEFAULT_SIGN_IN_PAGE}?callback_url=${encodeURIComponent(safeCallback)}`,
+        nextUrl,
+      ),
+    );
+  }
+
+  if (hasSession && isAuthRoute) {
+    return NextResponse.redirect(new URL(DEFAULT_SIGN_IN_REDIRECT, nextUrl));
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
+};

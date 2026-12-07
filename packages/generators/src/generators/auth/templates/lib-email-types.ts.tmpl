@@ -1,0 +1,29 @@
+// Pure types for the email module. No runtime code, safe to import anywhere.
+
+export interface SendEmailOptions {
+  to: string
+  subject: string
+  text: string
+  html: string
+}
+
+export interface SendEmailResult {
+  messageId: string
+}
+
+/**
+ * Validated SMTP configuration. The three concerns stay distinct on purpose:
+ * `smtp` is the connection, `auth` the credentials, `from` the default sender.
+ */
+export interface EmailConfig {
+  smtp: {
+    host: string
+    port: number
+    secure: boolean
+  }
+  auth: {
+    user: string
+    pass: string
+  }
+  from: string
+}

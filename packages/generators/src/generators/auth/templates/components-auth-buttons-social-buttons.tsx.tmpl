@@ -1,0 +1,115 @@
+"use client"
+
+import { GitHub, Google } from "@/components/shared/icons"
+import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
+import { authClient } from "@/lib/auth-client"
+import { DEFAULT_SIGN_IN_REDIRECT } from "@/lib/auth-routes"
+import { cn } from "@/lib/utils"
+import { useEffect, useState } from "react"
+import { LastUsedBadge } from "../last-used-badge"
+
+export type SocialProvider = "google" | "github"
+
+interface SocialButtonProps {
+  onClick: () => void
+  loading: boolean
+  lastUsed: boolean
+  prefix?: string
+  provider: SocialProvider
+}
+
+interface SocialButtonsProps {
+  prefix?: string
+  providers: SocialProvider[]
+}
+
+const providerIcons: Record<SocialProvider, React.ComponentType> = {
+  google: Google,
+  github: GitHub,
+}
+
+const providerNames: Record<SocialProvider, string> = {
+  google: "Google",
+  github: "GitHub",
+}
+
+export function SocialButton(props: SocialButtonProps) {
+  const Icon = providerIcons[props.provider]
+
+  if (props.lastUsed) {
+    return (
+      <LastUsedBadge>
+        <Button
+          variant="outline"
+          className="w-full"
+          disabled={props.loading}
+          onClick={props.onClick}
+        >
+          {props.loading ? <Spinner /> : <Icon />}
+          {props.prefix
+            ? props.prefix + " " + providerNames[props.provider]
+            : providerNames[props.provider]}
+        </Button>
+      </LastUsedBadge>
+    )
+  }
+
+  return (
+    <Button variant="outline" className="w-full" disabled={props.loading} onClick={props.onClick}>
+      {props.loading ? <Spinner /> : <Icon />}
+      {props.prefix
+        ? props.prefix + " " + providerNames[props.provider]
+        : providerNames[props.provider]}
+    </Button>
+  )
+}
+
+export function SocialButtons(props: SocialButtonsProps) {
+  const [providerLoading, setProviderLoading] = useState<SocialProvider | null>(null)
+  const [lastUsedMethod, setLastUsedMethod] = useState<SocialProvider | null>(null)
+
+  async function signIn(provider: SocialProvider) {
+    await authClient.signIn.social(
+      {
+        provider,
+        callbackURL: DEFAULT_SIGN_IN_REDIRECT,
+      },
+      {
+        onRequest: () => {
+          setProviderLoading(provider)
+        },
+        onSuccess: () => {
+          setProviderLoading(null)
+        },
+      }
+    )
+  }
+
+  useEffect(() => {
+    const method = authClient.getLastUsedLoginMethod()
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLastUsedMethod(method as SocialProvider)
+  }, [])
+
+  return props.providers.map((provider) => (
+    <SocialButton
+      key={provider}
+      prefix={props.prefix}
+      provider={provider}
+      lastUsed={provider === lastUsedMethod}
+      loading={provider === providerLoading}
+      onClick={() => signIn(provider)}
+    />
+  ))
+}
+
+export function SocialSeparator(props: { text: string; className?: string }) {
+  return (
+    <div {...props} className={cn("flex items-center -mx-4", props.className)}>
+      <div className="border-t grow"></div>
+      <div className="px-2 text-muted-foreground uppercase text-xs leading-0">{props.text}</div>
+      <div className="border-t grow"></div>
+    </div>
+  )
+}
