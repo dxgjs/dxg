@@ -34,8 +34,6 @@ export const SCRIPTS_DIR = "scripts";
 
 // Better Auth version
 export const BETTER_AUTH_VERSION = "^1.6.28";
-export const PRISMA_ADAPTER_PG_VERSION = "^7.9.1";
-export const PRISMA_CLIENT_VERSION = "^7.9.1";
 
 // OAuth Providers
 export interface OAuthProvider {

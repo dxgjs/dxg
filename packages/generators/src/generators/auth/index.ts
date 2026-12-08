@@ -12,6 +12,7 @@ import pc from "picocolors";
 import { outro, note, spinner } from "@dxgjs/prompts";
 import { detectAuthState, getAuthConflictInfo } from "./detect-auth-state";
 import { inspectAuth } from "./inspect";
+import { detectPrismaState } from "../database/detect-prisma-state";
 import { mergeAuthSchema, generateFullAuthSchema } from "./merge-schema";
 import {
   PRISMA_SCHEMA_PATH,
@@ -32,6 +33,7 @@ import {
   BETTER_AUTH_CORE_MODELS,
   BETTER_AUTH_ORG_MODELS,
 } from "./auth-meta";
+import type { PrismaState } from "@dxgjs/database-meta";
 import { executeCommand } from "@dxgjs/fs";
 import { writeSecureFile } from "./merge-schema";
 import type { DependencyPlan, DependencySpec } from "../../install/types";
@@ -277,11 +279,12 @@ export interface AuthExecResult {
   updatedFiles: string[];
   skippedFiles: string[];
   conflictFiles: string[];
-  schemaAction: "merged" | "generated" | "skipped";
-  envAction: "written" | "appended" | "skipped";
+  schemaAction: "merged" | "generated" | "appended" | "skipped";
+  envAction: "created" | "written" | "appended" | "preserved" | "skipped";
   scriptsAdded: string[];
   commandsRun: string[];
   errors: string[];
+  packageManager?: string;
 }
 
 export interface AuthSummaryData {
@@ -296,6 +299,8 @@ export interface AuthSummaryData {
   dryRun: boolean;
   schemaPlan: AuthPlan["schemaPlan"];
   envPlan: AuthPlan["envPlan"];
+  /** Prisma database state (for showing database prerequisite in summary) */
+  prismaState?: PrismaState;
 }
 
 // ============================================================================
@@ -935,6 +940,7 @@ export async function executeAuth(
     scriptsAdded,
     commandsRun,
     errors,
+    packageManager: ctx.awareness.packageManager,
   };
 }
 
@@ -1051,35 +1057,53 @@ export async function summarizeAuth(data: AuthSummaryData): Promise<void> {
     withEmailVerification,
     emailProvider,
     schemaPlan,
+    prismaState,
   } = data;
 
   const sections: string[] = [];
 
-  if (detectedProvider) {
+  // Package manager detection for Detected section
+  const pm = execResult.packageManager ?? "unknown";
+
+  // ============================================================
+  // DETECTED — Package manager + Existing auth setup + Existing Prisma setup
+  // ============================================================
+  const existingAuthSetup = detectedProvider ? "detected" : "none";
+  const existingPrismaSetup = prismaState?.installed
+    ? `Prisma ${prismaState.provider ?? "unknown"}`
+    : "none";
+
+  sections.push(
+    pc.bold("Detected:") +
+      "\n" +
+      `  Package manager: ${pc.cyan(pm)}\n` +
+      `  Existing auth setup: ${pc.cyan(existingAuthSetup)}\n` +
+      `  Existing Prisma setup: ${pc.cyan(existingPrismaSetup)}`,
+  );
+
+  // Database prerequisite section (shown when Prisma is already configured)
+  if (prismaState?.installed) {
     sections.push(
-      pc.bold("Detected:") +
+      pc.bold("Database:") +
         "\n" +
-        `  Provider: ${pc.cyan(detectedProvider)}\n` +
-        `  OAuth Providers: ${inspection.authConfigExists ? pc.green(inspection.schemaHasAuthModels.join(", ")) : pc.dim("none")}\n` +
-        `  Email Module: ${inspection.emailModuleExists ? pc.green("yes") : pc.dim("no")}\n` +
-        `  2FA: ${inspection.schemaHasAuthModels.includes("TwoFactor") ? pc.green("enabled") : pc.dim("disabled")}`,
-    );
-  } else {
-    sections.push(
-      pc.bold("Detected:") +
-        "\n" +
-        `  ${pc.dim("No existing Better Auth configuration found")}`,
+        `  Prisma schema: ${pc.cyan(prismaState.schemaPath ?? "prisma/schema.prisma")}\n` +
+        `  Provider: ${pc.cyan(prismaState.provider ?? "unknown")}\n` +
+        `  Status: ${pc.green("will merge Better Auth models into existing schema")}`,
     );
   }
 
   if (execResult.createdFiles.length > 0) {
-    sections.push(
-      pc.bold("Created:") +
-        "\n" +
-        execResult.createdFiles
-          .map((f) => `  ${pc.green("+")} ${f}`)
-          .join("\n"),
+    // Filter out prisma/schema.prisma if Prisma already existed (schemaAction = appended)
+    const createdFilesToShow = execResult.createdFiles.filter(
+      (f) => !(f === "prisma/schema.prisma" && execResult.schemaAction === "appended"),
     );
+    if (createdFilesToShow.length > 0) {
+      sections.push(
+        pc.bold("Created:") +
+          "\n" +
+          createdFilesToShow.map((f) => `  ${pc.green("+")} ${f}`).join("\n"),
+      );
+    }
   }
 
   if (execResult.updatedFiles.length > 0) {
@@ -1093,27 +1117,36 @@ export async function summarizeAuth(data: AuthSummaryData): Promise<void> {
   }
 
   if (execResult.schemaAction !== "skipped") {
+    // Determine schema action label: "generated" for new schema, "appended" for existing
+    const schemaActionLabel =
+      execResult.schemaAction === "generated" ? "generated" : "appended";
     sections.push(
       pc.bold("Schema:") +
         "\n" +
-        `  Action: ${pc.cyan(execResult.schemaAction)}\n` +
+        `  Action: ${pc.cyan(schemaActionLabel)}` +
         (schemaPlan.addedModels.length > 0
-          ? `  Added: ${pc.green(schemaPlan.addedModels.join(", "))}\n`
+          ? `\n  Added: ${pc.green(schemaPlan.addedModels.join(", "))}`
           : "") +
         (schemaPlan.updatedModels.length > 0
-          ? `  Updated: ${pc.yellow(schemaPlan.updatedModels.join(", "))}\n`
+          ? `\n  Updated: ${pc.yellow(schemaPlan.updatedModels.join(", "))}`
           : "") +
         (schemaPlan.preservedModels.length > 0
-          ? `  Preserved: ${pc.dim(schemaPlan.preservedModels.join(", "))}\n`
+          ? `\n  Preserved: ${pc.dim(schemaPlan.preservedModels.join(", "))}`
           : ""),
     );
   }
 
   if (execResult.envAction !== "skipped") {
+    const actionLabel =
+      execResult.envAction === "created"
+        ? "created"
+        : execResult.envAction === "appended"
+          ? "appended"
+          : "preserved";
     sections.push(
       pc.bold("Environment:") +
         "\n" +
-        `  Action: ${pc.cyan(execResult.envAction)}\n`,
+        `  Action: ${pc.cyan(actionLabel)}`,
     );
   }
 
@@ -1128,10 +1161,28 @@ export async function summarizeAuth(data: AuthSummaryData): Promise<void> {
   }
 
   if (execResult.commandsRun.length > 0) {
+    // Prefix each command with the detected package manager
+    const pm = execResult.packageManager ?? "pnpm";
+    const pmCmd = pm === "bun" ? "bunx" : pm === "npm" ? "npx" : pm;
+    const prefixedCommands = execResult.commandsRun.map((c) => {
+      // Normalize: strip any leading "$ " or "$$ "
+      const normalized = c.replace(/^\$\s*/, "");
+      // If command already starts with a known PM prefix, don't double-prefix
+      if (
+        normalized.startsWith("pnpm ") ||
+        normalized.startsWith("npm ") ||
+        normalized.startsWith("yarn ") ||
+        normalized.startsWith("bunx ") ||
+        normalized.startsWith("npx ")
+      ) {
+        return normalized;
+      }
+      return `${pmCmd} ${normalized}`;
+    });
     sections.push(
       pc.bold("Commands Run:") +
         "\n" +
-        execResult.commandsRun.map((c) => `  ${pc.dim("$")} ${c}`).join("\n"),
+        prefixedCommands.map((c) => `  ${pc.dim("$")} ${c}`).join("\n"),
     );
   }
 
@@ -1271,6 +1322,23 @@ const authGenerator: Generator = {
         : "No existing auth found",
     );
 
+    // Detect existing database (Prisma) — prerequisite for auth
+    s.start("Detecting existing database configuration...");
+    const prismaState = await detectPrismaState(ctx);
+    s.stop(prismaState.installed
+      ? `Found existing Prisma schema (${prismaState.provider ?? "unknown provider"})`
+      : "No existing database found — auth will create schema");
+
+    if (prismaState.installed) {
+      note(
+        `Prisma schema detected at ${pc.cyan(prismaState.schemaPath ?? "prisma/schema.prisma")}.\n` +
+        `Provider: ${pc.cyan(prismaState.provider ?? "unknown")}\n` +
+        `The auth generator will ${pc.bold("merge")} Better Auth models into your existing schema\n` +
+        `instead of creating a new one.`,
+        "Database Prerequisite"
+      );
+    }
+
     if (authState.installed && !ctx.force) {
       const conflict = await getAuthConflictInfo(ctx, authState.oauthProviders);
       if (conflict.hasConflict) {
@@ -1373,6 +1441,7 @@ const authGenerator: Generator = {
         scriptsAdded: Object.keys(plan.scriptPlan.scriptsToAdd),
         commandsRun: plan.verificationPlan.commandsToRun,
         errors: [],
+        packageManager: ctx.awareness.packageManager,
       };
 
       await summarizeAuth({
@@ -1387,6 +1456,7 @@ const authGenerator: Generator = {
         dryRun: true,
         schemaPlan: plan.schemaPlan,
         envPlan: plan.envPlan,
+        prismaState,
       });
       return;
     }
@@ -1413,6 +1483,7 @@ const authGenerator: Generator = {
       dryRun: false,
       schemaPlan: plan.schemaPlan,
       envPlan: plan.envPlan,
+      prismaState,
     });
   },
 };

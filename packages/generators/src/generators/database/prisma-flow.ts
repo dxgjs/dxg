@@ -450,171 +450,181 @@ export async function setupPrismaFlow(
       await verifyDatabase(answers, ctx, plan);
     }
 
-    // Build structured summary data matching the new SummarizeDatabaseOptions interface
-    const schemaAction = plan.initRequired ? "created" : "merged";
-    const envAction = plan.envNeedsDatabaseUrl
-      ? (plan.envExists ? "appended" : "written")
-      : "skipped";
+    // Build scripts added list
     const scriptsAdded = plan.seedSelected
       ? [...resolveDatabaseScripts(answers.databaseScripts, plan.provider), "db:seed"]
       : resolveDatabaseScripts(answers.databaseScripts, plan.provider);
 
-    // Build commands run/planned for summary
-    const commandsRun: string[] = [];
+    // ============================================================
+    // SUMMARIZE — Operation Summary (matches dxg add auth exactly)
+    // ============================================================
 
-    // Helper to build prisma init command with skills flag
-    const buildPrismaInitCmd = (): string => {
-      const skillsFlag = plan.installPrismaSkills === true ? "" : " --no-skills";
-      return `prisma init${skillsFlag}`;
-    };
+    // Build the commands list dynamically from plan.dependencies/devDependencies
+    // This creates REAL CLI commands with the detected package manager
+    const cmds = resolvePackageManagerCommands(ctx.awareness.packageManager as PackageManagerAgent);
+    const pmAdd = cmds.run.replace(" run", " add");
+    const pmAddDev = `${pmAdd} -D`;
 
-    if (!ctx.dryRun) {
-      // Dependencies install commands (if any installed)
-      if (plan.devPackages.length > 0 || plan.regularPackages.length > 0) {
-        commandsRun.push("install dependencies");
-      }
-      if (plan.initRequired) {
-        commandsRun.push(buildPrismaInitCmd());
-      }
-      if (plan.envNeedsDatabaseUrl) {
-        commandsRun.push("write .env");
-      }
-      if (plan.provider === "sqlite") {
-        commandsRun.push("prisma db push");
-      }
-      commandsRun.push("prisma generate --no-hints");
-      if (scriptsAdded.length > 0) {
-        commandsRun.push("add package.json scripts");
-      }
-    } else {
-      // Dry-run: planned commands
-      if (plan.devPackages.length > 0 || plan.regularPackages.length > 0) {
-        commandsRun.push("install dependencies");
-      }
-      if (plan.initRequired) {
-        commandsRun.push(buildPrismaInitCmd());
-      }
-      if (plan.envNeedsDatabaseUrl) {
-        commandsRun.push("write .env");
-      }
-      if (plan.provider === "sqlite") {
-        commandsRun.push("prisma db push");
-      }
-      commandsRun.push("prisma generate --no-hints");
-      if (scriptsAdded.length > 0) {
-        commandsRun.push("add package.json scripts");
+    // Split dependencies into regular and dev based on the plan
+    // Use the actual plan packages which already have the correct split
+    // Remove version constraints (e.g., @^7.10.1) for display
+    const stripVersion = (spec: string) => spec.replace(/@[\^~].*$/, "");
+    const depCmds: string[] = [];
+    if (plan.regularPackages.length > 0) {
+      depCmds.push(
+        `$ ${pmAdd} ${plan.regularPackages.map(stripVersion).join(" ")}`,
+      );
+    }
+    if (plan.devPackages.length > 0) {
+      depCmds.push(
+        `$ ${pmAddDev} ${plan.devPackages.map(stripVersion).join(" ")}`,
+      );
+    }
+
+    // Prisma init command (with --no-skills unless installPrismaSkills=true)
+    // Include the datasource provider flag as specified
+    const prismaInitCmdFull = `prisma init --datasource-provider ${plan.provider}${plan.installPrismaSkills ? "" : " --no-skills"}`;
+
+    // Build commands list in logical execution order:
+    // 1. Dependencies installation
+    // 2. Prisma init (only if init required)
+    // 3. prisma db push (SQLite only)
+    // 4. prisma generate
+    // NOTE: .env write and package.json scripts are internal actions,
+    // already covered by Environment: and Scripts Added: sections
+    const commandsList: string[] = [];
+    // 1. Dependencies
+    commandsList.push(...depCmds);
+    // 2. Prisma init (only if init required)
+    if (plan.initRequired) {
+      commandsList.push(`$ ${prismaInitCmdFull}`);
+    }
+    // 3. prisma db push (SQLite only)
+    if (plan.provider === "sqlite") {
+      commandsList.push("$ prisma db push");
+    }
+    // 4. prisma generate
+    commandsList.push("$ prisma generate --no-hints");
+
+    // Build created files list for summary - include all generated files
+    // In dry-run, also show prisma-owned files that would be created
+    const allCreatedFiles = [
+      ...execResult.created,
+      // Also include prisma-owned files if init required (both dry-run and real)
+      ...(plan.initRequired ? ["prisma/schema.prisma", "prisma7.config.ts"] : []),
+    ];
+
+    // Build environment action description
+    // Check if existing .env has a placeholder DATABASE_URL (written by DXG previously)
+    let envHasPlaceholder = false;
+    if (plan.envExists && plan.envHasDatabaseUrl && plan.envContent) {
+      const { providerPlaceholders } = await import("@dxgjs/database-meta");
+      const providerPlaceholder = providerPlaceholders[plan.provider];
+      if (providerPlaceholder) {
+        const placeholderLine = `DATABASE_URL="${providerPlaceholder}"`;
+        envHasPlaceholder = plan.envContent.includes(placeholderLine);
       }
     }
 
-    // Summarize using Clack UX with new structured format
+    let envActionDesc: "created" | "appended" | "preserved" | "skipped" = "skipped";
+    if (plan.envNeedsDatabaseUrl) {
+      if (!plan.envExists) {
+        envActionDesc = "created";
+      } else if (envHasPlaceholder) {
+        envActionDesc = "preserved"; // placeholder replaced with user URL
+      } else {
+        envActionDesc = "appended";
+      }
+    }
+
+    // Existing Prisma setup description
+    const existingPrismaSetup = prismaState.installed
+      ? `Prisma ${prismaState.provider ?? "unknown"}`
+      : "none";
+
     summarizeDatabase({
-      createdFiles: execResult.created,
+      createdFiles: allCreatedFiles,
       updatedFiles: execResult.updated,
       skippedFiles: execResult.skipped,
       conflictFiles: execResult.conflicts.map((c) => c.path),
-      schemaAction,
-      envAction,
+      schemaAction: plan.initRequired ? "created" : "skipped", // Don't show "merged" - just "created" or "skipped"
+      envAction: envActionDesc,
       scriptsAdded,
-      commandsRun,
-      errors: execResult.warnings, // warnings are shown as errors in summary
+      commandsRun: commandsList,
+      errors: execResult.warnings,
       warnings: execResult.warnings,
-      detectedProvider: prismaState.provider,
+      detectedProvider: existingPrismaSetup,
       requestedProvider: answers.provider as string,
       dryRun: ctx.dryRun,
+      packageManager: ctx.awareness.packageManager,
+      helperPath: plan.helperPath,
     });
 
-    // Next steps — provider-specific, package-manager-aware guided next steps
-    // Format matches dxg add auth: clean numbered steps without "# or: ..." comments
+    // ============================================================
+    // NEXT STEPS — Clean numbered format matching dxg add auth
+    // ============================================================
     const { providerPlaceholders } = await import("@dxgjs/database-meta");
     const placeholder = providerPlaceholders[answers.provider as string] ?? "";
     const isSqlite = answers.provider === "sqlite";
-    const pm = ctx.awareness.packageManager;
 
-    // Resolve package-manager-specific command prefixes using shared utility
-    // Fall back to npm if package manager is unknown (e.g., in test environments without lock files)
-    let cmds: { run: string; exec: string };
-    try {
-      cmds = resolvePackageManagerCommands(pm as PackageManagerAgent);
-    } catch {
-      cmds = { run: "npm run", exec: "npx" };
+    // Extract actual DATABASE_URL from the planned .env line (envDatabaseUrlLine)
+    // This contains the user-provided URL if provided, or the placeholder if not.
+    let displayUrl = placeholder;
+    if (plan.envDatabaseUrlLine) {
+      const dbUrlMatch = plan.envDatabaseUrlLine.match(/^DATABASE_URL=["']?([^"'\s]+)["']?/);
+      if (dbUrlMatch) {
+        displayUrl = dbUrlMatch[1];
+      }
     }
 
     const steps: string[] = [];
 
     if (isSqlite) {
-      // SQLite: no configuration needed, just run the commands
+      // SQLite: no external connection needed, dev.db created on first db:push
       steps.push(
-        pc.bold("1. Push schema to database:") +
-          `\n   ${pc.cyan(`${cmds.run} db:push`)}`,
+        pc.bold("1. Push schema to database (creates dev.db):") +
+          `\n   ${pc.cyan(`${pmAdd.replace(" add", "")} db:push`)}`,
       );
       steps.push(
         pc.bold("2. Generate Prisma Client:") +
-          `\n   ${pc.cyan(`${cmds.run} db:generate`)}`,
+          `\n   ${pc.cyan(`${pmAdd.replace(" add", "")} db:generate`)}`,
       );
       steps.push(
         pc.bold("3. Open Prisma Studio:") +
-          `\n   ${pc.cyan(`${cmds.run} db:studio`)}`,
+          `\n   ${pc.cyan(`${pmAdd.replace(" add", "")} db:studio`)}`,
       );
     } else {
-      // Server providers: need to configure connection first
-      const showPlaceholderInstruction = plan.envWrotePlaceholder === true;
-      const configureStepTitle = showPlaceholderInstruction
-        ? "Configure your connection"
-        : "Configure your connection string";
-      const placeholderInstruction = showPlaceholderInstruction
+      // Server providers: configure connection based on envWrotePlaceholder
+      const wrotePlaceholder = plan.envWrotePlaceholder === true;
+      const stepTitle = wrotePlaceholder
+        ? "Configure your connection in .env:"
+        : "Verify your connection in .env";
+      const instruction = wrotePlaceholder
         ? `Edit ${pc.cyan(".env")} and replace the placeholder:`
-        : `Edit ${pc.cyan(".env")} with your connection string:`;
+        : `Ensure ${pc.cyan(".env")} has your connection string:`;
 
-      // Step 1: Configure connection
-      if (answers.provider === "mysql") {
-        // MySQL uses individual params pattern
-        steps.push(
-          pc.bold(`1. ${configureStepTitle}`) +
-            `\n   ${placeholderInstruction}` +
-            `\n   ${pc.cyan(`DATABASE_HOST="HOST"`)}` +
-            `\n   ${pc.cyan(`DATABASE_USER="USER"`)}` +
-            `\n   ${pc.cyan(`DATABASE_PASSWORD="PASSWORD"`)}` +
-            `\n   ${pc.cyan(`DATABASE_NAME="DATABASE"`)}` +
-            `\n   ${pc.cyan(`DATABASE_PORT="3306"`)}` +
-            `\n   ${pc.cyan(`DATABASE_URL="${placeholder}"`)} (also set for Prisma CLI)`,
-        );
-      } else if (answers.provider === "sqlserver") {
-        // SQL Server uses individual params pattern
-        steps.push(
-          pc.bold(`1. ${configureStepTitle}`) +
-            `\n   ${placeholderInstruction}` +
-            `\n   ${pc.cyan(`HOST="HOST"`)}` +
-            `\n   ${pc.cyan(`DB_USER="USER"`)}` +
-            `\n   ${pc.cyan(`DB_PASSWORD="PASSWORD"`)}` +
-            `\n   ${pc.cyan(`DB_NAME="DATABASE"`)}` +
-            `\n   ${pc.cyan(`DATABASE_URL="${placeholder}"`)} (also set for Prisma CLI)`,
-        );
-      } else {
-        // Other server providers (postgresql, planetscale, cockroachdb, prismapostgres)
-        // use DATABASE_URL only
-        steps.push(
-          pc.bold(`1. ${configureStepTitle}`) +
-            `\n   ${placeholderInstruction}` +
-            `\n   ${pc.cyan(`DATABASE_URL="${placeholder}"`)}`,
-        );
-      }
+      steps.push(
+        pc.bold(`1. ${stepTitle}`) +
+          `\n   ${instruction}` +
+          `\n   ${pc.cyan(`DATABASE_URL="${displayUrl}"`)}`,
+      );
 
       // Step 2: Push schema to database
       steps.push(
         pc.bold("2. Push schema to database:") +
-          `\n   ${pc.cyan(`${cmds.run} db:push`)}`,
+          `\n   ${pc.cyan(`${pmAdd.replace(" add", "")} db:push`)}`,
       );
 
       // Step 3: Generate Prisma Client
       steps.push(
         pc.bold("3. Generate Prisma Client:") +
-          `\n   ${pc.cyan(`${cmds.run} db:generate`)}`,
+          `\n   ${pc.cyan(`${pmAdd.replace(" add", "")} db:generate`)}`,
       );
 
       // Step 4: Open Prisma Studio
       steps.push(
         pc.bold("4. Open Prisma Studio:") +
-          `\n   ${pc.cyan(`${cmds.run} db:studio`)}`,
+          `\n   ${pc.cyan(`${pmAdd.replace(" add", "")} db:studio`)}`,
       );
     }
 
@@ -669,22 +679,20 @@ export async function setupPrismaFlow(
     // Render Next steps in a separate note box
     note(nextStepsContent, "Next Steps");
 
-    // Outro — completion message matching dxg add auth format
+    // ============================================================
+    // OUTRO — Single line format matching dxg add auth
+    // ============================================================
     const providerInfo = providerData[answers.provider as keyof typeof providerData];
     const providerName = providerInfo?.displayName ?? answers.provider;
     const adapterName = providerInfo?.adapterPackage ?? "unknown";
     const clientPath = plan.helperPath;
     if (ctx.dryRun) {
       outro(
-        pc.green("✓ Dry run complete! No changes were made.") +
-          `\n` +
-          `Provider: ${pc.cyan(providerName)} | Adapter: ${pc.cyan(adapterName)}`,
+        `└  ${pc.green("✓")} Dry run complete! No changes were made. Provider: ${pc.cyan(providerName)} | Adapter: ${pc.cyan(adapterName)}`,
       );
     } else {
       outro(
-        pc.green("✓ Database setup complete!") +
-          `\n` +
-          `Provider: ${pc.cyan(providerName)} | Adapter: ${pc.cyan(adapterName)} | Client: ${pc.cyan(clientPath)}`,
+        `└  ${pc.green("✓")} Database setup complete! Provider: ${pc.cyan(providerName)} | Adapter: ${pc.cyan(adapterName)} | Client: ${pc.cyan(clientPath)}`,
       );
     }
   } catch (error) {

@@ -31,6 +31,7 @@ import {
   AUTH_CLIENT_PATH,
   EMAIL_DIR,
 } from "./auth-meta";
+import { detectPrismaState } from "../database/detect-prisma-state";
 
 const RELATIVE_TS_PATH_REGEX = /^[a-zA-Z0-9_/-]+\.ts$/;
 const RELATIVE_DIR_PATH_REGEX = /^[a-zA-Z0-9_/-]+$/;
@@ -288,7 +289,24 @@ export async function setupAuthFlow(
   }
   s.stop(`Valid providers: ${valid.join(", ") || "none"}`);
 
-  // Step 2: Detect existing auth state
+  // Step 2: Detect existing database (Prisma) — prerequisite for auth
+  s.start("Detecting existing database configuration...");
+  const prismaState = await detectPrismaState(ctx);
+  s.stop(prismaState.installed
+    ? `Found existing Prisma schema (${prismaState.provider ?? "unknown provider"})`
+    : "No existing database found — auth will create schema");
+
+  if (prismaState.installed) {
+    note(
+      `Prisma schema detected at ${pc.cyan(prismaState.schemaPath ?? "prisma/schema.prisma")}.\n` +
+      `Provider: ${pc.cyan(prismaState.provider ?? "unknown")}\n` +
+      `The auth generator will ${pc.bold("merge")} Better Auth models into your existing schema\n` +
+      `instead of creating a new one.`,
+      "Database Prerequisite"
+    );
+  }
+
+  // Step 3: Detect existing auth state
   s.start("Detecting existing auth configuration...");
   const authState = await detectAuthState(ctx);
   s.stop(authState.installed ? "Found existing Better Auth" : "No existing auth found");
@@ -344,6 +362,7 @@ export async function setupAuthFlow(
     dryRun: false,
     schemaPlan: plan.schemaPlan,
     envPlan: plan.envPlan,
+    prismaState,
   });
 }
 

@@ -62,7 +62,6 @@ import {
   computeFileImport,
   normalizeHelperPath,
   validateHelperPath,
-  providersMatch,
   specName,
   decideEnvDatabaseUrl,
   type EnvDecisionOutput,
@@ -1914,24 +1913,28 @@ export interface SummarizeDatabaseOptions {
   skippedFiles: string[];
   /** Files with conflicts (need --force) */
   conflictFiles: string[];
-  /** Schema action performed: "created" | "merged" | "skipped" */
-  schemaAction: "created" | "merged" | "skipped";
-  /** Environment action: "written" | "appended" | "skipped" */
-  envAction: "written" | "appended" | "skipped";
+  /** Schema action performed: "created" | "skipped" (no "merged" shown) */
+  schemaAction: "created" | "skipped";
+  /** Environment action: "created" | "appended" | "preserved" | "skipped" */
+  envAction: "created" | "appended" | "preserved" | "skipped";
   /** Scripts added to package.json */
   scriptsAdded: string[];
-  /** Commands executed (or planned in dry-run) */
+  /** Commands executed (or planned in dry-run) - real CLI commands with package manager */
   commandsRun: string[];
   /** Errors encountered */
   errors: string[];
   /** Warnings (e.g., .gitignore not covering .env with real DATABASE_URL) */
   warnings?: string[];
-  /** Detected Prisma provider from existing schema */
-  detectedProvider?: string | null;
+  /** Existing Prisma setup description (e.g., "Prisma postgresql" or "none") */
+  detectedProvider?: string;
   /** Requested provider from user input */
   requestedProvider?: string;
   /** Whether this is a dry-run */
   dryRun?: boolean;
+  /** Package manager name (pnpm, npm, yarn, bun) */
+  packageManager?: string;
+  /** Helper path for client file location */
+  helperPath?: string;
 }
 
 /**
@@ -1944,15 +1947,14 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
     updatedFiles,
     skippedFiles,
     conflictFiles,
-    schemaAction,
     envAction,
     scriptsAdded,
     commandsRun,
     errors,
     warnings,
     detectedProvider,
-    requestedProvider,
     dryRun,
+    packageManager,
   } = options;
 
   const sections: string[] = [];
@@ -1962,34 +1964,22 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
     sections.unshift(pc.yellow("DRY RUN — No changes were made"));
   }
 
-  // Detected section (existing Prisma setup vs requested)
-  if (detectedProvider !== undefined) {
-    const detectedLine = detectedProvider
-      ? `Prisma provider: ${detectedProvider}`
-      : "Prisma provider: (not determined)";
-    const requestedLine = requestedProvider
-      ? `Requested: ${requestedProvider}`
-      : "Requested: (unknown)";
+  // ============================================================
+  // DETECTED — Package manager + Existing Prisma setup
+  // ============================================================
+  const pm = packageManager ?? "unknown";
+  const existingSetup = detectedProvider ?? "none";
 
-    let matchStatus = "";
-    if (detectedProvider && requestedProvider) {
-      matchStatus = providersMatch(detectedProvider, requestedProvider)
-        ? " (match)"
-        : " (mismatch), no action";
-    }
+  sections.push(
+    pc.bold("Detected:") +
+      "\n" +
+      `  Package manager: ${pc.cyan(pm)}\n` +
+      `  Existing Prisma setup: ${pc.cyan(existingSetup)}`,
+  );
 
-    sections.push(
-      pc.bold("Detected:") +
-        "\n" +
-        `  ${detectedLine}\n` +
-        `  ${requestedLine}${matchStatus}`,
-    );
-  } else {
-    sections.push(
-      pc.bold("Detected:") + "\n" + `  ${pc.dim("No existing Prisma setup found")}`,
-    );
-  }
-
+  // ============================================================
+  // CREATED — All generated files (no separate Schema section)
+  // ============================================================
   if (createdFiles.length > 0) {
     sections.push(
       pc.bold("Created:") +
@@ -1998,6 +1988,9 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
     );
   }
 
+  // ============================================================
+  // UPDATED
+  // ============================================================
   if (updatedFiles.length > 0) {
     sections.push(
       pc.bold("Updated:") +
@@ -2006,22 +1999,22 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
     );
   }
 
-  if (schemaAction !== "skipped") {
-    sections.push(
-      pc.bold("Schema:") +
-        "\n" +
-        `  Action: ${pc.cyan(schemaAction)}`,
-    );
-  }
-
+  // ============================================================
+  // ENVIRONMENT — Action + DATABASE_URL
+  // ============================================================
   if (envAction !== "skipped") {
+    const actionLabel = envAction === "created" ? "created" : envAction === "appended" ? "appended" : "preserved";
     sections.push(
       pc.bold("Environment:") +
         "\n" +
-        `  Action: ${pc.cyan(envAction)}`,
+        `  Action: ${pc.cyan(actionLabel)}\n` +
+        `  Added: ${pc.green("DATABASE_URL")}`,
     );
   }
 
+  // ============================================================
+  // SCRIPTS ADDED
+  // ============================================================
   if (scriptsAdded.length > 0) {
     sections.push(
       pc.bold("Scripts Added:") +
@@ -2030,15 +2023,24 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
     );
   }
 
+  // ============================================================
+  // COMMANDS RUN (always this title, even in dry-run)
+  // ============================================================
   if (commandsRun.length > 0) {
-    const label = dryRun ? "Commands Planned:" : "Commands Run:";
+    // Normalize each command: strip leading "$ " if present, then add exactly one "$ "
+    const normalizedCommands = commandsRun.map((c) =>
+      c.replace(/^\$\s*/, "").replace(/^\$\$\s*/, "$ "),
+    );
     sections.push(
-      pc.bold(label) +
+      pc.bold("Commands Run:") +
         "\n" +
-        commandsRun.map((c) => `  ${pc.dim("$")} ${c}`).join("\n"),
+        normalizedCommands.map((c) => `  ${pc.dim("$")} ${c}`).join("\n"),
     );
   }
 
+  // ============================================================
+  // SKIPPED
+  // ============================================================
   if (skippedFiles.length > 0) {
     sections.push(
       pc.bold("Skipped (already exist):") +
@@ -2047,6 +2049,9 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
     );
   }
 
+  // ============================================================
+  // CONFLICTS
+  // ============================================================
   if (conflictFiles.length > 0) {
     sections.push(
       pc.bold("Conflicts (use --force):") +
@@ -2055,6 +2060,9 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
     );
   }
 
+  // ============================================================
+  // WARNINGS / ERRORS
+  // ============================================================
   if (warnings && warnings.length > 0) {
     sections.push(
       pc.bold("Warnings:") +

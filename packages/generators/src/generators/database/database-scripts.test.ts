@@ -481,9 +481,11 @@ function scriptsQuestion(): {
 describe("interactive database scripts phase", () => {
   let originalCwd: string;
   let tempDir: string;
+  let originalIsTTY: boolean;
 
   beforeEach(() => {
     originalCwd = process.cwd();
+    originalIsTTY = process.stdout.isTTY;
     tempDir = path.join(
       os.tmpdir(),
       `dxg-scripts-test-${Date.now()}-${Math.random()
@@ -496,11 +498,23 @@ describe("interactive database scripts phase", () => {
     fsMockStore._files.clear();
     fsMockStore._directories.clear();
     delete process.env.CI;
+    // Mock process.stdout.isTTY = true so interactive prompts work in tests.
+    Object.defineProperty(process.stdout, "isTTY", {
+      value: true,
+      writable: true,
+      configurable: true,
+    });
   });
 
   afterEach(() => {
     process.chdir(originalCwd);
     fs.rmSync(tempDir, { recursive: true, force: true });
+    // Restore original process.stdout.isTTY
+    Object.defineProperty(process.stdout, "isTTY", {
+      value: originalIsTTY,
+      writable: true,
+      configurable: true,
+    });
     vi.restoreAllMocks();
   });
 
@@ -790,11 +804,22 @@ describe("interactive database scripts phase", () => {
     await seedProject();
     const before = fsMockStore._files.get("package.json");
 
+    // Provide all answers to avoid prompts in dry-run mode
+    // (dry-run still shows interactive prompts per the generator design,
+    // so we must provide all answers to test the no-mutation behavior)
     await databaseGenerator.run(
-      { provider: "postgresql", installPrismaSkills: false },
+      {
+        orm: "prisma",
+        provider: "postgresql",
+        installPrismaSkills: false,
+        databaseScripts: "recommended",
+        helperPath: "lib/prisma.ts",
+        databaseUrl: "postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public",
+      },
       makeContext({ dryRun: true }),
     );
 
+    // With all answers provided, no prompts should occur
     expect(promptMock).not.toHaveBeenCalled();
     expect(multiselectMock).not.toHaveBeenCalled();
     expect(fs.writeJson).not.toHaveBeenCalled();

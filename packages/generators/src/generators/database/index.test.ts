@@ -489,12 +489,22 @@ function makeContext(overrides: Record<string, unknown> = {}) {
 describe("Database Generator", () => {
   let originalCwd: string;
   let tempDir: string;
+  let originalIsTTY: boolean;
 
   beforeEach(async () => {
     originalCwd = process.cwd();
+    originalIsTTY = process.stdout.isTTY;
     // The generator skips prompts when CI is set (GitHub Actions always sets
     // CI=true), which breaks every interactive-flow test below. Force it off.
     vi.stubEnv("CI", "");
+    // Mock process.stdout.isTTY = true so interactive prompts work in tests.
+    // The generator checks `process.stdout.isTTY && !process.env.CI` to decide
+    // whether to prompt. In test environments, isTTY is false by default.
+    Object.defineProperty(process.stdout, "isTTY", {
+      value: true,
+      writable: true,
+      configurable: true,
+    });
     // Create a temporary directory
     tempDir = path.join(
       os.tmpdir(),
@@ -541,6 +551,12 @@ describe("Database Generator", () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    // Restore original process.stdout.isTTY
+    Object.defineProperty(process.stdout, "isTTY", {
+      value: originalIsTTY,
+      writable: true,
+      configurable: true,
+    });
     // Revert to original directory
     process.chdir(originalCwd);
     // Remove the temporary directory
@@ -2415,7 +2431,8 @@ describe("Database Generator", () => {
           capabilities: { hasTests: false, hasLinting: false, hasFormatter: false, hasCI: false, hasDocker: false },
           packageJson: { name: 'test-project', private: true },
         },
-        dryRun: true, // Dry run to avoid prompts
+        dryRun: true,
+        nonInteractive: true,
         force: false,
       };
 

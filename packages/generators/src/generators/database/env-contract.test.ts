@@ -1338,8 +1338,12 @@ describe("Task 8: Next Steps conditional placeholder mention", () => {
     const nextSteps = notes[1];
     // Should NOT contain "replace the placeholder"
     expect(nextSteps).not.toContain("replace the placeholder");
-    // Should still show configuration steps but without placeholder reference
-    expect(nextSteps).toContain("Configure your connection string");
+    // Should show "Verify your connection in .env" with the actual URL
+    // (strip ANSI color codes for assertion)
+    const cleanNextSteps = nextSteps.replace(/\u001b\[[0-9;]*m/g, "");
+    expect(cleanNextSteps).toContain("Verify your connection in .env");
+    expect(cleanNextSteps).toContain("Ensure .env has your connection string");
+    expect(cleanNextSteps).toContain("postgresql://user:pass@localhost:5432/mydb");
   });
 
   test("Next Steps does NOT show placeholder instruction for user-owned .env", async () => {
@@ -1371,8 +1375,14 @@ describe("Task 8: Next Steps conditional placeholder mention", () => {
     const nextSteps = notes[1];
     // Should NOT contain "replace the placeholder"
     expect(nextSteps).not.toContain("replace the placeholder");
-    // Should say "SQLite is ready"
-    expect(nextSteps).toContain("SQLite is ready");
+    // Should show numbered steps for SQLite (strip ANSI color codes for assertion)
+    const cleanNextSteps = nextSteps.replace(/\u001b\[[0-9;]*m/g, "");
+    expect(cleanNextSteps).toContain("Push schema to database (creates dev.db)");
+    expect(cleanNextSteps).toContain("pnpm db:push");
+    expect(cleanNextSteps).toContain("Generate Prisma Client");
+    expect(cleanNextSteps).toContain("pnpm db:generate");
+    expect(cleanNextSteps).toContain("Open Prisma Studio");
+    expect(cleanNextSteps).toContain("pnpm db:studio");
   });
 });
 
