@@ -248,7 +248,7 @@ export interface FilePlanEntry {
 }
 
 export interface SchemaPlan {
-  action: "merged" | "generated" | "skipped";
+  action: "merged" | "generated" | "appended" | "skipped";
   mergedSchema?: string;
   addedModels: string[];
   updatedModels: string[];
@@ -257,7 +257,7 @@ export interface SchemaPlan {
 }
 
 export interface EnvPlan {
-  action: "written" | "appended" | "skipped";
+  action: "created" | "written" | "appended" | "preserved" | "skipped";
   varsToAdd: Record<string, string>;
   varsToUpdate: Record<string, string>;
   warnings: string[];
@@ -1049,7 +1049,6 @@ export async function verifyAuth(
 export async function summarizeAuth(data: AuthSummaryData): Promise<void> {
   const {
     execResult,
-    inspection,
     dryRun,
     detectedProvider,
     requestedProviders,
