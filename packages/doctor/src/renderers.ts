@@ -27,6 +27,7 @@ const CATEGORY_LABELS: Record<DoctorCategory, string> = {
   project: "PROJ",
   database: "DB",
   scripts: "SCRPT",
+  auth: "AUTH",
 };
 
 /**
@@ -197,6 +198,7 @@ export function renderReport(report: DoctorReport): void {
     "project",
     "database",
     "scripts",
+    "auth",
   ];
 
   for (const category of categoryOrder) {

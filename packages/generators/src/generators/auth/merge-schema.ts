@@ -14,6 +14,9 @@ import {
   type BetterAuthOrgModel,
 } from "./auth-meta";
 import { produceSchema, createPrismaSchemaBuilder } from "@mrleebo/prisma-ast";
+import type { Model } from "@mrleebo/prisma-ast/dist/getSchema";
+
+type AuthModel = BetterAuthCoreModel | BetterAuthOrgModel;
 
 // Better Auth model definitions (from reference auth-dashboard project)
 // These define the complete model structure that should exist
@@ -215,7 +218,7 @@ export interface MergeResult {
  * Only adds missing Better Auth models and merges missing fields into existing models.
  */
 export async function mergeAuthSchema(
-  ctx: GeneratorContext,
+  _ctx: GeneratorContext,
   existingSchema: string,
   options: {
     includeOrgModels?: boolean;
@@ -230,9 +233,9 @@ export async function mergeAuthSchema(
   const preservedModels: string[] = [];
 
   // Determine which models to process
-  const modelsToMerge: BetterAuthCoreModel[] = [...BETTER_AUTH_CORE_MODELS];
+  const modelsToMerge: AuthModel[] = [...BETTER_AUTH_CORE_MODELS];
   if (includeOrgModels) {
-    modelsToMerge.push(...BETTER_AUTH_ORG_MODELS as BetterAuthCoreModel[]);
+    modelsToMerge.push(...BETTER_AUTH_ORG_MODELS);
   }
 
   // Use produceSchema to parse and manipulate the AST
@@ -252,13 +255,7 @@ export async function mergeAuthSchema(
       }
 
       // Check if model exists
-      let existingModel;
-      try {
-        existingModel = builder.findByType("model", { within: [{ name: modelName }] });
-      } catch {
-        // If findByType throws (e.g., empty schema), treat as model not existing
-        existingModel = undefined;
-      }
+      const existingModel = builder.findByType("model", { name: modelName as string });
 
       if (!existingModel) {
         // Model doesn't exist - add it
@@ -271,7 +268,7 @@ export async function mergeAuthSchema(
         warnings.push(`Model ${modelName} replaced entirely (--force used)`);
       } else {
         // Merge fields additively
-        const merged = mergeModelFields(builder, modelName, modelDef);
+        const merged = mergeModelFields(builder, existingModel, modelDef);
         if (merged) {
           updatedModels.push(modelName);
         } else {
@@ -295,17 +292,11 @@ export async function mergeAuthSchema(
  * Ensure generator block exists with correct output path.
  */
 function ensureGeneratorBlock(builder: ReturnType<typeof createPrismaSchemaBuilder>): void {
-  let generator;
-  try {
-    generator = builder.findByType("generator");
-  } catch {
-    // If findByType throws (e.g., empty schema), treat as no generator
-    generator = undefined;
-  }
+  const generator = builder.findByType("generator", {});
   if (generator) {
     // Check if output path is set
-    const hasOutput = generator.properties?.some(
-      (p: any) => p.type === "assignment" && p.key === "output"
+    const hasOutput = generator.assignments?.some(
+      (a): a is import("@mrleebo/prisma-ast/dist/getSchema").Assignment => a.type === "assignment" && a.key === "output"
     );
     if (!hasOutput) {
       // Add output path
@@ -321,19 +312,15 @@ function ensureGeneratorBlock(builder: ReturnType<typeof createPrismaSchemaBuild
  * Ensure datasource uses postgresql provider.
  */
 function ensureDatasourcePostgresql(builder: ReturnType<typeof createPrismaSchemaBuilder>): void {
-  let datasource;
-  try {
-    datasource = builder.findByType("datasource");
-  } catch {
-    // If findByType throws (e.g., empty schema), treat as no datasource
-    datasource = undefined;
-  }
+  const datasource = builder.findByType("datasource", {});
   if (datasource) {
     // Check if provider is postgresql
-    const providerAssignment = datasource.properties?.find(
-      (p: any) => p.type === "assignment" && p.key === "provider"
+    const providerAssignment = datasource.assignments?.find(
+      (a): a is import("@mrleebo/prisma-ast/dist/getSchema").Assignment => a.type === "assignment" && a.key === "provider"
     );
-    if (providerAssignment?.value?.type !== "function" || providerAssignment.value.name !== "postgresql") {
+    const value = providerAssignment?.value;
+    const isPostgresql = value && typeof value === "object" && "type" in value && value.type === "function" && "name" in value && value.name === "postgresql";
+    if (!isPostgresql) {
       // Replace provider
       builder.datasource("postgresql", { env: "DATABASE_URL" });
     }
@@ -385,14 +372,14 @@ function replaceModel(
  */
 function mergeModelFields(
   builder: ReturnType<typeof createPrismaSchemaBuilder>,
-  modelName: string,
+  existingModel: Model,
   modelDef: BetterAuthModelDef,
 ): boolean {
-  const modelBuilder = builder.model(modelName);
+  const modelBuilder = builder.model(existingModel.name);
   let hasChanges = false;
 
-  // Get existing fields from the AST
-  const existingFields = getExistingFields(modelBuilder);
+  // Get existing fields from the AST using the main builder's findAllByType
+  const existingFields = getExistingFields(builder, existingModel);
 
   for (const field of modelDef.fields) {
     if (!existingFields.has(field.name)) {
@@ -413,15 +400,18 @@ function mergeModelFields(
 }
 
 /**
- * Get existing field names from a model builder.
+ * Get existing field names from a model.
  */
-function getExistingFields(modelBuilder: ReturnType<typeof createPrismaSchemaBuilder>["model"]): Set<string> {
+function getExistingFields(
+  builder: ReturnType<typeof createPrismaSchemaBuilder>,
+  model: Model,
+): Set<string> {
   const fields = new Set<string>();
-  // Use findAllByType to get all fields
-  const fieldBlocks = modelBuilder.findAllByType("field");
+  // Use findAllByType to get all fields within the model
+  const fieldBlocks = builder.findAllByType("field", { within: [model] });
   for (const fieldBlock of fieldBlocks) {
-    if (fieldBlock && fieldBlock.subject?.name) {
-      fields.add(fieldBlock.subject.name);
+    if (fieldBlock && fieldBlock.name) {
+      fields.add(fieldBlock.name);
     }
   }
   return fields;
@@ -431,7 +421,7 @@ function getExistingFields(modelBuilder: ReturnType<typeof createPrismaSchemaBui
  * Add a field to a model builder.
  */
 function addField(
-  modelBuilder: ReturnType<typeof createPrismaSchemaBuilder>["model"],
+  modelBuilder: ReturnType<ReturnType<typeof createPrismaSchemaBuilder>["model"]>,
   field: ModelField,
 ): void {
   const fieldBuilder = modelBuilder.field(field.name, field.type);
@@ -461,9 +451,9 @@ export function generateFullAuthSchema(options: {
 }): string {
   const { includeOrgModels = false } = options;
 
-  const models = [...BETTER_AUTH_CORE_MODELS];
+  const models: AuthModel[] = [...BETTER_AUTH_CORE_MODELS];
   if (includeOrgModels) {
-    models.push(...BETTER_AUTH_ORG_MODELS as BetterAuthCoreModel[]);
+    models.push(...BETTER_AUTH_ORG_MODELS);
   }
 
   return produceSchema("", (builder) => {

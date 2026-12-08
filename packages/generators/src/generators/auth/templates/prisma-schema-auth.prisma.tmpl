@@ -133,6 +133,7 @@ model Invitation {
 }
 {{/if}}
 
+{{#if enableEmailVerification}}
 model VerificationContext {
   id        String   @id @default(uuid())
   email     String
@@ -141,3 +142,4 @@ model VerificationContext {
   @@index([id])
   @@map("verificationContext")
 }
+{{/if}}

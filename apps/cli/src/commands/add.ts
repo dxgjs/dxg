@@ -43,32 +43,64 @@ export function registerAddCommand(program: Command): void {
     )
     // Auth-specific options
     .option(
-      "--oauth <providers>",
-      "Comma-separated OAuth providers to enable (github,google,gitlab,discord,twitter,microsoft,apple)",
+      "--enable-email-password",
+      "Enable email & password authentication (default: true)",
     )
     .option(
-      "--with-2fa",
-      "Enable Two-Factor Authentication (TOTP + Email OTP)",
+      "--no-enable-email-password",
+      "Disable email & password authentication",
     )
     .option(
-      "--no-2fa",
-      "Disable Two-Factor Authentication",
+      "--enable-email-verification",
+      "Enable email verification flows (sign-up, email change & verification callbacks) (default: true)",
     )
     .option(
-      "--with-email-verification",
-      "Require email verification for all accounts",
+      "--no-enable-email-verification",
+      "Disable email verification flows",
     )
     .option(
-      "--no-email-verification",
-      "Disable email verification requirement",
+      "--social-providers <providers>",
+      "Comma-separated social OAuth providers to enable (github,google,discord,microsoft,apple,gitlab,twitter)",
+    )
+    .option(
+      "--plugins <plugins>",
+      "Comma-separated Better Auth plugins to enable (twoFactor,organization,multiSession,lastLoginMethod,magicLink,passkey,admin)",
     )
     .option(
       "--email-provider <provider>",
-      "Email provider preset: gmail, sendgrid, mailgun, custom",
+      "Email provider preset: gmail, sendgrid, mailgun, resend, custom",
     )
     .option(
-      "--with-org",
-      "Include Organization/Team support",
+      "--add-middleware",
+      "Add Next.js middleware & route scanner ((public)/(protected) groups) (default: true)",
+    )
+    .option(
+      "--no-add-middleware",
+      "Disable Next.js middleware & route scanner",
+    )
+    .option(
+      "--auth-helper-path <path>",
+      "Where should the Better Auth server instance be created? (default: lib/auth.ts)",
+    )
+    .option(
+      "--auth-client-path <path>",
+      "Where should the Better Auth React client be created? (default: lib/auth-client.ts)",
+    )
+    .option(
+      "--email-dir <path>",
+      "Where should the email templates & senders be created? (default: lib/email)",
+    )
+    .option(
+      "--auth-scripts <mode>",
+      "Configure auth scripts: recommended, customize, skip (default: recommended)",
+    )
+    .option(
+      "--install-auth-skills",
+      "Install Better Auth agent skills & docs (default: false)",
+    )
+    .option(
+      "--no-install-auth-skills",
+      "Do not install Better Auth agent skills & docs",
     )
     .option(
       "--non-interactive",

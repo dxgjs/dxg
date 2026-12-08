@@ -2,12 +2,11 @@ import { createAuthClient } from "better-auth/react"
 import {
   lastLoginMethodClient,
   multiSessionClient,
-{{#if withOrganization}}
   organizationClient,
-{{/if}}
-{{#if with2FA}}
   twoFactorClient,
-{{/if}}
+  magicLinkClient,
+  passkeyClient,
+  adminClient,
 } from "better-auth/client/plugins"
 import { redirect } from "next/navigation"
 import { DEFAULT_TWO_FACTOR_TOTP_PAGE } from "./auth-routes"
@@ -24,6 +23,15 @@ export const authClient = createAuthClient({
 {{/if}}
 {{#if withOrganization}}
     organizationClient(),
+{{/if}}
+{{#if withMagicLink}}
+    magicLinkClient(),
+{{/if}}
+{{#if withPasskey}}
+    passkeyClient(),
+{{/if}}
+{{#if withAdmin}}
+    adminClient(),
 {{/if}}
     multiSessionClient(),
   ],

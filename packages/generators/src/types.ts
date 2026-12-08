@@ -6,6 +6,7 @@ export interface FSInterface {
   pathExists: FS["pathExists"];
   readFile: FS["readFile"];
   writeFile: FS["writeFile"];
+  writeSecureFile: FS["writeSecureFile"];
   stat: FS["stat"];
   mkdir: FS["mkdir"];
   readdir: FS["readdir"];

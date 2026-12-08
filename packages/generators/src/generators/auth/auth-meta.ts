@@ -378,13 +378,18 @@ export function computeAuthTemplateData(
   answers: Record<string, unknown>,
   _inspection?: AuthInspection,
 ): Record<string, unknown> {
-  const oauthProvidersSelected = (answers.oauthProviders as string[]) ?? DEFAULT_OAUTH_PROVIDERS;
-  const with2FA = answers.with2FA ?? true;
-  const withEmailVerification = answers.withEmailVerification ?? true;
+  const plugins = (answers.plugins as string[]) ?? ["twoFactor", "lastLoginMethod", "multiSession"];
+  const oauthProvidersSelected = (answers.socialProviders as string[]) ?? DEFAULT_OAUTH_PROVIDERS;
+  const enableEmailPassword = answers.enableEmailPassword ?? true;
+  const enableEmailVerification = answers.enableEmailVerification ?? true;
   const emailProvider = (answers.emailProvider as string) ?? DEFAULT_EMAIL_PROVIDER;
   const emailPreset = getEmailProviderPreset(emailProvider);
-  const withOrganization = answers.withOrganization ?? false;
-  const authConfigPath = (answers.authConfigPath as string) ?? AUTH_CONFIG_PATH;
+  const withOrganization = plugins.includes("organization");
+  const with2FA = plugins.includes("twoFactor");
+  const withMagicLink = plugins.includes("magicLink");
+  const withPasskey = plugins.includes("passkey");
+  const withAdmin = plugins.includes("admin");
+  const authConfigPath = (answers.authHelperPath as string) ?? AUTH_CONFIG_PATH;
   const authClientPath = (answers.authClientPath as string) ?? AUTH_CLIENT_PATH;
   const emailDir = (answers.emailDir as string) ?? EMAIL_DIR;
 
@@ -398,9 +403,14 @@ export function computeAuthTemplateData(
     betterAuthSecret,
     siteUrl,
     betterAuthUrl,
+    enableEmailPassword,
+    enableEmailVerification,
     with2FA,
-    withEmailVerification,
+    withEmailVerification: enableEmailVerification,
     withOrganization,
+    withMagicLink,
+    withPasskey,
+    withAdmin,
     oauthProviders: oauthProvidersSelected,
     emailProvider,
     emailPreset,

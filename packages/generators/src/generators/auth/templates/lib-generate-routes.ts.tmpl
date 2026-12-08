@@ -6,8 +6,10 @@ import {
   DEFAULT_RESET_PASSWORD_PAGE,
   DEFAULT_SIGN_IN_PAGE,
   DEFAULT_SIGN_UP_PAGE,
+{{#if with2FA}}
   DEFAULT_TWO_FACTOR_OTP_PAGE,
   DEFAULT_TWO_FACTOR_TOTP_PAGE,
+{{/if}}
   DEFAULT_VERIFY_EMAIL_PAGE,
 } from "./auth-routes"
 
@@ -40,11 +42,22 @@ interface ScannerConfig {
  * Default configuration for the scanner.
  * Paths are resolved relative to the project root at generation time
  * (matching DXG's detected project structure — src/ or not).
+ * Uses src/app if it exists, otherwise app.
  */
 const DEFAULT_CONFIG: Required<ScannerConfig> = {
-  appDir: path.join(process.cwd(), "app"),
+  appDir: (() => {
+    const cwd = process.cwd()
+    const srcApp = path.join(cwd, "src", "app")
+    const app = path.join(cwd, "app")
+    return fs.existsSync(srcApp) ? srcApp : app
+  })(),
   excludePatterns: ["_", "api", ".", "components"],
-  outputDir: path.join(process.cwd(), "lib"),
+  outputDir: (() => {
+    const cwd = process.cwd()
+    const srcLib = path.join(cwd, "src", "lib")
+    const lib = path.join(cwd, "lib")
+    return fs.existsSync(srcLib) ? srcLib : lib
+  })(),
 }
 
 function shouldExclude(item: string, patterns: string[]): boolean {
@@ -137,15 +150,18 @@ function scanAppRoutes(config: ScannerConfig = {}): ScannedRoute[] {
 }
 
 function buildRoutesConfig(routes: ScannedRoute[]): RoutesConfig {
-  const authRouteSet = new Set([
+  const authRoutes: string[] = [
     DEFAULT_SIGN_IN_PAGE,
     DEFAULT_SIGN_UP_PAGE,
     DEFAULT_FORGOT_PASSWORD_PAGE,
     DEFAULT_RESET_PASSWORD_PAGE,
     DEFAULT_VERIFY_EMAIL_PAGE,
+{{#if with2FA}}
     DEFAULT_TWO_FACTOR_TOTP_PAGE,
     DEFAULT_TWO_FACTOR_OTP_PAGE,
-  ])
+{{/if}}
+  ]
+  const authRouteSet = new Set(authRoutes)
 
   return {
     public: routes.filter((r) => r.type !== "protected").map((r) => r.route),

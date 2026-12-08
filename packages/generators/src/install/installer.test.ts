@@ -67,6 +67,10 @@ function makeFsStore(): FSInterface & {
       files.set(key(p), data);
       writeLog.push(key(p));
     }),
+    writeSecureFile: vi.fn().mockImplementation(async (p: string, data: string) => {
+      files.set(key(p), data);
+      writeLog.push(key(p));
+    }),
     stat: vi.fn(),
     readdir: vi.fn(),
     mkdir: vi.fn(),

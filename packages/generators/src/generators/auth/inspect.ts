@@ -13,18 +13,14 @@ import {
   AUTH_ROUTES_PATH,
   GENERATED_ROUTES_PATH,
   EMAIL_DIR,
-  EMAIL_COMPONENTS_DIR,
   LIB_EMAIL_DIR,
   ACTIONS_DIR,
   HOOKS_DIR,
-  COMPONENTS_AUTH_DIR,
   COMPONENTS_AUTH_FORMS_DIR,
   COMPONENTS_AUTH_BUTTONS_DIR,
   COMPONENTS_AUTH_CARDS_DIR,
   APP_AUTH_DIR,
-  APP_API_AUTH_DIR,
   DATA_DIR,
-  SCRIPTS_DIR,
   BETTER_AUTH_CORE_MODELS,
   BETTER_AUTH_ORG_MODELS,
   authDependencies,
@@ -46,7 +42,7 @@ function readFileAsString(content: string | NonSharedBuffer): string {
  */
 async function pathExists(fs: GeneratorContext["fs"], path: string): Promise<boolean> {
   try {
-    const stat = await fs.stat(path);
+    await fs.stat(path);
     return true;
   } catch {
     return false;
@@ -57,7 +53,6 @@ export async function inspectAuth(
   ctx: GeneratorContext,
   _options: { includeDevDeps?: boolean } = {},
 ): Promise<AuthInspection> {
-  const fs = ctx.fs;
   const inspection = emptyAuthInspection();
 
   // 1. package.json inspection
@@ -108,8 +103,8 @@ async function inspectPackageJson(
   }
   inspection.packageJsonExists = true;
 
-  const pkg = await fs.readJson(pkgPath);
-  const allDeps = { ...(pkg.dependencies as Record<string, string> ?? {}), ...(pkg.devDependencies as Record<string, string> ?? {}) };
+  const pkg = await fs.readJson(pkgPath) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+  const allDeps = { ...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {}) };
 
   // Check auth dependencies
   for (const dep of authDependencies) {
@@ -349,13 +344,13 @@ async function inspectUiConfig(
   inspection.componentsJsonExists = await pathExists(fs, "components.json");
 
   if (inspection.componentsJsonExists) {
-    const componentsJson = await fs.readJson("components.json");
+    const componentsJson = await fs.readJson("components.json") as { $schema?: string };
     inspection.hasShadcnUi = !!componentsJson.$schema?.includes("shadcn");
   }
 
   if (await pathExists(fs, "package.json")) {
-    const pkg = await fs.readJson("package.json");
-    const allDeps = { ...(pkg.dependencies as Record<string, string> ?? {}), ...(pkg.devDependencies as Record<string, string> ?? {}) };
+    const pkg = await fs.readJson("package.json") as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+    const allDeps = { ...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {}) };
     inspection.hasTailwindV4 = "@tailwindcss/postcss" in allDeps || "tailwindcss@^4" in allDeps;
   }
 }

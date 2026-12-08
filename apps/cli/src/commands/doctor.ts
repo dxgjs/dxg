@@ -110,6 +110,7 @@ export function registerDoctorCommand(program: Command): void {
           writeFileSync: context.fs.writeFileSync,
           readJson: context.fs.readJson,
           writeJson: context.fs.writeJson,
+          writeSecureFile: context.fs.writeSecureFile,
           pathExists: context.fs.pathExists,
           pathExistsSync: context.fs.pathExistsSync,
           stat: context.fs.stat,

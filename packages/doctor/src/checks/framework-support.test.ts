@@ -38,6 +38,7 @@ function makeContext(
       writeFileSync: vi.fn(),
       readJson: vi.fn(),
       writeJson: vi.fn(),
+      writeSecureFile: vi.fn(),
       pathExists: vi.fn(),
       pathExistsSync: vi.fn(),
       stat: vi.fn(),

@@ -6,18 +6,46 @@ exports[`help output snapshots (ANSI-stripped) > add command help (dxg add --hel
 Add a generator to the Next.js App Router project
 
 Options:
-  --database-url <url>  Database connection URL (DATABASE_URL) for
-                        non-interactive mode
-  --dry-run             Perform a dry run without making any changes
-  --force               Force overwrite of conflicting files
-  -h, --help            Display help for command
-  --non-interactive     Do not prompt for input; fail if required values are
-                        missing
-  --orm <type>          ORM to use: prisma (drizzle is coming soon) (default:
-                        "prisma")
-  --provider <value>    Provider to use (for database: sqlite, postgresql,
-                        mysql, sqlserver, cockroachdb, planetscale,
-                        prisma-postgres)
+  --add-middleware                Add Next.js middleware & route scanner
+                                  ((public)/(protected) groups) (default: true)
+  --auth-client-path <path>       Where should the Better Auth React client be
+                                  created? (default: lib/auth-client.ts)
+  --auth-helper-path <path>       Where should the Better Auth server instance
+                                  be created? (default: lib/auth.ts)
+  --auth-scripts <mode>           Configure auth scripts: recommended,
+                                  customize, skip (default: recommended)
+  --database-url <url>            Database connection URL (DATABASE_URL) for
+                                  non-interactive mode
+  --dry-run                       Perform a dry run without making any changes
+  --email-dir <path>              Where should the email templates & senders be
+                                  created? (default: lib/email)
+  --email-provider <provider>     Email provider preset: gmail, sendgrid,
+                                  mailgun, resend, custom
+  --enable-email-password         Enable email & password authentication
+                                  (default: true)
+  --enable-email-verification     Enable email verification flows (sign-up,
+                                  email change & verification callbacks)
+                                  (default: true)
+  --force                         Force overwrite of conflicting files
+  -h, --help                      Display help for command
+  --install-auth-skills           Install Better Auth agent skills & docs
+                                  (default: false)
+  --no-add-middleware             Disable Next.js middleware & route scanner
+  --no-enable-email-password      Disable email & password authentication
+  --no-enable-email-verification  Disable email verification flows
+  --no-install-auth-skills        Do not install Better Auth agent skills & docs
+  --non-interactive               Do not prompt for input; fail if required
+                                  values are missing
+  --orm <type>                    ORM to use: prisma (drizzle is coming soon)
+                                  (default: "prisma")
+  --plugins <plugins>             Comma-separated Better Auth plugins to enable
+                                  (twoFactor,organization,multiSession,lastLoginMethod,magicLink,passkey,admin)
+  --provider <value>              Provider to use (for database: sqlite,
+                                  postgresql, mysql, sqlserver, cockroachdb,
+                                  planetscale, prisma-postgres)
+  --social-providers <providers>  Comma-separated social OAuth providers to
+                                  enable
+                                  (github,google,discord,microsoft,apple,gitlab,twitter)
 
 Examples:
   dxg add db --provider postgresql  Set up database with PostgreSQL

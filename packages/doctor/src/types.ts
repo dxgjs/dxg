@@ -11,7 +11,8 @@ export type DoctorCategory =
   | "env"
   | "project"
   | "database"
-  | "scripts";
+  | "scripts"
+  | "auth";
 
 /** Severity of a diagnostic finding. */
 export type DoctorSeverity = "error" | "warn" | "info" | "ok";
@@ -44,6 +45,7 @@ export interface FSInterface {
   writeFileSync(filePath: string, data: string | Buffer, options?: { encoding?: BufferEncoding | null; flag?: string } | BufferEncoding | null): void;
   readJson<T = unknown>(filePath: string): Promise<T>;
   writeJson<T = unknown>(filePath: string, data: T, options?: { spaces?: number }): Promise<void>;
+  writeSecureFile(filePath: string, content: string): Promise<void>;
   pathExists(filePath: string): Promise<boolean>;
   pathExistsSync(filePath: string): boolean;
   stat(filePath: string): Promise<Stats>;

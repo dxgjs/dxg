@@ -41,28 +41,86 @@ import type { AuthInspection } from "./auth-meta";
 // PROMPTS DEFINITION (mirrors databasePrompts)
 // ============================================================================
 
+const RELATIVE_TS_PATH_REGEX = /^[a-zA-Z0-9_/-]+\.ts$/;
+const RELATIVE_DIR_PATH_REGEX = /^[a-zA-Z0-9_/-]+$/;
+
+function validateRelativeTsPath(value: unknown): true | string {
+  if (typeof value !== "string" || value === "") return true;
+  if (value.startsWith("/") || value.includes("..")) {
+    return "Must be a relative path inside the project (e.g., lib/auth.ts or src/lib/auth.ts)";
+  }
+  return RELATIVE_TS_PATH_REGEX.test(value)
+    ? true
+    : "Must end with .ts";
+}
+
+function validateRelativeDirPath(value: unknown): true | string {
+  if (typeof value !== "string" || value === "") return true;
+  if (value.startsWith("/") || value.includes("..")) {
+    return "Must be a relative directory path inside the project (e.g., lib/email)";
+  }
+  return RELATIVE_DIR_PATH_REGEX.test(value)
+    ? true
+    : "Must be a valid relative directory path";
+}
+
 export const authPrompts: GeneratorPrompt[] = [
+  // 1. Email & Password
   {
-    type: "select",
-    name: "oauthProviders",
-    message: "Select OAuth providers to enable (comma-separated for CLI):",
-    initialValue: DEFAULT_OAUTH_PROVIDERS.join(","),
-    default: DEFAULT_OAUTH_PROVIDERS.join(","),
-  },
-  {
-    type: "confirm",
-    name: "with2FA",
-    message: "Enable Two-Factor Authentication (TOTP + Email OTP)?",
+    type: "confirm" as const,
+    name: "enableEmailPassword",
+    message: "Enable email & password authentication?",
     default: true,
   },
+
+  // 2. Full Email Verification flow (sign-up, email change, verification callbacks)
+  // (only shown in run() when enableEmailPassword === true)
   {
-    type: "confirm",
-    name: "withEmailVerification",
-    message: "Require email verification for all accounts?",
+    type: "confirm" as const,
+    name: "enableEmailVerification",
+    message: "Enable email verification flows (sign-up, email change & verification callbacks)?",
     default: true,
   },
+
+  // 3. Social OAuth providers (handled as multiselect in auth-flow.ts)
   {
-    type: "select",
+    type: "select" as const,
+    name: "socialProviders",
+    message: "Select social OAuth providers to configure (optional):",
+    default: "github,google",
+    choices: [
+      { name: "GitHub", value: "github" },
+      { name: "Google", value: "google" },
+      { name: "Discord", value: "discord" },
+      { name: "Microsoft", value: "microsoft" },
+      { name: "Apple", value: "apple" },
+      { name: "GitLab", value: "gitlab" },
+      { name: "X (Twitter)", value: "twitter" },
+      { name: "None", value: "" },
+    ],
+  },
+
+  // 4. Better Auth native plugins (handled as multiselect in auth-flow.ts)
+  {
+    type: "select" as const,
+    name: "plugins",
+    message: "Select Better Auth plugins to enable (optional):",
+    default: "twoFactor,lastLoginMethod,multiSession",
+    choices: [
+      { name: "Two-Factor (2FA)", value: "twoFactor" },
+      { name: "Organizations", value: "organization" },
+      { name: "Multi-Session", value: "multiSession" },
+      { name: "Last Login Method", value: "lastLoginMethod" },
+      { name: "Magic Link", value: "magicLink" },
+      { name: "Passkeys", value: "passkey" },
+      { name: "Admin", value: "admin" },
+      { name: "None", value: "" },
+    ],
+  },
+
+  // 5. Email Provider preset
+  {
+    type: "select" as const,
     name: "emailProvider",
     message: "Choose email provider preset:",
     default: DEFAULT_EMAIL_PROVIDER,
@@ -71,50 +129,48 @@ export const authPrompts: GeneratorPrompt[] = [
       value: p.key,
     })),
   },
+
+  // 6. Next.js Middleware & Route Scanner (auth-routes.ts + generate-routes.ts)
   {
-    type: "confirm",
-    name: "withOrganization",
-    message: "Include Organization/Team support?",
-    default: false,
+    type: "confirm" as const,
+    name: "addMiddleware",
+    message: "Add Next.js middleware & route scanner ((public)/(protected) groups)?",
+    default: true,
   },
+
+  // 7. Server auth instance path (mirrors helperPath in databasePrompts)
   {
-    type: "input",
-    name: "authConfigPath",
-    message: "Where should the Auth config be created?",
-    default: AUTH_CONFIG_PATH,
+    type: "input" as const,
+    name: "authHelperPath",
+    message: "Where should the Better Auth server instance be created?",
+    default: AUTH_CONFIG_PATH, // "lib/auth.ts"
     initialValue: AUTH_CONFIG_PATH,
-    validate: (value) =>
-      typeof value === "string" &&
-      (value === "" ||
-        /^[a-zA-Z0-9_/.-]+\.ts$/.test(value) ||
-        "Must be a relative path ending in .ts"),
+    validate: validateRelativeTsPath,
   },
+
+  // 8. Client auth instance path
   {
-    type: "input",
+    type: "input" as const,
     name: "authClientPath",
-    message: "Where should the Auth client helper be created?",
-    default: AUTH_CLIENT_PATH,
+    message: "Where should the Better Auth React client be created?",
+    default: AUTH_CLIENT_PATH, // "lib/auth-client.ts"
     initialValue: AUTH_CLIENT_PATH,
-    validate: (value) =>
-      typeof value === "string" &&
-      (value === "" ||
-        /^[a-zA-Z0-9_/.-]+\.ts$/.test(value) ||
-        "Must be a relative path ending in .ts"),
+    validate: validateRelativeTsPath,
   },
+
+  // 9. Email templates & senders directory
   {
-    type: "input",
+    type: "input" as const,
     name: "emailDir",
-    message: "Where should the email templates be created?",
-    default: EMAIL_DIR,
+    message: "Where should the email templates & senders be created?",
+    default: EMAIL_DIR, // "lib/email"
     initialValue: EMAIL_DIR,
-    validate: (value) =>
-      typeof value === "string" &&
-      (value === "" ||
-        /^[a-zA-Z0-9_/.-]+$/.test(value) ||
-        "Must be a relative directory path"),
+    validate: validateRelativeDirPath,
   },
+
+  // 10. Auth scripts in package.json
   {
-    type: "select",
+    type: "select" as const,
     name: "authScripts",
     message: "Configure auth scripts?",
     default: "recommended",
@@ -124,6 +180,14 @@ export const authPrompts: GeneratorPrompt[] = [
       { name: "Skip", value: "skip" },
     ],
   },
+
+  // 11. Install AI agent skills/docs
+  {
+    type: "confirm" as const,
+    name: "installAuthSkills",
+    message: "Install Better Auth agent skills & docs?",
+    default: false,
+  },
 ];
 
 // ============================================================================
@@ -131,15 +195,34 @@ export const authPrompts: GeneratorPrompt[] = [
 // ============================================================================
 
 export interface AuthAnswers {
-  oauthProviders: string[];
-  with2FA: boolean;
-  withEmailVerification: boolean;
+  enableEmailPassword: boolean;
+  enableEmailVerification: boolean;
+  socialProviders: string[];
+  plugins: string[];
   emailProvider: string;
-  withOrganization: boolean;
-  authConfigPath: string;
+  addMiddleware: boolean;
+  authHelperPath: string;
   authClientPath: string;
   emailDir: string;
   authScripts: "recommended" | "customize" | "skip";
+  installAuthSkills: boolean;
+}
+
+// Backwards-compatible accessors for code that still uses old field names
+export function getOAuthProviders(answers: AuthAnswers): string[] {
+  return answers.socialProviders;
+}
+
+export function getWith2FA(answers: AuthAnswers): boolean {
+  return answers.plugins.includes("twoFactor");
+}
+
+export function getWithEmailVerification(answers: AuthAnswers): boolean {
+  return answers.enableEmailVerification;
+}
+
+export function getWithOrganization(answers: AuthAnswers): boolean {
+  return answers.plugins.includes("organization");
 }
 
 export interface AuthPlan {
@@ -497,16 +580,17 @@ async function computeSchemaPlan(
   answers: AuthAnswers,
   inspection: AuthInspection,
 ): Promise<AuthPlan["schemaPlan"]> {
+  const includeOrgModels = getWithOrganization(answers);
   if (!inspection.schemaExists) {
     const schema = generateFullAuthSchema({
-      includeOrgModels: answers.withOrganization,
+      includeOrgModels,
     });
     return {
       action: "generated",
       mergedSchema: schema,
       addedModels: [
         ...BETTER_AUTH_CORE_MODELS,
-        ...(answers.withOrganization ? BETTER_AUTH_ORG_MODELS : []),
+        ...(includeOrgModels ? BETTER_AUTH_ORG_MODELS : []),
       ],
       updatedModels: [],
       preservedModels: [],
@@ -517,7 +601,7 @@ async function computeSchemaPlan(
   const existingSchemaRaw = await ctx.fs.readFile(PRISMA_SCHEMA_PATH);
   const existingSchema = readFileAsString(existingSchemaRaw);
   const result = await mergeAuthSchema(ctx, existingSchema, {
-    includeOrgModels: answers.withOrganization,
+    includeOrgModels,
     forceReplace: false,
   });
 
@@ -548,7 +632,7 @@ async function computeEnvPlan(
   };
 
   const oauthVars: Record<string, string> = {};
-  for (const provider of answers.oauthProviders) {
+  for (const provider of getOAuthProviders(answers)) {
     const p = oauthProviders.find((op) => op.key === provider);
     if (p) {
       oauthVars[p.clientIdEnv] = `your-${provider}-client-id`;
@@ -1205,11 +1289,12 @@ const authGenerator: Generator = {
 
     // Check if we have CLI-provided answers (non-interactive mode)
     const hasCliAnswers =
-      cliAnswers.oauth !== undefined ||
-      cliAnswers["with-2fa"] !== undefined ||
-      cliAnswers["with-email-verification"] !== undefined ||
+      cliAnswers["social-providers"] !== undefined ||
+      cliAnswers.plugins !== undefined ||
+      cliAnswers["enable-email-password"] !== undefined ||
+      cliAnswers["enable-email-verification"] !== undefined ||
       cliAnswers["email-provider"] !== undefined ||
-      cliAnswers["with-org"] !== undefined;
+      cliAnswers["add-middleware"] !== undefined;
 
     if (isInteractive && !hasCliAnswers) {
       // Fully interactive mode - prompt for all answers
@@ -1217,27 +1302,49 @@ const authGenerator: Generator = {
       answers = await promptAuthAnswers(ctx, authState, inspection);
     } else {
       // Non-interactive mode or CLI answers provided - build from CLI options
+      const socialProviders = (cliAnswers["social-providers"] as string)
+        ?.split(",")
+        .filter(Boolean) ?? DEFAULT_OAUTH_PROVIDERS;
+      const plugins = (cliAnswers.plugins as string)
+        ?.split(",")
+        .filter(Boolean) ?? ["twoFactor", "lastLoginMethod", "multiSession"];
+
+      // Validate CLI-provided paths to prevent path traversal
+      const rawHelperPath = (cliAnswers["auth-helper-path"] as string) ?? AUTH_CONFIG_PATH;
+      const rawClientPath = (cliAnswers["auth-client-path"] as string) ?? AUTH_CLIENT_PATH;
+      const rawEmailDir = (cliAnswers["email-dir"] as string) ?? EMAIL_DIR;
+
+      const validatedHelperPath = validateRelativeTsPath(rawHelperPath) === true ? rawHelperPath : AUTH_CONFIG_PATH;
+      const validatedClientPath = validateRelativeTsPath(rawClientPath) === true ? rawClientPath : AUTH_CLIENT_PATH;
+      const validatedEmailDir = validateRelativeDirPath(rawEmailDir) === true ? rawEmailDir : EMAIL_DIR;
+
       answers = {
-        oauthProviders:
-          (cliAnswers.oauth as string)?.split(",").filter(Boolean) ??
-          DEFAULT_OAUTH_PROVIDERS,
-        with2FA: cliAnswers["with-2fa"] === undefined ? true : Boolean(cliAnswers["with-2fa"]),
-        withEmailVerification:
-          cliAnswers["with-email-verification"] === undefined
+        enableEmailPassword:
+          cliAnswers["enable-email-password"] === undefined
             ? true
-            : Boolean(cliAnswers["with-email-verification"]),
+            : Boolean(cliAnswers["enable-email-password"]),
+        enableEmailVerification:
+          cliAnswers["enable-email-verification"] === undefined
+            ? true
+            : Boolean(cliAnswers["enable-email-verification"]),
+        socialProviders,
+        plugins,
         emailProvider:
           (cliAnswers["email-provider"] as string) ?? DEFAULT_EMAIL_PROVIDER,
-        withOrganization:
-          cliAnswers["with-org"] === undefined ? false : Boolean(cliAnswers["with-org"]),
-        authConfigPath:
-          (cliAnswers["auth-config-path"] as string) ?? AUTH_CONFIG_PATH,
-        authClientPath:
-          (cliAnswers["auth-client-path"] as string) ?? AUTH_CLIENT_PATH,
-        emailDir: (cliAnswers["email-dir"] as string) ?? EMAIL_DIR,
+        addMiddleware:
+          cliAnswers["add-middleware"] === undefined
+            ? true
+            : Boolean(cliAnswers["add-middleware"]),
+        authHelperPath: validatedHelperPath,
+        authClientPath: validatedClientPath,
+        emailDir: validatedEmailDir,
         authScripts:
           (cliAnswers["auth-scripts"] as "recommended" | "customize" | "skip") ??
           "recommended",
+        installAuthSkills:
+          cliAnswers["install-auth-skills"] === undefined
+            ? false
+            : Boolean(cliAnswers["install-auth-skills"]),
       };
     }
 
@@ -1270,11 +1377,11 @@ const authGenerator: Generator = {
 
       await summarizeAuth({
         detectedProvider: authState.provider,
-        requestedProviders: answers.oauthProviders,
-        with2FA: answers.with2FA,
-        withEmailVerification: answers.withEmailVerification,
+        requestedProviders: getOAuthProviders(answers),
+        with2FA: getWith2FA(answers),
+        withEmailVerification: getWithEmailVerification(answers),
         emailProvider: answers.emailProvider,
-        withOrganization: answers.withOrganization,
+        withOrganization: getWithOrganization(answers),
         execResult: dryRunExecResult,
         inspection,
         dryRun: true,
@@ -1296,11 +1403,11 @@ const authGenerator: Generator = {
 
     await summarizeAuth({
       detectedProvider: authState.provider,
-      requestedProviders: answers.oauthProviders,
-      with2FA: answers.with2FA,
-      withEmailVerification: answers.withEmailVerification,
+      requestedProviders: getOAuthProviders(answers),
+      with2FA: getWith2FA(answers),
+      withEmailVerification: getWithEmailVerification(answers),
       emailProvider: answers.emailProvider,
-      withOrganization: answers.withOrganization,
+      withOrganization: getWithOrganization(answers),
       execResult,
       inspection,
       dryRun: false,

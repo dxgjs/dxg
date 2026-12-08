@@ -13,6 +13,7 @@ describe("drizzle-flow", () => {
         pathExists: vi.fn(),
         readFile: vi.fn(),
         writeFile: vi.fn(),
+        writeSecureFile: vi.fn(),
         stat: vi.fn(),
         mkdir: vi.fn(),
         readdir: vi.fn(),

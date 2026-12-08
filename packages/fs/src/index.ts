@@ -69,6 +69,25 @@ export async function writeJson<T = unknown>(
 }
 
 /**
+ * Writes a file with restricted permissions (0o600) for sensitive files like .env.
+ * Uses fs.open to explicitly set the mode, avoiding world-readable defaults.
+ * @param filePath - Absolute path to the file to write.
+ * @param content - Content to write to the file.
+ * @returns Promise that resolves when the file is written.
+ */
+export async function writeSecureFile(
+  filePath: string,
+  content: string,
+): Promise<void> {
+  const fd = await open(filePath, "w", 0o600);
+  try {
+    await fd.writeFile(content, "utf8");
+  } finally {
+    await fd.close();
+  }
+}
+
+/**
  * Safely adds scripts to package.json, respecting dryRun and force flags.
  * @param packageJson - The current package.json object
  * @param projectRoot - Absolute path to the project root directory
