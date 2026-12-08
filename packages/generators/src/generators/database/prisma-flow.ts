@@ -34,6 +34,7 @@ import {
   executeDatabase,
   verifyDatabase,
   summarizeDatabase,
+  resolveDatabaseScripts,
 } from "./index";
 
 // Import error types
@@ -202,8 +203,10 @@ export async function setupPrismaFlow(
   const needsScriptsAnswer =
     answers.databaseScripts === undefined && !hasAllRecommendedScripts;
 
-  // Only prompt in interactive mode (not dry-run and not CI)
-  const shouldPrompt = !ctx.dryRun && !ctx.nonInteractive && !process.env.CI;
+  // Only prompt in interactive mode (not non-interactive and TTY)
+  // Note: dry-run does NOT disable prompts — it only prevents disk writes and command execution.
+  // This matches dxg add auth behavior where --dry-run still shows interactive prompts.
+  const shouldPrompt = !ctx.nonInteractive && process.stdout.isTTY && !process.env.CI;
 
   // First: prompt for provider if needed (provider is now at index 1)
   if (shouldPrompt && needsProvider) {
@@ -447,14 +450,81 @@ export async function setupPrismaFlow(
       await verifyDatabase(answers, ctx, plan);
     }
 
-    // Summarize using Clack UX
+    // Build structured summary data matching the new SummarizeDatabaseOptions interface
+    const schemaAction = plan.initRequired ? "created" : "merged";
+    const envAction = plan.envNeedsDatabaseUrl
+      ? (plan.envExists ? "appended" : "written")
+      : "skipped";
+    const scriptsAdded = plan.seedSelected
+      ? [...resolveDatabaseScripts(answers.databaseScripts, plan.provider), "db:seed"]
+      : resolveDatabaseScripts(answers.databaseScripts, plan.provider);
+
+    // Build commands run/planned for summary
+    const commandsRun: string[] = [];
+
+    // Helper to build prisma init command with skills flag
+    const buildPrismaInitCmd = (): string => {
+      const skillsFlag = plan.installPrismaSkills === true ? "" : " --no-skills";
+      return `prisma init${skillsFlag}`;
+    };
+
+    if (!ctx.dryRun) {
+      // Dependencies install commands (if any installed)
+      if (plan.devPackages.length > 0 || plan.regularPackages.length > 0) {
+        commandsRun.push("install dependencies");
+      }
+      if (plan.initRequired) {
+        commandsRun.push(buildPrismaInitCmd());
+      }
+      if (plan.envNeedsDatabaseUrl) {
+        commandsRun.push("write .env");
+      }
+      if (plan.provider === "sqlite") {
+        commandsRun.push("prisma db push");
+      }
+      commandsRun.push("prisma generate --no-hints");
+      if (scriptsAdded.length > 0) {
+        commandsRun.push("add package.json scripts");
+      }
+    } else {
+      // Dry-run: planned commands
+      if (plan.devPackages.length > 0 || plan.regularPackages.length > 0) {
+        commandsRun.push("install dependencies");
+      }
+      if (plan.initRequired) {
+        commandsRun.push(buildPrismaInitCmd());
+      }
+      if (plan.envNeedsDatabaseUrl) {
+        commandsRun.push("write .env");
+      }
+      if (plan.provider === "sqlite") {
+        commandsRun.push("prisma db push");
+      }
+      commandsRun.push("prisma generate --no-hints");
+      if (scriptsAdded.length > 0) {
+        commandsRun.push("add package.json scripts");
+      }
+    }
+
+    // Summarize using Clack UX with new structured format
     summarizeDatabase({
-      ...execResult,
+      createdFiles: execResult.created,
+      updatedFiles: execResult.updated,
+      skippedFiles: execResult.skipped,
+      conflictFiles: execResult.conflicts.map((c) => c.path),
+      schemaAction,
+      envAction,
+      scriptsAdded,
+      commandsRun,
+      errors: execResult.warnings, // warnings are shown as errors in summary
+      warnings: execResult.warnings,
       detectedProvider: prismaState.provider,
       requestedProvider: answers.provider as string,
+      dryRun: ctx.dryRun,
     });
 
     // Next steps — provider-specific, package-manager-aware guided next steps
+    // Format matches dxg add auth: clean numbered steps without "# or: ..." comments
     const { providerPlaceholders } = await import("@dxgjs/database-meta");
     const placeholder = providerPlaceholders[answers.provider as string] ?? "";
     const isSqlite = answers.provider === "sqlite";
@@ -469,23 +539,24 @@ export async function setupPrismaFlow(
       cmds = { run: "npm run", exec: "npx" };
     }
 
-    const lines: string[] = ["", pc.bold("Checklist:"), ""];
+    const steps: string[] = [];
 
     if (isSqlite) {
-      lines.push(
-        "SQLite is ready — the dev.db file will be created on first migration.",
-        "",
-        `  1. Push schema to database:`,
-        `     ${pc.cyan(`${cmds.run} db:push`)}  ${pc.dim(`# or: ${cmds.exec} prisma db push`)}`,
-        "",
-        `  2. Generate Prisma Client:`,
-        `     ${pc.cyan(`${cmds.run} db:generate`)}  ${pc.dim(`# or: ${cmds.exec} prisma generate --no-hints`)}`,
-        "",
-        `  3. Open Prisma Studio:`,
-        `     ${pc.cyan(`${cmds.run} db:studio`)}  ${pc.dim(`# or: ${cmds.exec} prisma studio`)}`,
+      // SQLite: no configuration needed, just run the commands
+      steps.push(
+        pc.bold("1. Push schema to database:") +
+          `\n   ${pc.cyan(`${cmds.run} db:push`)}`,
+      );
+      steps.push(
+        pc.bold("2. Generate Prisma Client:") +
+          `\n   ${pc.cyan(`${cmds.run} db:generate`)}`,
+      );
+      steps.push(
+        pc.bold("3. Open Prisma Studio:") +
+          `\n   ${pc.cyan(`${cmds.run} db:studio`)}`,
       );
     } else {
-      // Determine configuration step text based on whether DXG wrote a placeholder
+      // Server providers: need to configure connection first
       const showPlaceholderInstruction = plan.envWrotePlaceholder === true;
       const configureStepTitle = showPlaceholderInstruction
         ? "Configure your connection"
@@ -494,125 +565,128 @@ export async function setupPrismaFlow(
         ? `Edit ${pc.cyan(".env")} and replace the placeholder:`
         : `Edit ${pc.cyan(".env")} with your connection string:`;
 
-      // Provider-specific configuration steps
+      // Step 1: Configure connection
       if (answers.provider === "mysql") {
-        // MySQL uses individual params pattern: writes DATABASE_URL + individual vars
-        lines.push(
-          `  1. ${configureStepTitle}`,
-          `     ${placeholderInstruction}`,
-          `     ${pc.cyan(`DATABASE_HOST="HOST"`)}`,
-          `     ${pc.cyan(`DATABASE_USER="USER"`)}`,
-          `     ${pc.cyan(`DATABASE_PASSWORD="PASSWORD"`)}`,
-          `     ${pc.cyan(`DATABASE_NAME="DATABASE"`)}`,
-          `     ${pc.cyan(`DATABASE_PORT="3306"`)}`,
-          `     ${pc.cyan(`DATABASE_URL="${placeholder}"`)} (also set for Prisma CLI)`,
-          "",
-          "  2. Push schema to database:",
-          `     ${pc.cyan(`${cmds.run} db:push`)}  ${pc.dim(`# or: ${cmds.exec} prisma db push`)}`,
-          "",
-          "  3. Generate Prisma Client:",
-          `     ${pc.cyan(`${cmds.run} db:generate`)}  ${pc.dim(`# or: ${cmds.exec} prisma generate --no-hints`)}`,
-          "",
-          "  4. Open Prisma Studio:",
-          `     ${pc.cyan(`${cmds.run} db:studio`)}  ${pc.dim(`# or: ${cmds.exec} prisma studio`)}`,
+        // MySQL uses individual params pattern
+        steps.push(
+          pc.bold(`1. ${configureStepTitle}`) +
+            `\n   ${placeholderInstruction}` +
+            `\n   ${pc.cyan(`DATABASE_HOST="HOST"`)}` +
+            `\n   ${pc.cyan(`DATABASE_USER="USER"`)}` +
+            `\n   ${pc.cyan(`DATABASE_PASSWORD="PASSWORD"`)}` +
+            `\n   ${pc.cyan(`DATABASE_NAME="DATABASE"`)}` +
+            `\n   ${pc.cyan(`DATABASE_PORT="3306"`)}` +
+            `\n   ${pc.cyan(`DATABASE_URL="${placeholder}"`)} (also set for Prisma CLI)`,
         );
       } else if (answers.provider === "sqlserver") {
-        // SQL Server uses individual params pattern: writes DATABASE_URL + individual vars
-        lines.push(
-          `  1. ${configureStepTitle}`,
-          `     ${placeholderInstruction}`,
-          `     ${pc.cyan(`HOST="HOST"`)}`,
-          `     ${pc.cyan(`DB_USER="USER"`)}`,
-          `     ${pc.cyan(`DB_PASSWORD="PASSWORD"`)}`,
-          `     ${pc.cyan(`DB_NAME="DATABASE"`)}`,
-          `     ${pc.cyan(`DATABASE_URL="${placeholder}"`)} (also set for Prisma CLI)`,
-          "",
-          "  2. Push schema to database:",
-          `     ${pc.cyan(`${cmds.run} db:push`)}  ${pc.dim(`# or: ${cmds.exec} prisma db push`)}`,
-          "",
-          "  3. Generate Prisma Client:",
-          `     ${pc.cyan(`${cmds.run} db:generate`)}  ${pc.dim(`# or: ${cmds.exec} prisma generate --no-hints`)}`,
-          "",
-          "  4. Open Prisma Studio:",
-          `     ${pc.cyan(`${cmds.run} db:studio`)}  ${pc.dim(`# or: ${cmds.exec} prisma studio`)}`,
+        // SQL Server uses individual params pattern
+        steps.push(
+          pc.bold(`1. ${configureStepTitle}`) +
+            `\n   ${placeholderInstruction}` +
+            `\n   ${pc.cyan(`HOST="HOST"`)}` +
+            `\n   ${pc.cyan(`DB_USER="USER"`)}` +
+            `\n   ${pc.cyan(`DB_PASSWORD="PASSWORD"`)}` +
+            `\n   ${pc.cyan(`DB_NAME="DATABASE"`)}` +
+            `\n   ${pc.cyan(`DATABASE_URL="${placeholder}"`)} (also set for Prisma CLI)`,
         );
       } else {
         // Other server providers (postgresql, planetscale, cockroachdb, prismapostgres)
         // use DATABASE_URL only
-        lines.push(
-          `  1. ${configureStepTitle}`,
-          `     ${placeholderInstruction}`,
-          `     ${pc.cyan(`DATABASE_URL="${placeholder}"`)}`,
-          "",
-          "  2. Push schema to database:",
-          `     ${pc.cyan(`${cmds.run} db:push`)}  ${pc.dim(`# or: ${cmds.exec} prisma db push`)}`,
-          "",
-          "  3. Generate Prisma Client:",
-          `     ${pc.cyan(`${cmds.run} db:generate`)}  ${pc.dim(`# or: ${cmds.exec} prisma generate --no-hints`)}`,
-          "",
-          "  4. Open Prisma Studio:",
-          `     ${pc.cyan(`${cmds.run} db:studio`)}  ${pc.dim(`# or: ${cmds.exec} prisma studio`)}`,
+        steps.push(
+          pc.bold(`1. ${configureStepTitle}`) +
+            `\n   ${placeholderInstruction}` +
+            `\n   ${pc.cyan(`DATABASE_URL="${placeholder}"`)}`,
         );
       }
 
-      // Provider-specific tips
-      if (answers.provider === "postgresql") {
-        lines.push(
-          "",
-          pc.dim(
-            "Tip: For Neon/Supabase: use pooled URL (port 6543) for runtime via DATABASE_URL, direct URL (port 5432) for CLI via DIRECT_URL",
-          ),
-        );
-      } else if (answers.provider === "planetscale") {
-        lines.push(
-          "",
-          pc.dim(
-            'Warning: PlanetScale requires `relationMode = "prisma"` in schema.prisma (MySQL protocol).',
-          ),
-          pc.dim(
-            "   Schema changes use PlanetScale's deploy request workflow, not prisma migrate.",
-          ),
-        );
-      } else if (answers.provider === "prismapostgres") {
-        lines.push(
-          "",
-          pc.dim(
-            "Tip: Prisma Postgres uses pooled connection: pooled.db.prisma.io (PgBouncer).",
-          ),
-          pc.dim("   Migrations use direct host: db.prisma.io."),
-        );
-      } else if (answers.provider === "cockroachdb") {
-        lines.push(
-          "",
-          pc.dim("Tip: CockroachDB uses port 26257 with sslmode=require."),
-        );
-      } else if (answers.provider === "mysql") {
-        lines.push(
-          "",
-          pc.dim(
-            "Tip: For SSL: add ?sslcert=./cert.pem&sslaccept=strict to the URL.",
-          ),
-        );
-      } else if (answers.provider === "sqlserver") {
-        lines.push(
-          "",
-          pc.dim(
-            "Tip: SQL Server uses semicolon syntax: sqlserver://host:1433;database=db;user=user;password=pass;encrypt=true",
-          ),
-        );
-      }
+      // Step 2: Push schema to database
+      steps.push(
+        pc.bold("2. Push schema to database:") +
+          `\n   ${pc.cyan(`${cmds.run} db:push`)}`,
+      );
+
+      // Step 3: Generate Prisma Client
+      steps.push(
+        pc.bold("3. Generate Prisma Client:") +
+          `\n   ${pc.cyan(`${cmds.run} db:generate`)}`,
+      );
+
+      // Step 4: Open Prisma Studio
+      steps.push(
+        pc.bold("4. Open Prisma Studio:") +
+          `\n   ${pc.cyan(`${cmds.run} db:studio`)}`,
+      );
     }
 
-    lines.push(
-      "",
-      pc.dim(`Docs: ${getDocsUrl(answers.provider as string)}`),
-    );
+    // Provider-specific tips (as dimmed notes after the numbered steps)
+    const tips: string[] = [];
+    if (answers.provider === "postgresql") {
+      tips.push(
+        pc.dim(
+          "Tip: For Neon/Supabase: use pooled URL (port 6543) for runtime via DATABASE_URL, direct URL (port 5432) for CLI via DIRECT_URL",
+        ),
+      );
+    } else if (answers.provider === "planetscale") {
+      tips.push(
+        pc.dim(
+          'Warning: PlanetScale requires `relationMode = "prisma"` in schema.prisma (MySQL protocol).',
+        ),
+      );
+      tips.push(
+        pc.dim(
+          "   Schema changes use PlanetScale's deploy request workflow, not prisma migrate.",
+        ),
+      );
+    } else if (answers.provider === "prismapostgres") {
+      tips.push(
+        pc.dim(
+          "Tip: Prisma Postgres uses pooled connection: pooled.db.prisma.io (PgBouncer).",
+        ),
+      );
+      tips.push(pc.dim("   Migrations use direct host: db.prisma.io."));
+    } else if (answers.provider === "cockroachdb") {
+      tips.push(pc.dim("Tip: CockroachDB uses port 26257 with sslmode=require."));
+    } else if (answers.provider === "mysql") {
+      tips.push(
+        pc.dim(
+          "Tip: For SSL: add ?sslcert=./cert.pem&sslaccept=strict to the URL.",
+        ),
+      );
+    } else if (answers.provider === "sqlserver") {
+      tips.push(
+        pc.dim(
+          "Tip: SQL Server uses semicolon syntax: sqlserver://host:1433;database=db;user=user;password=pass;encrypt=true",
+        ),
+      );
+    }
+
+    // Add docs link
+    tips.push(pc.dim(`Docs: ${getDocsUrl(answers.provider as string)}`));
+
+    // Combine steps and tips
+    const nextStepsContent = steps.join("\n\n") + (tips.length > 0 ? "\n\n" + tips.join("\n") : "");
 
     // Render Next steps in a separate note box
-    note(lines.join("\n"), "Next Steps");
+    note(nextStepsContent, "Next Steps");
 
-    // Outro — completion message only (green for success)
-    outro(pc.green(`Database setup completed for ${answers.provider}!`));
+    // Outro — completion message matching dxg add auth format
+    const providerInfo = providerData[answers.provider as keyof typeof providerData];
+    const providerName = providerInfo?.displayName ?? answers.provider;
+    const adapterName = providerInfo?.adapterPackage ?? "unknown";
+    const clientPath = plan.helperPath;
+    if (ctx.dryRun) {
+      outro(
+        pc.green("✓ Dry run complete! No changes were made.") +
+          `\n` +
+          `Provider: ${pc.cyan(providerName)} | Adapter: ${pc.cyan(adapterName)}`,
+      );
+    } else {
+      outro(
+        pc.green("✓ Database setup complete!") +
+          `\n` +
+          `Provider: ${pc.cyan(providerName)} | Adapter: ${pc.cyan(adapterName)} | Client: ${pc.cyan(clientPath)}`,
+      );
+    }
   } catch (error) {
     // Handle cancellation - propagate to CLI for consistent rendering
     if (isCancel(error)) {

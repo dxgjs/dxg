@@ -1,6 +1,6 @@
 // Get the directory where this module is located
 import { GeneratorContext, Generator } from "../../types";
-import { addPackageScripts, open } from "@dxgjs/fs";
+import { addPackageScripts, open, resolvePackageManagerCommands, type PackageManagerAgent } from "@dxgjs/fs";
 
 // Import Clack-native UX utilities from @dxgjs/prompts
 import {
@@ -997,17 +997,30 @@ export async function executeDatabase(
       }
     }
   } else {
-    // Dry-run: record the planned installs for the summary
-    if (planToUse.devPackages.length > 0) {
-      result.wouldRun.push(
-        `install dev dependencies (${planToUse.devPackages.join(", ")})`,
-      );
+    // Dry-run: record the planned installs for the summary in package-manager-aware format
+    // Resolve package manager commands for display (fallback to npm if unknown)
+    let pmAddCmd = "npm install";
+    try {
+      const cmds = resolvePackageManagerCommands(ctx.awareness.packageManager as PackageManagerAgent);
+      pmAddCmd = cmds.run.replace(" run", " add");
+    } catch {
+      // Fallback to npm
+      pmAddCmd = "npm install";
     }
+
+    // Regular dependencies (production)
     if (planToUse.regularPackages.length > 0) {
       result.wouldRun.push(
-        `install dependencies (${planToUse.regularPackages.join(", ")})`,
+        `$ ${pmAddCmd} ${planToUse.regularPackages.join(" ")}`,
       );
     }
+    // Dev dependencies
+    if (planToUse.devPackages.length > 0) {
+      result.wouldRun.push(
+        `$ ${pmAddCmd} -D ${planToUse.devPackages.join(" ")}`,
+      );
+    }
+    // Build approval names
     if (planToUse.buildApprovalNames.length > 0) {
       result.wouldRun.push(
         `pre-approve build scripts (${planToUse.buildApprovalNames.join(", ")})`,
@@ -1499,7 +1512,8 @@ export async function executeDatabase(
     }
   } else if (planToUse.provider === "sqlite") {
     // Dry-run: record the planned prisma db push (SQLite only).
-    result.wouldRun.push("prisma db push");
+    // NOTE: This is intentionally NOT added here to avoid duplication.
+    // The dry-run block below (step 3e) adds it in the correct logical order.
   }
 
   // Step 3e: Generate the Prisma Client — ALWAYS (decision document,
@@ -1574,19 +1588,23 @@ export async function executeDatabase(
       );
     }
   } else {
-    // Dry-run: record the planned prisma init and the files Prisma owns.
-    // The gated path (initRequired=false) shows the skip instead — the
-    // wouldRun entries below reflect only what would actually execute.
+    // Dry-run: record planned operations in LOGICAL EXECUTION ORDER
+    // (matching the real execution flow and dxg add auth's Operation Summary structure):
+    // 1. Dependencies (already added above in the dry-run block for steps 1-2)
+    // 2. Initialization & Files: prisma init + Prisma-owned files
+    // 3. Environment Configuration: .env reconciliation
+    // 4. Schema Synchronization: prisma db push (SQLite only)
+    // 5. Client Generation: prisma generate --no-hints
+    // 6. NPM Scripts (added later in step 4 dry-run block)
+
+    // 2. Initialization & Files
     if (!planToUse.initRequired) {
-      result.skipped.push(
-        "Prisma initialization (schema.prisma already exists)",
-      );
-    }
-    // Reflect the DXG-owned skills decision in the planned command:
-    // No (default) → "--no-skills" is part of the planned arguments;
-    // Yes → the flag is omitted (prisma@7 then installs skills
-    // non-interactively). Nothing is executed in dry-run mode.
-    if (planToUse.initRequired) {
+      result.skipped.push("Prisma initialization (schema.prisma already exists)");
+    } else {
+      // Reflect the DXG-owned skills decision in the planned command:
+      // No (default) → "--no-skills" is part of the planned arguments;
+      // Yes → the flag is omitted (prisma@7 then installs skills
+      // non-interactively). Nothing is executed in dry-run mode.
       const plannedArgs = buildPrismaInitArgs(
         providerObj.prismaProvider,
         planToUse.installPrismaSkills === true,
@@ -1595,14 +1613,22 @@ export async function executeDatabase(
         .slice(1) // drop the "prisma@7" package spec for display
         .join(" ");
       result.wouldRun.push(`prisma ${plannedArgs}`);
-    }
-    result.wouldRun.push("prisma db push");
-    result.wouldRun.push("prisma generate --no-hints");
-    if (planToUse.initRequired) {
+      // Prisma-owned files created by prisma init
       result.wouldRun.push(
         "create prisma/schema.prisma, prisma7.config.ts, .env (Prisma-owned)",
       );
     }
+
+    // 3. Environment Configuration (already added above in the dry-run block for step 3b)
+    // The .env reconciliation dry-run entries were added earlier in the function.
+
+    // 4. Schema Synchronization (SQLite only)
+    if (planToUse.provider === "sqlite") {
+      result.wouldRun.push("prisma db push");
+    }
+
+    // 5. Client Generation
+    result.wouldRun.push("prisma generate --no-hints");
   }
 
   // Step 4: Add the selected database scripts to package.json
@@ -1880,37 +1906,63 @@ export async function verifyDatabase(
 // Fully Clack-native: no logger output (completion itself is communicated
 // by the generator's outro).
 export interface SummarizeDatabaseOptions {
-  created: string[];
-  updated: string[];
-  skipped: string[];
-  conflicts: { path: string; existsAs: "file" | "directory" }[];
-  wouldRun?: string[];
+  /** Files created during execution */
+  createdFiles: string[];
+  /** Files updated during execution */
+  updatedFiles: string[];
+  /** Files skipped (already existed with same content) */
+  skippedFiles: string[];
+  /** Files with conflicts (need --force) */
+  conflictFiles: string[];
+  /** Schema action performed: "created" | "merged" | "skipped" */
+  schemaAction: "created" | "merged" | "skipped";
+  /** Environment action: "written" | "appended" | "skipped" */
+  envAction: "written" | "appended" | "skipped";
+  /** Scripts added to package.json */
+  scriptsAdded: string[];
+  /** Commands executed (or planned in dry-run) */
+  commandsRun: string[];
+  /** Errors encountered */
+  errors: string[];
+  /** Warnings (e.g., .gitignore not covering .env with real DATABASE_URL) */
   warnings?: string[];
-  /** Detected Prisma provider (for the "Detected" section in dry-run). */
+  /** Detected Prisma provider from existing schema */
   detectedProvider?: string | null;
-  /** Requested provider (for the "Detected" section in dry-run). */
+  /** Requested provider from user input */
   requestedProvider?: string;
+  /** Whether this is a dry-run */
+  dryRun?: boolean;
 }
 
 /**
  * Summarizes the database generator operation.
- * Includes a "Detected" section showing the existing Prisma provider vs requested.
+ * Matches the structure of dxg add auth's summarizeAuth for consistent UX.
  */
 export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
   const {
-    created,
-    updated,
-    skipped,
-    conflicts,
-    wouldRun,
+    createdFiles,
+    updatedFiles,
+    skippedFiles,
+    conflictFiles,
+    schemaAction,
+    envAction,
+    scriptsAdded,
+    commandsRun,
+    errors,
     warnings,
     detectedProvider,
     requestedProvider,
+    dryRun,
   } = options;
 
   const sections: string[] = [];
 
-  // Detected section (shown in dry-run and normal execution when Prisma exists)
+  // Dry-run banner at the top (matching auth behavior)
+  if (dryRun) {
+    sections.unshift(pc.yellow("DRY RUN — No changes were made"));
+  }
+
+  // Detected section (existing Prisma setup vs requested)
   if (detectedProvider !== undefined) {
     const detectedLine = detectedProvider
       ? `Prisma provider: ${detectedProvider}`
@@ -1927,45 +1979,95 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
     }
 
     sections.push(
-      [
-        "Detected:",
-        `  • ${detectedLine}`,
-        `  • ${requestedLine}${matchStatus}`,
-      ].join("\n"),
+      pc.bold("Detected:") +
+        "\n" +
+        `  ${detectedLine}\n` +
+        `  ${requestedLine}${matchStatus}`,
     );
-  }
-
-  if (created.length) {
-    sections.push(["Created:", ...created.map((p) => `  • ${p}`)].join("\n"));
-  }
-
-  if (updated.length) {
-    sections.push(["Updated:", ...updated.map((p) => `  • ${p}`)].join("\n"));
-  }
-
-  if (skipped.length) {
-    sections.push(["Skipped:", ...skipped.map((p) => `  • ${p}`)].join("\n"));
-  }
-
-  if (conflicts.length) {
+  } else {
     sections.push(
-      [
-        "Conflicts:",
-        ...conflicts.map((c) => `  • ${c.path} (${c.existsAs})`),
-      ].join("\n"),
+      pc.bold("Detected:") + "\n" + `  ${pc.dim("No existing Prisma setup found")}`,
     );
   }
 
-  // Warnings section (e.g., .gitignore not covering .env with real DATABASE_URL)
+  if (createdFiles.length > 0) {
+    sections.push(
+      pc.bold("Created:") +
+        "\n" +
+        createdFiles.map((f) => `  ${pc.green("+")} ${f}`).join("\n"),
+    );
+  }
+
+  if (updatedFiles.length > 0) {
+    sections.push(
+      pc.bold("Updated:") +
+        "\n" +
+        updatedFiles.map((f) => `  ${pc.yellow("~")} ${f}`).join("\n"),
+    );
+  }
+
+  if (schemaAction !== "skipped") {
+    sections.push(
+      pc.bold("Schema:") +
+        "\n" +
+        `  Action: ${pc.cyan(schemaAction)}`,
+    );
+  }
+
+  if (envAction !== "skipped") {
+    sections.push(
+      pc.bold("Environment:") +
+        "\n" +
+        `  Action: ${pc.cyan(envAction)}`,
+    );
+  }
+
+  if (scriptsAdded.length > 0) {
+    sections.push(
+      pc.bold("Scripts Added:") +
+        "\n" +
+        scriptsAdded.map((s) => `  ${pc.green("+")} ${s}`).join("\n"),
+    );
+  }
+
+  if (commandsRun.length > 0) {
+    const label = dryRun ? "Commands Planned:" : "Commands Run:";
+    sections.push(
+      pc.bold(label) +
+        "\n" +
+        commandsRun.map((c) => `  ${pc.dim("$")} ${c}`).join("\n"),
+    );
+  }
+
+  if (skippedFiles.length > 0) {
+    sections.push(
+      pc.bold("Skipped (already exist):") +
+        "\n" +
+        skippedFiles.map((f) => `  ${pc.dim("-")} ${f}`).join("\n"),
+    );
+  }
+
+  if (conflictFiles.length > 0) {
+    sections.push(
+      pc.bold("Conflicts (use --force):") +
+        "\n" +
+        conflictFiles.map((f) => `  ${pc.red("!")} ${f}`).join("\n"),
+    );
+  }
+
   if (warnings && warnings.length > 0) {
-    sections.push(["Warnings:", ...warnings.map((w) => `  • ${w}`)].join("\n"));
+    sections.push(
+      pc.bold("Warnings:") +
+        "\n" +
+        warnings.map((w) => `  ${pc.yellow("⚠")} ${w}`).join("\n"),
+    );
   }
 
-  // Dry-run plan: the operations that WOULD be performed, described
-  // coherently instead of note-by-note narration.
-  if (wouldRun && wouldRun.length > 0) {
+  if (errors.length > 0) {
     sections.push(
-      ["Would run:", ...wouldRun.map((op) => `  • ${op}`)].join("\n"),
+      pc.bold("Errors:") +
+        "\n" +
+        errors.map((e) => `  ${pc.red("✗")} ${e}`).join("\n"),
     );
   }
 
