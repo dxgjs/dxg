@@ -1525,6 +1525,7 @@ const authGenerator: Generator = {
       nonInteractive: ctx.nonInteractive ?? false,
       executionAnswers: answers,
     });
+    return;
   },
 };
 
