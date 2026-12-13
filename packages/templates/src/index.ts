@@ -5,8 +5,8 @@
  * No eval / new Function — safe for untrusted templates.
  */
 
-import { readFile } from "node:fs/promises";
-import { resolve, dirname } from "node:path";
+import { readFile, realpath } from "node:fs/promises";
+import { resolve, dirname, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -615,11 +615,25 @@ class Interpreter {
     }
 
     const parts = path.replace(/^this\./, "").split(".");
+
+    // Block dangerous property names that could lead to prototype pollution
+    const DANGEROUS_PROPS = new Set(["__proto__", "constructor", "prototype"]);
+    for (const part of parts) {
+      if (DANGEROUS_PROPS.has(part)) {
+        if (this.strict) {
+          throw new Error(`Access to dangerous property '${part}' is blocked`);
+        }
+        return undefined;
+      }
+    }
+
     let current: unknown = ctx;
 
     for (const part of parts) {
       if (current === null || current === undefined) return undefined;
       if (typeof current === "object" && !Array.isArray(current)) {
+        // Use Object.hasOwn to avoid prototype chain traversal
+        if (!Object.hasOwn(current, part)) return undefined;
         current = (current as Record<string, unknown>)[part];
       } else if (Array.isArray(current)) {
         const idx = parseInt(part, 10);
@@ -875,7 +889,17 @@ export async function compileFile(
   filePath: string,
   options: EngineOptions = {}
 ): Promise<(data: TemplateData) => Promise<string>> {
-  const fullPath = filePath.startsWith("/") ? filePath : resolve(__dirname, "..", "templates", filePath);
+  // Prevent path traversal by resolving to real paths and validating they're within the templates directory
+  const baseDir = resolve(__dirname, "..", "templates");
+  const fullPath = filePath.startsWith("/") ? filePath : resolve(baseDir, filePath);
+
+  const realBaseDir = await realpath(baseDir);
+  const realFullPath = await realpath(fullPath);
+
+  if (!realFullPath.startsWith(realBaseDir + sep) && realFullPath !== realBaseDir) {
+    throw new Error("Path traversal attempt detected: file path must be within templates directory");
+  }
+
   const template = await readFile(fullPath, "utf-8");
   return compile(template, options);
 }
