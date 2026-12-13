@@ -40,6 +40,7 @@ import {
   BETTER_AUTH_ORG_MODELS,
 } from "./auth-meta";
 import type { PrismaState } from "@dxgjs/database-meta";
+import { parseGeneratorOutput } from "@dxgjs/database-meta";
 import { executeCommand, addPackageScripts, join } from "@dxgjs/fs";
 import { writeSecureFile } from "./merge-schema";
 import type { DependencyPlan, DependencySpec } from "../../install/types";
@@ -1038,12 +1039,36 @@ export async function verifyAuth(
     }
   }
 
-  const clientPath = "node_modules/.prisma/client/index.js";
-  if (!(await fs.pathExists(clientPath))) {
-    const altPath = "node_modules/@prisma/client/index.js";
-    if (!(await fs.pathExists(altPath))) {
-      failures.push("Prisma client not generated");
+  // Dynamically detect Prisma client output path from schema
+  let prismaClientFound = false;
+  if (await fs.pathExists(PRISMA_SCHEMA_PATH)) {
+    const schemaContent = await fs.readFile(PRISMA_SCHEMA_PATH, { encoding: "utf8" });
+    const schemaText = typeof schemaContent === "string" ? schemaContent : schemaContent.toString();
+    const generatorOutput = parseGeneratorOutput(schemaText);
+    if (generatorOutput.present && generatorOutput.output) {
+      const clientPath = `${generatorOutput.output}/index.js`;
+      if (await fs.pathExists(clientPath)) {
+        prismaClientFound = true;
+      }
     }
+  }
+
+  // Fallback to default Prisma client locations
+  if (!prismaClientFound) {
+    const defaultPaths = [
+      "node_modules/.prisma/client/index.js",
+      "node_modules/@prisma/client/index.js",
+    ];
+    for (const clientPath of defaultPaths) {
+      if (await fs.pathExists(clientPath)) {
+        prismaClientFound = true;
+        break;
+      }
+    }
+  }
+
+  if (!prismaClientFound) {
+    failures.push("Prisma client not generated");
   }
 
   if (!(await fs.pathExists(GENERATED_ROUTES_PATH))) {
