@@ -65,7 +65,7 @@ export interface FSInterface {
 
 /** Template renderer interface. */
 export interface TemplateRenderer {
-  render(template: string, data: Record<string, unknown>): string;
+  render(template: string, data: Record<string, unknown>): Promise<string>;
 }
 
 /** Options passed to each check. */
