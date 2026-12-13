@@ -79,7 +79,7 @@ Running `dxg` without arguments in an interactive terminal shows a welcome banne
 | --database-url | Set database connection URL (DATABASE_URL) |
 | --install-prisma-skills | Install Prisma agent skills (default: false) |
 | --database-scripts | Configure database scripts mode (recommended, customize, skip) (default: "recommended") |
-| --helper-path | Set path for the Prisma client helper (default: "lib/prisma.ts") |
+| --helper-path | Set path for the Prisma client helper (relative to workspace root) (default: "lib/prisma.ts") |
 <!-- generators:end:cli-readme-db-options -->
 
 ### `dxg add auth`
@@ -93,9 +93,9 @@ Running `dxg` without arguments in an interactive terminal shows a welcome banne
 | --plugins | Enable comma-separated Better Auth plugins (twoFactor,organization,multiSession,lastLoginMethod,magicLink,passkey,admin) (default: "twoFactor,lastLoginMethod") |
 | --email-provider | Select email provider preset (gmail, sendgrid, mailgun, resend, custom) (default: "gmail") |
 | --add-middleware | Add Next.js middleware & route scanner ((public)/(protected) groups) (default: true) |
-| --auth-helper-path | Set path for the Better Auth server instance (default: "lib/auth.ts") |
-| --auth-client-path | Set path for the Better Auth React client (default: "lib/auth-client.ts") |
-| --email-dir | Set directory for email templates & senders (default: "emails") |
+| --auth-helper-path | Set path for the Better Auth server instance (relative to workspace root) (default: "lib/auth.ts") |
+| --auth-client-path | Set path for the Better Auth React client (relative to workspace root) (default: "lib/auth-client.ts") |
+| --email-dir | Set directory for email templates & senders (relative to workspace root) (default: "emails") |
 | --auth-scripts | Configure auth scripts mode (recommended, customize, skip) (default: "recommended") |
 | --install-auth-skills | Install Better Auth agent skills & docs (default: false) |
 <!-- generators:end:cli-readme-auth-options -->
