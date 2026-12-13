@@ -16,16 +16,9 @@ const __dirname = dirname(__filename);
 // Types
 // ─────────────────────────────────────────────────────────────────────────────
 
-type JsonValue =
-  | string
-  | number
-  | boolean
-  | null
-  | JsonValue[]
-  | { [key: string]: JsonValue };
-
+// Accept unknown for flexibility with generator data (Record<string, unknown>)
 interface TemplateData {
-  [key: string]: JsonValue;
+  [key: string]: unknown;
 }
 
 interface FilterFn {
@@ -118,7 +111,6 @@ function tokenize(input: string): Token[] {
   const tokens: Token[] = [];
   let i = 0;
   let inExpression = false; // true when inside {{...}} or {{#...}} or {{>...}}
-  let inBlock = false; // true when inside {{#...}} or {{>...}} (not plain {{...}})
 
   const push = (type: TokenType, value: string, start: number) => {
     tokens.push({ type, value, start, end: i });
@@ -132,28 +124,24 @@ function tokenize(input: string): Token[] {
         push("BLOCK_CLOSE", "{{/", i);
         i += 3;
         inExpression = true;
-        inBlock = true;
         continue;
       }
       if (input.startsWith("{{#", i)) {
         push("BLOCK_OPEN", "{{#", i);
         i += 3;
         inExpression = true;
-        inBlock = true;
         continue;
       }
       if (input.startsWith("{{>", i)) {
         push("BLOCK_OPEN", "{{>", i);
         i += 3;
         inExpression = true;
-        inBlock = true;
         continue;
       }
       if (input.startsWith("{{", i)) {
         push("EXPR_OPEN", "{{", i);
         i += 2;
         inExpression = true;
-        inBlock = false;
         continue;
       }
     } else {
@@ -162,7 +150,6 @@ function tokenize(input: string): Token[] {
         push("EXPR_CLOSE", "}}", i);
         i += 2;
         inExpression = false;
-        inBlock = false;
         continue;
       }
     }
@@ -408,9 +395,9 @@ class Parser {
       const aliasToken = this.consume("IDENT", "Expected alias");
       alias = aliasToken.value;
 
-      // Optional comma + index alias
-      if (!this.atEnd() && this.peek().type === "COMMA") {
-        this.advance(); // consume ,
+      // Optional index alias (comma or space separated)
+      if (!this.atEnd() && (this.peek().type === "COMMA" || this.peek().type === "IDENT")) {
+        if (this.peek().type === "COMMA") this.advance(); // consume ,
         const indexToken = this.consume("IDENT", "Expected index alias");
         indexAlias = indexToken.value;
       }
@@ -485,7 +472,7 @@ class Parser {
         }
         if (this.peek().type === "ELSIF") {
           this.advance(); // consume elsif
-          const elsifCond = this.consume("IDENT", "Expected condition").value;
+          this.consume("IDENT", "Expected condition"); // condition parsed by recursive parseIf
           this.consume("EXPR_CLOSE", "Expected }}");
           const elsifNode = this.parseIf(partials);
           alternate.push(elsifNode);
@@ -573,10 +560,11 @@ class Interpreter {
     this.strict = options.strict ?? true;
   }
 
-  async interpret(nodes: Node[]): Promise<string> {
+  async interpret(nodes: Node[], ctx?: TemplateData): Promise<string> {
+    const context = ctx ?? this.data;
     let output = "";
     for (const node of nodes) {
-      output += await this.evalNode(node, this.data);
+      output += await this.evalNode(node, context);
     }
     return output;
   }
@@ -621,7 +609,10 @@ class Interpreter {
   }
 
   private resolvePath(path: string, ctx: TemplateData): unknown {
-    if (path === "this" || path === ".") return ctx;
+    // "this" or "." returns the special 'this' binding if set, otherwise the whole context
+    if (path === "this" || path === ".") {
+      return Object.prototype.hasOwnProperty.call(ctx, "this") ? (ctx as Record<string, unknown>)["this"] : ctx;
+    }
 
     const parts = path.replace(/^this\./, "").split(".");
     let current: unknown = ctx;
@@ -743,7 +734,7 @@ class Interpreter {
       }
     }
 
-    return this.interpret(ast);
+    return this.interpret(ast, partialCtx);
   }
 }
 
