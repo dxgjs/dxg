@@ -1,8 +1,8 @@
 # Project State
 
-_Last reviewed against the code: 2026-11-18 · Version: 0.1.0 (first npm release pending)_
+_Last reviewed against the code: 2026-12-10 · Version: 0.1.0 (first npm release pending)_
 
-DXG is a command-line interface for Next.js App Router projects. It sets up a database with Prisma ORM (`dxg add db`) and diagnoses and repairs the result (`dxg doctor`).
+DXG is a command-line interface for Next.js App Router projects. It sets up a database with Prisma ORM (`dxg add db`), adds authentication with Better Auth (`dxg add auth`), and diagnoses and repairs the result (`dxg doctor`).
 
 ## Scope
 
@@ -26,6 +26,7 @@ The following are required and detected by the CLI:
 | Command | What it does |
 | --- | --- |
 | `dxg add db` (alias `dxg add database`) | Sets up Prisma ORM in an existing project (`--orm prisma`, the default) |
+| `dxg add auth` | Sets up Better Auth v1.6.28 with React Email in an existing project |
 | `dxg doctor` | Diagnoses a DXG project and, with `--fix`, repairs its configuration |
 
 Global options: `--non-interactive`, `--dry-run`, `--force`. See the [CLI README](../apps/cli/README.md) for the full option list.
@@ -42,6 +43,18 @@ Running `dxg` alone in an interactive terminal shows a welcome banner; elsewhere
 - **Database setup:** for SQLite, `prisma db push` is run for you; for server providers DXG does not touch the database and migrations are left to you.
 - **Safe by default:** idempotent (a second run changes nothing), supports `--dry-run`, and refuses to overwrite conflicting files unless `--force` is given.
 
+### `dxg add auth`
+
+- **Email providers:** `resend` (default), `nodemailer`, `none` (skip email)
+- **OAuth providers:** `google`, `github`, `azure-ad`, `discord`, `twitter`, `gitlab`, `bitbucket`, `slack`, `linear`, `notion`, `dropbox`, `facebook`, `apple`, `microsoft`, `atlassian`, `spotify`, `twitch`, `tiktok`, `reddit`, `linkedin`, `box`, `dribbble`, `figma`, `strava`, `zoom`, `webex`, `zoho`, `salesforce`, `hubspot`, `okta`, `auth0`, `keycloak`, `generic-oidc`
+- **Better Auth version:** v1.6.28 (pinned in generator)
+- **React Email:** Templates for verification, password reset, 2FA OTP, existing user signup
+- **Database prerequisite:** Verifies Prisma setup exists before adding auth models (can skip with `--skip-db-check`)
+- **Prisma schema merging:** Adds Better Auth models (`user`, `session`, `account`, `verification`, `twoFactor`, `verificationContext`) to existing schema
+- **Generated files:** `lib/auth.ts`, `lib/auth-client.ts`, `app/api/auth/[...all]/route.ts`, `components/auth/*`, `emails/*`, `scripts/update-blocklist.mjs`
+- **Package.json scripts:** `auth:generate`, `routes:generate`, `email:dev`, `email:test`, `update:blocklist`
+- **Safe by default:** idempotent, supports `--dry-run`, refuses to overwrite unless `--force`
+
 ### `dxg doctor`
 
 Sixteen checks in four categories (select them with `--category`):
@@ -57,7 +70,7 @@ Exit codes: `0` ok, `1` issues found, `2` invalid usage.
 
 ## Packages
 
-Nine public libraries and one CLI, all under the `@dxgjs` scope: `ast`, `database-meta`, `doctor`, `errors`, `fs`, `generators`, `prompts`, `templates`, `workspace`, plus `@dxgjs/cli`. Two private packages (`tooling/eslint-config`, `tooling/typescript-config`) hold shared configuration. See [`architecture/PACKAGES.md`](architecture/PACKAGES.md).
+Ten public libraries and one CLI, all under the `@dxgjs` scope: `ast`, `database-meta`, `doctor`, `errors`, `fs`, `generators`, `prompts`, `templates`, `terminal`, `workspace`, plus `@dxgjs/cli`. Two private packages (`tooling/eslint-config`, `tooling/typescript-config`) hold shared configuration. See [`architecture/PACKAGES.md`](architecture/PACKAGES.md).
 
 ## Quality gates
 
@@ -68,12 +81,6 @@ Nine public libraries and one CLI, all under the `@dxgjs` scope: `ast`, `databas
 ## Releases
 
 Versions and changelogs are managed with changesets, one version per package (independent versioning). All libraries are published as public packages. The first release (`0.1.0` for every package) has not been published yet.
-
-## Not part of the project
-
-- **Other generators.** `init`, `tailwind` and `auth` were considered earlier but are not part of DXG: the only generator is `database`.
-- **A generator registry.** `dxg add` resolves generators from a fixed map in `apps/cli/src/commands/add.ts`.
-- **Rollback or transactions.** A failed run is not rolled back. Use `--dry-run` first and rely on idempotence to re-run safely.
 
 ## Error Handling and Bug Reporting
 

@@ -11,5 +11,8 @@ export * from './install';
 
 export { databaseGenerator, authGenerator, Generator, GeneratorContext };
 
+/** All available generators — add new generators here. */
+export const generators = [databaseGenerator, authGenerator] as const;
+
 // Default export for convenience (database generator is the primary one)
 export default databaseGenerator;

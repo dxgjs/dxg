@@ -23,7 +23,6 @@ export {
   DEFAULT_HELPER_PATH,
   PRISMA_CONFIG_PATH,
   SCHEMA_PATH,
-  CONFIG_PATH,
   ENV_PATH,
 } from "./paths";
 

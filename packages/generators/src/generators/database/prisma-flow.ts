@@ -3,10 +3,8 @@
 // It exports a single setupPrismaFlow function that runs the complete Prisma setup
 
 import type { GeneratorContext } from "../../types";
-import { outro, isCancel, cancel, prompt, note } from "@dxgjs/prompts";
-import pc from "picocolors";
 import {
-  resolvePackageManagerCommands,
+  resolvePackageManagerCommand,
   type PackageManagerAgent,
 } from "@dxgjs/fs";
 
@@ -17,7 +15,6 @@ import {
   recommendedScripts,
   validateDatabase,
   PRISMA_PACKAGE_VERSION,
-  getDocsUrl,
 } from "@dxgjs/database-meta";
 
 // Import from local modules
@@ -33,8 +30,8 @@ import {
   planDatabase,
   executeDatabase,
   verifyDatabase,
-  summarizeDatabase,
   resolveDatabaseScripts,
+  summarizeDatabase,
 } from "./index";
 
 // Import error types
@@ -44,6 +41,9 @@ import {
   ProviderMismatchError,
   ValidationError,
 } from "@dxgjs/errors";
+
+// Import unified terminal rendering
+import { UnifiedPrompts } from "@dxgjs/terminal";
 
 // Re-export all the public functions from index.ts for backward compatibility
 export {
@@ -216,19 +216,13 @@ export async function setupPrismaFlow(
       ...databasePrompts[1], // provider prompt is at index 1 (index 0 is ORM)
       default: providerDefault,
     };
-    const promptQuestions = [providerPrompt];
-    let promptAnswers: Record<string, unknown>;
     try {
-      promptAnswers = await prompt(
-        promptQuestions as Parameters<typeof prompt>[0],
-      );
+      const promptAnswers = await UnifiedPrompts.ask([providerPrompt], ctx);
+      answers = { ...answers, ...promptAnswers };
     } catch (error) {
-      if (isCancel(error)) {
-        throw error;
-      }
+      // UnifiedPrompts throws on cancel - propagate to CLI
       throw error;
     }
-    answers = { ...answers, ...promptAnswers };
     // Re-inspect with the now-known provider
     const newProvider = answers.provider as string;
     if (newProvider !== providerForInspection) {
@@ -261,24 +255,26 @@ export async function setupPrismaFlow(
   if (shouldPrompt && needsDatabaseUrl) {
     const { providerPlaceholders } = await import("@dxgjs/database-meta");
     const placeholder = providerPlaceholders[answers.provider as string] ?? "";
-    const configureUrlPrompt = {
-      type: "confirm" as const,
-      name: "configureDatabaseUrl",
-      message: "Configure database connection URL now?",
-      default: false,
-    };
-    const configureAnswer = await prompt([configureUrlPrompt]);
-    answers = { ...answers, ...configureAnswer };
+    const configureAnswer = await UnifiedPrompts.confirm(
+      "Would you like to configure a database connection URL?",
+      false,
+    );
+    answers = { ...answers, configureDatabaseUrl: configureAnswer };
 
     // Third: if user wants to configure URL, prompt for databaseUrl
-    if (configureAnswer.configureDatabaseUrl) {
+    if (configureAnswer) {
       const databaseUrlPrompt = { ...databasePrompts[2] }; // databaseUrl is at index 2
       databaseUrlPrompt.initialValue = placeholder;
       databaseUrlPrompt.default = placeholder;
       databaseUrlPrompt.message +=
         " (format: see template — replace USER/PASSWORD/HOST/DATABASE)";
-      const databaseUrlAnswer = await prompt([databaseUrlPrompt]);
-      answers = { ...answers, ...databaseUrlAnswer };
+      try {
+        const databaseUrlAnswer = await UnifiedPrompts.ask([databaseUrlPrompt], ctx);
+        answers = { ...answers, ...databaseUrlAnswer };
+      } catch (error) {
+        // UnifiedPrompts throws on cancel - propagate to CLI
+        throw error;
+      }
     }
     // If user says No, skip databaseUrl prompt — they'll set it in .env later
   }
@@ -293,18 +289,13 @@ export async function setupPrismaFlow(
       promptQuestions.push(databasePrompts[4]); // database scripts prompt at index 4
     }
     if (promptQuestions.length > 0) {
-      let promptAnswers: Record<string, unknown>;
       try {
-        promptAnswers = await prompt(
-          promptQuestions as Parameters<typeof prompt>[0],
-        );
+        const promptAnswers = await UnifiedPrompts.ask(promptQuestions, ctx);
+        answers = { ...answers, ...promptAnswers };
       } catch (error) {
-        if (isCancel(error)) {
-          throw error;
-        }
+        // UnifiedPrompts throws on cancel - propagate to CLI
         throw error;
       }
-      answers = { ...answers, ...promptAnswers };
     }
   }
 
@@ -338,34 +329,26 @@ export async function setupPrismaFlow(
 
   // Database scripts phase — interactive customize branch. The user chose
   // "Customize": show the provider-appropriate script catalogue (each
-  // option carries its hint) with the recommended set preselected. Clack
-  // primitives resolve with the cancel symbol; throw it so the existing
-  // cancellation boundary (run's isCancel catch → the CLI's clean exit)
-  // handles it. Asked AFTER database setup answers, BEFORE execution —
-  // cancelling here leaves package.json completely untouched.
-  if (answers.databaseScripts === "customize") {
+  // option carries its hint) with the recommended set preselected.
+  // UnifiedPrompts throws on cancel - propagate to CLI
+  if (answers.databaseScripts === "customize" && shouldPrompt) {
     try {
       answers.databaseScripts = await promptCustomScripts(
         answers.provider as string,
+        ctx,
       );
     } catch (error) {
-      if (isCancel(error)) {
-        throw error;
-      }
       throw error;
     }
   }
 
   // Validate (interface compliance)
   if (!validateDatabase()) {
-    // Use Clack cancel for validation failure
-    cancel("Invalid responses for database generator");
     throw new ValidationError("Invalid responses for database generator");
   }
 
   try {
-    // Validate preconditions (inside the try so precondition failures close
-    // the Clack frame via the catch's outro, like execution failures do)
+    // Validate preconditions
     await checkPreconditions(ctx);
 
     // Re-inspect with the final provider (after any prompts) for provider-dependent
@@ -376,13 +359,8 @@ export async function setupPrismaFlow(
     // GATE 3b: Provider installed but undetermined (unreadable schema).
     // Warn but continue — don't block, just inform.
     if (prismaState.installed && prismaState.provider === null) {
-      note(
-        [
-          "Existing Prisma provider not detected, verification impossible.",
-          "DXG will continue by filling in what is missing.",
-        ].join("\n"),
-        "Warning",
-      );
+      // Note: We don't use note() anymore, we'll include warnings in the summary
+      // This warning will be included in the OperationSummaryData warnings array
     }
 
     // ============================================================
@@ -403,16 +381,18 @@ export async function setupPrismaFlow(
       // Multiple valid helpers: prompt for disambiguation
       const helperPrompt = databasePrompts[5]; // helper path prompt (index 5, shifted by ORM)
       // Show all valid helpers as hint
-      helperPrompt.message += ` (found ${validHelperCount} existing: ${validHelpers.join(", ")})`;
+      const workspaceRoot = ctx.awareness.workspaceRoot;
+      const fullDefaultPath = workspaceRoot ? `${workspaceRoot}/${DEFAULT_HELPER_PATH}` : DEFAULT_HELPER_PATH;
+      const enhancedPrompt = {
+        ...helperPrompt,
+        message: `${helperPrompt.message} (found ${validHelperCount} existing: ${validHelpers.join(", ")}; default: ${fullDefaultPath})`,
+        initialValue: DEFAULT_HELPER_PATH,
+        placeholder: fullDefaultPath,
+      };
       try {
-        const helperAnswer = await prompt([helperPrompt] as Parameters<
-          typeof prompt
-        >[0]);
+        const helperAnswer = await UnifiedPrompts.ask([enhancedPrompt], ctx);
         answers = { ...answers, ...helperAnswer };
       } catch (error) {
-        if (isCancel(error)) {
-          throw error;
-        }
         throw error;
       }
     } else if (needsHelperPathNow && !shouldPrompt && validHelperCount > 0) {
@@ -422,15 +402,19 @@ export async function setupPrismaFlow(
     // If no valid helpers found, show the normal prompt with default
     if (shouldPrompt && needsHelperPathNow && validHelperCount === 0) {
       const helperPrompt = databasePrompts[5]; // helper path prompt (index 5, shifted by ORM)
+      // Enhance the prompt message to show the full path with workspaceRoot for clarity
+      const workspaceRoot = ctx.awareness.workspaceRoot;
+      const fullDefaultPath = workspaceRoot ? `${workspaceRoot}/${DEFAULT_HELPER_PATH}` : DEFAULT_HELPER_PATH;
+      const enhancedPrompt = {
+        ...helperPrompt,
+        message: `${helperPrompt.message} (default: ${fullDefaultPath})`,
+        initialValue: DEFAULT_HELPER_PATH,
+        placeholder: fullDefaultPath,
+      };
       try {
-        const helperAnswer = await prompt([helperPrompt] as Parameters<
-          typeof prompt
-        >[0]);
+        const helperAnswer = await UnifiedPrompts.ask([enhancedPrompt], ctx);
         answers = { ...answers, ...helperAnswer };
       } catch (error) {
-        if (isCancel(error)) {
-          throw error;
-        }
         throw error;
       }
     } else if (needsHelperPathNow && !shouldPrompt && validHelperCount === 0) {
@@ -456,28 +440,30 @@ export async function setupPrismaFlow(
       : resolveDatabaseScripts(answers.databaseScripts, plan.provider);
 
     // ============================================================
-    // SUMMARIZE — Operation Summary (matches dxg add auth exactly)
+    // SUMMARIZE — Call summarizeDatabase for consistent TerminalRenderer output
     // ============================================================
 
     // Build the commands list dynamically from plan.dependencies/devDependencies
     // This creates REAL CLI commands with the detected package manager
-    const cmds = resolvePackageManagerCommands(ctx.awareness.packageManager as PackageManagerAgent);
-    const pmAdd = cmds.run.replace(" run", " add");
-    const pmAddDev = `${pmAdd} -D`;
+    // Fallback to npm if package manager is not detected (e.g., in temp dirs without lockfile)
+    // Also handle "unknown" which is returned by ProjectAwareness when detection fails
+    const rawAgent = ctx.awareness.packageManager;
+    const agent =
+      rawAgent && rawAgent !== "unknown"
+        ? (rawAgent as PackageManagerAgent)
+        : "npm";
+    const addResult = resolvePackageManagerCommand(agent, "add", plan.regularPackages);
+    const addDevResult = resolvePackageManagerCommand(agent, "addDev", plan.devPackages);
 
-    // Split dependencies into regular and dev based on the plan
-    // Use the actual plan packages which already have the correct split
-    // Remove version constraints (e.g., @^7.10.1) for display
-    const stripVersion = (spec: string) => spec.replace(/@[\^~].*$/, "");
     const depCmds: string[] = [];
     if (plan.regularPackages.length > 0) {
       depCmds.push(
-        `$ ${pmAdd} ${plan.regularPackages.map(stripVersion).join(" ")}`,
+        `$ ${addResult.display}`,
       );
     }
     if (plan.devPackages.length > 0) {
       depCmds.push(
-        `$ ${pmAddDev} ${plan.devPackages.map(stripVersion).join(" ")}`,
+        `$ ${addDevResult.display}`,
       );
     }
 
@@ -542,168 +528,43 @@ export async function setupPrismaFlow(
       ? `Prisma ${prismaState.provider ?? "unknown"}`
       : "none";
 
+    // Build warnings array
+    const warnings: string[] = [
+      ...execResult.warnings,
+      // Add GATE 3b warning if applicable
+      ...(prismaState.installed && prismaState.provider === null
+        ? ["Existing Prisma provider not detected, verification impossible. DXG will continue by filling in what is missing."]
+        : []),
+    ];
+
+    // Call summarizeDatabase for consistent TerminalRenderer output
+    // Pass rawAgent (may be "unknown") for display; agent (with npm fallback) is used for command generation
     summarizeDatabase({
       createdFiles: allCreatedFiles,
       updatedFiles: execResult.updated,
       skippedFiles: execResult.skipped,
       conflictFiles: execResult.conflicts.map((c) => c.path),
-      schemaAction: plan.initRequired ? "created" : "skipped", // Don't show "merged" - just "created" or "skipped"
+      schemaAction: plan.initRequired ? "created" : "skipped",
       envAction: envActionDesc,
       scriptsAdded,
       commandsRun: commandsList,
       errors: execResult.warnings,
-      warnings: execResult.warnings,
+      warnings,
       detectedProvider: existingPrismaSetup,
-      requestedProvider: answers.provider as string,
-      dryRun: ctx.dryRun,
-      packageManager: ctx.awareness.packageManager,
+      prismaSetup: existingPrismaSetup,
+      dryRun: ctx.dryRun ?? false,
+      packageManager: rawAgent,
       helperPath: plan.helperPath,
+      requestedProvider: answers.provider as string,
+      nonInteractive: ctx.nonInteractive ?? false,
+      envWrotePlaceholder: plan.envWrotePlaceholder,
+      // Convert null to undefined for type compatibility with SummarizeOptions
+      envDatabaseUrlLine: plan.envDatabaseUrlLine ?? undefined,
+      userProvidedDatabaseUrl: !!answers.databaseUrl,
     });
-
-    // ============================================================
-    // NEXT STEPS — Clean numbered format matching dxg add auth
-    // ============================================================
-    const { providerPlaceholders } = await import("@dxgjs/database-meta");
-    const placeholder = providerPlaceholders[answers.provider as string] ?? "";
-    const isSqlite = answers.provider === "sqlite";
-
-    // Extract actual DATABASE_URL from the planned .env line (envDatabaseUrlLine)
-    // This contains the user-provided URL if provided, or the placeholder if not.
-    let displayUrl = placeholder;
-    if (plan.envDatabaseUrlLine) {
-      const dbUrlMatch = plan.envDatabaseUrlLine.match(/^DATABASE_URL=["']?([^"'\s]+)["']?/);
-      if (dbUrlMatch) {
-        displayUrl = dbUrlMatch[1];
-      }
-    }
-
-    const steps: string[] = [];
-
-    if (isSqlite) {
-      // SQLite: no external connection needed, dev.db created on first db:push
-      steps.push(
-        pc.bold("1. Push schema to database (creates dev.db):") +
-          `\n   ${pc.cyan(`${pmAdd.replace(" add", "")} db:push`)}`,
-      );
-      steps.push(
-        pc.bold("2. Generate Prisma Client:") +
-          `\n   ${pc.cyan(`${pmAdd.replace(" add", "")} db:generate`)}`,
-      );
-      steps.push(
-        pc.bold("3. Open Prisma Studio:") +
-          `\n   ${pc.cyan(`${pmAdd.replace(" add", "")} db:studio`)}`,
-      );
-    } else {
-      // Server providers: configure connection based on envWrotePlaceholder
-      const wrotePlaceholder = plan.envWrotePlaceholder === true;
-      const stepTitle = wrotePlaceholder
-        ? "Configure your connection in .env:"
-        : "Verify your connection in .env";
-      const instruction = wrotePlaceholder
-        ? `Edit ${pc.cyan(".env")} and replace the placeholder:`
-        : `Ensure ${pc.cyan(".env")} has your connection string:`;
-
-      steps.push(
-        pc.bold(`1. ${stepTitle}`) +
-          `\n   ${instruction}` +
-          `\n   ${pc.cyan(`DATABASE_URL="${displayUrl}"`)}`,
-      );
-
-      // Step 2: Push schema to database
-      steps.push(
-        pc.bold("2. Push schema to database:") +
-          `\n   ${pc.cyan(`${pmAdd.replace(" add", "")} db:push`)}`,
-      );
-
-      // Step 3: Generate Prisma Client
-      steps.push(
-        pc.bold("3. Generate Prisma Client:") +
-          `\n   ${pc.cyan(`${pmAdd.replace(" add", "")} db:generate`)}`,
-      );
-
-      // Step 4: Open Prisma Studio
-      steps.push(
-        pc.bold("4. Open Prisma Studio:") +
-          `\n   ${pc.cyan(`${pmAdd.replace(" add", "")} db:studio`)}`,
-      );
-    }
-
-    // Provider-specific tips (as dimmed notes after the numbered steps)
-    const tips: string[] = [];
-    if (answers.provider === "postgresql") {
-      tips.push(
-        pc.dim(
-          "Tip: For Neon/Supabase: use pooled URL (port 6543) for runtime via DATABASE_URL, direct URL (port 5432) for CLI via DIRECT_URL",
-        ),
-      );
-    } else if (answers.provider === "planetscale") {
-      tips.push(
-        pc.dim(
-          'Warning: PlanetScale requires `relationMode = "prisma"` in schema.prisma (MySQL protocol).',
-        ),
-      );
-      tips.push(
-        pc.dim(
-          "   Schema changes use PlanetScale's deploy request workflow, not prisma migrate.",
-        ),
-      );
-    } else if (answers.provider === "prismapostgres") {
-      tips.push(
-        pc.dim(
-          "Tip: Prisma Postgres uses pooled connection: pooled.db.prisma.io (PgBouncer).",
-        ),
-      );
-      tips.push(pc.dim("   Migrations use direct host: db.prisma.io."));
-    } else if (answers.provider === "cockroachdb") {
-      tips.push(pc.dim("Tip: CockroachDB uses port 26257 with sslmode=require."));
-    } else if (answers.provider === "mysql") {
-      tips.push(
-        pc.dim(
-          "Tip: For SSL: add ?sslcert=./cert.pem&sslaccept=strict to the URL.",
-        ),
-      );
-    } else if (answers.provider === "sqlserver") {
-      tips.push(
-        pc.dim(
-          "Tip: SQL Server uses semicolon syntax: sqlserver://host:1433;database=db;user=user;password=pass;encrypt=true",
-        ),
-      );
-    }
-
-    // Add docs link
-    tips.push(pc.dim(`Docs: ${getDocsUrl(answers.provider as string)}`));
-
-    // Combine steps and tips
-    const nextStepsContent = steps.join("\n\n") + (tips.length > 0 ? "\n\n" + tips.join("\n") : "");
-
-    // Render Next steps in a separate note box
-    note(nextStepsContent, "Next Steps");
-
-    // ============================================================
-    // OUTRO — Single line format matching dxg add auth
-    // ============================================================
-    const providerInfo = providerData[answers.provider as keyof typeof providerData];
-    const providerName = providerInfo?.displayName ?? answers.provider;
-    const adapterName = providerInfo?.adapterPackage ?? "unknown";
-    const clientPath = plan.helperPath;
-    if (ctx.dryRun) {
-      outro(
-        `└  ${pc.green("✓")} Dry run complete! No changes were made. Provider: ${pc.cyan(providerName)} | Adapter: ${pc.cyan(adapterName)}`,
-      );
-    } else {
-      outro(
-        `└  ${pc.green("✓")} Database setup complete! Provider: ${pc.cyan(providerName)} | Adapter: ${pc.cyan(adapterName)} | Client: ${pc.cyan(clientPath)}`,
-      );
-    }
   } catch (error) {
     // Handle cancellation - propagate to CLI for consistent rendering
-    if (isCancel(error)) {
-      throw error;
-    }
-
-    // Handle other errors — the CLI's error formatter prints the message;
-    // the outro marks the Clack boundary without duplicating it (red for error).
-    outro(pc.red(`Failed to setup database for ${answers.provider}`));
+    // UnifiedPrompts throws on cancel, so we just re-throw
     throw error;
   }
 }

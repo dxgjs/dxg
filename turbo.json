@@ -10,6 +10,9 @@
     "check": {
       "dependsOn": ["^check"]
     },
+    "clean": {
+      "dependsOn": ["^clean"]
+    },
     "typecheck": {
       "dependsOn": ["^typecheck"]
     },
@@ -18,6 +21,9 @@
     },
     "test": {
       "dependsOn": ["^test"]
+    },
+    "docs:sync": {
+      "dependsOn": ["^build"]
     }
   }
 }

@@ -6,7 +6,7 @@
 import type { RuntimeCheckContext, RuntimeCheckResult } from "../types";
 import { existsSync, readFileSync } from "fs";
 import { join } from "path";
-import { executeCommand, resolvePackageManagerCommands } from "@dxgjs/fs";
+import { executeCommand, resolvePackageManagerCommand } from "@dxgjs/fs";
 
 /** Main seed executable check function */
 export async function checkSeedExecutable(
@@ -93,11 +93,11 @@ export async function checkSeedExecutable(
   }
 
   const timeout = ctx.options.doctorTimeout ?? 60000; // Longer timeout for seed
-  const { exec: pmExec } = resolvePackageManagerCommands(ctx.packageManager);
+  const execResult = resolvePackageManagerCommand(ctx.packageManager, "run", [seedCommand]);
 
   try {
     // Run the seed script
-    const result = await executeCommand(pmExec, ["run", seedCommand], {
+    const result = await executeCommand(execResult.command, execResult.args, {
       cwd: ctx.cwd,
       timeout,
       stdio: ["ignore", "pipe", "pipe"],

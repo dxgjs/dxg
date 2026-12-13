@@ -12,6 +12,9 @@ export interface FSInterface {
   readdir: FS["readdir"];
   readJson: FS["readJson"];
   writeJson: FS["writeJson"];
+  exists: FS["pathExists"];
+  glob: FS["glob"];
+  [key: string]: unknown;
 }
 
 export interface GeneratorContext {
@@ -39,17 +42,21 @@ export interface GeneratorContext {
 }
 
 export interface GeneratorPrompt {
-  type: "input" | "confirm" | "select";
+  type: "text" | "confirm" | "select" | "multiselect";
   name: string;
   message: string;
+  /** Optional imperative description for CLI --help (e.g., "Enable email & password authentication"). If omitted, falls back to message. */
+  helpDescription?: string;
   default?: string | (() => string) | boolean;
   initialValue?: unknown;
-  choices?: Array<{ name: string; value: string }>;
-  validate?: (input: unknown) => boolean | string;
+  choices?: Array<{ name: string; value: string; hint?: string }>;
+  validate?: (input: unknown) => string | Error | undefined;
 }
 
 export interface Generator {
   name: string;
+  /** CLI command name (e.g., "db", "auth") — distinct from name. Used by CLI generatorMap and docs-sync. */
+  command: string;
   description: string;
   prompts: GeneratorPrompt[];
   run(answers: Record<string, unknown>, context: GeneratorContext): Promise<void>;

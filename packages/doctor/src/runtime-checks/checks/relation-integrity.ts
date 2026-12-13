@@ -6,7 +6,7 @@
 import type { RuntimeCheckContext, RuntimeCheckResult } from "../types";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { join, dirname } from "path";
-import { executeCommand, resolvePackageManagerCommands } from "@dxgjs/fs";
+import { executeCommand, resolvePackageManagerCommand } from "@dxgjs/fs";
 
 /** Main relation integrity check function */
 export async function checkRelationIntegrity(
@@ -101,7 +101,7 @@ export async function checkRelationIntegrity(
   }
 
   const timeout = ctx.options.doctorTimeout ?? 30000;
-  const { exec: pmExec } = resolvePackageManagerCommands(ctx.packageManager);
+  const execResult = resolvePackageManagerCommand(ctx.packageManager, "execute", ["exec", "tsx", ".dxg-relation-test.ts"]);
 
   try {
     // Create a test script to verify foreign key constraints
@@ -112,7 +112,7 @@ export async function checkRelationIntegrity(
       writeFileSync(testFile, testScript);
 
       // Run the test script
-      const result = await executeCommand(pmExec, ["exec", "tsx", testFile], {
+      const result = await executeCommand(execResult.command, execResult.args, {
         cwd: ctx.cwd,
         timeout,
         stdio: ["ignore", "pipe", "pipe"],

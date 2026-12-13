@@ -1,54 +1,29 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`help output snapshots (ANSI-stripped) > add command help (dxg add --help) matches snapshot 1`] = `
-"Usage: dxg add [options] <generator>
+"Usage: dxg add [options] [command] [generator]
 
 Add a generator to the Next.js App Router project
 
 Options:
-  --add-middleware                Add Next.js middleware & route scanner
-                                  ((public)/(protected) groups) (default: true)
-  --auth-client-path <path>       Where should the Better Auth React client be
-                                  created? (default: lib/auth-client.ts)
-  --auth-helper-path <path>       Where should the Better Auth server instance
-                                  be created? (default: lib/auth.ts)
-  --auth-scripts <mode>           Configure auth scripts: recommended,
-                                  customize, skip (default: recommended)
-  --database-url <url>            Database connection URL (DATABASE_URL) for
-                                  non-interactive mode
-  --dry-run                       Perform a dry run without making any changes
-  --email-dir <path>              Where should the email templates & senders be
-                                  created? (default: lib/email)
-  --email-provider <provider>     Email provider preset: gmail, sendgrid,
-                                  mailgun, resend, custom
-  --enable-email-password         Enable email & password authentication
-                                  (default: true)
-  --enable-email-verification     Enable email verification flows (sign-up,
-                                  email change & verification callbacks)
-                                  (default: true)
-  --force                         Force overwrite of conflicting files
-  -h, --help                      Display help for command
-  --install-auth-skills           Install Better Auth agent skills & docs
-                                  (default: false)
-  --no-add-middleware             Disable Next.js middleware & route scanner
-  --no-enable-email-password      Disable email & password authentication
-  --no-enable-email-verification  Disable email verification flows
-  --no-install-auth-skills        Do not install Better Auth agent skills & docs
-  --non-interactive               Do not prompt for input; fail if required
-                                  values are missing
-  --orm <type>                    ORM to use: prisma (drizzle is coming soon)
-                                  (default: "prisma")
-  --plugins <plugins>             Comma-separated Better Auth plugins to enable
-                                  (twoFactor,organization,multiSession,lastLoginMethod,magicLink,passkey,admin)
-  --provider <value>              Provider to use (for database: sqlite,
-                                  postgresql, mysql, sqlserver, cockroachdb,
-                                  planetscale, prisma-postgres)
-  --social-providers <providers>  Comma-separated social OAuth providers to
-                                  enable
-                                  (github,google,discord,microsoft,apple,gitlab,twitter)
+  --dry-run                      Run a simulation without modifying files
+  --force                        Overwrite existing conflicting files
+  -h, --help                     Display help for command
+  --non-interactive              Disable prompts and fail if required flags are
+                                 missing
 
-Examples:
-  dxg add db --provider postgresql  Set up database with PostgreSQL
+Commands:
+  auth|authentication [options]  Add Better Auth with React Email to Next.js App
+                                 Router
+  db|database [options]          Add Prisma ORM with a selected database
+                                 provider
+
+Available generators:
+  db, Database     Add database setup with Prisma ORM
+  auth, Auth     Add Better Auth authentication
+
+Run "dxg add <generator> --help" for generator-specific options and examples.
+
 "
 `;
 
@@ -90,8 +65,8 @@ Examples:
 exports[`help output snapshots (ANSI-stripped) > root help (dxg --help) matches snapshot 1`] = `
 "Usage: dxg [options] [command]
 
-CLI that sets up a database with Prisma ORM in Next.js App Router projects, and
-diagnoses and repairs the result.
+CLI that sets up a database with Prisma ORM and adds Better Auth with React
+Email to Next.js App Router projects, and diagnoses and repairs the result.
 
 Options:
   --dry-run                  Perform a dry run without making any changes
@@ -102,15 +77,18 @@ Options:
   -v, --version              Output the version number
 
 Commands:
-  add [options] <generator>  Add a generator to the Next.js App Router project
+  add [options] [generator]  Add a generator to the Next.js App Router project
   doctor [options]           Diagnose and repair DXG project configuration
   help [command]             Display help for command
 
 Examples:
-  npx @dxgjs/cli    Run DXG without installing
-  dxg add db        Set up database with Prisma ORM
-  dxg doctor        Diagnose project configuration
-  dxg doctor --fix  Diagnose and repair issues
+  npx @dxgjs/cli       Run DXG without installing
+  dxg add auth         Add Better Auth with React Email (interactive)
+  dxg add db           Add Prisma ORM with database provider (interactive)
+  dxg add auth --help  Show auth generator options and examples
+  dxg add db --help    Show database generator options and examples
+  dxg doctor           Diagnose project configuration
+  dxg doctor --fix     Diagnose and repair issues
 
 Links:
   Repository:   https://github.com/dxgjs/dxg

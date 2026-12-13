@@ -6,7 +6,7 @@
 import type { RuntimeCheckContext, RuntimeCheckResult } from "../types";
 import { existsSync } from "fs";
 import { join, dirname } from "path";
-import { executeCommand, resolvePackageManagerCommands } from "@dxgjs/fs";
+import { executeCommand, resolvePackageManagerCommand } from "@dxgjs/fs";
 
 /** Find Prisma migrations directory */
 function findMigrationsDir(schemaPath: string): string | null {
@@ -19,12 +19,12 @@ function findMigrationsDir(schemaPath: string): string | null {
 /** Get migration status from prisma migrate status */
 async function getMigrationStatus(
   ctx: RuntimeCheckContext,
-  pmExec: string
+  execResult: { command: string; args: string[] }
 ): Promise<{ hasPending: boolean; pendingCount: number; output: string }> {
   const timeout = ctx.options.doctorTimeout ?? 30000;
 
   try {
-    const result = await executeCommand(pmExec, ["prisma", "migrate", "status"], {
+    const result = await executeCommand(execResult.command, execResult.args, {
       cwd: ctx.cwd,
       timeout,
       stdio: ["ignore", "pipe", "pipe"],
@@ -118,8 +118,8 @@ export async function checkMigrationStatus(
       fixable: true,
       requiresLiveDatabase: true,
       fix: async () => {
-        const { exec: pmExec } = resolvePackageManagerCommands(ctx.packageManager);
-        await executeCommand(pmExec, ["prisma", "migrate", "dev", "--name", "init"], {
+        const execResult = resolvePackageManagerCommand(ctx.packageManager, "execute", ["prisma", "migrate", "dev", "--name", "init"]);
+        await executeCommand(execResult.command, execResult.args, {
           cwd: ctx.cwd,
           timeout: ctx.options.doctorTimeout ?? 60000,
           stdio: ["ignore", "pipe", "pipe"],
@@ -130,10 +130,10 @@ export async function checkMigrationStatus(
   }
 
   // Check migration status
-  const { exec: pmExec } = resolvePackageManagerCommands(ctx.packageManager);
+  const execResult = resolvePackageManagerCommand(ctx.packageManager, "execute", ["prisma", "migrate", "status"]);
 
   try {
-    const { hasPending, pendingCount, output } = await getMigrationStatus(ctx, pmExec);
+    const { hasPending, pendingCount, output } = await getMigrationStatus(ctx, execResult);
 
     if (hasPending) {
       return {
@@ -146,7 +146,8 @@ export async function checkMigrationStatus(
         fixable: true,
         requiresLiveDatabase: true,
         fix: async () => {
-          await executeCommand(pmExec, ["prisma", "migrate", "deploy"], {
+          const execResultFix = resolvePackageManagerCommand(ctx.packageManager, "execute", ["prisma", "migrate", "deploy"]);
+          await executeCommand(execResultFix.command, execResultFix.args, {
             cwd: ctx.cwd,
             timeout: ctx.options.doctorTimeout ?? 60000,
             stdio: ["ignore", "pipe", "pipe"],

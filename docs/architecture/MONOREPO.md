@@ -18,6 +18,7 @@ dxg/
 │   ├── generators/          # @dxgjs/generators
 │   ├── prompts/             # @dxgjs/prompts
 │   ├── templates/           # @dxgjs/templates
+│   ├── terminal/            # @dxgjs/terminal
 │   └── workspace/           # @dxgjs/workspace
 ├── tooling/
 │   ├── eslint-config/       # @dxgjs/eslint-config (private)

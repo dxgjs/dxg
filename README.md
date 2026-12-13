@@ -1,31 +1,18 @@
 # DXG
 
-DXG is a command-line interface for Next.js App Router projects. It sets up a database with Prisma ORM (`dxg add db`) and diagnoses and repairs the result (`dxg doctor`).
+DXG is a command-line interface for Next.js App Router projects. It sets up a database with Prisma ORM (`dxg add db`), adds authentication with Better Auth and React Email (`dxg add auth`), and diagnoses and repairs the result (`dxg doctor`).
 
 ## Quickstart
 
 The fastest way to try DXG is in a fresh Next.js App Router project:
 
-```bash
-# 1. Create a Next.js App Router project
-npx create-next-app@latest my-app
-cd my-app
-
-# 2. Add SQLite database (local file, zero-config)
+<!-- generators:start:readme-quickstart-commands -->
+# Add database (SQLite - zero config)
 npx @dxgjs/cli add db --provider sqlite
 
-# 3. Verify the setup
-npx @dxgjs/cli doctor
-```
-
-For a PostgreSQL (or other server) database in a CI or scripted environment:
-
-```bash
-npx @dxgjs/cli add db \
-  --provider postgresql \
-  --database-url "postgresql://user:password@localhost:5432/mydb" \
-  --non-interactive
-```
+# Add authentication (Better Auth + React Email)
+npx @dxgjs/cli add auth
+<!-- generators:end:readme-quickstart-commands -->
 
 ### SQLite vs Server Databases
 
@@ -37,6 +24,15 @@ npx @dxgjs/cli add db \
 | **Use case** | Local development, prototypes, tests | Production, team development, CI/CD |
 
 **Security reminder**: Never commit a `.env` file containing real credentials. DXG adds `.env` to `.gitignore` when it creates or updates the file, but verify your `.gitignore` before pushing.
+
+## Available Generators
+
+<!-- generators:start:readme-generators-table -->
+| Generator | Command | Description |
+|-----------|---------|-------------|
+| **Database** | `dxg add db` | Adds Prisma ORM with a selected database provider |
+| **Auth** | `dxg add auth` | Add Better Auth with React Email to Next.js App Router |
+<!-- generators:end:readme-generators-table -->
 
 ## What DXG Adds
 
@@ -55,6 +51,19 @@ Running `dxg add db` creates or modifies the following in your project:
 
 **Note**: Files marked "Prisma-owned" are managed by the Prisma CLI, not DXG. DXG runs `prisma init`, `prisma db push` (SQLite only), and `prisma generate` on your behalf.
 
+Running `dxg add auth` creates or modifies the following:
+
+| File / Change | Description |
+|---------------|-------------|
+| `lib/auth.ts` (default) | Better Auth server configuration. Path configurable via `--helper-path`. |
+| `lib/auth-client.ts` (default) | Better Auth client helper with type-safe hooks. |
+| `components/auth/` | React components: `SignInForm`, `SignUpForm`, `UserMenu`, `ProtectedRoute`. |
+| `app/api/auth/[...all]/route.ts` | Better Auth API route handler (catch-all). |
+| `middleware.ts` | Auth protection middleware for route guarding. |
+| `emails/` | React Email templates: `Welcome`, `ResetPassword`, `VerifyEmail`, `MagicLink`. |
+| `package.json` scripts | Adds `email:dev` (React Email dev server), `email:build`. |
+| `.env` | Updated with `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and OAuth provider credentials placeholders. |
+
 ## Using DXG
 
 You do not need to clone this repository to use DXG:
@@ -65,7 +74,7 @@ npx @dxgjs/cli
 pnpm dlx @dxgjs/cli
 ```
 
-DXG sets up a database with Prisma ORM via `dxg add db` and diagnoses and repairs the result (`dxg doctor`). Usage and options are documented in the [CLI README](./apps/cli/README.md).
+DXG sets up a database with Prisma ORM via `dxg add db`, adds authentication with Better Auth via `dxg add auth`, and diagnoses and repairs the result (`dxg doctor`). Usage and options are documented in the [CLI README](./apps/cli/README.md).
 
 ## Scope
 
@@ -87,8 +96,9 @@ The Pages Router and other frameworks are not supported at this time. There is n
 | `packages/errors` | `@dxgjs/errors` | Error hierarchy and formatting utilities |
 | `packages/fs` | `@dxgjs/fs` | Filesystem abstraction layer |
 | `packages/generators` | `@dxgjs/generators` | Generator system and templates |
-| `packages/prompts` | `@dxgjs/prompts` | Interactive prompt system |
+| `packages/prompts` | `@dxgjs/prompts` | Interactive prompt system (Clack wrapper) |
 | `packages/templates` | `@dxgjs/templates` | Template engine |
+| `packages/terminal` | `@dxgjs/terminal` | Unified terminal rendering (TerminalRenderer, UnifiedPrompts) |
 | `packages/workspace` | `@dxgjs/workspace` | Workspace detection utilities |
 | `tooling/*` | `@dxgjs/eslint-config`, `@dxgjs/typescript-config` | Shared lint and TypeScript configuration |
 

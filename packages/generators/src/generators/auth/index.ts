@@ -9,7 +9,13 @@
 
 import type { Generator, GeneratorContext, GeneratorPrompt } from "../../types";
 import pc from "picocolors";
-import { outro, note, spinner } from "@dxgjs/prompts";
+import { outro, note, spinner, intro } from "@dxgjs/prompts";
+import {
+  TerminalRenderer,
+  type OperationSummaryData,
+  type NextStepsData,
+  type OutroData,
+} from "@dxgjs/terminal";
 import { detectAuthState, getAuthConflictInfo } from "./detect-auth-state";
 import { inspectAuth } from "./inspect";
 import { detectPrismaState } from "../database/detect-prisma-state";
@@ -46,23 +52,21 @@ import type { AuthInspection } from "./auth-meta";
 const RELATIVE_TS_PATH_REGEX = /^[a-zA-Z0-9_/-]+\.ts$/;
 const RELATIVE_DIR_PATH_REGEX = /^[a-zA-Z0-9_/-]+$/;
 
-function validateRelativeTsPath(value: unknown): true | string {
-  if (typeof value !== "string" || value === "") return true;
+function validateRelativeTsPath(value: unknown): string | Error | undefined {
+  if (typeof value !== "string" || value === "") return undefined;
   if (value.startsWith("/") || value.includes("..")) {
     return "Must be a relative path inside the project (e.g., lib/auth.ts or src/lib/auth.ts)";
   }
-  return RELATIVE_TS_PATH_REGEX.test(value)
-    ? true
-    : "Must end with .ts";
+  return RELATIVE_TS_PATH_REGEX.test(value) ? undefined : "Must end with .ts";
 }
 
-function validateRelativeDirPath(value: unknown): true | string {
-  if (typeof value !== "string" || value === "") return true;
+function validateRelativeDirPath(value: unknown): string | Error | undefined {
+  if (typeof value !== "string" || value === "") return undefined;
   if (value.startsWith("/") || value.includes("..")) {
     return "Must be a relative directory path inside the project (e.g., lib/email)";
   }
   return RELATIVE_DIR_PATH_REGEX.test(value)
-    ? true
+    ? undefined
     : "Must be a valid relative directory path";
 }
 
@@ -71,7 +75,8 @@ export const authPrompts: GeneratorPrompt[] = [
   {
     type: "confirm" as const,
     name: "enableEmailPassword",
-    message: "Enable email & password authentication?",
+    message: "Should email & password authentication be enabled?",
+    helpDescription: "Enable email & password authentication",
     default: true,
   },
 
@@ -80,7 +85,9 @@ export const authPrompts: GeneratorPrompt[] = [
   {
     type: "confirm" as const,
     name: "enableEmailVerification",
-    message: "Enable email verification flows (sign-up, email change & verification callbacks)?",
+    message:
+      "Should email verification flows (sign-up, email change & verification callbacks) be enabled?",
+    helpDescription: "Enable email verification flows (sign-up, email change, verification callbacks)",
     default: true,
   },
 
@@ -88,7 +95,8 @@ export const authPrompts: GeneratorPrompt[] = [
   {
     type: "select" as const,
     name: "socialProviders",
-    message: "Select social OAuth providers to configure (optional):",
+    message: "Which social OAuth providers would you like to configure (optional)?",
+    helpDescription: "Enable comma-separated social OAuth providers (github,google,discord,microsoft,apple,gitlab,twitter)",
     default: "github,google",
     choices: [
       { name: "GitHub", value: "github" },
@@ -106,8 +114,9 @@ export const authPrompts: GeneratorPrompt[] = [
   {
     type: "select" as const,
     name: "plugins",
-    message: "Select Better Auth plugins to enable (optional):",
-    default: "twoFactor,lastLoginMethod,multiSession",
+    message: "Which Better Auth plugins would you like to enable (optional)?",
+    helpDescription: "Enable comma-separated Better Auth plugins (twoFactor,organization,multiSession,lastLoginMethod,magicLink,passkey,admin)",
+    default: "twoFactor,lastLoginMethod",
     choices: [
       { name: "Two-Factor (2FA)", value: "twoFactor" },
       { name: "Organizations", value: "organization" },
@@ -124,7 +133,8 @@ export const authPrompts: GeneratorPrompt[] = [
   {
     type: "select" as const,
     name: "emailProvider",
-    message: "Choose email provider preset:",
+    message: "Which email provider preset would you like to use?",
+    helpDescription: "Select email provider preset (gmail, sendgrid, mailgun, resend, custom)",
     default: DEFAULT_EMAIL_PROVIDER,
     choices: emailProviderPresets.map((p) => ({
       name: p.displayName,
@@ -136,15 +146,18 @@ export const authPrompts: GeneratorPrompt[] = [
   {
     type: "confirm" as const,
     name: "addMiddleware",
-    message: "Add Next.js middleware & route scanner ((public)/(protected) groups)?",
+    message:
+      "Should Next.js middleware & route scanner ((public)/(protected) groups) be added?",
+    helpDescription: "Add Next.js middleware & route scanner ((public)/(protected) groups)",
     default: true,
   },
 
   // 7. Server auth instance path (mirrors helperPath in databasePrompts)
   {
-    type: "input" as const,
+    type: "text" as const,
     name: "authHelperPath",
     message: "Where should the Better Auth server instance be created?",
+    helpDescription: "Set path for the Better Auth server instance (relative to workspace root)",
     default: AUTH_CONFIG_PATH, // "lib/auth.ts"
     initialValue: AUTH_CONFIG_PATH,
     validate: validateRelativeTsPath,
@@ -152,9 +165,10 @@ export const authPrompts: GeneratorPrompt[] = [
 
   // 8. Client auth instance path
   {
-    type: "input" as const,
+    type: "text" as const,
     name: "authClientPath",
     message: "Where should the Better Auth React client be created?",
+    helpDescription: "Set path for the Better Auth React client (relative to workspace root)",
     default: AUTH_CLIENT_PATH, // "lib/auth-client.ts"
     initialValue: AUTH_CLIENT_PATH,
     validate: validateRelativeTsPath,
@@ -162,10 +176,11 @@ export const authPrompts: GeneratorPrompt[] = [
 
   // 9. Email templates & senders directory
   {
-    type: "input" as const,
+    type: "text" as const,
     name: "emailDir",
     message: "Where should the email templates & senders be created?",
-    default: EMAIL_DIR, // "lib/email"
+    helpDescription: "Set directory for email templates & senders (relative to workspace root)",
+    default: EMAIL_DIR, // "emails"
     initialValue: EMAIL_DIR,
     validate: validateRelativeDirPath,
   },
@@ -174,7 +189,8 @@ export const authPrompts: GeneratorPrompt[] = [
   {
     type: "select" as const,
     name: "authScripts",
-    message: "Configure auth scripts?",
+    message: "How would you like to configure auth scripts?",
+    helpDescription: "Configure auth scripts mode (recommended, customize, skip)",
     default: "recommended",
     choices: [
       { name: "Recommended", value: "recommended" },
@@ -187,7 +203,8 @@ export const authPrompts: GeneratorPrompt[] = [
   {
     type: "confirm" as const,
     name: "installAuthSkills",
-    message: "Install Better Auth agent skills & docs?",
+    message: "Should Better Auth agent skills & docs be installed?",
+    helpDescription: "Install Better Auth agent skills & docs",
     default: false,
   },
 ];
@@ -301,6 +318,10 @@ export interface AuthSummaryData {
   envPlan: AuthPlan["envPlan"];
   /** Prisma database state (for showing database prerequisite in summary) */
   prismaState?: PrismaState;
+  /** Whether running in non-interactive mode (suppresses intro) */
+  nonInteractive?: boolean;
+  /** CLI answers passed to the generator (for dry-run summary details) */
+  executionAnswers?: AuthAnswers;
 }
 
 // ============================================================================
@@ -351,10 +372,7 @@ function computeDependencyPlan(inspection: AuthInspection) {
   return {
     dependencies: depsToInstall,
     devDependencies: devDepsToInstall,
-    buildApprovals: [
-      "argon2",
-      "esbuild",
-    ],
+    buildApprovals: ["argon2", "esbuild"],
   };
 }
 
@@ -710,8 +728,8 @@ async function computeEnvPlan(
   };
 }
 
-function readFileAsString(content: string | NonSharedBuffer): string {
-  return typeof content === "string" ? content : content.toString();
+function readFileAsString(content: string | Uint8Array): string {
+  return typeof content === "string" ? content : Buffer.from(content).toString();
 }
 
 function getEnvValue(content: string, key: string): string | null {
@@ -1043,7 +1061,7 @@ export async function verifyAuth(
 }
 
 // ============================================================================
-// SUMMARIZE AUTH
+// SUMMARIZE AUTH (uses unified TerminalRenderer)
 // ============================================================================
 
 export async function summarizeAuth(data: AuthSummaryData): Promise<void> {
@@ -1052,249 +1070,212 @@ export async function summarizeAuth(data: AuthSummaryData): Promise<void> {
     dryRun,
     detectedProvider,
     requestedProviders,
-    with2FA,
-    withEmailVerification,
     emailProvider,
-    schemaPlan,
     prismaState,
+    schemaPlan,
   } = data;
 
-  const sections: string[] = [];
-
-  // Package manager detection for Detected section
+  // Build OperationSummaryData
   const pm = execResult.packageManager ?? "unknown";
-
-  // ============================================================
-  // DETECTED — Package manager + Existing auth setup + Existing Prisma setup
-  // ============================================================
+  // For command prefix in dry-run: use fallback (npm) when detected is "unknown"
+  // This ensures commands show "npx ..." instead of "unknown ..."
+  const pmForCommands = pm === "unknown" && dryRun ? "npm" : pm;
   const existingAuthSetup = detectedProvider ? "detected" : "none";
   const existingPrismaSetup = prismaState?.installed
     ? `Prisma ${prismaState.provider ?? "unknown"}`
     : "none";
 
-  sections.push(
-    pc.bold("Detected:") +
-      "\n" +
-      `  Package manager: ${pc.cyan(pm)}\n` +
-      `  Existing auth setup: ${pc.cyan(existingAuthSetup)}\n` +
-      `  Existing Prisma setup: ${pc.cyan(existingPrismaSetup)}`,
+  // Filter out prisma/schema.prisma if Prisma already existed (schemaAction = appended)
+  const createdFilesToShow = execResult.createdFiles.filter(
+    (f) =>
+      !(f === "prisma/schema.prisma" && execResult.schemaAction === "appended"),
   );
 
-  // Database prerequisite section (shown when Prisma is already configured)
-  if (prismaState?.installed) {
-    sections.push(
-      pc.bold("Database:") +
-        "\n" +
-        `  Prisma schema: ${pc.cyan(prismaState.schemaPath ?? "prisma/schema.prisma")}\n` +
-        `  Provider: ${pc.cyan(prismaState.provider ?? "unknown")}\n` +
-        `  Status: ${pc.green("will merge Better Auth models into existing schema")}`,
-    );
-  }
+  const schemaAction =
+    execResult.schemaAction !== "skipped"
+      ? execResult.schemaAction === "generated"
+        ? "generated"
+        : "appended"
+      : "skipped";
 
-  if (execResult.createdFiles.length > 0) {
-    // Filter out prisma/schema.prisma if Prisma already existed (schemaAction = appended)
-    const createdFilesToShow = execResult.createdFiles.filter(
-      (f) => !(f === "prisma/schema.prisma" && execResult.schemaAction === "appended"),
-    );
-    if (createdFilesToShow.length > 0) {
-      sections.push(
-        pc.bold("Created:") +
-          "\n" +
-          createdFilesToShow.map((f) => `  ${pc.green("+")} ${f}`).join("\n"),
-      );
-    }
-  }
-
-  if (execResult.updatedFiles.length > 0) {
-    sections.push(
-      pc.bold("Updated:") +
-        "\n" +
-        execResult.updatedFiles
-          .map((f) => `  ${pc.yellow("~")} ${f}`)
-          .join("\n"),
-    );
-  }
-
-  if (execResult.schemaAction !== "skipped") {
-    // Determine schema action label: "generated" for new schema, "appended" for existing
-    const schemaActionLabel =
-      execResult.schemaAction === "generated" ? "generated" : "appended";
-    sections.push(
-      pc.bold("Schema:") +
-        "\n" +
-        `  Action: ${pc.cyan(schemaActionLabel)}` +
-        (schemaPlan.addedModels.length > 0
-          ? `\n  Added: ${pc.green(schemaPlan.addedModels.join(", "))}`
-          : "") +
-        (schemaPlan.updatedModels.length > 0
-          ? `\n  Updated: ${pc.yellow(schemaPlan.updatedModels.join(", "))}`
-          : "") +
-        (schemaPlan.preservedModels.length > 0
-          ? `\n  Preserved: ${pc.dim(schemaPlan.preservedModels.join(", "))}`
-          : ""),
-    );
-  }
-
-  if (execResult.envAction !== "skipped") {
-    const actionLabel =
-      execResult.envAction === "created"
+  const envAction =
+    execResult.envAction !== "skipped"
+      ? execResult.envAction === "created"
         ? "created"
         : execResult.envAction === "appended"
           ? "appended"
-          : "preserved";
-    sections.push(
-      pc.bold("Environment:") +
-        "\n" +
-        `  Action: ${pc.cyan(actionLabel)}`,
-    );
-  }
+          : "preserved"
+      : "skipped";
 
-  if (execResult.scriptsAdded.length > 0) {
-    sections.push(
-      pc.bold("Scripts Added:") +
-        "\n" +
-        execResult.scriptsAdded
-          .map((s) => `  ${pc.green("+")} ${s}`)
-          .join("\n"),
-    );
-  }
+  const commandsRun =
+    execResult.commandsRun.length > 0
+      ? execResult.commandsRun.map((c) => {
+          const normalized = c.replace(/^\$\s*/, "");
+          if (
+            normalized.startsWith("pnpm ") ||
+            normalized.startsWith("npm ") ||
+            normalized.startsWith("yarn ") ||
+            normalized.startsWith("bunx ") ||
+            normalized.startsWith("npx ")
+          ) {
+            return normalized;
+          }
+          const pmCmd = pmForCommands === "bun" ? "bunx" : pmForCommands === "npm" ? "npx" : pmForCommands;
+          return `${pmCmd} ${normalized}`;
+        })
+      : [];
 
-  if (execResult.commandsRun.length > 0) {
-    // Prefix each command with the detected package manager
-    const pm = execResult.packageManager ?? "pnpm";
-    const pmCmd = pm === "bun" ? "bunx" : pm === "npm" ? "npx" : pm;
-    const prefixedCommands = execResult.commandsRun.map((c) => {
-      // Normalize: strip any leading "$ " or "$$ "
-      const normalized = c.replace(/^\$\s*/, "");
-      // If command already starts with a known PM prefix, don't double-prefix
-      if (
-        normalized.startsWith("pnpm ") ||
-        normalized.startsWith("npm ") ||
-        normalized.startsWith("yarn ") ||
-        normalized.startsWith("bunx ") ||
-        normalized.startsWith("npx ")
-      ) {
-        return normalized;
-      }
-      return `${pmCmd} ${normalized}`;
-    });
-    sections.push(
-      pc.bold("Commands Run:") +
-        "\n" +
-        prefixedCommands.map((c) => `  ${pc.dim("$")} ${c}`).join("\n"),
-    );
-  }
+  const summaryData: OperationSummaryData = {
+    title: dryRun ? "Operation Summary" : "Operation Summary",
+    detected: existingAuthSetup,
+    prismaSetup: existingPrismaSetup,
+    requested: requestedProviders,
+    created: createdFilesToShow,
+    updated: execResult.updatedFiles,
+    schemaAction: schemaAction as "created" | "merged" | "skipped",
+    addedModels: schemaPlan?.addedModels ?? [],
+    updatedModels: schemaPlan?.updatedModels ?? [],
+    preservedModels: schemaPlan?.preservedModels ?? [],
+    envAction: envAction as "created" | "appended" | "preserved" | "skipped",
+    scriptsAdded: execResult.scriptsAdded,
+    commandsRun: commandsRun,
+    skipped: execResult.skippedFiles,
+    conflicts: execResult.conflictFiles,
+    errors: execResult.errors,
+    warnings: [],
+    dryRun,
+    packageManager: pm,
+    generatorType: "auth",
+    // Auth-specific fields for detailed summary
+    socialProviders: data.executionAnswers?.socialProviders ?? [],
+    plugins: data.executionAnswers?.plugins ?? [],
+    emailProvider: data.executionAnswers?.emailProvider ?? "none",
+    hasMiddleware: data.executionAnswers?.addMiddleware ?? false,
+    hasEmailPassword: data.executionAnswers?.enableEmailPassword ?? false,
+    hasEmailVerification: data.executionAnswers?.enableEmailVerification ?? false,
+  };
 
-  if (execResult.skippedFiles.length > 0) {
-    sections.push(
-      pc.bold("Skipped (already exist):") +
-        "\n" +
-        execResult.skippedFiles.map((f) => `  ${pc.dim("-")} ${f}`).join("\n"),
-    );
-  }
-
-  if (execResult.conflictFiles.length > 0) {
-    sections.push(
-      pc.bold("Conflicts (use --force):") +
-        "\n" +
-        execResult.conflictFiles.map((f) => `  ${pc.red("!")} ${f}`).join("\n"),
-    );
-  }
-
-  if (execResult.errors.length > 0) {
-    sections.push(
-      pc.bold("Errors:") +
-        "\n" +
-        execResult.errors.map((e) => `  ${pc.red("✗")} ${e}`).join("\n"),
-    );
-  }
-
-  if (dryRun) {
-    sections.unshift(pc.yellow("DRY RUN — No changes were made"));
-  }
-
-  note(sections.join("\n\n"), "Operation Summary");
-
-  const nextSteps = buildNextSteps(data);
-  note(nextSteps, "Next Steps");
-
-  if (execResult.errors.length === 0) {
-    const providerList =
-      requestedProviders.length > 0
-        ? requestedProviders
-            .map(
-              (p) =>
-                oauthProviders.find((op) => op.key === p)?.displayName ?? p,
-            )
-            .join(", ")
-        : "email/password only";
-    outro(
-      pc.green("✓ Auth setup complete!") +
-        "\n" +
-        `Providers: ${pc.cyan(providerList)}` +
-        (with2FA ? ` | 2FA: ${pc.green("enabled")}` : "") +
-        (withEmailVerification
-          ? ` | Email verification: ${pc.green("required")}`
-          : "") +
-        ` | Email: ${pc.cyan(emailProvider)}`,
-    );
-  } else {
-    outro(pc.red("✗ Auth setup completed with errors"));
-  }
-}
-
-function buildNextSteps(data: AuthSummaryData): string {
-  const { requestedProviders, emailProvider } = data;
-  const steps: string[] = [];
+  // Build NextStepsData
+  const steps: NextStepsData["steps"] = [];
+  let stepNumber = 1;
 
   if (requestedProviders.length > 0) {
-    steps.push(
-      pc.bold("1. Configure OAuth credentials in .env:") +
-        requestedProviders
-          .map((p) => {
-            const prov = oauthProviders.find((op) => op.key === p);
-            return `\n   ${prov?.clientIdEnv}=your-client-id\n   ${prov?.clientSecretEnv}=your-client-secret`;
-          })
-          .join(""),
-    );
+    // Group ALL OAuth providers under ONE step (step 1)
+    const envLines: string[] = [];
+    for (const p of requestedProviders) {
+      const prov = oauthProviders.find((op) => op.key === p);
+      if (prov) {
+        envLines.push(`${prov.clientIdEnv}=your-client-id`);
+        envLines.push(`${prov.clientSecretEnv}=your-client-secret`);
+      }
+    }
+    steps.push({
+      number: stepNumber++,
+      title: "Configure OAuth credentials in .env:",
+      envLines,
+    });
   }
 
   if (emailProvider !== "resend") {
-    steps.push(
-      pc.bold("2. Configure email credentials in .env:") +
-        `\n   SMTP_HOST=your-smtp-host\n   SMTP_PORT=587\n   SMTP_USER=your-user\n   SMTP_PASSWORD=your-password\n   EMAIL_FROM=noreply@yourdomain.com`,
-    );
+    steps.push({
+      number: stepNumber++,
+      title: "Configure email credentials in .env:",
+      envLines: [
+        "SMTP_HOST=your-smtp-host",
+        "SMTP_PORT=587",
+        "SMTP_USER=your-user",
+        "SMTP_PASSWORD=your-password",
+        "EMAIL_FROM=noreply@yourdomain.com",
+      ],
+    });
   } else {
-    steps.push(
-      pc.bold("2. Configure Resend in .env:") +
-        `\n   RESEND_API_KEY=your-api-key\n   EMAIL_FROM=noreply@yourdomain.com`,
-    );
+    steps.push({
+      number: stepNumber++,
+      title: "Configure Resend in .env:",
+      envLines: [
+        "RESEND_API_KEY=your-api-key",
+        "EMAIL_FROM=noreply@yourdomain.com",
+      ],
+    });
   }
 
   steps.push(
-    pc.bold("3. Generate Better Auth Prisma schema:") +
-      `\n   ${pc.cyan("pnpm auth:generate")}`,
+    {
+      number: stepNumber++,
+      title: "Generate Better Auth Prisma schema:",
+      command: "pnpm auth:generate",
+    },
+    {
+      number: stepNumber++,
+      title: "Apply schema to database:",
+      command: "pnpm db:push",
+    },
+    {
+      number: stepNumber++,
+      title: "Generate Prisma Client:",
+      command: "pnpm db:generate",
+    },
+    {
+      number: stepNumber++,
+      title: "Generate type-safe auth routes:",
+      command: "pnpm routes:generate",
+    },
+    {
+      number: stepNumber++,
+      title: "Start dev server and test:",
+      command: "pnpm dev",
+      instruction: `Then visit ${pc.underline("http://localhost:3000/sign-in")}`,
+    },
   );
 
-  steps.push(
-    pc.bold("4. Apply schema to database:") + `\n   ${pc.cyan("pnpm db:push")}`,
-  );
+  const tips: string[] = [];
+  // Add any provider-specific tips
 
-  steps.push(
-    pc.bold("5. Generate Prisma Client:") + `\n   ${pc.cyan("pnpm db:generate")}`,
-  );
+  const nextStepsData: NextStepsData = {
+    steps,
+    tips,
+    // No docsUrl - don't show docs link
+  };
 
-  steps.push(
-    pc.bold("6. Generate type-safe auth routes:") +
-      `\n   ${pc.cyan("pnpm routes:generate")}`,
-  );
+  // Build OutroData - match AVANT format
+  const socialProvidersList = data.executionAnswers?.socialProviders ?? [];
+  const pluginsList = data.executionAnswers?.plugins ?? [];
+  const emailProviderValue = data.executionAnswers?.emailProvider ?? "none";
+  const hasMiddleware = data.executionAnswers?.addMiddleware ?? false;
+  const hasEmailPassword = data.executionAnswers?.enableEmailPassword ?? false;
+  const hasEmailVerification = data.executionAnswers?.enableEmailVerification ?? false;
 
-  steps.push(
-    pc.bold("7. Start dev server and test:") +
-      `\n   ${pc.cyan("pnpm dev")}\n   Then visit ${pc.underline("http://localhost:3000/sign-in")}`,
-  );
+  // Get display name for email provider
+  const emailPreset = emailProviderPresets.find((p) => p.key === emailProviderValue);
+  const emailProviderDisplay = emailPreset?.displayName ?? emailProviderValue;
 
-  return steps.join("\n\n");
+  let outroMessage = pc.green("✓ Auth setup complete!") + "\n";
+  outroMessage += `Social providers: ${socialProvidersList.length > 0 ? pc.cyan(socialProvidersList.join(", ")) : pc.dim("none")}`;
+  outroMessage += ` | Plugins: ${pluginsList.length > 0 ? pc.cyan(pluginsList.join(", ")) : pc.dim("none")}`;
+  outroMessage += ` | Email: ${pc.cyan(emailProviderDisplay)}`;
+  outroMessage += ` | Middleware: ${hasMiddleware ? pc.green("yes") : pc.dim("no")}`;
+  outroMessage += ` | Email/Password: ${hasEmailPassword ? pc.green("yes") : pc.dim("no")}`;
+  outroMessage += ` | Email verification: ${hasEmailVerification ? pc.green("yes") : pc.dim("no")}`;
+
+  const outroData: OutroData = {
+    success: execResult.errors.length === 0,
+    dryRun,
+    generatorType: "auth",
+    socialProviders: socialProvidersList,
+    plugins: pluginsList,
+    emailProvider: emailProviderDisplay,
+    hasMiddleware,
+    hasEmailPassword,
+    hasEmailVerification,
+    customMessage: outroMessage,
+  };
+
+  // Render complete flow
+  TerminalRenderer.renderCompleteFlow({
+    summary: summaryData,
+    nextSteps: nextStepsData,
+    outro: outroData,
+  });
 }
 
 // ============================================================================
@@ -1303,6 +1284,7 @@ function buildNextSteps(data: AuthSummaryData): string {
 
 const authGenerator: Generator = {
   name: "auth",
+  command: "auth",
   description: "Add Better Auth with React Email to Next.js App Router",
   prompts: authPrompts,
   async run(cliAnswers: Record<string, unknown>, context: GeneratorContext) {
@@ -1311,6 +1293,10 @@ const authGenerator: Generator = {
     ctx.force = force as boolean;
     ctx.dryRun = dryRun as boolean;
     ctx.nonInteractive = nonInteractive as boolean;
+
+    // Show generator intro (right after logo, before prompts)
+    // Always show - flows are wrapped with @clack/prompts
+    intro(pc.bgCyan(pc.black(" DXG Auth Setup ")));
 
     const s = spinner();
     s.start("Detecting existing auth configuration...");
@@ -1324,17 +1310,19 @@ const authGenerator: Generator = {
     // Detect existing database (Prisma) — prerequisite for auth
     s.start("Detecting existing database configuration...");
     const prismaState = await detectPrismaState(ctx);
-    s.stop(prismaState.installed
-      ? `Found existing Prisma schema (${prismaState.provider ?? "unknown provider"})`
-      : "No existing database found — auth will create schema");
+    s.stop(
+      prismaState.installed
+        ? `Found existing Prisma schema (${prismaState.provider ?? "unknown provider"})`
+        : "No existing database found — auth will create schema",
+    );
 
     if (prismaState.installed) {
       note(
         `Prisma schema detected at ${pc.cyan(prismaState.schemaPath ?? "prisma/schema.prisma")}.\n` +
-        `Provider: ${pc.cyan(prismaState.provider ?? "unknown")}\n` +
-        `The auth generator will ${pc.bold("merge")} Better Auth models into your existing schema\n` +
-        `instead of creating a new one.`,
-        "Database Prerequisite"
+          `Provider: ${pc.cyan(prismaState.provider ?? "unknown")}\n` +
+          `The auth generator will ${pc.bold("merge")} Better Auth models into your existing schema\n` +
+          `instead of creating a new one.`,
+        "Database Prerequisite",
       );
     }
 
@@ -1369,21 +1357,33 @@ const authGenerator: Generator = {
       answers = await promptAuthAnswers(ctx, authState, inspection);
     } else {
       // Non-interactive mode or CLI answers provided - build from CLI options
-      const socialProviders = (cliAnswers["social-providers"] as string)
-        ?.split(",")
-        .filter(Boolean) ?? DEFAULT_OAUTH_PROVIDERS;
+      const socialProviders =
+        (cliAnswers["social-providers"] as string)
+          ?.split(",")
+          .filter(Boolean) ?? DEFAULT_OAUTH_PROVIDERS;
       const plugins = (cliAnswers.plugins as string)
         ?.split(",")
-        .filter(Boolean) ?? ["twoFactor", "lastLoginMethod", "multiSession"];
+        .filter(Boolean) ?? ["twoFactor", "lastLoginMethod"];
 
       // Validate CLI-provided paths to prevent path traversal
-      const rawHelperPath = (cliAnswers["auth-helper-path"] as string) ?? AUTH_CONFIG_PATH;
-      const rawClientPath = (cliAnswers["auth-client-path"] as string) ?? AUTH_CLIENT_PATH;
+      const rawHelperPath =
+        (cliAnswers["auth-helper-path"] as string) ?? AUTH_CONFIG_PATH;
+      const rawClientPath =
+        (cliAnswers["auth-client-path"] as string) ?? AUTH_CLIENT_PATH;
       const rawEmailDir = (cliAnswers["email-dir"] as string) ?? EMAIL_DIR;
 
-      const validatedHelperPath = validateRelativeTsPath(rawHelperPath) === true ? rawHelperPath : AUTH_CONFIG_PATH;
-      const validatedClientPath = validateRelativeTsPath(rawClientPath) === true ? rawClientPath : AUTH_CLIENT_PATH;
-      const validatedEmailDir = validateRelativeDirPath(rawEmailDir) === true ? rawEmailDir : EMAIL_DIR;
+      const validatedHelperPath =
+        validateRelativeTsPath(rawHelperPath) === undefined
+          ? rawHelperPath
+          : AUTH_CONFIG_PATH;
+      const validatedClientPath =
+        validateRelativeTsPath(rawClientPath) === undefined
+          ? rawClientPath
+          : AUTH_CLIENT_PATH;
+      const validatedEmailDir =
+        validateRelativeDirPath(rawEmailDir) === undefined
+          ? rawEmailDir
+          : EMAIL_DIR;
 
       answers = {
         enableEmailPassword:
@@ -1406,8 +1406,10 @@ const authGenerator: Generator = {
         authClientPath: validatedClientPath,
         emailDir: validatedEmailDir,
         authScripts:
-          (cliAnswers["auth-scripts"] as "recommended" | "customize" | "skip") ??
-          "recommended",
+          (cliAnswers["auth-scripts"] as
+            | "recommended"
+            | "customize"
+            | "skip") ?? "recommended",
         installAuthSkills:
           cliAnswers["install-auth-skills"] === undefined
             ? false
@@ -1456,6 +1458,8 @@ const authGenerator: Generator = {
         schemaPlan: plan.schemaPlan,
         envPlan: plan.envPlan,
         prismaState,
+        nonInteractive: ctx.nonInteractive ?? false,
+        executionAnswers: answers,
       });
       return;
     }
@@ -1483,6 +1487,8 @@ const authGenerator: Generator = {
       schemaPlan: plan.schemaPlan,
       envPlan: plan.envPlan,
       prismaState,
+      nonInteractive: ctx.nonInteractive ?? false,
+      executionAnswers: answers,
     });
   },
 };

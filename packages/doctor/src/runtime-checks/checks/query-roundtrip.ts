@@ -6,7 +6,7 @@
 import type { RuntimeCheckContext, RuntimeCheckResult } from "../types";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { join, dirname } from "path";
-import { executeCommand, resolvePackageManagerCommands } from "@dxgjs/fs";
+import { executeCommand, resolvePackageManagerCommand } from "@dxgjs/fs";
 
 /** Main query roundtrip check function */
 export async function checkQueryRoundtrip(
@@ -87,7 +87,7 @@ export async function checkQueryRoundtrip(
   }
 
   const timeout = ctx.options.doctorTimeout ?? 30000;
-  const { exec: pmExec } = resolvePackageManagerCommands(ctx.packageManager);
+  const execResult = resolvePackageManagerCommand(ctx.packageManager, "execute", ["exec", "tsx", ".dxg-query-test.ts"]);
 
   try {
     // Create a temporary test script to run CRUD operations
@@ -98,7 +98,7 @@ export async function checkQueryRoundtrip(
       writeFileSync(testFile, testScript);
 
       // Run the test script using tsx or ts-node
-      const result = await executeCommand(pmExec, ["exec", "tsx", testFile], {
+      const result = await executeCommand(execResult.command, execResult.args, {
         cwd: ctx.cwd,
         timeout,
         stdio: ["ignore", "pipe", "pipe"],

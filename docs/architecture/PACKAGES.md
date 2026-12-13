@@ -6,7 +6,7 @@ All packages are published under the `@dxgjs` scope, are ESM only, require Node.
 
 ### `@dxgjs/cli` (`apps/cli`)
 - **Purpose:** the `dxg` command.
-- **Commands:** `dxg add db|database`, `dxg doctor`.
+- **Commands:** `dxg add db|database`, `dxg add auth`, `dxg doctor`.
 - **Depends on:** `doctor`, `errors`, `fs`, `generators`, `prompts`, `templates`, `workspace`.
 - **Surface:** the `dxg` binary only. There is no programmatic API.
 
@@ -25,7 +25,12 @@ All packages are published under the `@dxgjs` scope, are ESM only, require Node.
 ### `@dxgjs/prompts`
 - **Purpose:** interactive prompts, built on `@clack/prompts` with DXG styling.
 - **Surface:** `prompt`, `spinner` and the re-exported `text`, `confirm`, `select`, `multiselect`, `intro`, `outro`, `note`, `cancel`, `isCancel`.
-- **Depends on:** nothing internal. **Used by:** `cli`, `doctor`, `generators`.
+- **Depends on:** nothing internal. **Used by:** `cli`, `doctor`, `generators`, `terminal`.
+
+### `@dxgjs/terminal`
+- **Purpose:** unified terminal output rendering and structured prompting for generators.
+- **Surface:** `TerminalRenderer` (formatOperationSummary, formatNextSteps, formatOutro, renderCompleteFlow), `UnifiedPrompts` (ask, confirm, select, multiselect, text), types: `OperationSummaryData`, `NextStepsData`, `OutroData`, `GeneratorContext`, `PromptDefinition`, `NextStep`.
+- **Depends on:** `prompts`, `errors`. **Used by:** `generators`.
 
 ### `@dxgjs/ast`
 - **Purpose:** edits configuration and source files while preserving formatting and comments (built on Magicast and JSON5).
@@ -48,9 +53,9 @@ All packages are published under the `@dxgjs` scope, are ESM only, require Node.
 - **Depends on:** `errors`, `fs`. **Used by:** `doctor`, `generators`.
 
 ### `@dxgjs/generators`
-- **Purpose:** the generator model and the database generator, including the dependency-installation engine used by generators.
-- **Surface:** `databaseGenerator` (also the default export), the `Generator` and `GeneratorContext` types and the installer helpers.
-- **Depends on:** `database-meta`, `errors`, `fs`, `prompts`, `templates`, `workspace`. **Used by:** `cli`.
+- **Purpose:** the generator model, the database generator, and the auth generator, including the dependency-installation engine used by generators.
+- **Surface:** `databaseGenerator`, `authGenerator` (also the default export), the `Generator` and `GeneratorContext` types and the installer helpers.
+- **Depends on:** `database-meta`, `errors`, `fs`, `prompts`, `templates`, `terminal`, `workspace`. **Used by:** `cli`.
 
 ### `@dxgjs/doctor`
 - **Purpose:** diagnostic checks, report rendering and automatic fixes behind `dxg doctor`.

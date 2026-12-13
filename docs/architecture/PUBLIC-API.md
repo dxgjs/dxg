@@ -29,7 +29,7 @@ This is the exported surface of each library, as of version 0.1.0. The libraries
 - **`addPackageScripts(packageJson, projectRoot, dryRun, force, fsUtils, scriptsToAdd)`**: adds scripts to a `package.json`, honouring dry-run and force, and reports which scripts were added, skipped or in conflict.
 - **`executeCommand(command, args?, options?)`**: runs a command (through execa) with a default timeout (10 min), and kills the whole process tree on timeout.
 - **`detectPackageManager(startDir?, { withFallback?, stopDir? })`**: resolves to `"npm"`, `"pnpm"`, `"yarn"` or `"bun"`.
-- **`resolvePackageManagerCommands(agent)`**: resolves the run/exec command prefixes for a package manager agent (`npm` → `{run: "npm run", exec: "npx"}`, etc.).
+- **`resolvePackageManagerCommand(agent, action, args?)`**: resolves the full command for a package manager agent and action (`npm`, `pnpm`, `yarn`, `bun` + `add`, `addDev`, `execute`, `execute-local`, `install`, `run`). Returns `{ command, args }`.
 - **`@dxgjs/fs/testing`:** `createMemoryFS(files?)`, an in-memory filesystem for tests (implements `MemoryFS` interface with `readFile`, `writeFile`, `pathExists`, `mkdir`, `rm`, `glob`, `readdir`).
 
 ## `@dxgjs/prompts`
@@ -37,6 +37,27 @@ This is the exported surface of each library, as of version 0.1.0. The libraries
 - **`prompt<T>(questions)`**: asks a list of `PromptQuestion`s (`input`, `confirm` or `select`, each with `name`, `message` and optional `default`, `initialValue`, `choices`, `validate`) and resolves to the answers.
 - **`spinner(options?)`**: progress spinner (headless-safe: uses Clack spinner on TTY, plain text on non-TTY).
 - **Re-exported from `@clack/prompts`:** `text`, `confirm`, `select`, `multiselect`, `intro`, `outro`, `note`, `cancel`, `isCancel`.
+
+## `@dxgjs/terminal`
+
+- **`TerminalRenderer`**: static class for terminal output rendering.
+  - **`formatOperationSummary(data: OperationSummaryData): string[]`** — formats operation summary as lines.
+  - **`formatNextSteps(data: NextStepsData): string[]`** — formats next steps as lines.
+  - **`formatOutro(data: OutroData): string`** — formats outro message.
+  - **`renderCompleteFlow(summary, nextSteps, outro): void`** — convenience: prints all three sections.
+- **`UnifiedPrompts`**: static class for structured prompting.
+  - **`ask(definitions: PromptDefinition[], ctx: GeneratorContext): Promise<Record<string, unknown>>`** — batch prompting, returns `{}` in non-interactive mode, throws on cancel.
+  - **`confirm(message: string, initialValue?: boolean): Promise<boolean>`** — yes/no prompt.
+  - **`select(message: string, options: Array<{label, value, hint?}>, initialValue?: string): Promise<string>`** — single select.
+  - **`multiselect(message: string, options: Array<{label, value, hint?}>, initialValues?: string[]): Promise<string[]>`** — multi select.
+  - **`text(message: string, placeholder?: string, initialValue?: string, validate?: (v) => string | Error | undefined): Promise<string>`** — text input.
+- **Types:**
+  - **`OperationSummaryData`** — `title`, `detected`, `requested`, `created[]`, `updated[]`, `schemaAction`, `envAction`, `scriptsAdded[]`, `commandsRun[]`, `skipped[]`, `conflicts[]`, `errors[]`, `warnings[]`, `dryRun`, `packageManager`, `helperPath`.
+  - **`NextStepsData`** — `steps: NextStep[]`, `tips[]`.
+  - **`NextStep`** — `number`, `title`, `instruction?`, `command?`.
+  - **`OutroData`** — `success`, `dryRun`, `providerName`, `adapterName`, `clientPath`, `customMessage`.
+  - **`GeneratorContext`** — `nonInteractive`, `dryRun`, `force`, `awareness`, `fs`, `templates`, `installer?`.
+  - **`PromptDefinition`** — `type: "text" | "confirm" | "select" | "multiselect"`, `name`, `message`, `required?`, `initialValue?`, `options?`, `validate?`, `placeholder?`.
 
 ## `@dxgjs/ast`
 
@@ -72,6 +93,7 @@ Edits files while preserving formatting, comments and key order. Also available 
 ## `@dxgjs/generators`
 
 - **`databaseGenerator`**: the database generator (also the default export).
+- **`authGenerator`**: the authentication generator (Better Auth v1.6.28 with React Email).
 - **Types:** `Generator` (`name`, `description`, `prompts`, `run(answers, context)`) and `GeneratorContext` (filesystem interface, template renderer, `awareness`, `dryRun`, `force`, `nonInteractive` and an optional `installer`).
 - **Installer engine** (internal to the generators and exposed so the CLI can build the installer): `createDependencyInstaller`, `detectPackageManagerAgent`, `installerFailureHint`, `classifyInstallFailure`, the build-approval helpers (`applyPnpmAllowBuilds`, `applyNpmAllowScripts`, `applyYarnBerryDependenciesMeta`, `mergeAllowBuildsBlock`, `approvalPaths`, `withDlxBuildApprovals`) and the blocked-build detectors and parsers (`isBunBlockedPostinstall`, `isNativeBuildFailed`, `isNpmInstallScriptsWarning`, `isPackageNotFound`, `isPnpmIgnoredBuilds`, `isYarnDisabledBuildScripts`, `parseNpmBlockedScripts`, `parsePnpmIgnoredBuilds`, `scanBlockedBuilds`, `packageNameFromSpec`).
 - **Note:** `parseDatabaseUrl` is defined in `generators/database/index.ts` but is NOT re-exported from the main package entry point — it is an internal utility.

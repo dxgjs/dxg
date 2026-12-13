@@ -6,7 +6,7 @@
 import type { RuntimeCheckContext, RuntimeCheckResult } from "../types";
 import { existsSync, readFileSync } from "fs";
 import { join, dirname } from "path";
-import { executeCommand, resolvePackageManagerCommands } from "@dxgjs/fs";
+import { executeCommand, resolvePackageManagerCommand } from "@dxgjs/fs";
 
 /** Main client generated check function */
 export async function checkClientGenerated(
@@ -76,8 +76,8 @@ export async function checkClientGenerated(
       fixable: true,
       requiresLiveDatabase: false,
       fix: async () => {
-        const { exec: pmExec } = resolvePackageManagerCommands(ctx.packageManager);
-        await executeCommand(pmExec, ["prisma", "generate"], {
+        const execResult = resolvePackageManagerCommand(ctx.packageManager, "execute", ["prisma", "generate"]);
+        await executeCommand(execResult.command, execResult.args, {
           cwd: ctx.cwd,
           timeout: ctx.options.doctorTimeout ?? 60000,
           stdio: ["ignore", "pipe", "pipe"],
@@ -93,11 +93,11 @@ export async function checkClientGenerated(
 
   // Try to import and verify client works (using prisma validate under the hood)
   const timeout = ctx.options.doctorTimeout ?? 30000;
-  const { exec: pmExec } = resolvePackageManagerCommands(ctx.packageManager);
+  const execResult = resolvePackageManagerCommand(ctx.packageManager, "execute", ["prisma", "validate"]);
 
   try {
     // Quick check: run prisma validate which also checks client compatibility
-    const result = await executeCommand(pmExec, ["prisma", "validate"], {
+    const result = await executeCommand(execResult.command, execResult.args, {
       cwd: ctx.cwd,
       timeout,
       stdio: ["ignore", "pipe", "pipe"],

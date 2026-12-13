@@ -33,9 +33,9 @@ export interface AuthState {
 }
 
 /**
- * Convert readFile result (string | NonSharedBuffer) to string.
+ * Convert readFile result (string | Uint8Array) to string.
  */
-function readFileAsString(content: string | NonSharedBuffer): string {
+function readFileAsString(content: string | Uint8Array): string {
   return typeof content === "string" ? content : content.toString();
 }
 

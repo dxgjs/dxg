@@ -60,6 +60,62 @@ vi.mock("@dxgjs/prompts", async () => {
   };
 });
 
+// Mock @dxgjs/terminal's UnifiedPrompts.ask — this is what the generator
+// actually uses for the main prompts (not @dxgjs/prompts directly).
+const unifiedPromptsAskMock = vi.hoisted(() => {
+  const mockFn = vi.fn();
+  // Provide default implementations that match the original @dxgjs/prompts mock
+  mockFn.mockImplementation(async (questions: Array<{ name: string }>) => {
+    // Handle the new opt-in confirm prompt for server providers
+    // Default to "No" (user doesn't want to configure URL now)
+    const configureUrlPrompt = questions.find(
+      (q) => q.name === "configureDatabaseUrl",
+    );
+    if (configureUrlPrompt) {
+      return { configureDatabaseUrl: false };
+    }
+    // Handle databaseUrl prompt (should not be reached if configureDatabaseUrl is false)
+    const databaseUrlPrompt = questions.find(
+      (q) => q.name === "databaseUrl",
+    );
+    if (databaseUrlPrompt) {
+      return { databaseUrl: "" };
+    }
+    // Handle other prompts (skills, scripts)
+    const skillsPrompt = questions.find(
+      (q) => q.name === "installPrismaSkills",
+    );
+    if (skillsPrompt) {
+      return { installPrismaSkills: false };
+    }
+    const scriptsPrompt = questions.find(
+      (q) => q.name === "databaseScripts",
+    );
+    if (scriptsPrompt) {
+      return { databaseScripts: "recommended" };
+    }
+    const helperPrompt = questions.find((q) => q.name === "helperPath");
+    if (helperPrompt) {
+      return { helperPath: "lib/prisma.ts" };
+    }
+    return {};
+  });
+  return mockFn;
+});
+
+vi.mock("@dxgjs/terminal", async () => {
+  const actual = await vi.importActual<typeof import("@dxgjs/terminal")>(
+    "@dxgjs/terminal",
+  );
+  return {
+    ...actual,
+    UnifiedPrompts: {
+      ...actual.UnifiedPrompts,
+      ask: unifiedPromptsAskMock,
+    },
+  };
+});
+
 const fsMockStore = vi.hoisted(() => {
   return {
     _files: new Map<string, string>(),
@@ -100,6 +156,13 @@ vi.mock("@dxgjs/fs", async () => {
     _directories,
     _prismaInitConfig: fsMockStore._prismaInitConfig,
     pathExists: vi.fn().mockImplementation(async (filePath: string) => {
+      if (_files.has(filePath) || _directories.has(filePath)) {
+        return true;
+      }
+      return actual.pathExists(filePath);
+    }),
+    // FSInterface requires `exists` as alias for `pathExists`
+    exists: vi.fn().mockImplementation(async (filePath: string) => {
       if (_files.has(filePath) || _directories.has(filePath)) {
         return true;
       }
@@ -182,18 +245,43 @@ vi.mock("@dxgjs/fs", async () => {
         };
       },
     ),
-    resolvePackageManagerCommands: vi.fn().mockImplementation(
-        (agent: import("@dxgjs/fs").PackageManagerAgent) => {
-          const commands: Record<
+    resolvePackageManagerCommand: vi.fn().mockImplementation(
+        (
+          agent: import("@dxgjs/fs").PackageManagerAgent,
+          action: import("@dxgjs/fs").PackageManagerAction,
+          args: string[] = [],
+        ) => {
+          // Simplified mock that returns proper ResolvedPackageManagerCommand shape
+          // for the test cases (npm agent, execute-local action with prisma commands).
+          if (agent === "npm" && action === "execute-local") {
+            return {
+              command: "npx",
+              args,
+              display: `npx ${args.join(" ")}`,
+            };
+          }
+          // Default fallback for other cases (install, add, etc.)
+          const baseCommands: Record<
             import("@dxgjs/fs").PackageManagerAgent,
-            { run: string; exec: string }
+            { command: string; args: string[] }
           > = {
-            npm: { run: "npm run", exec: "npx" },
-            pnpm: { run: "pnpm", exec: "pnpm dlx" },
-            yarn: { run: "yarn", exec: "yarn dlx" },
-            bun: { run: "bun run", exec: "bunx" },
+            npm: { command: "npm", args: ["install", ...args] },
+            pnpm: { command: "pnpm", args: ["install", ...args] },
+            yarn: { command: "yarn", args: ["install", ...args] },
+            bun: { command: "bun", args: ["install", ...args] },
+            "yarn@berry": { command: "yarn", args: ["install", ...args] },
+            "pnpm@6": { command: "pnpm", args: ["install", ...args] },
+            "pnpm-rush": { command: "pnpm", args: ["install", ...args] },
+            deno: { command: "deno", args: ["run", ...args] },
+            nub: { command: "nub", args: ["run", ...args] },
+            aube: { command: "aube", args: ["run", ...args] },
           };
-          return commands[agent] ?? commands.npm;
+          const cmd = baseCommands[agent] ?? baseCommands.npm;
+          return {
+            command: cmd.command,
+            args: cmd.args,
+            display: `${cmd.command} ${cmd.args.join(" ")}`,
+          };
         },
       ),
       executeCommand: vi.fn().mockImplementation(
@@ -338,12 +426,25 @@ vi.mock("@dxgjs/fs", async () => {
           return { all: "prisma generate ok", stdout: "", stderr: "" };
         }
         // Simulate `prisma db push`: creates the database file for SQLite.
-        if (
+        // Generator uses local binary via package manager exec:
+        // - npm: npx prisma db push (no version pin)
+        // - pnpm: pnpm prisma db push
+        // - yarn: yarn prisma db push
+        // - bun: bunx prisma db push
+        const isPrismaDbPush =
+          (command === "npx" || command === "pnpm" || command === "yarn" || command === "bunx") &&
+          args[0] === "prisma" &&
+          args[1] === "db" &&
+          args[2] === "push";
+        // Also handle legacy prisma@7 pattern
+        const isLegacyPrismaDbPush =
           command === "npx" &&
           args[0] === "prisma@7" &&
           args[1] === "db" &&
-          args[2] === "push"
-        ) {
+          args[2] === "push";
+        if (isPrismaDbPush || isLegacyPrismaDbPush) {
+          // Mark that db push succeeded - creates dev.db for sqlite
+          _files.set("prisma/dev.db", "<sqlite-db>");
           return { all: "prisma db push ok", stdout: "", stderr: "" };
         }
         return { all: "", stdout: "", stderr: "" };
@@ -433,6 +534,9 @@ function readManifestFromDisk(): PackageJson {
 }
 
 function makeContext(overrides: Record<string, unknown> = {}) {
+  // The vi.mock replaces `fs` with our mock that includes `exists` (alias for `pathExists`).
+  // TypeScript doesn't know this, so we create a properly typed reference via unknown.
+  const fsMock = fs as unknown as FSInterface;
   return {
     logger: {
       info: vi.fn(),
@@ -440,7 +544,7 @@ function makeContext(overrides: Record<string, unknown> = {}) {
       warn: vi.fn(),
       debug: vi.fn(),
     },
-    fs,
+    fs: fsMock,
     templates: {
       render: vi.fn(realRender),
     },
@@ -465,7 +569,7 @@ function makeContext(overrides: Record<string, unknown> = {}) {
       },
       packageJson: JSON.parse(JSON.stringify(MY_APP_PACKAGE_JSON)),
     } as ProjectAwareness,
-    installer: createDependencyInstaller({ agent: "npm", fs: fs as FSInterface }),
+    installer: createDependencyInstaller({ agent: "npm", fs: fsMock }),
     dryRun: false,
     force: false,
     nonInteractive: false,

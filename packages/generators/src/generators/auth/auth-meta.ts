@@ -376,7 +376,7 @@ export function computeAuthTemplateData(
   answers: Record<string, unknown>,
   _inspection?: AuthInspection,
 ): Record<string, unknown> {
-  const plugins = (answers.plugins as string[]) ?? ["twoFactor", "lastLoginMethod", "multiSession"];
+  const plugins = (answers.plugins as string[]) ?? ["twoFactor", "lastLoginMethod"];
   const oauthProvidersSelected = (answers.socialProviders as string[]) ?? DEFAULT_OAUTH_PROVIDERS;
   const enableEmailPassword = answers.enableEmailPassword ?? true;
   const enableEmailVerification = answers.enableEmailVerification ?? true;

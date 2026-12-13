@@ -7,7 +7,8 @@
 
 import type { GeneratorContext } from "../../types";
 import pc from "picocolors";
-import { outro, note, spinner, isCancel, multiselect, confirm, select, text } from "@dxgjs/prompts";
+import { outro, note, spinner } from "@dxgjs/prompts";
+import { UnifiedPrompts, type PromptDefinition, promptOptionalMultiselect } from "@dxgjs/terminal";
 import {
   detectAuthState,
   getAuthConflictInfo,
@@ -54,10 +55,11 @@ function validateRelativeDirPath(value: unknown): string | undefined {
 
 /**
  * Interactive prompting for auth configuration.
- * Returns AuthAnswers with all user choices (11 prompts).
+ * Returns AuthAnswers with all user choices (9 prompts + 2 optional multiselects with gates).
+ * Uses UnifiedPrompts which throws on cancel (never calls process.exit).
  */
 export async function promptAuthAnswers(
-  _ctx: GeneratorContext,
+  ctx: GeneratorContext,
   authState: AuthState,
   _inspection: AuthInspection,
 ): Promise<AuthAnswers> {
@@ -72,179 +74,155 @@ export async function promptAuthAnswers(
     );
   }
 
-  // 1. Enable Email & Password (confirm)
-  const enableEmailPasswordResult = await confirm({
-    message: "Enable email & password authentication?",
-    initialValue: true,
-  });
-
-  if (isCancel(enableEmailPasswordResult)) {
-    outro(pc.red("Cancelled"));
-    process.exit(0);
-  }
-
-  // 2. Enable Email Verification (confirm) - only shown if enableEmailPassword is true
-  let enableEmailVerificationResult = true;
-  if (enableEmailPasswordResult) {
-    const result = await confirm({
-      message: "Enable email verification flows (sign-up, email change & verification callbacks)?",
+  // Define all prompts using UnifiedPrompts PromptDefinition format
+  // Optional multiselects (socialProviders, plugins) are handled separately via promptOptionalMultiselect
+  const definitions: PromptDefinition[] = [
+    // 1. Enable Email & Password (confirm)
+    {
+      type: "confirm",
+      name: "enableEmailPassword",
+      message: "Should email & password authentication be enabled?",
       initialValue: true,
-    });
+    },
+    // 2. Email Provider (select)
+    {
+      type: "select",
+      name: "emailProvider",
+      message: "Which email provider preset would you like to use?",
+      initialValue: DEFAULT_EMAIL_PROVIDER,
+      options: emailProviderPresets.map((p) => ({
+        label: p.displayName,
+        value: p.key,
+        hint: p.hint,
+      })),
+    },
+    // 3. Next.js Middleware & Route Scanner (confirm)
+    {
+      type: "confirm",
+      name: "addMiddleware",
+      message: "Should Next.js middleware & route scanner ((public)/(protected) groups) be added?",
+      initialValue: true,
+    },
+    // 4. Server Auth Instance Path (text)
+    {
+      type: "text",
+      name: "authHelperPath",
+      message: "Where should the Better Auth server instance be created?",
+      initialValue: AUTH_CONFIG_PATH,
+      placeholder: (() => {
+        const ws = ctx?.awareness?.workspaceRoot;
+        return ws ? `${ws}/${AUTH_CONFIG_PATH}` : AUTH_CONFIG_PATH;
+      })(),
+      validate: validateRelativeTsPath,
+    },
+    // 5. Client Auth Instance Path (text)
+    {
+      type: "text",
+      name: "authClientPath",
+      message: "Where should the Better Auth React client be created?",
+      initialValue: AUTH_CLIENT_PATH,
+      placeholder: (() => {
+        const ws = ctx?.awareness?.workspaceRoot;
+        return ws ? `${ws}/${AUTH_CLIENT_PATH}` : AUTH_CLIENT_PATH;
+      })(),
+      validate: validateRelativeTsPath,
+    },
+    // 6. Email Templates Directory (text)
+    {
+      type: "text",
+      name: "emailDir",
+      message: "Where should the email templates & senders be created?",
+      initialValue: EMAIL_DIR,
+      placeholder: (() => {
+        const ws = ctx?.awareness?.workspaceRoot;
+        return ws ? `${ws}/${EMAIL_DIR}` : EMAIL_DIR;
+      })(),
+      validate: validateRelativeDirPath,
+    },
+    // 7. Auth Scripts (select)
+    {
+      type: "select",
+      name: "authScripts",
+      message: "How would you like to configure auth scripts?",
+      initialValue: "recommended",
+      options: [
+        { label: "Recommended", value: "recommended" },
+        { label: "Customize", value: "customize" },
+        { label: "Skip", value: "skip" },
+      ],
+    },
+    // 8. Install AI Agent Skills (confirm)
+    {
+      type: "confirm",
+      name: "installAuthSkills",
+      message: "Should Better Auth agent skills & docs be installed?",
+      initialValue: false,
+    },
+  ];
 
-    if (isCancel(result)) {
-      outro(pc.red("Cancelled"));
-      process.exit(0);
-    }
-    enableEmailVerificationResult = result;
-  }
+  // Use UnifiedPrompts to ask all questions at once
+  // It handles cancellation by throwing (never calls process.exit)
+  const answers = await UnifiedPrompts.ask(definitions, ctx);
 
-  // 3. Social OAuth Providers (multiselect)
-  const socialProvidersResult = await multiselect({
-    message: "Select social OAuth providers to configure (optional):",
-    options: [
-      { value: "github", label: "GitHub", hint: "Adds GITHUB_CLIENT_ID & SECRET to .env" },
-      { value: "google", label: "Google", hint: "Adds GOOGLE_CLIENT_ID & SECRET to .env" },
-      { value: "discord", label: "Discord", hint: "Adds DISCORD_CLIENT_ID & SECRET to .env" },
-      { value: "microsoft", label: "Microsoft", hint: "Adds MICROSOFT_CLIENT_ID & SECRET to .env" },
-      { value: "apple", label: "Apple", hint: "Adds APPLE_CLIENT_ID & SECRET to .env" },
-      { value: "gitlab", label: "GitLab", hint: "Adds GITLAB_CLIENT_ID & SECRET to .env" },
-      { value: "twitter", label: "X (Twitter)", hint: "Adds TWITTER_CLIENT_ID & SECRET to .env" },
-    ],
-    initialValues: DEFAULT_OAUTH_PROVIDERS,
-    required: false,
-  });
+  // 9. Social OAuth Providers (optional multiselect with gate)
+  const socialProviders = await promptOptionalMultiselect(
+    {
+      gateMessage: "Do you want to configure social OAuth providers?",
+      message: "Which social OAuth providers would you like to configure?",
+      options: [
+        { value: "github", label: "GitHub", hint: "Adds GITHUB_CLIENT_ID & SECRET to .env" },
+        { value: "google", label: "Google", hint: "Adds GOOGLE_CLIENT_ID & SECRET to .env" },
+        { value: "discord", label: "Discord", hint: "Adds DISCORD_CLIENT_ID & SECRET to .env" },
+        { value: "microsoft", label: "Microsoft", hint: "Adds MICROSOFT_CLIENT_ID & SECRET to .env" },
+        { value: "apple", label: "Apple", hint: "Adds APPLE_CLIENT_ID & SECRET to .env" },
+        { value: "gitlab", label: "GitLab", hint: "Adds GITLAB_CLIENT_ID & SECRET to .env" },
+        { value: "twitter", label: "X (Twitter)", hint: "Adds TWITTER_CLIENT_ID & SECRET to .env" },
+      ],
+      initialValues: DEFAULT_OAUTH_PROVIDERS,
+    },
+    ctx,
+  );
 
-  if (isCancel(socialProvidersResult)) {
-    outro(pc.red("Cancelled"));
-    process.exit(0);
-  }
+  // 10. Better Auth Plugins (optional multiselect with gate)
+  const plugins = await promptOptionalMultiselect(
+    {
+      gateMessage: "Do you want to enable Better Auth plugins?",
+      message: "Which Better Auth plugins would you like to enable?",
+      options: [
+        { value: "twoFactor", label: "Two-Factor (2FA)", hint: "TOTP + Email OTP & backup codes" },
+        { value: "organization", label: "Organizations", hint: "Multi-tenant teams, roles & invites" },
+        { value: "multiSession", label: "Multi-Session", hint: "Switch between multiple active accounts" },
+        { value: "lastLoginMethod", label: "Last Login Method", hint: "Remember user's last sign-in provider" },
+        { value: "magicLink", label: "Magic Link", hint: "Passwordless email sign-in" },
+        { value: "passkey", label: "Passkeys", hint: "WebAuthn / biometric authentication" },
+        { value: "admin", label: "Admin", hint: "User management, banning & impersonation" },
+      ],
+      initialValues: ["twoFactor", "lastLoginMethod"],
+    },
+    ctx,
+  );
 
-  // 4. Better Auth Plugins (multiselect)
-  const pluginsResult = await multiselect({
-    message: "Select Better Auth plugins to enable (optional):",
-    options: [
-      { value: "twoFactor", label: "Two-Factor (2FA)", hint: "TOTP + Email OTP & backup codes" },
-      { value: "organization", label: "Organizations", hint: "Multi-tenant teams, roles & invites" },
-      { value: "multiSession", label: "Multi-Session", hint: "Switch between multiple active accounts" },
-      { value: "lastLoginMethod", label: "Last Login Method", hint: "Remember user's last sign-in provider" },
-      { value: "magicLink", label: "Magic Link", hint: "Passwordless email sign-in" },
-      { value: "passkey", label: "Passkeys", hint: "WebAuthn / biometric authentication" },
-      { value: "admin", label: "Admin", hint: "User management, banning & impersonation" },
-    ],
-    initialValues: ["twoFactor", "lastLoginMethod", "multiSession"],
-    required: false,
-  });
-
-  if (isCancel(pluginsResult)) {
-    outro(pc.red("Cancelled"));
-    process.exit(0);
-  }
-
-  // 5. Email Provider (select)
-  const emailProviderResult = await select({
-    message: "Choose email provider preset:",
-    initialValue: DEFAULT_EMAIL_PROVIDER,
-    options: emailProviderPresets.map((p) => ({
-      label: p.displayName,
-      value: p.key,
-      hint: p.hint,
-    })),
-  });
-
-  if (isCancel(emailProviderResult)) {
-    outro(pc.red("Cancelled"));
-    process.exit(0);
-  }
-
-  // 6. Next.js Middleware & Route Scanner (confirm)
-  const addMiddlewareResult = await confirm({
-    message: "Add Next.js middleware & route scanner ((public)/(protected) groups)?",
-    initialValue: true,
-  });
-
-  if (isCancel(addMiddlewareResult)) {
-    outro(pc.red("Cancelled"));
-    process.exit(0);
-  }
-
-  // 7. Server Auth Instance Path (text)
-  const authHelperPathResult = await text({
-    message: "Where should the Better Auth server instance be created?",
-    placeholder: AUTH_CONFIG_PATH,
-    initialValue: AUTH_CONFIG_PATH,
-    validate: validateRelativeTsPath,
-  });
-
-  if (isCancel(authHelperPathResult)) {
-    outro(pc.red("Cancelled"));
-    process.exit(0);
-  }
-
-  // 8. Client Auth Instance Path (text)
-  const authClientPathResult = await text({
-    message: "Where should the Better Auth React client be created?",
-    placeholder: AUTH_CLIENT_PATH,
-    initialValue: AUTH_CLIENT_PATH,
-    validate: validateRelativeTsPath,
-  });
-
-  if (isCancel(authClientPathResult)) {
-    outro(pc.red("Cancelled"));
-    process.exit(0);
-  }
-
-  // 9. Email Templates Directory (text)
-  const emailDirResult = await text({
-    message: "Where should the email templates & senders be created?",
-    placeholder: EMAIL_DIR,
-    initialValue: EMAIL_DIR,
-    validate: validateRelativeDirPath,
-  });
-
-  if (isCancel(emailDirResult)) {
-    outro(pc.red("Cancelled"));
-    process.exit(0);
-  }
-
-  // 10. Auth Scripts (select)
-  const authScriptsResult = await select({
-    message: "Configure auth scripts?",
-    initialValue: "recommended",
-    options: [
-      { label: "Recommended", value: "recommended" },
-      { label: "Customize", value: "customize" },
-      { label: "Skip", value: "skip" },
-    ],
-  });
-
-  if (isCancel(authScriptsResult)) {
-    outro(pc.red("Cancelled"));
-    process.exit(0);
-  }
-
-  // 11. Install AI Agent Skills (confirm)
-  const installAuthSkillsResult = await confirm({
-    message: "Install Better Auth agent skills & docs?",
-    initialValue: false,
-  });
-
-  if (isCancel(installAuthSkillsResult)) {
-    outro(pc.red("Cancelled"));
-    process.exit(0);
+  // Handle conditional email verification prompt (only if enableEmailPassword is true)
+  let enableEmailVerificationResult = true;
+  if (answers.enableEmailPassword) {
+    enableEmailVerificationResult = await UnifiedPrompts.confirm(
+      "Enable email verification flows (sign-up, email change & verification callbacks)?",
+      true,
+    );
   }
 
   return {
-    enableEmailPassword: enableEmailPasswordResult as boolean,
+    enableEmailPassword: answers.enableEmailPassword as boolean,
     enableEmailVerification: enableEmailVerificationResult as boolean,
-    socialProviders: socialProvidersResult as string[],
-    plugins: pluginsResult as string[],
-    emailProvider: emailProviderResult as string,
-    addMiddleware: addMiddlewareResult as boolean,
-    authHelperPath: authHelperPathResult as string,
-    authClientPath: authClientPathResult as string,
-    emailDir: emailDirResult as string,
-    authScripts: authScriptsResult as "recommended" | "customize" | "skip",
-    installAuthSkills: installAuthSkillsResult as boolean,
+    socialProviders,
+    plugins,
+    emailProvider: answers.emailProvider as string,
+    addMiddleware: answers.addMiddleware as boolean,
+    authHelperPath: answers.authHelperPath as string,
+    authClientPath: answers.authClientPath as string,
+    emailDir: answers.emailDir as string,
+    authScripts: answers.authScripts as "recommended" | "customize" | "skip",
+    installAuthSkills: answers.installAuthSkills as boolean,
   };
 }
 
@@ -348,21 +326,21 @@ export async function setupAuthFlow(
   }
 
   // Step 8: Summarize
-  const { getOAuthProviders, getWith2FA, getWithEmailVerification, getWithOrganization } = await import("./index");
-
   await summarizeAuth({
     detectedProvider: authState.provider,
-    requestedProviders: getOAuthProviders(answers),
-    with2FA: getWith2FA(answers),
-    withEmailVerification: getWithEmailVerification(answers),
+    requestedProviders: answers.socialProviders,
+    with2FA: answers.plugins.includes("twoFactor"),
+    withEmailVerification: answers.enableEmailVerification,
     emailProvider: answers.emailProvider,
-    withOrganization: getWithOrganization(answers),
+    withOrganization: answers.plugins.includes("organization"),
     execResult,
     inspection,
     dryRun: false,
     schemaPlan: plan.schemaPlan,
     envPlan: plan.envPlan,
     prismaState,
+    nonInteractive: ctx.nonInteractive ?? false,
+    executionAnswers: answers,
   });
 }
 
@@ -395,7 +373,7 @@ export function buildNonInteractiveAnswers(options: {
     enableEmailPassword: options["enable-email-password"] ?? true,
     enableEmailVerification: options["enable-email-verification"] ?? true,
     socialProviders: options["social-providers"]?.split(",").filter(Boolean) ?? DEFAULT_OAUTH_PROVIDERS,
-    plugins: options.plugins?.split(",").filter(Boolean) ?? ["twoFactor", "lastLoginMethod", "multiSession"],
+    plugins: options.plugins?.split(",").filter(Boolean) ?? ["twoFactor", "lastLoginMethod"],
     emailProvider: options["email-provider"] ?? DEFAULT_EMAIL_PROVIDER,
     addMiddleware: options["add-middleware"] ?? true,
     authHelperPath: validatedHelperPath,

@@ -5,7 +5,7 @@
 
 import type { RuntimeCheckContext, RuntimeCheckResult } from "../types";
 import { existsSync } from "fs";
-import { executeCommand, resolvePackageManagerCommands } from "@dxgjs/fs";
+import { executeCommand, resolvePackageManagerCommand } from "@dxgjs/fs";
 
 /** Main prisma validate check function */
 export async function checkPrismaValidate(
@@ -30,11 +30,11 @@ export async function checkPrismaValidate(
   const timeout = ctx.options.doctorTimeout ?? 30000;
 
   // Resolve the correct package manager command for executing Prisma
-  const { exec: pmExec } = resolvePackageManagerCommands(ctx.packageManager);
+  const execResult = resolvePackageManagerCommand(ctx.packageManager, "execute", ["prisma", "validate"]);
 
   try {
     // Use Prisma CLI to validate schema
-    const result = await executeCommand(pmExec, ["prisma", "validate"], {
+    const result = await executeCommand(execResult.command, execResult.args, {
       cwd: ctx.cwd,
       timeout,
       stdio: ["ignore", "pipe", "pipe"],

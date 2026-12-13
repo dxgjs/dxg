@@ -7,12 +7,34 @@ function stripAnsi(str: string): string {
   return str.replace(/\u001b\[[0-9;]*m/g, "");
 }
 
+// Use vi.hoisted to define mock objects before vi.mock is hoisted
+const { mockDatabaseGenerator, mockAuthGenerator } = vi.hoisted(() => ({
+  mockDatabaseGenerator: {
+    name: "Database",
+    command: "db",
+    description: "Add database setup with Prisma ORM",
+    run: vi.fn(),
+    prompts: [], // for renderOptionsForGenerator
+  },
+  mockAuthGenerator: {
+    name: "Auth",
+    command: "auth",
+    description: "Add Better Auth authentication",
+    run: vi.fn(),
+    prompts: [],
+  },
+}));
+
 // Generator implementations are mocked: these tests exercise Commander
 // parsing — how argv flags reach the action, the generator context and the
 // answer mappings — not the generators themselves (covered by their own
 // suites). The mocks must provide every runtime export the CLI imports.
+// The CLI builds a generatorMap from the generators array and calls generator.run().
 vi.mock("@dxgjs/generators", () => ({
-  databaseGenerator: { run: vi.fn() },
+  // generators array is used by the CLI for help text AND for generator lookup
+  generators: [mockDatabaseGenerator, mockAuthGenerator] as const,
+  databaseGenerator: mockDatabaseGenerator,
+  authGenerator: mockAuthGenerator,
   // prepareContext calls this before building the generator context; the
   // mocked return nulls the installer (no PM detected) so contexts stay
   // lightweight — matches the real CLI's "cannot detect" path.
@@ -44,14 +66,17 @@ import { createProgram } from "../src/index";
  * rejections instead of killing the vitest worker. The override must be set
  * on every subcommand too — Commander stores the callback per instance, so
  * an error raised inside `add` would otherwise fall through to the real
- * process.exit.
+ * process.exit. Recursively applies to all nested subcommands.
  */
 function makeProgram(): Command {
   const program = createProgram();
-  program.exitOverride();
-  for (const sub of program.commands) {
-    sub.exitOverride();
+  function applyExitOverride(cmd: Command) {
+    cmd.exitOverride();
+    for (const sub of cmd.commands) {
+      applyExitOverride(sub);
+    }
   }
+  applyExitOverride(program);
   return program;
 }
 
@@ -196,21 +221,22 @@ describe("add command (dxg add <generator>)", () => {
     expect(answersDatabase.dryRun).toBe(answersDb.dryRun);
   });
 
-  test("a positional directory argument after the generator is rejected", async () => {
+  test("a positional directory argument after the subcommand is rejected", async () => {
+    // With subcommands, extra arguments go to the subcommand, not the parent
     await expectCommanderError(
       ["add", "db", "some-project"],
-      "too many arguments for 'add'",
+      "too many arguments for 'db'",
     );
   });
 
-  test("unknown generators fail with a descriptive error", async () => {
+  test("unknown generator falls back to parent action with ValidationError", async () => {
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     const before = process.exitCode;
     try {
+      // Unknown "generator" falls back to parent add command action
+      // which throws ValidationError "Unknown generator: nope"
       await runCli(["add", "nope"]);
 
-      // The error is now a ValidationError (DXGError), formatted with code, hints, docs, etc.
-      // The output includes ANSI color codes from picocolors, so strip them for comparison.
       expect(errorSpy).toHaveBeenCalledOnce();
       const actualErrorOutput = errorSpy.mock.calls[0][0] as string;
       expect(stripAnsi(actualErrorOutput)).toContain(
@@ -220,8 +246,6 @@ describe("add command (dxg add <generator>)", () => {
       // The failed run must not dispatch to any generator
       expect(vi.mocked(databaseGenerator.run).mock.calls).toHaveLength(0);
     } finally {
-      // The action sets process.exitCode on failure; restore it so later
-      // tests start from the inherited (undefined) state.
       process.exitCode = before;
     }
   });
@@ -231,8 +255,8 @@ describe("add command (dxg add <generator>)", () => {
     const before = process.exitCode;
     try {
       await runCli(["add", "nope"]);
-      expect(process.exitCode).toBe(1);
     } finally {
+      expect(process.exitCode).toBe(1);
       process.exitCode = before;
     }
   });

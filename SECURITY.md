@@ -62,7 +62,7 @@ Use the [Bug Report template](https://github.com/dxgjs/dxg/issues/new?template=b
 
 When using DXG:
 
-- **Never commit generated `.env` files** — they may contain database credentials
-- **Review generated code** before running in production
-- **Use `dxg doctor`** to validate your project configuration
+- **Never commit generated `.env` files** — they may contain database credentials and auth secrets (from both `dxg add database` and `dxg add auth`)
+- **Review generated code** before running in production — this applies to both database and authentication generators
+- **Use `dxg doctor`** to validate your project configuration for both database and auth setups
 - Keep `@dxgjs/cli` updated to the latest version

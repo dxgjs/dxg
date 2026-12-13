@@ -63,6 +63,7 @@ This is a **pnpm monorepo** managed with **Turborepo**.
 | `packages/generators` | `@dxgjs/generators` | Generator system and templates |
 | `packages/prompts` | `@dxgjs/prompts` | Interactive prompt system (Clack-based) |
 | `packages/templates` | `@dxgjs/templates` | Template engine |
+| `packages/terminal` | `@dxgjs/terminal` | Unified terminal rendering (TerminalRenderer, UnifiedPrompts) |
 | `packages/workspace` | `@dxgjs/workspace` | Workspace detection utilities |
 
 ### Tooling
@@ -233,8 +234,11 @@ Generators live in `packages/generators/src/generators/`. Each generator:
    - `index.ts` - Main generator logic
    - `templates/` - Template files (if any)
    - `*.test.ts` - Unit tests
+4. Uses `TerminalRenderer.renderCompleteFlow()` for consistent terminal output (see `@dxgjs/terminal`)
+5. Uses `UnifiedPrompts.ask()` for all interactive prompts (see `@dxgjs/terminal`)
+6. Follows the validate → plan → execute → verify → summarize pattern
 
-See the [database generator](packages/generators/src/generators/database/) as a reference implementation.
+See the [database generator](packages/generators/src/generators/database/) and [auth generator](packages/generators/src/generators/auth/) as reference implementations.
 
 ## Security
 

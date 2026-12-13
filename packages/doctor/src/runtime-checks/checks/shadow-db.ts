@@ -6,7 +6,7 @@
 import type { RuntimeCheckContext, RuntimeCheckResult } from "../types";
 import { existsSync } from "fs";
 import { join, dirname } from "path";
-import { executeCommand, resolvePackageManagerCommands } from "@dxgjs/fs";
+import { executeCommand, resolvePackageManagerCommand } from "@dxgjs/fs";
 
 /** Main shadow database check function */
 export async function checkShadowDb(
@@ -71,7 +71,7 @@ export async function checkShadowDb(
   }
 
   const timeout = ctx.options.doctorTimeout ?? 60000; // Longer timeout for shadow DB
-  const { exec: pmExec } = resolvePackageManagerCommands(ctx.packageManager);
+  const execResult = resolvePackageManagerCommand(ctx.packageManager, "execute", ["prisma", "migrate", "status"]);
 
   try {
     // Use prisma migrate deploy with a temporary database URL
@@ -85,7 +85,7 @@ export async function checkShadowDb(
     // we'll validate that migrations can be parsed and would apply cleanly
     // by running prisma migrate status and checking for issues
 
-    const result = await executeCommand(pmExec, ["prisma", "migrate", "status"], {
+    const result = await executeCommand(execResult.command, execResult.args, {
       cwd: ctx.cwd,
       timeout,
       stdio: ["ignore", "pipe", "pipe"],

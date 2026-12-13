@@ -247,6 +247,38 @@ describe("Prompts Package", () => {
       expect(validate("anything")).toBe("");
     });
 
+    test("text: treats undefined from validate as valid (like true)", async () => {
+      mockText.mockResolvedValue("valid-path.ts");
+      await prompts.prompt([
+        {
+          type: "text",
+          name: "path",
+          message: "Enter path?",
+          validate: () => undefined, // valid input returns undefined
+        },
+      ]);
+
+      const { validate } = mockText.mock.calls[0][0];
+      expect(validate("valid-path.ts")).toBe("");
+    });
+
+    test("text: returns error message when validate returns string", async () => {
+      mockText.mockResolvedValue("invalid");
+      await prompts.prompt([
+        {
+          type: "text",
+          name: "path",
+          message: "Enter path?",
+          validate: (input: unknown) =>
+            typeof input === "string" && input.endsWith(".ts") ? undefined : "Must end with .ts",
+        },
+      ]);
+
+      const { validate } = mockText.mock.calls[0][0];
+      expect(validate("valid.ts")).toBe("");
+      expect(validate("invalid")).toBe("Must end with .ts");
+    });
+
     test("confirm: maps default to initialValue", async () => {
       mockConfirm.mockResolvedValue(true);
       await prompts.prompt([

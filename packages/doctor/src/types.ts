@@ -39,10 +39,10 @@ export interface DoctorCheckResult {
 
 /** FS interface for file operations - matches @dxgjs/fs exports. */
 export interface FSInterface {
-  readFile(filePath: string, options?: { encoding?: BufferEncoding | null } | BufferEncoding | null): Promise<string | Buffer>;
-  readFileSync(filePath: string, options?: { encoding?: BufferEncoding | null } | BufferEncoding | null): string | Buffer;
-  writeFile(filePath: string, data: string | Buffer, options?: { encoding?: BufferEncoding | null; flag?: string } | BufferEncoding | null): Promise<void>;
-  writeFileSync(filePath: string, data: string | Buffer, options?: { encoding?: BufferEncoding | null; flag?: string } | BufferEncoding | null): void;
+  readFile(filePath: string, options?: { encoding?: BufferEncoding | null } | BufferEncoding | null): Promise<string | Uint8Array>;
+  readFileSync(filePath: string, options?: { encoding?: BufferEncoding | null } | BufferEncoding | null): string | Uint8Array;
+  writeFile(filePath: string, data: string | Uint8Array, options?: { encoding?: BufferEncoding | null; flag?: string } | BufferEncoding | null): Promise<void>;
+  writeFileSync(filePath: string, data: string | Uint8Array, options?: { encoding?: BufferEncoding | null; flag?: string } | BufferEncoding | null): void;
   readJson<T = unknown>(filePath: string): Promise<T>;
   writeJson<T = unknown>(filePath: string, data: T, options?: { spaces?: number }): Promise<void>;
   writeSecureFile(filePath: string, content: string): Promise<void>;

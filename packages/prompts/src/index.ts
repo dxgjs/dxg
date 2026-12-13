@@ -13,11 +13,12 @@ import {
 import { styleText } from "node:util";
 
 export interface PromptQuestion {
-  type: "input" | "confirm" | "select";
+  type: "input" | "confirm" | "select" | "multiselect" | "text";
   name: string;
   message: string;
   default?: unknown;
   initialValue?: unknown;
+  placeholder?: string;
   choices?: Array<{ name: string; value: string; hint?: string }>;
   validate?: (input: unknown) => boolean | string;
 }
@@ -51,7 +52,7 @@ export async function prompt<T extends Record<string, unknown>>(
           validate: (input) => {
             if (validate) {
               const v = validate(input);
-              if (v === true) return "";
+              if (v === true || v === undefined) return "";
               return typeof v === "string" ? v : "Invalid input";
             }
             return "";
@@ -89,6 +90,49 @@ export async function prompt<T extends Record<string, unknown>>(
           selectOptions.initialValue = defaultValue;
         }
         result = await select(selectOptions);
+        break;
+      }
+      case "multiselect": {
+        const { choices, default: defaultVal } = q;
+        // For multiselect, defaultVal should be an array of values
+        const defaultValue =
+          typeof defaultVal === "function"
+            ? (defaultVal as () => string[])()
+            : (defaultVal as string[] | undefined);
+        const multiselectOptions = {
+          message: q.message,
+          options:
+            choices?.map((o) => ({ label: o.name, value: o.value })) ?? [],
+        } as Parameters<typeof multiselect>[0] & { initialValues?: string[] };
+        if (defaultValue !== undefined) {
+          multiselectOptions.initialValues = defaultValue;
+        }
+        result = await multiselect(multiselectOptions);
+        break;
+      }
+      case "text": {
+        const { default: defaultVal, validate, initialValue } = q;
+        const placeholder =
+          typeof defaultVal === "function"
+            ? (defaultVal as () => string)()
+            : ((defaultVal as string) ?? "");
+        const initialVal: string | undefined =
+          initialValue !== undefined
+            ? String(initialValue)
+            : placeholder;
+        result = await text({
+          message: q.message,
+          placeholder,
+          initialValue: initialVal,
+          validate: (input) => {
+            if (validate) {
+              const v = validate(input);
+              if (v === true || v === undefined) return "";
+              return typeof v === "string" ? v : "Invalid input";
+            }
+            return "";
+          },
+        });
         break;
       }
       default:

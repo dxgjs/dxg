@@ -25,13 +25,14 @@
     "dist"
   ],
   "engines": {
-    "node": ">=22.13"
+    "node": ">=22.18"
   },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
     "build": "tsup",
+    "clean": "rimraf dist",
     "prepack": "pnpm build",
     "lint": "eslint .",
     "test": "vitest run",
@@ -42,8 +43,9 @@
   "devDependencies": {
     "@dxgjs/eslint-config": "workspace:*",
     "@dxgjs/typescript-config": "workspace:*",
-    "@types/node": "^26.2.0",
+    "@types/node": "^22",
     "eslint": "^10.8.1",
+    "rimraf": "^6.1.4",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",
     "vitest": "^4.1.10"
