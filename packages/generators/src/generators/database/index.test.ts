@@ -386,7 +386,9 @@ vi.mock("@dxgjs/templates", async () => {
     ...actual,
     // Delegate to the REAL renderer so tests exercise the exact production
     // semantics: unknown placeholders are left verbatim (never blanked out).
-    render: vi.fn(actual.render),
+    // Use the real function directly (not wrapped in vi.fn) so async works correctly.
+    // Tests that need call tracking create their own mocks via vi.fn(realRender).
+    render: actual.render,
   };
 });
 
@@ -1224,7 +1226,7 @@ describe("Database Generator", () => {
         })) as string;
 
         // Real @dxgjs/templates semantics (the mocked module delegates to it).
-        const rendered = realRender(template, file.data);
+        const rendered = await realRender(template, file.data);
 
         // 1. No unresolved template syntax may survive rendering.
         expect(rendered).not.toMatch(/\{\{[^}]*\}\}/);
@@ -1260,7 +1262,7 @@ describe("Database Generator", () => {
         })) as string;
 
         // Real @dxgjs/templates semantics (the mocked module delegates to it).
-        const rendered = realRender(template, file.data);
+        const rendered = await realRender(template, file.data);
 
         // 1. No unresolved template syntax may survive rendering.
         expect(rendered).not.toMatch(/\{\{[^}]*\}\}/);

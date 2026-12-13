@@ -1,5 +1,6 @@
 import type { ProjectAwareness } from "@dxgjs/workspace";
 import type { DependencyInstaller } from "./install/types";
+import type { TemplateData } from "@dxgjs/templates";
 type FS = typeof import("@dxgjs/fs");
 
 export interface FSInterface {
@@ -20,7 +21,7 @@ export interface FSInterface {
 export interface GeneratorContext {
   fs: FSInterface;
   templates: {
-    render: (template: string, data: Record<string, unknown>) => string;
+    render: (template: string, data: TemplateData) => Promise<string>;
   };
   awareness: ProjectAwareness;
   /** Whether to run in dry-run mode (no filesystem changes) */

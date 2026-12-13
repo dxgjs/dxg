@@ -11,6 +11,8 @@
  * - Template path resolution
  */
 
+import type { TemplateData } from "@dxgjs/templates";
+
 // Paths
 export const AUTH_CONFIG_PATH = "lib/auth.ts";
 export const AUTH_CLIENT_PATH = "lib/auth-client.ts";
@@ -375,7 +377,7 @@ export const authBuildApprovalNames = [
 export function computeAuthTemplateData(
   answers: Record<string, unknown>,
   _inspection?: AuthInspection,
-): Record<string, unknown> {
+): TemplateData {
   const plugins = (answers.plugins as string[]) ?? ["twoFactor", "lastLoginMethod"];
   const oauthProvidersSelected = (answers.socialProviders as string[]) ?? DEFAULT_OAUTH_PROVIDERS;
   const enableEmailPassword = answers.enableEmailPassword ?? true;

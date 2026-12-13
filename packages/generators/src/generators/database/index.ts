@@ -1788,7 +1788,7 @@ export async function executeDatabase(
       });
     }
 
-    const rendered = ctx.templates.render(template, data);
+    const rendered = await ctx.templates.render(template, data);
     const exists = await fs.pathExists(path);
 
     if (exists) {
