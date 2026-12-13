@@ -312,12 +312,17 @@ class Parser {
       this.advance(); // consume {{# or {{>
       const prevToken = this.tokens[this.pos - 1];
 
-      // Partial: {{>name}}
+      // Partial: {{>name}} or {{>name context}}
       if (prevToken.value === "{{>") {
         const nameToken = this.consume("IDENT", "Expected partial name");
+        let context: string | undefined;
+        // Optional context argument
+        if (!this.atEnd() && this.peek().type === "IDENT") {
+          context = this.advance().value;
+        }
         this.consume("EXPR_CLOSE", "Expected }}");
         partials.add(nameToken.value);
-        return { type: "Partial", name: nameToken.value };
+        return { type: "Partial", name: nameToken.value, context };
       }
 
       // Block: {{#each}}, {{#if}}, {{#unless}}
@@ -690,7 +695,9 @@ class Interpreter {
     for (let i = 0; i < iterable.length; i++) {
       const item = iterable[i];
       const childCtx: TemplateData = { ...ctx };
+      // Set both alias and 'this' to the current item for {{this}} support
       childCtx[node.alias] = item;
+      childCtx["this"] = item;
       if (node.indexAlias) childCtx[node.indexAlias] = i;
       childCtx["@index"] = i;
       childCtx["@first"] = i === 0;
@@ -814,7 +821,7 @@ export function renderSync(
         if (iterable.length === 0) return node.elseBody ? syncInterpret(node.elseBody, ctx) : "";
         let out = "";
         for (let i = 0; i < iterable.length; i++) {
-          const childCtx = { ...ctx, [node.alias]: iterable[i], "@index": i, "@first": i === 0, "@last": i === iterable.length - 1 };
+          const childCtx = { ...ctx, [node.alias]: iterable[i], "this": iterable[i], "@index": i, "@first": i === 0, "@last": i === iterable.length - 1 };
           if (node.indexAlias) childCtx[node.indexAlias] = i;
           out += syncInterpret(node.body, childCtx);
         }

@@ -89,7 +89,8 @@ describe("Templates Engine — AST-based Handlebars-inspired", () => {
         "{{n | gt: 5}}-{{n | lt: 10}}-{{n | gte: 10}}-{{n | lte: 10}}",
         { n: 10 }
       );
-      expect(result).toBe("true-true-true-true");
+      // 10 > 5 = true, 10 < 10 = false, 10 >= 10 = true, 10 <= 10 = true
+      expect(result).toBe("true-false-true-true");
     });
 
     test("includes filter", async () => {
@@ -237,7 +238,7 @@ describe("Templates Engine — AST-based Handlebars-inspired", () => {
     });
 
     test("non-array renders else or nothing", async () => {
-      const result = await render("{{#each items}}{{this}}{{else}}NOT_ARRAY{{/each}}", { items: "not-array" });
+      const result = await render("{{#each items}}{{this}}{{else}}NOT_ARRAY{{/each}}", { items: "not-array" }, { strict: false });
       expect(result).toBe("NOT_ARRAY");
     });
 
