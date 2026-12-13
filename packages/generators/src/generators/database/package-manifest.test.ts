@@ -220,6 +220,7 @@ vi.mock("@dxgjs/fs", async () => {
             deno: { command: "deno", args: ["run", ...args] },
             nub: { command: "nub", args: ["run", ...args] },
             aube: { command: "aube", args: ["run", ...args] },
+            upm: { command: "upm", args: ["install", ...args] },
           };
           const cmd = baseCommands[agent] ?? baseCommands.npm;
           return {
