@@ -40,7 +40,7 @@ import {
   BETTER_AUTH_ORG_MODELS,
 } from "./auth-meta";
 import type { PrismaState } from "@dxgjs/database-meta";
-import { executeCommand } from "@dxgjs/fs";
+import { executeCommand, addPackageScripts, join } from "@dxgjs/fs";
 import { writeSecureFile } from "./merge-schema";
 import type { DependencyPlan, DependencySpec } from "../../install/types";
 import type { AuthInspection } from "./auth-meta";
@@ -877,6 +877,20 @@ export async function executeAuth(
       answers as unknown as Record<string, unknown>,
       inspection,
     );
+
+    // Read package.json FRESH from disk. Previous steps may have mutated it
+    // (e.g., the package manager persisting installed deps). Handing a stale
+    // snapshot to addPackageScripts would erase those changes (same bug as
+    // database generator fixed in Family F). ProjectAwareness stays read-only.
+    const packageJsonPath = join(ctx.awareness.projectRoot, "package.json");
+    let currentPackageJson: Record<string, unknown>;
+    try {
+      currentPackageJson = await ctx.fs.readJson(packageJsonPath);
+    } catch {
+      // package.json doesn't exist (e.g., dry-run in empty dir) - use empty object
+      currentPackageJson = { scripts: {} };
+    }
+
     for (const fileEntry of plan.filePlan) {
       if (fileEntry.action === "skip" || fileEntry.action === "conflict") {
         if (fileEntry.action === "conflict") {
@@ -921,8 +935,18 @@ export async function executeAuth(
 
     // 6. Add package.json scripts
     s.start("Adding package.json scripts...");
-    await addPackageScriptsToManifest(ctx, plan.scriptPlan.scriptsToAdd);
-    scriptsAdded.push(...Object.keys(plan.scriptPlan.scriptsToAdd));
+    const scriptResult = await addPackageScripts(
+      currentPackageJson,
+      ctx.awareness.projectRoot,
+      ctx.dryRun ?? false,
+      ctx.force ?? false,
+      {
+        readJson: ctx.fs.readJson.bind(ctx.fs),
+        writeJson: ctx.fs.writeJson.bind(ctx.fs),
+      },
+      plan.scriptPlan.scriptsToAdd,
+    );
+    scriptsAdded.push(...scriptResult.added);
 
     // 7. Run routes:generate
     s.start("Generating auth routes...");
@@ -994,20 +1018,6 @@ async function writeEnvFile(
   }
 
   await writeSecureFile(envPath, content);
-}
-
-async function addPackageScriptsToManifest(
-  ctx: GeneratorContext,
-  scripts: Record<string, string>,
-): Promise<void> {
-  const fs = ctx.fs;
-  const pkgPath = "package.json";
-  const pkg = (await fs.readJson(pkgPath)) as {
-    scripts?: Record<string, string>;
-    [key: string]: unknown;
-  };
-  pkg.scripts = { ...(pkg.scripts ?? {}), ...scripts };
-  await fs.writeJson(pkgPath, pkg, { spaces: 2 });
 }
 
 // ============================================================================
