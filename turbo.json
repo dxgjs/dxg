@@ -7,6 +7,10 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
     },
+    "docs:sync": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
     "check": {
       "dependsOn": ["^check"]
     },
@@ -21,9 +25,6 @@
     },
     "test": {
       "dependsOn": ["^test"]
-    },
-    "docs:sync": {
-      "dependsOn": ["^build"]
     }
   }
 }

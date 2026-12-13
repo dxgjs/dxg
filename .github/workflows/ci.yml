@@ -97,8 +97,5 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build
-        run: pnpm build
-
       - name: Check docs sync
-        run: pnpm docs:sync --check
+        run: pnpm docs:sync:check
