@@ -18,12 +18,12 @@
     "docs:sync:dry-run": "pnpm --filter @dxgjs/scripts docs:sync --dry-run"
   },
   "devDependencies": {
-    "@changesets/changelog-github": "^1.0.0",
-    "@changesets/cli": "^3.0.0",
-    "@types/node": "^22",
+    "@changesets/changelog-github": "2.0.1",
+    "@changesets/cli": "3.1.0",
+    "@types/node": "26.6.12",
     "cross-env": "^10.1.0",
-    "turbo": "^2.10.9",
-    "typescript": "^7.0.2"
+    "turbo": "2.11.14",
+    "typescript": "^6.0.3"
   },
   "packageManager": "pnpm@12.29.0",
   "engines": {

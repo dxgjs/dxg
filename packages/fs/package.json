@@ -45,18 +45,18 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test"
   },
   "dependencies": {
-    "fast-glob": "^3.3.3",
-    "package-manager-detector": "^1.8.0"
+    "fast-glob": "^3.3.3"
   },
   "devDependencies": {
     "@dxgjs/eslint-config": "workspace:*",
     "@dxgjs/typescript-config": "workspace:*",
-    "@types/node": "^22",
-    "eslint": "^10.8.1",
-    "execa": "^10.0.1",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "execa": "10.2.1",
+    "package-manager-detector": "1.10.0",
     "rimraf": "^6.1.4",
-    "tsup": "^8.5.1",
-    "typescript": "^5.9.3",
-    "vitest": "^4.1.10"
+    "tsup": "8.5.1",
+    "typescript": "^6.0.3",
+    "vitest": "5.1.2"
   }
 }
