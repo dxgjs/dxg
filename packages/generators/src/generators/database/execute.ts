@@ -7,7 +7,8 @@ import type { ExecaError } from "execa";
 import type { DependencyInstallResult } from "../../install/types";
 import { installerFailureHint } from "../../install/installer";
 import { withDlxBuildApprovals } from "../../install/dlx";
-import { join, sep } from "path";
+import { join, sep, dirname, resolve } from "path";
+import { fileURLToPath } from "node:url";
 
 // DXG Error types
 import {
@@ -30,10 +31,8 @@ import {
   normalizeContent,
 } from "@dxgjs/database-meta";
 
-// Shared template path resolution
-import {
-  resolveGeneratorTemplatePath,
-} from "@dxgjs/templates";
+// Caller-based template path resolution
+import { createTemplateResolver } from "@dxgjs/templates";
 
 import { writeSecureFile } from "./helpers";
 import { applySeedConfigToPrismaFile } from "./seed-config";
@@ -41,7 +40,18 @@ import { addPackageScripts } from "@dxgjs/fs";
 import type { PlanDatabaseResult } from "./plan";
 import { spinner, note } from "@dxgjs/prompts";
 
-// Patch providerData with correct template paths using shared resolution
+// Caller-based template base path resolution
+// In source: packages/generators/src/generators/database/templates/
+// In dist: packages/generators/dist/generators/database/templates/
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const isBundled = __dirname.endsWith(`${sep}dist`) || __dirname.endsWith("/dist");
+const databaseTemplateBasePath = isBundled
+  ? join(__dirname, "templates")
+  : resolve(__dirname, "templates");
+const resolveDbTemplate = createTemplateResolver(databaseTemplateBasePath);
+
+// Patch providerData with correct template paths using caller-based resolution
 const patchedProviderData = { ...providerData };
 for (const key of Object.keys(patchedProviderData)) {
   const provider = patchedProviderData[key];
@@ -50,7 +60,7 @@ for (const key of Object.keys(patchedProviderData)) {
       provider.templatePath.split(sep).pop() || provider.templatePath;
     patchedProviderData[key] = {
       ...provider,
-      templatePath: resolveGeneratorTemplatePath("database", templateName),
+      templatePath: resolveDbTemplate(templateName),
     };
   }
 }

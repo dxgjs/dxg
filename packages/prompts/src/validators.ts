@@ -36,15 +36,3 @@ export function createRelativeDirPathValidator(examplePath: string) {
   };
 }
 
-/**
- * Pre-configured validators for common DXG generator paths
- */
-export const validators = {
-  // Auth generator paths
-  authHelperPath: createRelativeTsPathValidator("lib/auth.ts"),
-  authClientPath: createRelativeTsPathValidator("lib/auth-client.ts"),
-  emailDir: createRelativeDirPathValidator("lib/email"),
-
-  // Database generator paths
-  prismaHelperPath: createRelativeTsPathValidator("lib/prisma.ts"),
-} as const;

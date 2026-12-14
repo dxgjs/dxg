@@ -236,5 +236,4 @@ export { text, confirm, select, multiselect, intro, outro, isCancel, cancel, not
 export {
   createRelativeTsPathValidator,
   createRelativeDirPathValidator,
-  validators,
 } from "./validators";
