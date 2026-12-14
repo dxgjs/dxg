@@ -1,9 +1,3 @@
-// packages/generators/src/generators/database/seed-config.ts
-// Seed configuration functions for Prisma 7
-// Importers/callers: index.ts (applySeedConfigToPrismaFile, insertSeedIntoPrismaConfig, readSeedFromPrismaConfig), prisma-flow.ts (re-exports)
-// Affected API: insertSeedIntoPrismaConfig, readSeedFromPrismaConfig, applySeedConfigToPrismaFile
-// Data schemas: none (file transformation functions)
-// User instruction: Mechanical split of database/index.ts
 
 import type { GeneratorContext } from "../../types";
 import { join } from "path";

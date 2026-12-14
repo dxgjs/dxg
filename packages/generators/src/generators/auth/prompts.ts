@@ -1,9 +1,3 @@
-// packages/generators/src/generators/auth/prompts.ts
-// Prompt definitions for auth generator
-// Importers/callers: index.ts (authPrompts), auth-flow.ts (uses authPrompts for interactive flow), auth-generator.ts (uses authPrompts)
-// Affected API: authPrompts array
-// Data schemas: GeneratorPrompt[] from "../../types"
-// User instruction: Mechanical split of auth/index.ts
 
 import { GeneratorPrompt } from "../../types";
 import {

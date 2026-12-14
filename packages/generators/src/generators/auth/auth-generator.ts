@@ -1,9 +1,3 @@
-// packages/generators/src/generators/auth/auth-generator.ts
-// Main auth generator implementation - composes split modules
-// Importers/callers: index.ts (re-exports as authGenerator)
-// Affected API: authGenerator export (Generator interface)
-// Data schemas: Generator, GeneratorContext from "../../types"
-// User instruction: Mechanical split of auth/index.ts
 
 import type { GeneratorContext, Generator } from "../../types";
 import { intro, note, spinner, outro } from "@dxgjs/prompts";

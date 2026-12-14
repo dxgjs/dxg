@@ -232,13 +232,6 @@ export function spinner(options?: SpinnerOptions): SpinnerResult {
   return createHeadlessSpinner(options);
 }
 
-// packages/prompts/src/index.ts
-// DXG prompt wrapper for Clack
-// Importers/callers: generators/auth/prompts.ts, generators/auth/auth-flow.ts, generators/database/prompts.ts, generators/database/prisma-flow.ts
-// Affected API: prompt, PromptQuestion, spinner, Clack primitives, createRelativeTsPathValidator, createRelativeDirPathValidator, validators
-// Data schemas: PromptQuestion interface
-// User instruction: Task 6 - Extract shared prompt validators
-
 export { text, confirm, select, multiselect, intro, outro, isCancel, cancel, note };
 export {
   createRelativeTsPathValidator,

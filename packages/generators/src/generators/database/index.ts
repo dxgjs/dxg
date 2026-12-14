@@ -1,9 +1,3 @@
-// packages/generators/src/generators/database/index.ts
-// Main entry point for database generator - re-exports from split modules
-// Importers/callers: CLI (apps/cli/src/commands/), prisma-flow.ts, tests
-// Affected API: databaseGenerator export, all public functions re-exported
-// Data schemas: Generator interface from "../../types"
-// User instruction: Mechanical split of database/index.ts - index.ts becomes thin re-export layer
 
 import { databaseGenerator as _databaseGenerator } from "./database-generator";
 

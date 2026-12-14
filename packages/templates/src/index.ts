@@ -1,9 +1,3 @@
-// packages/templates/src/index.ts
-// AST-based template engine with Handlebars-inspired syntax
-// Importers/callers: generators/auth/execute.ts (compileFile), generators/database/execute.ts (compileFile), generators/auth/auth-meta.ts (template path resolution)
-// Affected API: render, renderSync, compile, compileFile, TemplateData, getGeneratorTemplateBasePath, resolveGeneratorTemplatePath
-// Data schemas: TemplateData interface, EngineOptions, FilterFn, PartialFn, Node
-// User instruction: Task 7 - Extract shared template path resolution
 
 /**
  * @dxgjs/templates — AST-based template engine

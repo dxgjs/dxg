@@ -1,9 +1,3 @@
-// packages/generators/src/generators/auth/execute.ts
-// Execution logic for auth generator
-// Importers/callers: auth-generator.ts (uses executeAuth), index.ts (re-exports)
-// Affected API: executeAuth function
-// Data schemas: AuthExecResult from "./types"
-// User instruction: Mechanical split of auth/index.ts
 
 import type { GeneratorContext } from "../../types";
 import { join } from "@dxgjs/fs";

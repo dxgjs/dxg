@@ -1,9 +1,3 @@
-// packages/generators/src/generators/auth/plan.ts
-// Planning logic for auth generator
-// Importers/callers: auth-generator.ts (uses planAuth), index.ts (re-exports)
-// Affected API: planAuth function, AuthPlan type
-// Data schemas: AuthPlan, SchemaPlan, EnvPlan, ScriptPlan, VerificationPlan from "./types"
-// User instruction: Mechanical split of auth/index.ts
 
 import type { GeneratorContext } from "../../types";
 import {

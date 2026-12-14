@@ -1,9 +1,3 @@
-// packages/generators/src/generators/database/env-helpers.ts
-// Environment variable helpers for database providers (mysql, sqlserver)
-// Importers/callers: index.ts (buildIndividualEnvLines, parseDatabaseUrl), plan.ts (uses buildIndividualEnvLines)
-// Affected API: buildIndividualEnvLines, parseDatabaseUrl
-// Data schemas: none (pure parsing/construction functions)
-// User instruction: Mechanical split of database/index.ts
 
 import { sanitizeEnvValue } from "@dxgjs/database-meta";
 

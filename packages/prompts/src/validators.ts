@@ -1,9 +1,3 @@
-// packages/prompts/src/validators.ts
-// Shared prompt validators for DXG generators
-// Importers/callers: generators/auth/validation.ts, generators/database/validation.ts (re-export)
-// Affected API: validateRelativeTsPath, validateRelativeDirPath functions
-// Data schemas: none (pure validation functions)
-// User instruction: Task 6 - Extract shared prompt validators
 
 const RELATIVE_TS_PATH_REGEX = /^[a-zA-Z0-9_/-]+\.ts$/;
 const RELATIVE_DIR_PATH_REGEX = /^[a-zA-Z0-9_/-]+$/;

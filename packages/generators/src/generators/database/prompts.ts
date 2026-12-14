@@ -1,9 +1,3 @@
-// packages/generators/src/generators/database/prompts.ts
-// Prompt definitions for database generator
-// Importers/callers: index.ts (databasePrompts), prisma-flow.ts (uses prompts for interactive flow)
-// Affected API: databasePrompts array
-// Data schemas: GeneratorPrompt[] from "../../types"
-// User instruction: Mechanical split of database/index.ts
 
 import { GeneratorPrompt, GeneratorContext } from "../../types";
 import { providerData } from "@dxgjs/database-meta";

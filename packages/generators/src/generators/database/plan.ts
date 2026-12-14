@@ -1,9 +1,3 @@
-// packages/generators/src/generators/database/plan.ts
-// Planning logic for database generator
-// Importers/callers: index.ts (planDatabase), prisma-flow.ts (uses planDatabase), execute.ts (uses plan result)
-// Affected API: planDatabase function, PlanDatabaseResult type
-// Data schemas: PlanDatabaseResult (see return type), DependencyPlan, DependencySpec from "../../install/types"
-// User instruction: Mechanical split of database/index.ts
 
 import type { GeneratorContext } from "../../types";
 import { fileURLToPath } from "url";

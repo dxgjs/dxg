@@ -1,9 +1,3 @@
-// packages/generators/src/generators/auth/summarize.ts
-// Summarization logic for auth generator using TerminalRenderer
-// Importers/callers: auth-generator.ts (uses summarizeAuth), index.ts (re-exports)
-// Affected API: summarizeAuth function
-// Data schemas: AuthSummaryData from "./types"
-// User instruction: Mechanical split of auth/index.ts
 
 import type { AuthSummaryData } from "./types";
 import {

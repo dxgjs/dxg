@@ -1,9 +1,3 @@
-// packages/generators/src/generators/auth/index.ts
-// Main entry point for auth generator - re-exports from split modules
-// Importers/callers: CLI (apps/cli/src/commands/), auth-flow.ts, tests
-// Affected API: authGenerator export, all public functions re-exported
-// Data schemas: Generator interface from "../../types"
-// User instruction: Mechanical split of auth/index.ts - index.ts becomes thin re-export layer
 
 import { authGenerator as _authGenerator } from "./auth-generator";
 

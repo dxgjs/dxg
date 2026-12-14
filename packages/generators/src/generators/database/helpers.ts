@@ -1,9 +1,3 @@
-// packages/generators/src/generators/database/helpers.ts
-// Helper utilities for database generator
-// Importers/callers: index.ts (writeSecureFile, computeDefaultGeneratorOutput), execute.ts (uses writeSecureFile), plan.ts (uses computeDefaultGeneratorOutput)
-// Affected API: writeSecureFile, computeDefaultGeneratorOutput
-// Data schemas: none (utility functions)
-// User instruction: Mechanical split of database/index.ts
 
 import { open } from "@dxgjs/fs";
 import { posix } from "path";

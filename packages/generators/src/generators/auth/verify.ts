@@ -1,9 +1,3 @@
-// packages/generators/src/generators/auth/verify.ts
-// Verification logic for auth generator
-// Importers/callers: auth-generator.ts (uses verifyAuth), index.ts (re-exports)
-// Affected API: verifyAuth function
-// Data schemas: returns { passed: boolean; failures: string[] }
-// User instruction: Mechanical split of auth/index.ts
 
 import type { GeneratorContext } from "../../types";
 import type { AuthPlan } from "./types";

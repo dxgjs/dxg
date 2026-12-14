@@ -1,9 +1,3 @@
-// packages/generators/src/generators/auth/types.ts
-// Type definitions for auth generator
-// Importers/callers: plan.ts (uses AuthPlan, SchemaPlan, EnvPlan, ScriptPlan, VerificationPlan), execute.ts (uses AuthExecResult), verify.ts (uses AuthPlan), summarize.ts (uses AuthSummaryData), auth-generator.ts (uses AuthAnswers, AuthPlan)
-// Affected API: AuthAnswers, AuthPlan, FilePlanEntry, SchemaPlan, EnvPlan, ScriptPlan, VerificationPlan, AuthExecResult, AuthSummaryData
-// Data schemas: All type definitions for auth generator
-// User instruction: Mechanical split of auth/index.ts
 
 import type { AuthInspection } from "./auth-meta";
 import type { PrismaState } from "@dxgjs/database-meta";

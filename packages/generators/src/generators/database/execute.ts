@@ -1,9 +1,3 @@
-// packages/generators/src/generators/database/execute.ts
-// Execution logic for database generator
-// Importers/callers: index.ts (executeDatabase), prisma-flow.ts (uses executeDatabase)
-// Affected API: executeDatabase function
-// Data schemas: Returns execution result with created/updated/skipped/conflicts/wouldRun/warnings
-// User instruction: Task 7 - Extract shared template path resolution
 
 import type { GeneratorContext } from "../../types";
 import { resolvePackageManagerCommand, type PackageManagerAgent } from "@dxgjs/fs";

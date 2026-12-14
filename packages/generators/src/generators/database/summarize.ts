@@ -1,9 +1,3 @@
-// packages/generators/src/generators/database/summarize.ts
-// Summarization logic for database generator using TerminalRenderer
-// Importers/callers: index.ts (summarizeDatabase), prisma-flow.ts (uses summarizeDatabase)
-// Affected API: summarizeDatabase function, SummarizeDatabaseOptions interface
-// Data schemas: SummarizeDatabaseOptions, OperationSummaryData, NextStepsData, OutroData from @dxgjs/terminal
-// User instruction: Mechanical split of database/index.ts
 
 import { TerminalRenderer, type OperationSummaryData, type NextStepsData, type OutroData } from "@dxgjs/terminal";
 import pc from "picocolors";

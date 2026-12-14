@@ -1,9 +1,3 @@
-// packages/generators/src/generators/database/verify.ts
-// Verification logic for database generator
-// Importers/callers: index.ts (verifyDatabase), prisma-flow.ts (uses verifyDatabase)
-// Affected API: verifyDatabase function
-// Data schemas: none (throws ValidationError on failure)
-// User instruction: Mechanical split of database/index.ts
 
 import type { GeneratorContext } from "../../types";
 import { ValidationError, BuildBlockedError } from "@dxgjs/errors";

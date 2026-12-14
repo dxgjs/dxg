@@ -1,9 +1,3 @@
-// packages/generators/src/generators/database/database-generator.ts
-// Main database generator implementation - composes split modules
-// Importers/callers: index.ts (re-exports as databaseGenerator)
-// Affected API: databaseGenerator export (Generator interface)
-// Data schemas: Generator, GeneratorContext from "../../types"
-// User instruction: Mechanical split of database/index.ts
 
 import type { GeneratorContext, Generator } from "../../types";
 import { intro } from "@dxgjs/prompts";

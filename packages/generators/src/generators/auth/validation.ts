@@ -1,9 +1,3 @@
-// packages/generators/src/generators/auth/validation.ts
-// Validation helpers for auth generator - re-exports from @dxgjs/prompts
-// Importers/callers: prompts.ts (uses validateRelativeTsPath, validateRelativeDirPath), index.ts (re-exports)
-// Affected API: validateRelativeTsPath, validateRelativeDirPath functions
-// Data schemas: none (pure validation functions)
-// User instruction: Task 6 - Extract shared prompt validators
 
 import {
   createRelativeTsPathValidator,
