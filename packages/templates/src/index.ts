@@ -1,3 +1,10 @@
+// packages/templates/src/index.ts
+// AST-based template engine with Handlebars-inspired syntax
+// Importers/callers: generators/auth/execute.ts (compileFile), generators/database/execute.ts (compileFile), generators/auth/auth-meta.ts (template path resolution)
+// Affected API: render, renderSync, compile, compileFile, TemplateData, getGeneratorTemplateBasePath, resolveGeneratorTemplatePath
+// Data schemas: TemplateData interface, EngineOptions, FilterFn, PartialFn, Node
+// User instruction: Task 7 - Extract shared template path resolution
+
 /**
  * @dxgjs/templates — AST-based template engine
  * Handlebars-inspired syntax with {{#each}}, {{#if}}, {{#unless}}, {{>partial}},
@@ -6,11 +13,56 @@
  */
 
 import { readFile, realpath } from "node:fs/promises";
-import { resolve, dirname, sep } from "node:path";
+import { resolve, dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Generator Template Path Resolution
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Determines if the current module is running in a bundled (dist) context.
+ */
+function isBundledContext(): boolean {
+  return __dirname.endsWith(`${sep}dist`) || __dirname.endsWith("/dist");
+}
+
+/**
+ * Returns the base path for a generator's templates directory.
+ * Works in both source (development) and bundled (dist) contexts.
+ *
+ * @param generatorName - Name of the generator (e.g., "database", "auth")
+ * @returns Absolute path to the generator's templates directory
+ */
+export function getGeneratorTemplateBasePath(generatorName: string): string {
+  if (isBundledContext()) {
+    // In bundle, templates are under generators/<generator-name>/templates/
+    return join(__dirname, "generators", generatorName, "templates");
+  }
+  // In source, templates are under the generator's directory
+  // We need to go up from packages/templates to the monorepo root, then down to generators
+  const repoRoot = resolve(__dirname, "..", "..", "..");
+  return join(repoRoot, "packages", "generators", "src", "generators", generatorName, "templates");
+}
+
+/**
+ * Resolves a template file path for a specific generator.
+ * Uses getGeneratorTemplateBasePath internally.
+ *
+ * @param generatorName - Name of the generator (e.g., "database", "auth")
+ * @param templateName - Name of the template file (e.g., "schema.prisma.tmpl")
+ * @returns Absolute path to the template file
+ */
+export function resolveGeneratorTemplatePath(
+  generatorName: string,
+  templateName: string
+): string {
+  const basePath = getGeneratorTemplateBasePath(generatorName);
+  return join(basePath, templateName);
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types

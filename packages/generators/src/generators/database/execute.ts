@@ -3,18 +3,17 @@
 // Importers/callers: index.ts (executeDatabase), prisma-flow.ts (uses executeDatabase)
 // Affected API: executeDatabase function
 // Data schemas: Returns execution result with created/updated/skipped/conflicts/wouldRun/warnings
-// User instruction: Mechanical split of database/index.ts
+// User instruction: Task 7 - Extract shared template path resolution
 
 import type { GeneratorContext } from "../../types";
 import { resolvePackageManagerCommand, type PackageManagerAgent } from "@dxgjs/fs";
-import { fileURLToPath } from "url";
-import { dirname, join, sep } from "path";
 import { executeCommand } from "@dxgjs/fs";
 import { parseNlx, getCliCommand } from "@antfu/ni";
 import type { ExecaError } from "execa";
 import type { DependencyInstallResult } from "../../install/types";
 import { installerFailureHint } from "../../install/installer";
 import { withDlxBuildApprovals } from "../../install/dlx";
+import { join, sep } from "path";
 
 // DXG Error types
 import {
@@ -37,30 +36,18 @@ import {
   normalizeContent,
 } from "@dxgjs/database-meta";
 
+// Shared template path resolution
+import {
+  resolveGeneratorTemplatePath,
+} from "@dxgjs/templates";
+
 import { writeSecureFile } from "./helpers";
 import { applySeedConfigToPrismaFile } from "./seed-config";
 import { addPackageScripts } from "@dxgjs/fs";
 import type { PlanDatabaseResult } from "./plan";
 import { spinner, note } from "@dxgjs/prompts";
 
-// Get the directory where this module is located
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-// Determine if we're in a bundled context (where __dirname points to dist/)
-// In bundled context, we need to adjust the path to point to generators/database/templates/
-const isBundled =
-  __dirname.endsWith(`${sep}dist`) || __dirname.endsWith("/dist");
-let templateBasePath: string;
-if (isBundled) {
-  // In bundle, templates are under generators/<generator-name>/templates/
-  templateBasePath = join(__dirname, "generators", "database", "templates");
-} else {
-  // In source, templates are under the generator's directory
-  templateBasePath = join(__dirname, "templates");
-}
-
-// Patch providerData with correct template paths for this package
+// Patch providerData with correct template paths using shared resolution
 const patchedProviderData = { ...providerData };
 for (const key of Object.keys(patchedProviderData)) {
   const provider = patchedProviderData[key];
@@ -69,7 +56,7 @@ for (const key of Object.keys(patchedProviderData)) {
       provider.templatePath.split(sep).pop() || provider.templatePath;
     patchedProviderData[key] = {
       ...provider,
-      templatePath: join(templateBasePath, templateName),
+      templatePath: resolveGeneratorTemplatePath("database", templateName),
     };
   }
 }

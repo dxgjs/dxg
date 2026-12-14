@@ -12,6 +12,7 @@
  */
 
 import type { TemplateData } from "@dxgjs/templates";
+import { join } from "path";
 
 // Paths
 export const AUTH_CONFIG_PATH = "lib/auth.ts";
@@ -311,22 +312,16 @@ export const DEFAULT_SESSION_CONFIG = {
   multiSession: { maximumSessions: 3 },
 };
 
-// Template Path Resolution
-import { dirname, join, sep } from "path";
-import { fileURLToPath } from "url";
+// Template Path Resolution - using shared utility from @dxgjs/templates
+import {
+  getGeneratorTemplateBasePath,
+  resolveGeneratorTemplatePath,
+} from "@dxgjs/templates";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const isBundled =
-  __dirname.endsWith(`${sep}dist`) || __dirname.endsWith("/dist");
-
-export const templateBasePath = isBundled
-  ? join(__dirname, "generators", "auth", "templates")
-  : join(__dirname, "templates");
+export const templateBasePath = getGeneratorTemplateBasePath("auth");
 
 export function getTemplatePath(templateName: string): string {
-  return join(templateBasePath, templateName);
+  return resolveGeneratorTemplatePath("auth", templateName);
 }
 
 // Better Auth Core Models (must exist in Prisma schema)
