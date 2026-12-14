@@ -7,8 +7,7 @@ import type { ExecaError } from "execa";
 import type { DependencyInstallResult } from "../../install/types";
 import { installerFailureHint } from "../../install/installer";
 import { withDlxBuildApprovals } from "../../install/dlx";
-import { join, sep, dirname, resolve } from "path";
-import { fileURLToPath } from "node:url";
+import { join, sep } from "path";
 
 // DXG Error types
 import {
@@ -32,7 +31,10 @@ import {
 } from "@dxgjs/database-meta";
 
 // Caller-based template path resolution
-import { createTemplateResolver } from "@dxgjs/templates";
+import {
+  getTemplateBasePath,
+  createTemplateResolver,
+} from "@dxgjs/templates";
 
 import { writeSecureFile } from "./helpers";
 import { applySeedConfigToPrismaFile } from "./seed-config";
@@ -43,12 +45,7 @@ import { spinner, note } from "@dxgjs/prompts";
 // Caller-based template base path resolution
 // In source: packages/generators/src/generators/database/templates/
 // In dist: packages/generators/dist/generators/database/templates/
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const isBundled = __dirname.endsWith(`${sep}dist`) || __dirname.endsWith("/dist");
-const databaseTemplateBasePath = isBundled
-  ? join(__dirname, "templates")
-  : resolve(__dirname, "templates");
+const databaseTemplateBasePath = getTemplateBasePath(import.meta.url);
 const resolveDbTemplate = createTemplateResolver(databaseTemplateBasePath);
 
 // Patch providerData with correct template paths using caller-based resolution

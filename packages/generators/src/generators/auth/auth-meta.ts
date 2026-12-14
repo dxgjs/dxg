@@ -11,6 +11,7 @@
  * - Template path resolution
  */
 
+import { join } from "node:path";
 import type { TemplateData } from "@dxgjs/templates";
 
 // Paths
@@ -313,20 +314,14 @@ export const DEFAULT_SESSION_CONFIG = {
 
 // Template Path Resolution - caller-based approach
 import {
+  getTemplateBasePath,
   createTemplateResolver,
 } from "@dxgjs/templates";
-import { dirname, join, resolve, sep } from "path";
-import { fileURLToPath } from "node:url";
 
 // Caller-based template base path resolution
 // In source: packages/generators/src/generators/auth/templates/
 // In dist: packages/generators/dist/generators/auth/templates/
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const isBundled = __dirname.endsWith(`${sep}dist`) || __dirname.endsWith("/dist");
-const authTemplateBasePath = isBundled
-  ? join(__dirname, "templates")
-  : resolve(__dirname, "templates");
+const authTemplateBasePath = getTemplateBasePath(import.meta.url);
 
 export const templateBasePath = authTemplateBasePath;
 

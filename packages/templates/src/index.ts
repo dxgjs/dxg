@@ -906,17 +906,13 @@ export async function compileFile(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Template Path Resolution (Legacy - auto-detection based)
-// ─────────────────────────────────────────────────────────────────────────────
-// Re-export caller-based template path resolution
+// Template Path Resolution (caller-based)
 // ─────────────────────────────────────────────────────────────────────────────
 
 export {
-  resolveTemplatePath,
+  getTemplateBasePath,
   createTemplateResolver,
-  isBundledContext as isBundledContextUtil,
-  getGeneratorTemplateBasePathLegacy,
-  resolveGeneratorTemplatePathLegacy,
+  resolveTemplatePath,
 } from "./resolve-template-path";
 
 // ─────────────────────────────────────────────────────────────────────────────

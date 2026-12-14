@@ -2,89 +2,62 @@
  * @dxgjs/templates/resolve-template-path — Caller-based template path resolution
  *
  * This module provides a caller-based approach to template path resolution.
- * Instead of auto-detecting bundled vs source context, the caller provides
- * the base path explicitly. This makes the behavior predictable and testable.
+ * The caller provides its own import.meta.url, and the helper computes the
+ * templates directory relative to that location. This works identically in
+ * both source (development) and bundled (dist) contexts.
  */
 
-import { resolve, dirname, join, sep } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
 // ─────────────────────────────────────────────────────────────────────────────
-// Caller-based API (Recommended)
+// Public API
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Resolves a template file path given a base path and template name.
+ * Resolves the base path for a generator's templates directory.
  *
- * @param basePath - Base directory for templates (provided by caller)
- * @param templateName - Name of the template file (e.g., "schema.prisma.tmpl")
- * @returns Absolute path to the template file
+ * The templates are expected to be in a `templates/` directory adjacent to
+ * the caller's file (the file that calls this function). This matches the
+ * output layout produced by tsup + esbuild-plugin-copy which copies templates
+ * next to the generator's entry point.
+ *
+ * @param importMetaUrl - The `import.meta.url` of the caller module
+ * @returns Absolute path to the generator's templates directory
+ *
+ * @example
+ * ```ts
+ * // In packages/generators/src/generators/auth/auth-meta.ts
+ * const templateBasePath = getTemplateBasePath(import.meta.url);
+ * // Source: .../packages/generators/src/generators/auth/templates/
+ * // Dist:   .../packages/generators/dist/generators/auth/templates/
+ * ```
  */
-export function resolveTemplatePath(
-  basePath: string,
-  templateName: string
-): string {
-  return join(basePath, templateName);
+export function getTemplateBasePath(importMetaUrl: string): string {
+  const callerDir = dirname(fileURLToPath(importMetaUrl));
+  return join(callerDir, "templates");
 }
 
 /**
  * Creates a template path resolver function bound to a specific base path.
  * Useful when resolving multiple templates from the same generator.
  *
- * @param basePath - Base directory for templates (provided by caller)
+ * @param basePath - Base directory for templates (from getTemplateBasePath)
  * @returns Function that resolves template names to absolute paths
  */
 export function createTemplateResolver(basePath: string) {
-  return (templateName: string): string => resolveTemplatePath(basePath, templateName);
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Legacy API (Auto-detection based - Deprecated)
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Determines if the current module is running in a bundled (dist) context.
- * @internal - Used by legacy API
- */
-export function isBundledContext(): boolean {
-  return __dirname.endsWith(`${sep}dist`) || __dirname.endsWith("/dist");
+  return (templateName: string): string => join(basePath, templateName);
 }
 
 /**
- * Returns the base path for a generator's templates directory using legacy auto-detection.
- * Works in both source (development) and bundled (dist) contexts.
+ * Convenience function that combines getTemplateBasePath and createTemplateResolver.
+ * Resolves a template file path directly from the caller's import.meta.url.
  *
- * @param generatorName - Name of the generator (e.g., "database", "auth")
- * @returns Absolute path to the generator's templates directory
- * @deprecated Use caller-based approach with explicit base path instead
- */
-export function getGeneratorTemplateBasePathLegacy(generatorName: string): string {
-  if (isBundledContext()) {
-    // In bundle, templates are under generators/<generator-name>/templates/
-    return join(__dirname, "generators", generatorName, "templates");
-  }
-  // In source, templates are under the generator's directory
-  // We need to go up from packages/templates to the monorepo root, then down to generators
-  const repoRoot = resolve(__dirname, "..", "..", "..");
-  return join(repoRoot, "packages", "generators", "src", "generators", generatorName, "templates");
-}
-
-/**
- * Resolves a template file path for a specific generator using legacy auto-detection.
- * Uses getGeneratorTemplateBasePathLegacy internally.
- *
- * @param generatorName - Name of the generator (e.g., "database", "auth")
+ * @param importMetaUrl - The `import.meta.url` of the caller module
  * @param templateName - Name of the template file (e.g., "schema.prisma.tmpl")
  * @returns Absolute path to the template file
- * @deprecated Use caller-based approach from resolve-template-path.ts instead
  */
-export function resolveGeneratorTemplatePathLegacy(
-  generatorName: string,
-  templateName: string
-): string {
-  const basePath = getGeneratorTemplateBasePathLegacy(generatorName);
+export function resolveTemplatePath(importMetaUrl: string, templateName: string): string {
+  const basePath = getTemplateBasePath(importMetaUrl);
   return join(basePath, templateName);
 }
