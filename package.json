@@ -1,5 +1,5 @@
 {
-  "name": "dxg",
+  "name": "@dxgjs/monorepo",
   "version": "0.0.0",
   "private": true,
   "description": "DXG (Developer Experience Generator) is a monorepo for Next.js project scaffolding and generator tools. It provides CLI commands to add authentication, database setup, and other features to Next.js projects.",

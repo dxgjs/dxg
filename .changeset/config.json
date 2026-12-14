@@ -7,7 +7,7 @@
     }
   ],
   "commit": false,
-  "fixed": [],
+  "fixed": [["dxg", "@dxgjs/cli"]],
   "linked": [],
   "access": "public",
   "baseBranch": "main",
@@ -16,8 +16,5 @@
     "version": true,
     "tag": false
   },
-  "ignore": [
-    "@dxgjs/eslint-config",
-    "@dxgjs/typescript-config"
-  ]
+  "ignore": ["@dxgjs/eslint-config", "@dxgjs/typescript-config"]
 }
