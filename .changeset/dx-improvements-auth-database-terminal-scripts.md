@@ -2,7 +2,6 @@
 "@dxgjs/cli": minor
 "@dxgjs/generators": minor
 "@dxgjs/terminal": minor
-"@dxgjs/scripts": minor
 "@dxgjs/database-meta": patch
 "@dxgjs/doctor": patch
 "@dxgjs/workspace": patch
