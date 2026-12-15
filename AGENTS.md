@@ -112,6 +112,17 @@ Required files (auto-generated from `.claude/templates/package/`):
 - **Tests**: Vitest, snapshot testing for terminal output
 - **Module system**: ESM only (`"type": "module"`)
 
+## Testing
+
+- Every behavior change or bug fix adds or updates a test that fails without the change; check neighboring `*.test.ts` first; docs/format/type-only changes need no test.
+- Tests are colocated as `*.test.ts`; CLI e2e lives in `apps/cli/e2e` (`pnpm test:e2e` from `apps/cli`), is NOT run in CI yet, and should be run locally before PRs touching generators or CLI wiring.
+- Keep the existing characterization and idempotence suites for generators (rerun = no-op).
+- Prefer in-process tests over spawning the CLI; spawn only for wiring (flags, exit codes, terminal snapshots).
+- Assert observable behavior (generated files, exit codes, error codes), not internals; import real production code, never copy helpers into tests.
+- Isolation: fresh temp dir per test, restore env and mocks, must pass in random order (`--sequence.shuffle` was verified on generators and database-meta only; do not claim more).
+- Commands: `pnpm --filter=@dxgjs/generators test <relative/path> -t "<name>"` for single test.
+- No shared vitest config; each package uses defaults.
+
 ## Error Handling
 
 Use `@dxgjs/errors` hierarchy:
