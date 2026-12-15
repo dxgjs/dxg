@@ -21,10 +21,10 @@ dxg/
 │   ├── templates/           # @dxgjs/templates — Template engine
 │   ├── workspace/           # @dxgjs/workspace — Project awareness
 │   ├── database-meta/       # @dxgjs/database-meta — DB metadata (providers, scripts, versions)
-│   ├── typescript-config/   # @dxgjs/typescript-config — Shared TS config
-│   └── eslint-config/       # @dxgjs/eslint-config — Shared ESLint config
+│   ├── ast/                 # @dxgjs/ast — AST manipulation via Magicast for config editing
+│   └── doctor/              # @dxgjs/doctor — Diagnostic and repair tool for DXG projects
 ├── scripts/                 # @dxgjs/scripts — Internal automation (docs-sync, create-package)
-└── tooling/                 # Shared tooling configs
+└── tooling/                 # Shared tooling configs (eslint-config, typescript-config)
 ```
 
 pnpm workspaces: `packages/*`, `apps/*`, `tooling/*`, `scripts`
@@ -112,17 +112,37 @@ Required files (auto-generated from `.claude/templates/package/`):
 - **Tests**: Vitest, snapshot testing for terminal output
 - **Module system**: ESM only (`"type": "module"`)
 
+## Testing
+
+- Every behavior change or bug fix adds or updates a test that fails without the change; check neighboring `*.test.ts` first; docs/format/type-only changes need no test.
+- Tests are colocated as `*.test.ts`; CLI e2e lives in `apps/cli/e2e` (`pnpm test:e2e` from `apps/cli`), is NOT run in CI yet, and should be run locally before PRs touching generators or CLI wiring.
+- Keep the existing characterization and idempotence suites for generators (rerun = no-op).
+- Prefer in-process tests over spawning the CLI; spawn only for wiring (flags, exit codes, terminal snapshots).
+- Assert observable behavior (generated files, exit codes, error codes), not internals; import real production code, never copy helpers into tests.
+- Isolation: fresh temp dir per test, restore env and mocks; tests must pass in random order (`pnpm vitest run --sequence.shuffle`).
+- Add tests to existing suites instead of creating one new file per PR.
+- Commands: `pnpm --filter=@dxgjs/generators test <relative/path> -t "<name>"` for single test.
+- No shared vitest config; each package uses defaults.
+
 ## Error Handling
 
 Use `@dxgjs/errors` hierarchy:
-- Expected errors: `ValidationError`, `ProviderUnsupportedError`, etc.
-- Unexpected errors: bubble up, trigger bug report URL
-- CLI handles formatting via `formatError()` / `formatErrorJSON()`
+- Expected, user-facing failures (invalid input, unsupported provider, missing template, installer/spawn failure, file conflicts) throw a typed `@dxgjs/errors` class (e.g., `ValidationError`, `ProviderUnsupportedError`, `TemplateNotFoundError`, `InstallerError`, `FileConflictError`) and preserve `cause` when wrapping.
+- Violated internal invariants may stay a plain `Error` and bubble up (they trigger the bug-report flow).
+- Handle errors with `instanceof`, never by comparing `error.code` strings; `DXG_ERR_*` codes are permanent (exposed in `--json` and bug-report URLs).
+- CLI handles formatting via `formatError()` / `formatErrorJSON()`.
+- Legacy modules (`@dxgjs/workspace`, `@dxgjs/fs`) still throw plain `Error` for some user-facing cases — this pattern must not be copied in new code.
+
+## Architecture
+
+- Provider/ORM-specific branching (`provider.key === ...`) belongs in the meta modules (`@dxgjs/database-meta`, `auth-meta`), generators consume metadata. One known exception: sqlite build approval in `packages/generators/src/generators/database/plan.ts` (known exception, to be moved into database-meta).
+- Caller-based template resolution: generators use `getTemplateBasePath(import.meta.url)` from `@dxgjs/templates` to resolve template paths relative to the calling module.
+- Installer seam: generators receive `ctx.installer` built in `prepareContext`; zero package-manager logic inside generators.
 
 ## Version Management
 
 - Prisma version pinned in `@dxgjs/database-meta` (currently 7.10.1)
-- Better Auth version in auth generator
+- Better Auth version in auth generator (`packages/generators/src/generators/auth/auth-meta.ts`)
 - Changesets for versioning (configured)
 
 ## Git Workflow
@@ -131,12 +151,14 @@ Use `@dxgjs/errors` hierarchy:
 - Conventional commits
 - Co-author: `Claude Opus 5.5 <noreply@anthropic.com>`
 - **Git & changesets workflow**: follow the rules in `.claude/git-workflow.md`.
+- Atomic commits (one logical change per commit), minimal PRs, run `pnpm check` and self-review the diff before a PR.
+- Stop hook blocks agent when more than 8 files are uncommitted (`git status --porcelain | wc -l > 8`, override via `DXG_MAX_UNCOMMITTED_FILES`); split into atomic commits, stage by path, commit locally, add needed changesets in the same commits, never push.
 
 ## Important Notes
 
 - Never commit `.env` files (handled by generators)
 - `pnpm-lock.yaml` is committed
-- Node >= 22.13 required
+- Node >= 22.18 required; CI has a dedicated job `verify-node-22-18` that tests the exact floor (22.18.0)
 - All packages use ESM (`"type": "module"`)
 
 ## Generator Pattern
