@@ -127,7 +127,7 @@ Required files (auto-generated from `.claude/templates/package/`):
 ## Error Handling
 
 Use `@dxgjs/errors` hierarchy:
-- Expected, user-facing failures (invalid input, unsupported provider, missing template, installer/spawn failure, file conflicts) throw a typed `@dxgjs/errors` class (e.g., `ValidationError`, `ProviderUnsupportedError`, `TemplateMissingError`, `InstallerFailureError`, `SpawnError`; full list in `packages/errors/src`) and preserve `cause` when wrapping.
+- Expected, user-facing failures (invalid input, unsupported provider, missing template, installer/spawn failure) throw a typed `@dxgjs/errors` class (e.g., `ValidationError`, `ProviderUnsupportedError`, `TemplateMissingError`, `InstallerFailureError`, `SpawnError`; full list in `packages/errors/src`) and preserve `cause` when wrapping.
 - Violated internal invariants may stay a plain `Error` and bubble up (they trigger the bug-report flow).
 - Handle errors with `instanceof`, never by comparing `error.code` strings; `DXG_ERR_*` codes are permanent (exposed in `--json` and bug-report URLs).
 - CLI handles formatting via `formatError()` / `formatErrorJSON()`.
