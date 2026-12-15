@@ -127,7 +127,7 @@ Required files (auto-generated from `.claude/templates/package/`):
 ## Error Handling
 
 Use `@dxgjs/errors` hierarchy:
-- Expected, user-facing failures (invalid input, unsupported provider, missing template, installer/spawn failure, file conflicts) throw a typed `@dxgjs/errors` class (e.g., `ValidationError`, `ProviderUnsupportedError`, `TemplateMissingError`, `InstallerFailureError`, `BuildBlockedError`, `SpawnError`) and preserve `cause` when wrapping.
+- Expected, user-facing failures (invalid input, unsupported provider, missing template, installer/spawn failure, file conflicts) throw a typed `@dxgjs/errors` class (e.g., `ValidationError`, `ProviderUnsupportedError`, `TemplateMissingError`, `InstallerFailureError`, `SpawnError`; full list in `packages/errors/src`) and preserve `cause` when wrapping.
 - Violated internal invariants may stay a plain `Error` and bubble up (they trigger the bug-report flow).
 - Handle errors with `instanceof`, never by comparing `error.code` strings; `DXG_ERR_*` codes are permanent (exposed in `--json` and bug-report URLs).
 - CLI handles formatting via `formatError()` / `formatErrorJSON()`.
@@ -135,7 +135,7 @@ Use `@dxgjs/errors` hierarchy:
 
 ## Architecture
 
-- Provider/ORM-specific branching (`provider.key === ...`) belongs in the meta modules (`@dxgjs/database-meta`, `auth-meta`), generators consume metadata. Provider-specific branches (notably sqlite) still live in `packages/generators/src/generators/database/index.ts` and `prisma-flow.ts`; they are known violations to be moved into `@dxgjs/database-meta` during the generators refactor, and no new ones may be added.
+- Provider/ORM-specific branching (`provider.key === ...`) belongs in the meta modules (`@dxgjs/database-meta`, `auth-meta`), generators consume metadata. Provider-specific branches (notably sqlite) still live in `packages/generators/src/generators/database/index.ts` and `packages/generators/src/generators/database/prisma-flow.ts`; they are known violations to be moved into `@dxgjs/database-meta` during the generators refactor, and no new ones may be added.
 - Caller-based template resolution: generators use `getTemplateBasePath(import.meta.url)` from `@dxgjs/templates` to resolve template paths relative to the calling module. Templates are shipped with DXG (not user-overridable) and live in `<generator>/templates/` next to the generator code.
 - Installer seam: generators receive `ctx.installer` built in `prepareContext`; zero package-manager logic inside generators.
 
