@@ -11,7 +11,7 @@ Portable instructions for any AI agent working on this repository.
 ```
 dxg/
 ├── apps/
-│   └── cli/                 # @dxgjs/cli — Main CLI entry point
+│   └── cli/                 # @dxgjs/cli — Main CLI entry point (published, bin: dxg)
 ├── packages/
 │   ├── generators/          # @dxgjs/generators — Core generators (auth, database)
 │   ├── terminal/            # @dxgjs/terminal — TerminalRenderer, UnifiedPrompts
@@ -21,10 +21,10 @@ dxg/
 │   ├── templates/           # @dxgjs/templates — Template engine
 │   ├── workspace/           # @dxgjs/workspace — Project awareness
 │   ├── database-meta/       # @dxgjs/database-meta — DB metadata (providers, scripts, versions)
-│   ├── typescript-config/   # @dxgjs/typescript-config — Shared TS config
-│   └── eslint-config/       # @dxgjs/eslint-config — Shared ESLint config
+│   ├── ast/                 # @dxgjs/ast — AST manipulation via Magicast for config editing
+│   ├── doctor/              # @dxgjs/doctor — Diagnostic and repair tool
 ├── scripts/                 # @dxgjs/scripts — Internal automation (docs-sync, create-package)
-└── tooling/                 # Shared tooling configs
+└── tooling/                 # Shared tooling configs (eslint-config, typescript-config)
 ```
 
 pnpm workspaces: `packages/*`, `apps/*`, `tooling/*`, `scripts`
@@ -122,7 +122,7 @@ Use `@dxgjs/errors` hierarchy:
 ## Version Management
 
 - Prisma version pinned in `@dxgjs/database-meta` (currently 7.10.1)
-- Better Auth version in auth generator
+- Better Auth version in auth generator (`@dxgjs/generators/src/generators/auth/auth-meta.ts`)
 - Changesets for versioning (configured)
 
 ## Git Workflow
@@ -136,7 +136,7 @@ Use `@dxgjs/errors` hierarchy:
 
 - Never commit `.env` files (handled by generators)
 - `pnpm-lock.yaml` is committed
-- Node >= 22.13 required
+- Node >= 22.18 required
 - All packages use ESM (`"type": "module"`)
 
 ## Generator Pattern
