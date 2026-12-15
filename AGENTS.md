@@ -126,9 +126,15 @@ Required files (auto-generated from `.claude/templates/package/`):
 ## Error Handling
 
 Use `@dxgjs/errors` hierarchy:
-- Expected errors: `ValidationError`, `ProviderUnsupportedError`, etc.
-- Unexpected errors: bubble up, trigger bug report URL
-- CLI handles formatting via `formatError()` / `formatErrorJSON()`
+- Expected, user-facing failures (invalid input, unsupported provider, missing template, installer/spawn failure, file conflicts) throw a typed `@dxgjs/errors` class and preserve `cause` when wrapping.
+- Violated internal invariants may stay a plain `Error` and bubble up (they trigger the bug-report flow).
+- Handle errors with `instanceof`, never by comparing `error.code` strings; `DXG_ERR_*` codes are permanent (exposed in `--json` and bug-report URLs).
+
+## Architecture
+
+- Provider/ORM-specific branching (`provider.key === ...`) belongs in the meta modules (`@dxgjs/database-meta`, `auth-meta`), generators consume metadata. One known exception: sqlite build approval in `packages/generators/src/generators/database/plan.ts` (tracked, not accepted).
+- Caller-based template resolution: generators use `getTemplateBasePath(import.meta.url)` from `@dxgjs/templates` to resolve template paths relative to the calling module.
+- Installer seam: generators receive `ctx.installer` built in `prepareContext`; zero package-manager logic inside generators.
 
 ## Version Management
 
@@ -142,6 +148,8 @@ Use `@dxgjs/errors` hierarchy:
 - Conventional commits
 - Co-author: `Claude Opus 5.5 <noreply@anthropic.com>`
 - **Git & changesets workflow**: follow the rules in `.claude/git-workflow.md`.
+- Atomic commits (one logical change per commit), minimal PRs, run `pnpm check` and self-review the diff before a PR.
+- Stop hook blocks agent when more than 8 files are uncommitted (`git status --porcelain | wc -l > 8`); split into atomic commits, stage by path, commit locally, never push.
 
 ## Important Notes
 
