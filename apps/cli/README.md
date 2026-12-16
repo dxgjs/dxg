@@ -193,7 +193,7 @@ dxg doctor --json                       # Machine-readable output
 
 ## Requirements
 
-- Node.js >= 22.13
+- Node.js >= 22.18
 - Works with npm, pnpm, Yarn (classic and Berry) or Bun (detected automatically)
 
 ## Documentation

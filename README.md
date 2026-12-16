@@ -108,7 +108,7 @@ The packages are built with [tsup](https://tsup.egoist.dev), orchestrated by [Tu
 
 Requirements:
 
-- Node.js >= 22.13
+- Node.js >= 22.18
 - pnpm 11.18.0 (see the `packageManager` field in [`package.json`](./package.json))
 
 ```bash

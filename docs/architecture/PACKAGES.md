@@ -1,6 +1,6 @@
 # DXG Packages
 
-All packages are published under the `@dxgjs` scope, are ESM only, require Node.js >= 22.13 and are versioned independently. Libraries are pre-1.0: their APIs are used by the CLI and may change between minor versions. Each entry lists what a package is for, what it exposes (see [`PUBLIC-API.md`](PUBLIC-API.md)), what it depends on and who uses it. The dependency graph is in [`DEPENDENCIES.md`](DEPENDENCIES.md).
+All packages are published under the `@dxgjs` scope, are ESM only, require Node.js >= 22.18 and are versioned independently. Libraries are pre-1.0: their APIs are used by the CLI and may change between minor versions. Each entry lists what a package is for, what it exposes (see [`PUBLIC-API.md`](PUBLIC-API.md)), what it depends on and who uses it. The dependency graph is in [`DEPENDENCIES.md`](DEPENDENCIES.md).
 
 ## Application
 

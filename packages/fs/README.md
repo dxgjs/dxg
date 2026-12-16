@@ -14,7 +14,7 @@ pnpm add @dxgjs/fs
 
 ## Requirements
 
-- Node.js >= 22.13
+- Node.js >= 22.18
 - ESM only
 
 ## Entry Points
