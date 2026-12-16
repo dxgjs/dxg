@@ -1,6 +1,6 @@
 {
   "name": "@dxgjs/doctor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Diagnostic and repair tool for DXG projects",
   "license": "MIT",
   "repository": {
