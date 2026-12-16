@@ -11,13 +11,18 @@ describe("drizzle-flow", () => {
     mockContext = {
       fs: {
         pathExists: vi.fn(),
+        // FSInterface requires `exists` as alias for `pathExists`
+        exists: vi.fn(),
         readFile: vi.fn(),
         writeFile: vi.fn(),
+        writeSecureFile: vi.fn(),
         stat: vi.fn(),
         mkdir: vi.fn(),
         readdir: vi.fn(),
         readJson: vi.fn(),
         writeJson: vi.fn(),
+        // FSInterface requires `glob` method
+        glob: vi.fn(),
       },
       templates: { render: vi.fn() },
       awareness: {} as GeneratorContext["awareness"],

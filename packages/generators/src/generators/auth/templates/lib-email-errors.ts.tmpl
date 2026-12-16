@@ -1,0 +1,14 @@
+import "server-only"
+
+/**
+ * Error thrown for email configuration and delivery failures.
+ * The message is always safe to surface: it never embeds SMTP credentials,
+ * configuration values, or raw SMTP responses. Sensitive details, if any,
+ * stay on `cause` for server-side debugging only.
+ */
+export class EmailError extends Error {
+  constructor(message: string, options?: { cause?: unknown }) {
+    super(message, options)
+    this.name = "EmailError"
+  }
+}

@@ -26,6 +26,15 @@ function makeContext(
     writeFileSync: fsSync.writeFileSync,
     readJson: async (p: string) => JSON.parse(await fs.readFile(p, "utf-8")),
     writeJson: async (p: string, data: unknown) => fs.writeFile(p, JSON.stringify(data, null, 2)),
+    writeSecureFile: async (p: string, data: string) => {
+      const { open } = await import("fs/promises");
+      const fd = await open(p, "w", 0o600);
+      try {
+        await fd.writeFile(data, "utf8");
+      } finally {
+        await fd.close();
+      }
+    },
     pathExists: async (p: string) => { try { await fs.access(p); return true; } catch { return false; } },
     pathExistsSync: (p: string) => { try { fsSync.accessSync(p); return true; } catch { return false; } },
     stat: fs.stat,
@@ -50,7 +59,7 @@ function makeContext(
   };
 
   const templateRenderer: TemplateRenderer = {
-    render: (template: string, data: Record<string, unknown>) => {
+    render: async (template: string, data: Record<string, unknown>) => {
       let result = template;
       for (const [key, value] of Object.entries(data)) {
         result = result.replace(new RegExp(`{{${key}}}`, "g"), String(value));

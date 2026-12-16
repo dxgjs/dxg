@@ -1,6 +1,6 @@
 # DXG CLI
 
-DXG is a command-line interface for Next.js App Router projects. It sets up a database with Prisma ORM (`dxg add db`) and diagnoses and repairs the result (`dxg doctor`).
+DXG is a command-line interface for Next.js App Router projects. It sets up a database with Prisma ORM (`dxg add db`), adds authentication with Better Auth (`dxg add auth`), and diagnoses and repairs the result (`dxg doctor`).
 
 ## Installation
 
@@ -21,18 +21,19 @@ pnpm add -g @dxgjs/cli
 
 ## Quickstart
 
-In an existing Next.js App Router project:
-
-```bash
+<!-- generators:start:cli-readme-quickstart -->
 # Add SQLite (local file database, zero-config)
 dxg add db --provider sqlite
 
 # Add PostgreSQL (requires running server)
 dxg add db --provider postgresql --database-url "postgresql://user:password@localhost:5432/mydb" --non-interactive
 
-# Verify the setup
-dxg doctor
-```
+# Add Better Auth with email/password (default)
+dxg add auth
+
+# Add Better Auth with social providers
+dxg add auth --social-providers github,google --non-interactive
+<!-- generators:end:cli-readme-quickstart -->
 
 ### SQLite vs Server Databases
 
@@ -47,31 +48,57 @@ dxg doctor
 ## Usage
 
 ```bash
-dxg add db  # Add database setup with Prisma ORM
+dxg add db           # Add database setup with Prisma ORM
 # or
-dxg add database  # Alias, works identically
+dxg add database     # Alias, works identically
 
-dxg doctor  # Diagnose your DXG project configuration
-dxg doctor --fix  # ...and repair what can be repaired
+dxg add auth         # Add Better Auth authentication
+
+dxg doctor           # Diagnose your DXG project configuration
+dxg doctor --fix     # ...and repair what can be repaired
 ```
 
 Running `dxg` without arguments in an interactive terminal shows a welcome banner with the available commands. The DXG logo is printed before commands only in an interactive terminal: it is skipped when the output is piped or redirected, when the `CI` environment variable is set, and with `--json`, so scripted output stays clean. Set `NO_COLOR` to get the logo without colors.
 
 ## Available Generators
 
-- `db` – Add database setup with Prisma ORM (SQLite, PostgreSQL, MySQL, SQL Server, CockroachDB, PlanetScale, Prisma Postgres)
-- `database` – Alias for `db`
+<!-- generators:start:cli-readme-generators -->
+- `db` – Adds Prisma ORM with a selected database provider
+- `auth` – Add Better Auth with React Email to Next.js App Router
+<!-- generators:end:cli-readme-generators -->
 
 ## Options
 
 ### `dxg add db` (also works with `dxg add database`)
 
-- `--orm <type>` – ORM to use: `prisma` (default). `drizzle` is not available yet: selecting it exits with an error
-- `--provider <value>` – Specify database provider (sqlite|postgresql|mysql|sqlserver|cockroachdb|planetscale|prismapostgres)
-- `--database-url <url>` – Database connection URL (DATABASE_URL) for non-interactive mode with server providers
-- `--non-interactive` – Do not prompt for input; fail if required values are missing
-- `--dry-run` – Perform a dry run without making any changes
-- `--force` – Force overwrite of conflicting files
+<!-- generators:start:cli-readme-db-options -->
+| Option | Description |
+|--------|-------------|
+| --orm | Select ORM (prisma; drizzle coming soon) |
+| --provider | Select database provider (sqlite, postgresql, mysql, sqlserver, cockroachdb, planetscale, prisma-postgres) (default: "postgresql") |
+| --database-url | Set database connection URL (DATABASE_URL) |
+| --install-prisma-skills | Install Prisma agent skills (default: false) |
+| --database-scripts | Configure database scripts mode (recommended, customize, skip) (default: "recommended") |
+| --helper-path | Set path for the Prisma client helper (relative to workspace root) (default: "lib/prisma.ts") |
+<!-- generators:end:cli-readme-db-options -->
+
+### `dxg add auth`
+
+<!-- generators:start:cli-readme-auth-options -->
+| Option | Description |
+|--------|-------------|
+| --enable-email-password | Enable email & password authentication (default: true) |
+| --enable-email-verification | Enable email verification flows (sign-up, email change, verification callbacks) (default: true) |
+| --social-providers | Enable comma-separated social OAuth providers (github,google,discord,microsoft,apple,gitlab,twitter) (default: "github,google") |
+| --plugins | Enable comma-separated Better Auth plugins (twoFactor,organization,multiSession,lastLoginMethod,magicLink,passkey,admin) (default: "twoFactor,lastLoginMethod") |
+| --email-provider | Select email provider preset (gmail, sendgrid, mailgun, resend, custom) (default: "gmail") |
+| --add-middleware | Add Next.js middleware & route scanner ((public)/(protected) groups) (default: true) |
+| --auth-helper-path | Set path for the Better Auth server instance (relative to workspace root) (default: "lib/auth.ts") |
+| --auth-client-path | Set path for the Better Auth React client (relative to workspace root) (default: "lib/auth-client.ts") |
+| --email-dir | Set directory for email templates & senders (relative to workspace root) (default: "emails") |
+| --auth-scripts | Configure auth scripts mode (recommended, customize, skip) (default: "recommended") |
+| --install-auth-skills | Install Better Auth agent skills & docs (default: false) |
+<!-- generators:end:cli-readme-auth-options -->
 
 ### `dxg doctor`
 
@@ -134,7 +161,7 @@ dxg doctor --json                       # Machine-readable output
 
 ## What DXG Creates
 
-When you run `dxg add db`, the following are added to your project:
+### When you run `dxg add db`
 
 | File / Change | Description |
 |---------------|-------------|
@@ -148,6 +175,21 @@ When you run `dxg add db`, the following are added to your project:
 | Generated Prisma Client | Written to the generator output path (default: `lib/generated/prisma`). |
 
 **Note**: Files marked "Prisma-owned" are managed by the Prisma CLI, not DXG. DXG runs `prisma init`, `prisma db push` (SQLite only), and `prisma generate` on your behalf.
+
+### When you run `dxg add auth`
+
+| File / Change | Description |
+|---------------|-------------|
+| `lib/auth.ts` (default) | Better Auth server instance. Path configurable via `--auth-helper-path`. |
+| `lib/auth-client.ts` (default) | Better Auth React client. Path configurable via `--auth-client-path`. |
+| `lib/email/` (optional) | Email templates & senders — created when email verification or magic link is enabled. Path configurable via `--email-dir`. |
+| `package.json` scripts | Adds `auth:generate`, `auth:generate:types` (recommended set). |
+| `.env` | Created or updated with Better Auth secrets (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, email provider credentials, OAuth client IDs/secrets). |
+| `.gitignore` | `.env` added if DXG created/updated `.env` (additive, preserves existing content). |
+| `middleware.ts` (optional) | Next.js middleware for route protection — created when `--add-middleware` (default). |
+| `(public)/(protected)` route groups (optional) | Route scanner groups for middleware — created when `--add-middleware` (default). |
+
+**Note**: DXG installs `better-auth` and its database adapter, runs the generator, and sets up the project structure. Social providers and email providers require additional configuration in `.env` after generation.
 
 ## Requirements
 

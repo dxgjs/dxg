@@ -1,0 +1,7 @@
+{
+  "extends": "@dxgjs/typescript-config/base.json",
+  "compilerOptions": {
+    "rootDir": "."
+  },
+  "include": ["*.ts", "__tests__/**/*.ts"]
+}

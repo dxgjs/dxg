@@ -1,0 +1,197 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`TerminalRenderer - snapshot tests > formatNextSteps > renders next steps correctly 1`] = `
+[
+  "[1m1.[22m [1mConfigure your connection in .env[22m
+   Edit .env and replace the placeholder:
+   DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE"",
+  "[1m2.[22m [1mPush schema to database[22m
+   [36mpnpm db:push[39m",
+  "[1m3.[22m [1mGenerate Prisma Client[22m
+   [36mpnpm db:generate[39m",
+  "[1m4.[22m [1mOpen Prisma Studio[22m
+   [36mpnpm db:studio[39m",
+  "",
+  "[2mTip: For Neon/Supabase: use pooled URL (port 6543) for runtime via DATABASE_URL, direct URL (port 5432) for CLI via DIRECT_URL[22m",
+  "[2mDocs: https://www.prisma.io/docs/orm/overview/databases/postgresql[22m",
+]
+`;
+
+exports[`TerminalRenderer - snapshot tests > formatNextSteps > renders next steps with empty tips 1`] = `
+[
+  "[1m1.[22m [1mConfigure your connection in .env[22m
+   Edit .env and replace the placeholder:
+   DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE"",
+  "[1m2.[22m [1mPush schema to database[22m
+   [36mpnpm db:push[39m",
+  "[1m3.[22m [1mGenerate Prisma Client[22m
+   [36mpnpm db:generate[39m",
+  "[1m4.[22m [1mOpen Prisma Studio[22m
+   [36mpnpm db:studio[39m",
+]
+`;
+
+exports[`TerminalRenderer - snapshot tests > formatOperationSummary > renders a complete operation summary correctly 1`] = `
+[
+  "[1mDetected:[22m",
+  "  Package manager: [36mpnpm[39m",
+  "  Existing Prisma setup: [36mnone[39m",
+  "",
+  "  Requested: [36mpostgresql[39m",
+  "",
+  "[1mCreated:[22m",
+  "  [32m+[39m [36mprisma/schema.prisma[39m",
+  "  [32m+[39m [36m.env[39m",
+  "",
+  "[1mUpdated:[22m",
+  "  [33m~[39m [36mpackage.json[39m",
+  "",
+  "[1mSchema:[22m",
+  "  Action: [36mcreated[39m",
+  "",
+  "[1mEnvironment:[22m",
+  "  Action: [36mcreated[39m",
+  "",
+  "[1mScripts Added:[22m",
+  "  [32m+[39m [36mdb:push[39m",
+  "  [32m+[39m [36mdb:generate[39m",
+  "  [32m+[39m [36mdb:studio[39m",
+  "  [32m+[39m [36mdb:seed[39m",
+  "",
+  "[1mCommands Run:[22m",
+  "  [36m$[39m [36mpnpm add prisma@7.10.1 @prisma/client@7.10.1[39m",
+  "  [36m$[39m [36mpnpm add -D prisma@7.10.1[39m",
+  "  [36m$[39m [36mprisma init --datasource-provider postgresql --no-skills[39m",
+  "  [36m$[39m [36mprisma generate --no-hints[39m",
+  "",
+]
+`;
+
+exports[`TerminalRenderer - snapshot tests > formatOperationSummary > renders summary in dry-run mode 1`] = `
+[
+  "[1mDetected:[22m",
+  "  Package manager: [36mpnpm[39m",
+  "  Existing Prisma setup: [36mnone[39m",
+  "",
+  "  Requested: [36mpostgresql[39m",
+  "",
+  "[1mCreated:[22m",
+  "  [32m+[39m [36mprisma/schema.prisma[39m",
+  "  [32m+[39m [36m.env[39m",
+  "",
+  "[1mUpdated:[22m",
+  "  [33m~[39m [36mpackage.json[39m",
+  "",
+  "[1mSchema:[22m",
+  "  Action: [36mcreated[39m",
+  "",
+  "[1mEnvironment:[22m",
+  "  Action: [36mcreated[39m",
+  "",
+  "[1mScripts Added:[22m",
+  "  [32m+[39m [36mdb:push[39m",
+  "  [32m+[39m [36mdb:generate[39m",
+  "  [32m+[39m [36mdb:studio[39m",
+  "  [32m+[39m [36mdb:seed[39m",
+  "",
+  "[1mCommands Run:[22m",
+  "  [36m$[39m [36mpnpm add prisma@7.10.1 @prisma/client@7.10.1[39m",
+  "  [36m$[39m [36mpnpm add -D prisma@7.10.1[39m",
+  "  [36m$[39m [36mprisma init --datasource-provider postgresql --no-skills[39m",
+  "  [36m$[39m [36mprisma generate --no-hints[39m",
+  "",
+]
+`;
+
+exports[`TerminalRenderer - snapshot tests > formatOperationSummary > renders summary with conflicts and errors 1`] = `
+[
+  "[1mDetected:[22m",
+  "  Package manager: [36mpnpm[39m",
+  "  Existing Prisma setup: [36mnone[39m",
+  "",
+  "  Requested: [36mpostgresql[39m",
+  "",
+  "[1mCreated:[22m",
+  "  [32m+[39m [36mprisma/schema.prisma[39m",
+  "  [32m+[39m [36m.env[39m",
+  "",
+  "[1mUpdated:[22m",
+  "  [33m~[39m [36mpackage.json[39m",
+  "",
+  "[1mSchema:[22m",
+  "  Action: [36mcreated[39m",
+  "",
+  "[1mEnvironment:[22m",
+  "  Action: [36mcreated[39m",
+  "",
+  "[1mScripts Added:[22m",
+  "  [32m+[39m [36mdb:push[39m",
+  "  [32m+[39m [36mdb:generate[39m",
+  "  [32m+[39m [36mdb:studio[39m",
+  "  [32m+[39m [36mdb:seed[39m",
+  "",
+  "[1mCommands Run:[22m",
+  "  [36m$[39m [36mpnpm add prisma@7.10.1 @prisma/client@7.10.1[39m",
+  "  [36m$[39m [36mpnpm add -D prisma@7.10.1[39m",
+  "  [36m$[39m [36mprisma init --datasource-provider postgresql --no-skills[39m",
+  "  [36m$[39m [36mprisma generate --no-hints[39m",
+  "",
+  "[1mConflicts:[22m",
+  "  [31m![39m [31m.env (modified externally)[39m",
+  "",
+  "[1mErrors:[22m",
+  "  [31m✗[39m [31mFailed to write prisma/schema.prisma[39m",
+  "",
+]
+`;
+
+exports[`TerminalRenderer - snapshot tests > formatOperationSummary > renders summary with warnings 1`] = `
+[
+  "[1mDetected:[22m",
+  "  Package manager: [36mpnpm[39m",
+  "  Existing Prisma setup: [36mnone[39m",
+  "",
+  "  Requested: [36mpostgresql[39m",
+  "",
+  "[1mCreated:[22m",
+  "  [32m+[39m [36mprisma/schema.prisma[39m",
+  "  [32m+[39m [36m.env[39m",
+  "",
+  "[1mUpdated:[22m",
+  "  [33m~[39m [36mpackage.json[39m",
+  "",
+  "[1mSchema:[22m",
+  "  Action: [36mcreated[39m",
+  "",
+  "[1mEnvironment:[22m",
+  "  Action: [36mcreated[39m",
+  "",
+  "[1mScripts Added:[22m",
+  "  [32m+[39m [36mdb:push[39m",
+  "  [32m+[39m [36mdb:generate[39m",
+  "  [32m+[39m [36mdb:studio[39m",
+  "  [32m+[39m [36mdb:seed[39m",
+  "",
+  "[1mCommands Run:[22m",
+  "  [36m$[39m [36mpnpm add prisma@7.10.1 @prisma/client@7.10.1[39m",
+  "  [36m$[39m [36mpnpm add -D prisma@7.10.1[39m",
+  "  [36m$[39m [36mprisma init --datasource-provider postgresql --no-skills[39m",
+  "  [36m$[39m [36mprisma generate --no-hints[39m",
+  "",
+  "[1mWarnings:[22m",
+  "  [33m⚠[39m [33mExisting Prisma provider not detected, verification impossible.[39m",
+  "",
+]
+`;
+
+exports[`TerminalRenderer - snapshot tests > formatOutro > renders dry-run outro correctly 1`] = `
+"[32m✓ Dry run complete![39m
+Database provider: [36mPostgreSQL[39m | Schema: [32mcreated[39m | Client: [36mlib/prisma.ts[39m"
+`;
+
+exports[`TerminalRenderer - snapshot tests > formatOutro > renders failure outro correctly 1`] = `"[31mDatabase setup complete! Provider: PostgreSQL | Adapter: @prisma/adapter-pg | Client: lib/prisma.ts[39m"`;
+
+exports[`TerminalRenderer - snapshot tests > formatOutro > renders success outro correctly 1`] = `
+"[32m✓ Database setup complete![39m
+Provider: [36mPostgreSQL[39m | Schema: [32mcreated[39m | Client: [36mlib/prisma.ts[39m"
+`;

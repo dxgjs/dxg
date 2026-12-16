@@ -2,42 +2,45 @@
   "name": "@dxgjs/generators",
   "version": "0.2.0",
   "description": "Generator system for DXG",
-  "license": "MIT",
+  "homepage": "https://github.com/dxgjs/dxg/tree/main/packages/generators#readme",
+  "bugs": {
+    "url": "https://github.com/dxgjs/dxg/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dxgjs/dxg.git",
     "directory": "packages/generators"
   },
-  "homepage": "https://github.com/dxgjs/dxg/tree/main/packages/generators#readme",
-  "bugs": {
-    "url": "https://github.com/dxgjs/dxg/issues"
-  },
+  "license": "MIT",
   "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./auth": {
+      "types": "./dist/generators/auth/index.d.ts",
+      "import": "./dist/generators/auth/index.js"
+    },
+    "./database": {
+      "types": "./dist/generators/database/index.d.ts",
+      "import": "./dist/generators/database/index.js"
     }
-  },
-  "files": [
-    "dist"
-  ],
-  "engines": {
-    "node": ">=22.13"
-  },
-  "publishConfig": {
-    "access": "public"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsup",
-    "prepack": "pnpm build",
+    "clean": "rimraf dist",
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
     "lint": "eslint .",
+    "prepack": "pnpm build",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
-    "check": "pnpm lint && pnpm typecheck && pnpm test"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@dxgjs/database-meta": "workspace:*",
@@ -45,19 +48,28 @@
     "@dxgjs/fs": "workspace:*",
     "@dxgjs/prompts": "workspace:*",
     "@dxgjs/templates": "workspace:*",
+    "@dxgjs/terminal": "workspace:*",
     "@dxgjs/workspace": "workspace:*",
+    "@mrleebo/prisma-ast": "^0.16.0",
     "picocolors": "^1.1.1"
   },
   "devDependencies": {
-    "@antfu/ni": "^30.5.0",
+    "@antfu/ni": "30.6.0",
     "@dxgjs/eslint-config": "workspace:*",
     "@dxgjs/typescript-config": "workspace:*",
-    "@types/node": "^26.2.0",
+    "@types/node": "26.6.12",
     "esbuild-plugin-copy": "^2.1.1",
-    "eslint": "^10.8.1",
-    "execa": "^10.0.1",
-    "tsup": "^8.5.1",
-    "typescript": "^5.9.3",
-    "vitest": "^4.1.10"
+    "eslint": "10.17.0",
+    "execa": "10.2.1",
+    "rimraf": "^6.1.4",
+    "tsup": "8.5.1",
+    "typescript": "^6.0.3",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

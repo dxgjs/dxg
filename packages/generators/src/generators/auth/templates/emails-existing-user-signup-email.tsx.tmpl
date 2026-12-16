@@ -1,0 +1,117 @@
+import { DEFAULT_SIGN_IN_PAGE } from "@/lib/auth-routes"
+import {
+  Body,
+  Button,
+  Container,
+  Head,
+  Heading,
+  Hr,
+  Html,
+  Img,
+  Link,
+  Preview,
+  Section,
+  Tailwind,
+  Text,
+} from "@react-email/components"
+
+export interface ExistingUserSignUpEmailProps {
+  /** The email address that was used in the sign-up attempt. */
+  email: string
+  /** Public site origin used to build the sign-in link. */
+  baseUrl?: string
+  /** Application name to display in the email. */
+  appName?: string
+  /** Logo URLs for light and dark modes. */
+  logoUrl?: {
+    light?: string
+    dark?: string
+  }
+}
+
+function ExistingUserSignUpEmailImpl({
+  email,
+  baseUrl,
+  appName,
+  logoUrl,
+}: ExistingUserSignUpEmailProps) {
+  const year = new Date().getFullYear()
+  const signInLink = `${baseUrl}${DEFAULT_SIGN_IN_PAGE}`
+
+  return (
+    <Html lang="en">
+      <Tailwind>
+        <Head />
+        <Body className="m-auto bg-white p-0 font-sans">
+          <Preview>Someone tried to create an account with your email address.</Preview>
+          <Container className="mx-auto bg-white px-4 py-6 text-zinc-800">
+            {logoUrl && (
+              <Section className="mb-8 flex items-center justify-center">
+                <Img
+                  src={`${baseUrl}/logo${logoUrl.light}`}
+                  width="48"
+                  height="48"
+                  alt={`${appName} Logo`}
+                />
+              </Section>
+            )}
+
+            <Heading as="h1" className="mb-2 text-[20px] font-bold leading-[1.44em] text-zinc-950">
+              Account already exists
+            </Heading>
+            <Text className="mt-4 mb-6 text-[14px] leading-[1.55em] text-zinc-600">
+              We received a request to create a new {appName} account using this email address:{" "}
+              <span className="font-semibold">{email}</span>. However, an account with this email
+              already exists.
+            </Text>
+
+            <Text className="mt-4 mb-6 text-[14px] leading-[1.55em] text-zinc-600">
+              If this was you, you can sign in to your existing account using the button below:
+            </Text>
+
+            <Section className="mb-6">
+              <Button
+                href={signInLink}
+                className="bg-zinc-900 px-6 py-3 text-[14px] font-medium text-white"
+              >
+                Sign in to my account
+              </Button>
+            </Section>
+
+            <Text className="my-4 text-[12px] text-zinc-400">
+              Or copy and paste this URL into your browser:
+            </Text>
+            <Text className="mb-6 text-[12px] text-zinc-600">
+              <Link href={signInLink}>{signInLink}</Link>
+            </Text>
+
+            <Hr className="my-6 border-zinc-200" />
+            <Text className="m-0 text-[12px] text-zinc-400">
+              If you didn&apos;t request this, someone may be attempting to use your email address.
+              Your existing account remains secure. For additional security, you can{" "}
+              <Link href={signInLink}>sign in and review your account settings</Link>.
+            </Text>
+            <Text className="mt-6 text-[12px] text-center text-zinc-400">
+              © {year} {appName}. All rights reserved.
+            </Text>
+          </Container>
+        </Body>
+      </Tailwind>
+    </Html>
+  )
+}
+
+// Preview props for `pnpm email:dev`.
+export const ExistingUserSignUpEmail = Object.assign(ExistingUserSignUpEmailImpl, {
+  PreviewProps: {
+    email: "user@example.com",
+    baseUrl: "http://localhost:3000",
+    appName: "Next App",
+    logoUrl: {
+      light: "/favicon-96x96.png",
+      dark: "/favicon-96x96-inverted.png",
+    },
+  } satisfies ExistingUserSignUpEmailProps,
+})
+
+export default ExistingUserSignUpEmail

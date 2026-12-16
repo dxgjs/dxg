@@ -1,0 +1,56 @@
+import "server-only"
+
+import { EmailError } from "./errors"
+import type { EmailConfig } from "./types"
+
+function requireEnv(name: string): string {
+  const value = process.env[name]
+  if (value === undefined || value.trim() === "") {
+    // Only the variable name goes in the message, never its value.
+    throw new EmailError(`Missing required email environment variable: ${name}`)
+  }
+  return value
+}
+
+function parsePort(raw: string): number {
+  const port = Number(raw)
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new EmailError("SMTP_PORT must be an integer between 1 and 65535.")
+  }
+  return port
+}
+
+// Nodemailer idiom: port 465 speaks implicit TLS, other ports use STARTTLS.
+// SMTP_SECURE lets ops force a mode when the port alone is ambiguous.
+function resolveSecure(port: number): boolean {
+  const override = process.env.SMTP_SECURE?.trim()
+  if (override === "true") return true
+  if (override === "false") return false
+  if (override) {
+    throw new EmailError('SMTP_SECURE must be "true" or "false" when set.')
+  }
+  return port === 465
+}
+
+// Gmail rejects From addresses the account cannot send as, so the SMTP account
+// stays the authoritative sender. SMTP_PASSWORD is a Google App Password,
+// never the account password — see .env.example.
+let cachedConfig: EmailConfig | undefined
+
+export function getEmailConfig(): EmailConfig {
+  if (!cachedConfig) {
+    const host = requireEnv("SMTP_HOST")
+    const port = parsePort(requireEnv("SMTP_PORT"))
+    const user = requireEnv("SMTP_USER")
+
+    cachedConfig = {
+      smtp: { host, port, secure: resolveSecure(port) },
+      auth: { user, pass: requireEnv("SMTP_PASSWORD") },
+      // Falls back to the authenticated account so EMAIL_FROM only
+      // customizes the display, never the actual sender identity.
+      from: process.env.EMAIL_FROM?.trim() || user,
+    }
+  }
+
+  return cachedConfig
+}

@@ -148,13 +148,25 @@ export async function inspectDatabase(
   }
 
   // package.json read fresh (never the pre-run awareness snapshot).
-  const packageJson = await fs.readJson<
+  // In dry-run mode, package.json might not exist - handle gracefully.
+  let packageJson:
     | (Record<string, unknown> & {
         devDependencies?: Record<string, string>;
         dependencies?: Record<string, string>;
       })
-    | undefined
-  >("package.json");
+    | undefined;
+  try {
+    packageJson = await fs.readJson<
+      | (Record<string, unknown> & {
+          devDependencies?: Record<string, string>;
+          dependencies?: Record<string, string>;
+        })
+      | undefined
+    >("package.json");
+  } catch {
+    // package.json doesn't exist - use undefined (will result in default/empty versions)
+    packageJson = undefined;
+  }
 
   const prismaDeclaredSpec = declaredVersion(packageJson, "prisma");
   const clientDeclaredSpec = declaredVersion(packageJson, "@prisma/client");

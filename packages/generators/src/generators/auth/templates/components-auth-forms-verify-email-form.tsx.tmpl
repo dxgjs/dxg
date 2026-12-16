@@ -1,0 +1,213 @@
+"use client"
+
+import { useEffect, useRef, useState, useTransition } from "react"
+import { AuthCard } from "@/components/auth/cards/auth-card"
+import Link from "next/link"
+import { DEFAULT_SIGN_IN_PAGE, DEFAULT_SIGN_IN_REDIRECT } from "@/lib/auth-routes"
+import { Button } from "@/components/ui/button"
+import { ArrowLeft, Check, X, Sparkles } from "lucide-react"
+import { notFound, useRouter, useSearchParams } from "next/navigation"
+import { authClient } from "@/lib/auth-client"
+import { toast } from "sonner"
+import { Spinner } from "@/components/ui/spinner"
+import { FieldGroup } from "@/components/ui/field"
+import { getUserEmailFromContextToken } from "@/actions/verify-email-actions"
+import { useEmailVerification } from "@/hooks/use-email-verification"
+import { EmailSentView } from "@/components/shared/email-sent-view"
+
+export function VerifyEmailForm() {
+  const searchParams = useSearchParams()
+  const router = useRouter()
+
+  const token = searchParams.get("token")
+  const ctx = searchParams.get("ctx")
+
+  const [isPending, startTransition] = useTransition()
+  const [isResending, startTransitionResending] = useTransition()
+  const [isMagicSigningIn, startMagicSignIn] = useTransition()
+  const [success, setSuccess] = useState(false)
+  const [error, setError] = useState(false)
+  const [emailValue, setEmailValue] = useState<string | null>(null)
+
+  const { emailSent, countdown, startResend } = useEmailVerification()
+
+  const verificationAttempted = useRef(false)
+
+  // Trigger Better Auth native verification on mount
+  useEffect(() => {
+    if (!token || verificationAttempted.current) return
+
+    verificationAttempted.current = true
+
+    startTransition(async () => {
+      await authClient.verifyEmail(
+        { query: { token } },
+        {
+          onError: (ctx) => {
+            if (ctx.error.code === "INVALID_TOKEN") {
+              toast.error("This verification link is invalid or has expired.")
+              setError(true)
+              return
+            }
+
+            setError(true)
+            toast.error(ctx.error.message)
+          },
+          onSuccess: () => {
+            setSuccess(true)
+          },
+        }
+      )
+    })
+  }, [token])
+
+  // Handles requesting a fresh link in case of expiration
+  function sendVerificationLink() {
+    const completeResend = startResend()
+
+    startTransitionResending(async () => {
+      if (!ctx) return
+
+      const userEmail = await getUserEmailFromContextToken(ctx)
+
+      if (!userEmail) {
+        toast.error("Something went wrong. Please try again.")
+        return
+      }
+
+      await authClient.sendVerificationEmail(
+        {
+          email: userEmail,
+        },
+        {
+          onError: (ctx) => {
+            toast.error(ctx.error.message)
+            console.error(ctx.error)
+          },
+          onSuccess: () => {
+            toast.success("A new link has been sent.")
+            completeResend()
+            setEmailValue(userEmail)
+          },
+        }
+      )
+    })
+  }
+
+  // Executes the manual cookie injection and sign-in transaction
+  function handleMagicSignIn() {
+    startMagicSignIn(async () => {
+      if (!ctx) return
+
+      try {
+        const res = await fetch("/api/auth/magic-sign-in", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ctx }),
+        })
+
+        const data = await res.json()
+
+        if (res.ok && data.success) {
+          toast.success("Welcome back! Logging you in...")
+
+          // Cookie is already inside the browser jar.
+          // Move the authenticated session straight into the app.
+          router.push(DEFAULT_SIGN_IN_REDIRECT)
+        } else {
+          toast.error(data.error || "Failed to log in automatically.")
+        }
+      } catch {
+        toast.error("A network error occurred. Please try again.")
+      }
+    })
+  }
+
+  if (!token || !ctx) {
+    return notFound()
+  }
+
+  // Error state: Link expired view
+  if (error && !emailSent) {
+    return (
+      <AuthCard
+        className="sm:max-w-md w-full"
+        title="Verification failed"
+        footer={
+          <Button variant="link">
+            <ArrowLeft />
+            <Link href={DEFAULT_SIGN_IN_PAGE}>Back to sign in</Link>
+          </Button>
+        }
+      >
+        <FieldGroup className="flex items-center justify-center text-center">
+          <Button variant="outline" className="size-8 pointer-events-none">
+            <X className="size-5 text-muted-foreground" />
+          </Button>
+          {ctx && (
+            <>
+              <p className="text-muted-foreground">
+                This verification link is no longer active. Click below to receive a fresh one in
+                your inbox.
+              </p>
+              <Button className="w-full" onClick={sendVerificationLink} disabled={isResending}>
+                {isResending && <Spinner />}
+                Resend verification link
+              </Button>
+            </>
+          )}
+        </FieldGroup>
+      </AuthCard>
+    )
+  }
+
+  return (
+    <AuthCard
+      className="sm:max-w-md w-full"
+      title={
+        emailSent ? "Check your email" : success ? "Email verified" : "Verifying your email..."
+      }
+      description={
+        emailSent ? "" : success ? "" : "Please wait while we verify your email address."
+      }
+      footer={
+        <Button variant="link">
+          <ArrowLeft />
+          <Link href={DEFAULT_SIGN_IN_PAGE}>Back to sign in</Link>
+        </Button>
+      }
+    >
+      {/* View: New link was sent successfully */}
+      {emailSent && emailValue ? (
+        <EmailSentView
+          email={emailValue}
+          countdown={countdown}
+          isResending={isResending}
+          onResend={sendVerificationLink}
+        />
+      ) : success && !isPending ? (
+        /* View: Success state with your Magic Button */
+        <FieldGroup className="flex items-center justify-center text-center">
+          <Button variant="outline" className="size-8 pointer-events-none">
+            <Check className="size-5 text-muted-foreground" />
+          </Button>
+          <p className="text-muted-foreground">
+            Your email is officially verified! No need to type your password, let&apos;s get you
+            inside.
+          </p>
+          <Button className="w-full" disabled={isMagicSigningIn} onClick={handleMagicSignIn}>
+            {isMagicSigningIn && <Spinner />}
+            <Sparkles className="mr-2 size-4" />
+            Let&apos;s Go
+          </Button>
+        </FieldGroup>
+      ) : (
+        /* View: Verification loading spinner on initial mount */
+        <FieldGroup className="flex items-center justify-center text-center">
+          <Spinner className="size-8" />
+          <p className="text-muted-foreground ml-4">Verifying...</p>
+        </FieldGroup>
+      )}
+    </AuthCard>
+  )
+}

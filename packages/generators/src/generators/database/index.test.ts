@@ -11,7 +11,7 @@ import {
 import * as fs from "@dxgjs/fs";
 import type { ReadFileOptions, WriteFileOptions, MkdirOptions } from "@dxgjs/fs";
 import { render as realRender } from "@dxgjs/templates";
-import { note as noteMock, prompt as promptMock, outro as outroMock } from "@dxgjs/prompts";
+import { note as noteMock, outro as outroMock } from "@dxgjs/prompts";
 import * as path from "path";
 import * as os from "os";
 import { getCliCommand } from "@antfu/ni";
@@ -21,6 +21,10 @@ import type { FSInterface } from "../../types";
 import type { ProjectAwareness } from "@dxgjs/workspace";
 import { providerData as providerDataValue, planDatabase as planDatabaseFn, verifyDatabase as verifyDatabaseFn } from "./index";
 import type { DatabaseInspection } from "./inspect";
+
+// The vi.mock replaces `fs` with our mock that includes `exists` (alias for `pathExists`).
+// TypeScript doesn't know this, so we create a properly typed reference via unknown.
+const fsMock = fs as unknown as FSInterface;
 
 // Hoisted shared mock storage: the @dxgjs/fs mock factory needs it at
 // hoisted time (vi.mock factories run before module scope), and the
@@ -159,6 +163,11 @@ vi.mock("@dxgjs/prompts", async () => {
   return {
     ...actual,
     prompt: vi.fn().mockImplementation(async (questions: PromptQuestion[]) => {
+      // Handle ORM selection prompt (first prompt when --orm not provided)
+      const ormPrompt = questions.find((q) => q.name === "orm");
+      if (ormPrompt) {
+        return { orm: "prisma" };
+      }
       // Handle the new opt-in confirm prompt for server providers
       // Default to "No" (user doesn't want to configure URL now)
       const configureUrlPrompt = questions.find(
@@ -210,6 +219,19 @@ vi.mock("@dxgjs/fs", async () => {
   const _mock = {
     ...actual,
     pathExists: vi.fn().mockImplementation(async (path: string) => {
+      // Check if we have this file in our mock storage
+      if (fsMockStore._files.has(path)) {
+        return true;
+      }
+      // Check if we have this directory in our mock storage
+      if (fsMockStore._directories.has(path)) {
+        return true;
+      }
+      // Fall back to actual implementation for other paths
+      return actual.pathExists(path);
+    }),
+    // FSInterface requires `exists` as alias for `pathExists`
+    exists: vi.fn().mockImplementation(async (path: string) => {
       // Check if we have this file in our mock storage
       if (fsMockStore._files.has(path)) {
         return true;
@@ -310,18 +332,44 @@ vi.mock("@dxgjs/fs", async () => {
     // Fake side-effecting subprocess (hoisted defaultExecuteFake): installs
     // the default fake; scenario tests override it and beforeEach
     // reinstalls this default so implementations never leak between tests.
-    resolvePackageManagerCommands: vi.fn().mockImplementation(
-        (agent: import("@dxgjs/fs").PackageManagerAgent) => {
-          const commands: Record<
+    resolvePackageManagerCommand: vi.fn().mockImplementation(
+        (
+          agent: import("@dxgjs/fs").PackageManagerAgent,
+          action: import("@dxgjs/fs").PackageManagerAction,
+          args: string[] = [],
+        ) => {
+          // Simplified mock that returns proper ResolvedPackageManagerCommand shape
+          // for the test cases (npm agent, execute-local action with prisma commands).
+          if (agent === "npm" && action === "execute-local") {
+            return {
+              command: "npx",
+              args,
+              display: `npx ${args.join(" ")}`,
+            };
+          }
+          // Default fallback for other cases (install, add, etc.)
+          const baseCommands: Record<
             import("@dxgjs/fs").PackageManagerAgent,
-            { run: string; exec: string }
+            { command: string; args: string[] }
           > = {
-            npm: { run: "npm run", exec: "npx" },
-            pnpm: { run: "pnpm", exec: "pnpm dlx" },
-            yarn: { run: "yarn", exec: "yarn dlx" },
-            bun: { run: "bun run", exec: "bunx" },
+            npm: { command: "npm", args: ["install", ...args] },
+            pnpm: { command: "pnpm", args: ["install", ...args] },
+            yarn: { command: "yarn", args: ["install", ...args] },
+            bun: { command: "bun", args: ["install", ...args] },
+            "yarn@berry": { command: "yarn", args: ["install", ...args] },
+            "pnpm@6": { command: "pnpm", args: ["install", ...args] },
+            "pnpm-rush": { command: "pnpm", args: ["install", ...args] },
+            deno: { command: "deno", args: ["run", ...args] },
+            nub: { command: "nub", args: ["run", ...args] },
+            aube: { command: "aube", args: ["run", ...args] },
+            upm: { command: "upm", args: ["install", ...args] },
           };
-          return commands[agent] ?? commands.npm;
+          const cmd = baseCommands[agent] ?? baseCommands.npm;
+          return {
+            command: cmd.command,
+            args: cmd.args,
+            display: `${cmd.command} ${cmd.args.join(" ")}`,
+          };
         },
       ),
       executeCommand: vi.fn().mockImplementation(defaultExecuteFake),
@@ -338,7 +386,36 @@ vi.mock("@dxgjs/templates", async () => {
     ...actual,
     // Delegate to the REAL renderer so tests exercise the exact production
     // semantics: unknown placeholders are left verbatim (never blanked out).
-    render: vi.fn(actual.render),
+    // Use the real function directly (not wrapped in vi.fn) so async works correctly.
+    // Tests that need call tracking create their own mocks via vi.fn(realRender).
+    render: actual.render,
+  };
+});
+
+// Mock @dxgjs/terminal's UnifiedPrompts.ask and UnifiedPrompts.confirm —
+// this is what the generator actually uses for prompts (not @dxgjs/prompts
+// directly). We hoist mock functions so tests can control their return values
+// via mockResolvedValueOnce.
+const unifiedPromptsAskMock = vi.hoisted(() => vi.fn());
+const unifiedPromptsConfirmMock = vi.hoisted(() => vi.fn());
+
+vi.mock("@dxgjs/terminal", async () => {
+  const actual = await vi.importActual<typeof import("@dxgjs/terminal")>(
+    "@dxgjs/terminal",
+  );
+  // UnifiedPrompts is a class with static methods. Spread the class to get
+  // static methods, then override ask/confirm with our mocks.
+  const UnifiedPrompts = actual.UnifiedPrompts;
+  return {
+    ...actual,
+    UnifiedPrompts: {
+      ask: unifiedPromptsAskMock,
+      confirm: unifiedPromptsConfirmMock,
+      select: UnifiedPrompts.select,
+      multiselect: UnifiedPrompts.multiselect,
+      text: UnifiedPrompts.text,
+      optionalMultiselect: UnifiedPrompts.optionalMultiselect,
+    },
   };
 });
 
@@ -461,13 +538,19 @@ beforeAll(async () => {
  * the in-memory store.
  */
 function makeInstaller() {
-  return createDependencyInstaller({ agent: "npm", fs: fs as FSInterface });
+  // The vi.mock replaces `fs` with our mock that includes `exists` (alias for `pathExists`).
+  // TypeScript doesn't know this, so we create a properly typed reference via unknown.
+  const fsMock = fs as unknown as FSInterface;
+  return createDependencyInstaller({ agent: "npm", fs: fsMock });
 }
 
 function makeContext(overrides: Record<string, unknown> = {}) {
+  // The vi.mock replaces `fs` with our mock that includes `exists` (alias for `pathExists`).
+  // TypeScript doesn't know this, so we create a properly typed reference via unknown.
+  const fsMock = fs as unknown as FSInterface;
   return {
     logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() },
-    fs,
+    fs: fsMock,
     templates: { render: vi.fn(realRender) },
     installer: makeInstaller(),
     awareness: {
@@ -489,12 +572,22 @@ function makeContext(overrides: Record<string, unknown> = {}) {
 describe("Database Generator", () => {
   let originalCwd: string;
   let tempDir: string;
+  let originalIsTTY: boolean;
 
   beforeEach(async () => {
     originalCwd = process.cwd();
+    originalIsTTY = process.stdout.isTTY;
     // The generator skips prompts when CI is set (GitHub Actions always sets
     // CI=true), which breaks every interactive-flow test below. Force it off.
     vi.stubEnv("CI", "");
+    // Mock process.stdout.isTTY = true so interactive prompts work in tests.
+    // The generator checks `process.stdout.isTTY && !process.env.CI` to decide
+    // whether to prompt. In test environments, isTTY is false by default.
+    Object.defineProperty(process.stdout, "isTTY", {
+      value: true,
+      writable: true,
+      configurable: true,
+    });
     // Create a temporary directory
     tempDir = path.join(
       os.tmpdir(),
@@ -534,13 +627,21 @@ describe("Database Generator", () => {
     (fs.readJson as Mock).mockClear();
     (fs.writeJson as Mock).mockClear();
     (getCliCommand as Mock).mockClear();
-    (promptMock as Mock).mockClear();
+    // Use mockReset() to clear the mockResolvedValueOnce queue
+    unifiedPromptsAskMock.mockReset();
+    unifiedPromptsConfirmMock.mockReset();
     (noteMock as Mock).mockClear();
     (outroMock as Mock).mockClear();
   });
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    // Restore original process.stdout.isTTY
+    Object.defineProperty(process.stdout, "isTTY", {
+      value: originalIsTTY,
+      writable: true,
+      configurable: true,
+    });
     // Revert to original directory
     process.chdir(originalCwd);
     // Remove the temporary directory
@@ -575,7 +676,7 @@ describe("Database Generator", () => {
     // Second prompt: provider
     expect(prompts[1].name).toBe("provider");
     expect(prompts[1].type).toBe("select");
-    expect(prompts[1].message).toBe("Choose your database provider:");
+    expect(prompts[1].message).toBe("Which database provider would you like to use?");
     expect(prompts[1].default).toBe("postgresql");
     const choices = prompts[1].choices;
     expect(Array.isArray(choices)).toBe(true);
@@ -594,17 +695,28 @@ describe("Database Generator", () => {
     // Third prompt: DATABASE_URL for SQLite (conditional prompt)
     // This prompt is shown when provider is sqlite and databaseUrl is not provided.
     expect(prompts[2].name).toBe("databaseUrl");
-    expect(prompts[2].type).toBe("input");
-    expect(prompts[2].message).toBe("Database connection URL (DATABASE_URL):");
+    expect(prompts[2].type).toBe("text");
+    expect(prompts[2].message).toBe("What is your database connection URL (DATABASE_URL)?");
     // Fourth prompt: the Prisma agent skills decision — owned by DXG
     // (a Clack confirm), so Prisma itself never asks this question.
     expect(prompts[3].name).toBe("installPrismaSkills");
     expect(prompts[3].type).toBe("confirm");
-    expect(prompts[3].message).toBe("Install Prisma agent skills?");
+    expect(prompts[3].message).toBe("Should Prisma agent skills be installed?");
     // Default is No: skills artifacts (.claude/skills/, .windsurf/skills/,
     // .agents/skills/, skills-lock.json) only land in the project when the
     // user explicitly opts in.
     expect(prompts[3].default).toBe(false);
+
+    // Fifth prompt: databaseScripts
+    expect(prompts[4].name).toBe("databaseScripts");
+    expect(prompts[4].type).toBe("select");
+    expect(prompts[4].message).toBe("How would you like to configure database scripts?");
+    expect(prompts[4].default).toBe("recommended");
+
+    // Sixth prompt: helperPath
+    expect(prompts[5].name).toBe("helperPath");
+    expect(prompts[5].type).toBe("text");
+    expect(prompts[5].message).toBe("Where should the Prisma client helper be created?");
   });
 
   test("databaseGenerator should validate correctly", () => {
@@ -642,7 +754,7 @@ describe("Database Generator", () => {
       const mockContext = makeContext();
 
       // First prompt: ORM selection
-      (promptMock as Mock)
+      unifiedPromptsAskMock
         .mockResolvedValueOnce({ orm: "prisma" })  // ORM prompt
         .mockResolvedValueOnce({ provider: "sqlite" })  // provider prompt
         .mockResolvedValueOnce({ configureDatabaseUrl: false })  // server provider opt-in
@@ -652,7 +764,7 @@ describe("Database Generator", () => {
       await databaseGenerator.run({}, mockContext);
 
       // First prompt call should be ORM selection
-      const firstCallQuestions = (promptMock as Mock).mock.calls[0][0] as Array<{
+      const firstCallQuestions = unifiedPromptsAskMock.mock.calls[0][0] as Array<{
         name: string;
         message: string;
         type: string;
@@ -673,7 +785,7 @@ describe("Database Generator", () => {
       const mockContext = makeContext();
 
       // Should NOT have ORM prompt, first prompt should be provider
-      (promptMock as Mock)
+      unifiedPromptsAskMock
         .mockResolvedValueOnce({ provider: "sqlite" })
         .mockResolvedValueOnce({ configureDatabaseUrl: false })
         .mockResolvedValueOnce({ installPrismaSkills: false, databaseScripts: "recommended" })
@@ -682,7 +794,7 @@ describe("Database Generator", () => {
       await databaseGenerator.run({ orm: "prisma" }, mockContext);
 
       // First prompt should be provider, not orm
-      const firstCallQuestions = (promptMock as Mock).mock.calls[0][0] as Array<{ name: string }>;
+      const firstCallQuestions = unifiedPromptsAskMock.mock.calls[0][0] as Array<{ name: string }>;
       expect(firstCallQuestions.map((q) => q.name)).toEqual(["provider"]);
     });
 
@@ -695,14 +807,14 @@ describe("Database Generator", () => {
       );
 
       // No prompts at all for drizzle, and no success outro
-      expect(promptMock).not.toHaveBeenCalled();
+      expect(unifiedPromptsAskMock).not.toHaveBeenCalled();
       expect(outroMock).not.toHaveBeenCalled();
     });
 
     test("handles ORM selection: user picks drizzle interactively", async () => {
       const mockContext = makeContext();
 
-      (promptMock as Mock)
+      unifiedPromptsAskMock
         .mockResolvedValueOnce({ orm: "drizzle" });  // User picks drizzle
 
       await expect(databaseGenerator.run({}, mockContext)).rejects.toThrow(
@@ -710,7 +822,7 @@ describe("Database Generator", () => {
       );
 
       // Only the ORM prompt was shown, nothing was executed
-      expect(promptMock).toHaveBeenCalledTimes(1);
+      expect(unifiedPromptsAskMock).toHaveBeenCalledTimes(1);
       expect(fs.executeCommand).not.toHaveBeenCalled();
       expect(outroMock).not.toHaveBeenCalled();
     });
@@ -718,17 +830,24 @@ describe("Database Generator", () => {
     test("handles ORM selection: user picks prisma interactively", async () => {
       const mockContext = makeContext();
 
-      (promptMock as Mock)
-        .mockResolvedValueOnce({ orm: "prisma" })  // User picks prisma
-        .mockResolvedValueOnce({ provider: "sqlite" })
-        .mockResolvedValueOnce({ configureDatabaseUrl: false })
-        .mockResolvedValueOnce({ installPrismaSkills: false, databaseScripts: "recommended" })
-        .mockResolvedValueOnce({ helperPath: "lib/prisma.ts" });
+      // ORM prompt (ask)
+      unifiedPromptsAskMock.mockResolvedValueOnce({ orm: "prisma" });
+      // Provider prompt (ask)
+      unifiedPromptsAskMock.mockResolvedValueOnce({ provider: "sqlite" });
+      // configureDatabaseUrl (confirm) - uses UnifiedPrompts.confirm()
+      unifiedPromptsConfirmMock.mockResolvedValueOnce(false);
+      // skills + databaseScripts (ask)
+      unifiedPromptsAskMock.mockResolvedValueOnce({ installPrismaSkills: false, databaseScripts: "recommended" });
+      // helperPath (ask)
+      unifiedPromptsAskMock.mockResolvedValueOnce({ helperPath: "lib/prisma.ts" });
 
       await databaseGenerator.run({}, mockContext);
 
       // Should proceed with full Prisma flow
-      expect(promptMock).toHaveBeenCalledTimes(5); // orm + provider + configureUrl + skills/scripts + helperPath
+      // 4 calls to ask: ORM, Provider, skills+scripts, helperPath
+      // 1 call to confirm: configureDatabaseUrl
+      expect(unifiedPromptsAskMock).toHaveBeenCalledTimes(4);
+      expect(unifiedPromptsConfirmMock).toHaveBeenCalledTimes(1);
       expect(fs.executeCommand).toHaveBeenCalled(); // Prisma commands executed
     });
 
@@ -737,12 +856,12 @@ describe("Database Generator", () => {
 
       // Need to import the CANCEL_STANDIN from the test setup
       const CANCEL_STANDIN = Symbol("clack:cancel");
-      (promptMock as Mock).mockRejectedValueOnce(CANCEL_STANDIN);
+      unifiedPromptsAskMock.mockRejectedValueOnce(CANCEL_STANDIN);
 
       await expect(databaseGenerator.run({}, mockContext)).rejects.toThrow(CANCEL_STANDIN);
 
       // No further prompts or execution
-      expect(promptMock).toHaveBeenCalledTimes(1);
+      expect(unifiedPromptsAskMock).toHaveBeenCalledTimes(1);
       expect(fs.executeCommand).not.toHaveBeenCalled();
     });
 
@@ -1107,7 +1226,7 @@ describe("Database Generator", () => {
         })) as string;
 
         // Real @dxgjs/templates semantics (the mocked module delegates to it).
-        const rendered = realRender(template, file.data);
+        const rendered = await realRender(template, file.data);
 
         // 1. No unresolved template syntax may survive rendering.
         expect(rendered).not.toMatch(/\{\{[^}]*\}\}/);
@@ -1143,7 +1262,7 @@ describe("Database Generator", () => {
         })) as string;
 
         // Real @dxgjs/templates semantics (the mocked module delegates to it).
-        const rendered = realRender(template, file.data);
+        const rendered = await realRender(template, file.data);
 
         // 1. No unresolved template syntax may survive rendering.
         expect(rendered).not.toMatch(/\{\{[^}]*\}\}/);
@@ -1193,7 +1312,7 @@ describe("Database Generator", () => {
 
       const context = {
         logger: mockLogger,
-        fs: fs,
+        fs: fsMock,
         templates: templatesMock,
         installer: makeInstaller(),
         awareness: {
@@ -1292,7 +1411,7 @@ describe("Database Generator", () => {
 
       const context = {
         logger: mockLogger,
-        fs: fs,
+        fs: fsMock,
         templates: templatesMock,
         installer: makeInstaller(),
         awareness: {
@@ -1391,7 +1510,7 @@ describe("Database Generator", () => {
 
       const context = {
         logger: mockLogger,
-        fs: fs,
+        fs: fsMock,
         templates: templatesMock,
         installer: makeInstaller(),
         awareness: {
@@ -1456,7 +1575,7 @@ describe("Database Generator", () => {
 
       const context = {
         logger: mockLogger,
-        fs: fs,
+        fs: fsMock,
         templates: templatesMock,
         installer: makeInstaller(),
         awareness: {
@@ -1532,7 +1651,7 @@ describe("Database Generator", () => {
 
       const context = {
         logger: mockLogger,
-        fs: fs,
+        fs: fsMock,
         templates: templatesMock,
         installer: makeInstaller(),
         awareness: {
@@ -1603,7 +1722,7 @@ describe("Database Generator", () => {
 
       const context = {
         logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() },
-        fs,
+        fs: fsMock,
         templates: { render: vi.fn(realRender) },
         installer: makeInstaller(),
         awareness: {
@@ -1677,7 +1796,7 @@ describe("Database Generator", () => {
 
       const context = {
         logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() },
-        fs,
+        fs: fsMock,
         templates: { render: vi.fn(realRender) },
         installer: makeInstaller(),
         awareness: {
@@ -1724,7 +1843,7 @@ describe("Database Generator", () => {
 
       const context = {
         logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() },
-        fs,
+        fs: fsMock,
         templates: { render: vi.fn(realRender) },
         installer: makeInstaller(),
         awareness: {
@@ -1764,7 +1883,7 @@ describe("Database Generator", () => {
 
       const context = {
         logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() },
-        fs,
+        fs: fsMock,
         templates: { render: vi.fn(realRender) },
         installer: makeInstaller(),
         awareness: {
@@ -1826,7 +1945,7 @@ describe("Database Generator", () => {
 
       const context = {
         logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() },
-        fs,
+        fs: fsMock,
         templates: { render: vi.fn(realRender) },
         installer: makeInstaller(),
         awareness: {
@@ -1881,7 +2000,7 @@ describe("Database Generator", () => {
         warn: vi.fn(),
         debug: vi.fn(),
       },
-      fs,
+      fs: fsMock,
       templates: {
         // Real renderer semantics (delegates to @dxgjs/templates render).
         render: vi.fn(realRender),
@@ -1991,7 +2110,7 @@ describe("Database Generator", () => {
 
       // DXG did not ask, and Prisma must not be left to ask either: the
       // explicit --no-skills contract applies.
-      expect(promptMock).not.toHaveBeenCalled();
+      expect(unifiedPromptsAskMock).not.toHaveBeenCalled();
       expect(getPrismaInitArgs()).toContain("--no-skills");
     });
 
@@ -2005,12 +2124,10 @@ describe("Database Generator", () => {
         makeContext({ dryRun: true }),
       );
 
-      // Semantic dry-run UX: everything the run WOULD do is collected and
-      // rendered in ONE coherent Operation Summary note — no note-by-note
-      // narration of individual steps. Note: each run now produces 2 notes
-      // (Operation Summary + Next Steps).
+      // In dry-run mode, only Operation Summary note is produced (Next Steps
+      // is skipped because steps array is empty). Outro is rendered via outro().
       const noteCalls = (noteMock as Mock).mock.calls;
-      expect(noteCalls.length).toBe(2);
+      expect(noteCalls.length).toBe(1);
       const summary = String(noteCalls[0][0]);
       expect(summary).toContain("--no-skills");
       expect(fs.executeCommand).not.toHaveBeenCalled();
@@ -2022,7 +2139,7 @@ describe("Database Generator", () => {
         makeContext({ dryRun: true }),
       );
       const noteCallsYes = (noteMock as Mock).mock.calls;
-      expect(noteCallsYes.length).toBe(2);
+      expect(noteCallsYes.length).toBe(1);
       const summaryYes = String(noteCallsYes[0][0]);
       expect(summaryYes).toContain("--datasource-provider sqlite");
       expect(summaryYes).not.toContain("--no-skills");
@@ -2069,17 +2186,14 @@ describe("Database Generator", () => {
       await fs.writeFile("package.json", '{"devDependencies":{}}', {
         encoding: "utf8",
       });
-      // First call: provider
-      // Second call: configureDatabaseUrl (opt-in confirm for server providers)
-      // Third call: databaseUrl (user said yes to configure)
-      // Fourth call: skills, databaseScripts
-      // Fifth call: helperPath
-      (promptMock as unknown as Mock)
+      // First call: provider (ask)
+      // Second call: configureDatabaseUrl (confirm) - uses UnifiedPrompts.confirm()
+      // Third call: databaseUrl (ask) - user said yes to configure
+      // Fourth call: skills, databaseScripts (ask)
+      // Fifth call: helperPath (ask)
+      unifiedPromptsAskMock
         .mockResolvedValueOnce({
           provider: "postgresql",
-        })
-        .mockResolvedValueOnce({
-          configureDatabaseUrl: true,
         })
         .mockResolvedValueOnce({
           databaseUrl: "postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public",
@@ -2091,11 +2205,13 @@ describe("Database Generator", () => {
         .mockResolvedValueOnce({
           helperPath: "lib/prisma.ts",
         });
+      // configureDatabaseUrl (confirm) - uses UnifiedPrompts.confirm()
+      unifiedPromptsConfirmMock.mockResolvedValueOnce(true);
 
       await databaseGenerator.run({ orm: "prisma" }, makeContext());
 
-      // First prompt call: provider
-      const firstCallQuestions = (promptMock as unknown as Mock).mock.calls[0][0] as Array<{
+      // First prompt call: provider (ask)
+      const firstCallQuestions = unifiedPromptsAskMock.mock.calls[0][0] as Array<{
         name: string;
         type: string;
         message: string;
@@ -2103,58 +2219,54 @@ describe("Database Generator", () => {
       }>;
       expect(firstCallQuestions.map((q) => q.name)).toEqual(["provider"]);
 
-      // Second prompt call: configureDatabaseUrl (opt-in confirm)
-      const secondCallQuestions = (promptMock as unknown as Mock).mock.calls[1][0] as Array<{
-        name: string;
-        type: string;
-        message: string;
-        default?: unknown;
-      }>;
-      expect(secondCallQuestions.map((q) => q.name)).toEqual(["configureDatabaseUrl"]);
-      expect(secondCallQuestions[0].type).toBe("confirm");
-      expect(secondCallQuestions[0].message).toBe("Configure database connection URL now?");
-      expect(secondCallQuestions[0].default).toBe(false);
+      // Second prompt call: configureDatabaseUrl (confirm) - uses confirm mock
+      expect(unifiedPromptsConfirmMock).toHaveBeenCalledTimes(1);
+      const confirmCall = unifiedPromptsConfirmMock.mock.calls[0];
+      expect(confirmCall[0]).toBe("Would you like to configure a database connection URL?");
+      expect(confirmCall[1]).toBe(false);
 
-      // Third prompt call: databaseUrl
-      const thirdCallQuestions = (promptMock as unknown as Mock).mock.calls[2][0] as Array<{
+      // Third prompt call: databaseUrl (ask)
+      const secondCallQuestions = unifiedPromptsAskMock.mock.calls[1][0] as Array<{
         name: string;
         type: string;
         message: string;
         default?: unknown;
       }>;
-      expect(thirdCallQuestions.map((q) => q.name)).toEqual(["databaseUrl"]);
-      // databaseUrl is now the first question (input type)
-      expect(thirdCallQuestions[0].type).toBe("input");
+      expect(secondCallQuestions.map((q) => q.name)).toEqual(["databaseUrl"]);
+      // databaseUrl is now the first question (text type)
+      expect(secondCallQuestions[0].type).toBe("text");
+      // The generator appends format hint to the message
+      expect(secondCallQuestions[0].message).toContain("What is your database connection URL (DATABASE_URL)?");
 
-      // Fourth prompt call: skills, databaseScripts
-      const fourthCallQuestions = (promptMock as unknown as Mock).mock.calls[3][0] as Array<{
+      // Fourth prompt call: skills, databaseScripts (ask)
+      const thirdCallQuestions = unifiedPromptsAskMock.mock.calls[2][0] as Array<{
         name: string;
         type: string;
         message: string;
         default?: unknown;
       }>;
-      expect(fourthCallQuestions.map((q) => q.name)).toEqual([
+      expect(thirdCallQuestions.map((q) => q.name)).toEqual([
         "installPrismaSkills",
         "databaseScripts",
       ]);
       // installPrismaSkills is the first question (confirm type)
-      expect(fourthCallQuestions[0].type).toBe("confirm");
-      expect(fourthCallQuestions[0].message).toBe("Install Prisma agent skills?");
-      expect(fourthCallQuestions[0].default).toBe(false);
+      expect(thirdCallQuestions[0].type).toBe("confirm");
+      expect(thirdCallQuestions[0].message).toBe("Should Prisma agent skills be installed?");
+      expect(thirdCallQuestions[0].default).toBe(false);
       // The database scripts phase question follows the skills question.
-      expect(fourthCallQuestions[1].type).toBe("select");
-      expect(fourthCallQuestions[1].default).toBe("recommended");
+      expect(thirdCallQuestions[1].type).toBe("select");
+      expect(thirdCallQuestions[1].default).toBe("recommended");
 
-      // Fifth prompt call: helperPath
-      const fifthCallQuestions = (promptMock as unknown as Mock).mock.calls[4][0] as Array<{
+      // Fifth prompt call: helperPath (ask) - this is the 4th ask call (index 3)
+      const fourthCallQuestions = unifiedPromptsAskMock.mock.calls[3][0] as Array<{
         name: string;
         type: string;
         message: string;
         default?: unknown;
       }>;
-      expect(fifthCallQuestions.map((q) => q.name)).toEqual(["helperPath"]);
-      expect(fifthCallQuestions[0].type).toBe("input");
-      expect(fifthCallQuestions[0].default).toBe("lib/prisma.ts");
+      expect(fourthCallQuestions.map((q) => q.name)).toEqual(["helperPath"]);
+      expect(fourthCallQuestions[0].type).toBe("text");
+      expect(fourthCallQuestions[0].default).toBe("lib/prisma.ts");
 
       // The "No" answer flows through to the Prisma arguments.
       expect(getPrismaInitArgs()).toContain("--no-skills");
@@ -2166,7 +2278,7 @@ describe("Database Generator", () => {
       });
       // First call: skills, databaseScripts (provider and databaseUrl already provided)
       // Second call: helperPath
-      (promptMock as unknown as Mock)
+      unifiedPromptsAskMock
         .mockResolvedValueOnce({
           installPrismaSkills: true,
           databaseScripts: "recommended",
@@ -2178,7 +2290,7 @@ describe("Database Generator", () => {
       await databaseGenerator.run({ orm: "prisma", provider: "sqlite", databaseUrl: "file:./dev.db" }, makeContext());
 
       // First prompt call: skills, databaseScripts (provider and databaseUrl already provided)
-      const firstCallQuestions = (promptMock as unknown as Mock).mock.calls[0][0] as Array<{
+      const firstCallQuestions = unifiedPromptsAskMock.mock.calls[0][0] as Array<{
         name: string;
         type: string;
         message: string;
@@ -2190,14 +2302,14 @@ describe("Database Generator", () => {
       ]);
 
       // Second prompt call: helperPath
-      const secondCallQuestions = (promptMock as unknown as Mock).mock.calls[1][0] as Array<{
+      const secondCallQuestions = unifiedPromptsAskMock.mock.calls[1][0] as Array<{
         name: string;
         type: string;
         message: string;
         default?: unknown;
       }>;
       expect(secondCallQuestions.map((q) => q.name)).toEqual(["helperPath"]);
-      expect(secondCallQuestions[0].type).toBe("input");
+      expect(secondCallQuestions[0].type).toBe("text");
       expect(secondCallQuestions[0].default).toBe("lib/prisma.ts");
 
       // "Yes" → no --no-skills flag (Prisma installs skills non-interactively).
@@ -2229,7 +2341,7 @@ describe("Database Generator", () => {
 
       const context = {
         logger: mockLogger,
-        fs: fs,
+        fs: fsMock,
         templates: templatesMock,
         awareness: {
           projectRoot: '.',
@@ -2316,7 +2428,7 @@ describe("Database Generator", () => {
 
       const context = {
         logger: mockLogger,
-        fs: fs,
+        fs: fsMock,
         templates: templatesMock,
         awareness: {
           projectRoot: '.',
@@ -2403,7 +2515,7 @@ describe("Database Generator", () => {
 
       const context = {
         logger: mockLogger,
-        fs: fs,
+        fs: fsMock,
         templates: templatesMock,
         awareness: {
           projectRoot: '.',
@@ -2415,7 +2527,8 @@ describe("Database Generator", () => {
           capabilities: { hasTests: false, hasLinting: false, hasFormatter: false, hasCI: false, hasDocker: false },
           packageJson: { name: 'test-project', private: true },
         },
-        dryRun: true, // Dry run to avoid prompts
+        dryRun: true,
+        nonInteractive: true,
         force: false,
       };
 
@@ -2432,7 +2545,7 @@ describe("Database Generator", () => {
       const prompts = databaseGenerator.prompts;
       const helperPathPrompt = prompts.find((p) => p.name === "helperPath");
       expect(helperPathPrompt).toBeDefined();
-      expect(helperPathPrompt!.type).toBe("input");
+      expect(helperPathPrompt!.type).toBe("text");
       expect(helperPathPrompt!.initialValue).toBe("lib/prisma.ts");
       expect(helperPathPrompt!.default).toBe("lib/prisma.ts");
     });
@@ -2455,7 +2568,7 @@ describe("Database Generator", () => {
 
       const context = {
         logger: mockLogger,
-        fs,
+        fs: fsMock,
         templates: { render: vi.fn(realRender) },
         installer: makeInstaller(),
         awareness: {
@@ -2505,7 +2618,7 @@ describe("Database Generator", () => {
 
       const context = {
         logger: mockLogger,
-        fs,
+        fs: fsMock,
         templates: { render: vi.fn(realRender) },
         installer: makeInstaller(),
         awareness: {
@@ -2589,7 +2702,7 @@ describe("Database Generator", () => {
 
       const context = {
         logger: mockLogger,
-        fs,
+        fs: fsMock,
         templates: { render: vi.fn(realRender) },
         installer: makeInstaller(),
         awareness: {

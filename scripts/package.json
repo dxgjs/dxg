@@ -1,0 +1,32 @@
+{
+  "name": "@dxgjs/scripts",
+  "version": "0.1.0",
+  "description": "Utility scripts for DXG monorepo",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "main": "./docs-sync.ts",
+  "scripts": {
+    "docs:sync": "node docs-sync.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "dependencies": {
+    "@dxgjs/generators": "workspace:*"
+  },
+  "devDependencies": {
+    "@dxgjs/eslint-config": "workspace:*",
+    "@dxgjs/typescript-config": "workspace:*",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "tsup": "8.5.1",
+    "typescript": "^6.0.3",
+    "vitest": "5.1.2"
+  }
+}

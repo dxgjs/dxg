@@ -1,0 +1,135 @@
+import "server-only"
+
+import { render } from "@react-email/components"
+
+import { EmailError } from "./errors"
+import { sendEmail } from "./send"
+import { VerificationEmail } from "@/emails/verification-email"
+import type { VerificationEmailProps } from "@/emails/verification-email"
+import { ResetPasswordEmail } from "@/emails/reset-password-email"
+import type { ResetPasswordEmailProps } from "@/emails/reset-password-email"
+import { TwoFactorOTPEmail } from "@/emails/two-factor-otp-email"
+import { ExistingUserSignUpEmail } from "@/emails/existing-user-signup-email"
+import type { ExistingUserSignUpEmailProps } from "@/emails/existing-user-signup-email"
+import { siteConfig } from "@/lib/site.config"
+
+const logoUrl = undefined
+// const logoUrl = {
+//   light: "/favicon-96x96.png",
+//   dark: "/favicon-96x96-inverted.png",
+// }
+
+// Template senders live outside the template files so `pnpm email:dev` can
+// import templates without pulling server-only code into its preview bundler.
+export async function sendVerificationEmail({ token, email, ctx }: VerificationEmailProps) {
+  const baseUrl = process.env.SITE_URL
+  if (!baseUrl) {
+    throw new EmailError("Missing required email environment variable: SITE_URL")
+  }
+
+  const appName = siteConfig.seo.siteName
+  const props = { token, email, baseUrl, ctx, appName, expiresIn: "24 hours", logoUrl }
+  const [html, text] = await Promise.all([
+    render(<VerificationEmail {...props} />),
+    render(<VerificationEmail {...props} />, { plainText: true }),
+  ])
+
+  await sendEmail({
+    to: email,
+    subject: "Verify your email address",
+    text,
+    html,
+  })
+}
+
+export async function sendResetPasswordEmail({ token, email }: ResetPasswordEmailProps) {
+  const baseUrl = process.env.SITE_URL
+  if (!baseUrl) {
+    throw new EmailError("Missing required email environment variable: SITE_URL")
+  }
+
+  const appName = siteConfig.seo.siteName
+  const props = { token, email, baseUrl, appName, expiresIn: "1 hour", logoUrl }
+  const [html, text] = await Promise.all([
+    render(<ResetPasswordEmail {...props} />),
+    render(<ResetPasswordEmail {...props} />, { plainText: true }),
+  ])
+
+  await sendEmail({
+    to: email,
+    subject: "Reset your password",
+    text,
+    html,
+  })
+}
+
+export async function sendTwoFactorOtpEmail({
+  token,
+  email,
+  deviceInfo,
+  location,
+  requestTime,
+}: {
+  token: string
+  email: string
+  deviceInfo?: string
+  location?: string
+  requestTime?: string
+}) {
+  const baseUrl = process.env.SITE_URL
+  if (!baseUrl) {
+    throw new EmailError("Missing required email environment variable: SITE_URL")
+  }
+
+  const appName = siteConfig.seo.siteName
+  // Only include requestDetails if at least one value is defined
+  const requestDetails =
+    deviceInfo || location || requestTime
+      ? {
+          deviceInfo,
+          location,
+          requestTime,
+        }
+      : undefined
+  const props = {
+    token,
+    email,
+    requestDetails,
+    baseUrl,
+    appName,
+    expiresIn: "5 minutes",
+    logoUrl,
+  }
+  const [html, text] = await Promise.all([
+    render(<TwoFactorOTPEmail {...props} />),
+    render(<TwoFactorOTPEmail {...props} />, { plainText: true }),
+  ])
+
+  await sendEmail({
+    to: email,
+    subject: "Your verification code",
+    text,
+    html,
+  })
+}
+
+export async function sendExistingUserSignUpEmail({ email }: ExistingUserSignUpEmailProps) {
+  const baseUrl = process.env.SITE_URL
+  if (!baseUrl) {
+    throw new EmailError("Missing required email environment variable: SITE_URL")
+  }
+
+  const appName = siteConfig.seo.siteName
+  const props = { email, baseUrl, appName, logoUrl }
+  const [html, text] = await Promise.all([
+    render(<ExistingUserSignUpEmail {...props} />),
+    render(<ExistingUserSignUpEmail {...props} />, { plainText: true }),
+  ])
+
+  await sendEmail({
+    to: email,
+    subject: "Account already exists",
+    text,
+    html,
+  })
+}

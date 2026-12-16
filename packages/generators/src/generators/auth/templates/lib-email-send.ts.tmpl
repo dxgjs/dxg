@@ -1,0 +1,45 @@
+import "server-only"
+
+import * as z from "zod"
+
+import { getEmailConfig } from "./config"
+import { EmailError } from "./errors"
+import { getEmailTransporter } from "./transporter"
+import type { SendEmailOptions, SendEmailResult } from "./types"
+
+// Runtime guard for dynamic callers; the signature covers the compile-time path.
+const sendEmailSchema = z.object({
+  to: z.string().trim().min(1, '"to" must not be empty.'),
+  subject: z.string().trim().min(1, '"subject" must not be empty.'),
+  text: z.string(),
+  html: z.string(),
+})
+
+export async function sendEmail(input: SendEmailOptions): Promise<SendEmailResult> {
+  const parsed = sendEmailSchema.safeParse(input)
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0]
+    const field = issue.path.join(".") || "payload"
+    throw new EmailError(`Invalid email payload: ${field} — ${issue.message}`)
+  }
+
+  // From is always the configured default — callers cannot spoof the sender.
+  const { from } = getEmailConfig()
+
+  try {
+    const info = await getEmailTransporter().sendMail({
+      from,
+      to: parsed.data.to,
+      subject: parsed.data.subject,
+      text: parsed.data.text,
+      html: parsed.data.html,
+    })
+
+    return { messageId: info.messageId }
+  } catch (error) {
+    // Server-side log keeps the original error for debugging; the thrown
+    // EmailError stays safe to propagate toward application boundaries.
+    console.error("[email] Failed to send email:", error)
+    throw new EmailError("Failed to send email.", { cause: error })
+  }
+}

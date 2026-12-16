@@ -44,7 +44,7 @@ import {
 } from "vitest";
 import * as fs from "@dxgjs/fs";
 import { render as realRender } from "@dxgjs/templates";
-import { note as noteMock, prompt as promptMock } from "@dxgjs/prompts";
+import { note as noteMock } from "@dxgjs/prompts";
 import { createDependencyInstaller } from "../../install/installer";
 import * as path from "path";
 import * as os from "os";
@@ -76,6 +76,23 @@ vi.mock("@dxgjs/prompts", async () => {
   };
 });
 
+// Mock @dxgjs/terminal's UnifiedPrompts.ask — this is what the generator
+// actually uses for the main prompts (not @dxgjs/prompts directly).
+const unifiedPromptsAskMock = vi.hoisted(() => vi.fn());
+
+vi.mock("@dxgjs/terminal", async () => {
+  const actual = await vi.importActual<typeof import("@dxgjs/terminal")>(
+    "@dxgjs/terminal",
+  );
+  return {
+    ...actual,
+    UnifiedPrompts: {
+      ...actual.UnifiedPrompts,
+      ask: unifiedPromptsAskMock,
+    },
+  };
+});
+
 vi.mock("@dxgjs/fs", async () => {
   const actual = await vi.importActual<typeof import("@dxgjs/fs")>("@dxgjs/fs");
   // Hoisted store. Mock implementations MUST close over these maps instead of
@@ -91,6 +108,13 @@ vi.mock("@dxgjs/fs", async () => {
     _files,
     _directories,
     pathExists: vi.fn().mockImplementation(async (filePath: string) => {
+      if (_files.has(filePath) || _directories.has(filePath)) {
+        return true;
+      }
+      return actual.pathExists(filePath);
+    }),
+    // FSInterface requires `exists` as alias for `pathExists`
+    exists: vi.fn().mockImplementation(async (filePath: string) => {
       if (_files.has(filePath) || _directories.has(filePath)) {
         return true;
       }
@@ -166,18 +190,44 @@ vi.mock("@dxgjs/fs", async () => {
     // This is the disk state DXG's script injection must build upon.
     // executeCommand is called bare by the generator (direct import), so the
     // store MUST be captured in this closure rather than reached via `this`.
-    resolvePackageManagerCommands: vi.fn().mockImplementation(
-        (agent: import("@dxgjs/fs").PackageManagerAgent) => {
-          const commands: Record<
+    resolvePackageManagerCommand: vi.fn().mockImplementation(
+        (
+          agent: import("@dxgjs/fs").PackageManagerAgent,
+          action: import("@dxgjs/fs").PackageManagerAction,
+          args: string[] = [],
+        ) => {
+          // Simplified mock that returns proper ResolvedPackageManagerCommand shape
+          // for the test cases (npm agent, execute-local action with prisma commands).
+          if (agent === "npm" && action === "execute-local") {
+            return {
+              command: "npx",
+              args,
+              display: `npx ${args.join(" ")}`,
+            };
+          }
+          // Default fallback for other cases (install, add, etc.)
+          const baseCommands: Record<
             import("@dxgjs/fs").PackageManagerAgent,
-            { run: string; exec: string }
+            { command: string; args: string[] }
           > = {
-            npm: { run: "npm run", exec: "npx" },
-            pnpm: { run: "pnpm", exec: "pnpm dlx" },
-            yarn: { run: "yarn", exec: "yarn dlx" },
-            bun: { run: "bun run", exec: "bunx" },
+            npm: { command: "npm", args: ["install", ...args] },
+            pnpm: { command: "pnpm", args: ["install", ...args] },
+            yarn: { command: "yarn", args: ["install", ...args] },
+            bun: { command: "bun", args: ["install", ...args] },
+            "yarn@berry": { command: "yarn", args: ["install", ...args] },
+            "pnpm@6": { command: "pnpm", args: ["install", ...args] },
+            "pnpm-rush": { command: "pnpm", args: ["install", ...args] },
+            deno: { command: "deno", args: ["run", ...args] },
+            nub: { command: "nub", args: ["run", ...args] },
+            aube: { command: "aube", args: ["run", ...args] },
+            upm: { command: "upm", args: ["install", ...args] },
           };
-          return commands[agent] ?? commands.npm;
+          const cmd = baseCommands[agent] ?? baseCommands.npm;
+          return {
+            command: cmd.command,
+            args: cmd.args,
+            display: `${cmd.command} ${cmd.args.join(" ")}`,
+          };
         },
       ),
       executeCommand: vi.fn().mockImplementation(
@@ -270,6 +320,22 @@ vi.mock("@dxgjs/fs", async () => {
           );
           _directories.add("lib/generated/prisma");
           return { all: "prisma generate ok", stdout: "", stderr: "" };
+        }
+        // Simulate `prisma db push` (creates database tables from schema)
+        // Generator uses local binary via package manager exec:
+        // - npm: npx prisma db push
+        // - pnpm: pnpm prisma db push
+        // - yarn: yarn prisma db push
+        // - bun: bunx prisma db push
+        const isPrismaDbPush =
+          (command === "npx" || command === "pnpm" || command === "yarn" || command === "bunx") &&
+          args[0] === "prisma" &&
+          args[1] === "db" &&
+          args[2] === "push";
+        if (isPrismaDbPush) {
+          // Mark that db push succeeded - creates dev.db for sqlite
+          _files.set("prisma/dev.db", "<sqlite-db>");
+          return { all: "prisma db push ok", stdout: "", stderr: "" };
         }
         // Everything else: no-op. All paths return an execa-shaped result
         // ({ all }) — the installer's output capture requires the real
@@ -389,6 +455,9 @@ function makeContext(
   manifest: unknown = MY_APP_PACKAGE_JSON,
   overrides: Record<string, unknown> = {},
 ) {
+  // The vi.mock replaces `fs` with our mock that includes `exists` (alias for `pathExists`).
+  // TypeScript doesn't know this, so we create a properly typed reference via unknown.
+  const fsMock = fs as unknown as FSInterface;
   return {
     logger: {
       info: vi.fn(),
@@ -396,7 +465,7 @@ function makeContext(
       warn: vi.fn(),
       debug: vi.fn(),
     },
-    fs,
+    fs: fsMock,
     templates: {
       // Real renderer semantics (delegates to @dxgjs/templates render).
       render: vi.fn(realRender),
@@ -427,7 +496,7 @@ function makeContext(
     // The real installer bound to the mocked fs + npm agent (matching the
     // @antfu/ni and executeCommand mocks above) — executeDatabase requires
     // one; approvals land in the same in-memory store as everything else.
-    installer: createDependencyInstaller({ agent: "npm", fs: fs as FSInterface }),
+    installer: createDependencyInstaller({ agent: "npm", fs: fsMock }),
     dryRun: false,
     force: false,
     ...overrides,
@@ -784,7 +853,7 @@ describe("package manifest invariant (dependencies survive script injection)", (
       "../lib/generated/prisma",
     ]);
     // Full answers provided → DXG never prompts, Prisma never asks.
-    expect(promptMock).not.toHaveBeenCalled();
+    expect(unifiedPromptsAskMock).not.toHaveBeenCalled();
   });
 });
 

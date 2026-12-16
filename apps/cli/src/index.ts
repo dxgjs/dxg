@@ -44,7 +44,10 @@ function configureHelp(program: Command): void {
   // Build Examples section (two columns, no $ prefix, no # comments)
   const examples: [string, string][] = [
     ["npx @dxgjs/cli", "Run DXG without installing"],
-    ["dxg add db", "Set up database with Prisma ORM"],
+    ["dxg add auth", "Add Better Auth with React Email (interactive)"],
+    ["dxg add db", "Add Prisma ORM with database provider (interactive)"],
+    ["dxg add auth --help", "Show auth generator options and examples"],
+    ["dxg add db --help", "Show database generator options and examples"],
     ["dxg doctor", "Diagnose project configuration"],
     ["dxg doctor --fix", "Diagnose and repair issues"],
   ];
@@ -77,12 +80,7 @@ function addSubcommandHelpText(program: Command): void {
   };
 
   program.commands.forEach((cmd) => {
-    if (cmd.name() === "add") {
-      const examples: [string, string][] = [
-        ["dxg add db --provider postgresql", "Set up database with PostgreSQL"],
-      ];
-      cmd.addHelpText("after", formatTwoColumnSection("Examples:", examples));
-    } else if (cmd.name() === "doctor") {
+    if (cmd.name() === "doctor") {
       const examples: [string, string][] = [
         ["dxg doctor", "Run all checks"],
         ["dxg doctor --category env,project", "Run only env and project checks"],
@@ -92,6 +90,7 @@ function addSubcommandHelpText(program: Command): void {
       ];
       cmd.addHelpText("after", formatTwoColumnSection("Examples:", examples));
     }
+    // Note: add command examples are now defined on the auth/db subcommands in registerAddCommand
   });
 }
 
@@ -104,7 +103,7 @@ export function createProgram(): Command {
 
   program
     .name("dxg")
-    .description("CLI that sets up a database with Prisma ORM in Next.js App Router projects, and diagnoses and repairs the result.")
+    .description("CLI that sets up a database with Prisma ORM and adds Better Auth with React Email to Next.js App Router projects, and diagnoses and repairs the result.")
     .option(
       "--non-interactive",
       "Do not prompt for input; fail if required values are missing",

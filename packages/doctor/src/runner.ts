@@ -61,6 +61,7 @@ export async function runDoctor(
     project: [],
     database: [],
     scripts: [],
+    auth: [],
   };
 
   for (const result of allResults) {
@@ -133,6 +134,7 @@ export async function runRuntimeDoctor(
     project: [],
     database: [],
     scripts: [],
+    auth: [],
   };
 
   for (const result of allResults) {
@@ -199,6 +201,7 @@ function createEmptyRuntimeReport(): RuntimeDoctorReport {
       project: [],
       database: [],
       scripts: [],
+      auth: [],
     },
     summary: { ok: 0, info: 0, warn: 0, error: 0, fixable: 0, skipped: 0 },
     hasErrors: false,
@@ -239,7 +242,7 @@ export function combineReports(
   // If neither exists, return empty report
   if (!staticReport && !runtimeReport) {
     return {
-      results: { env: [], project: [], database: [], scripts: [] },
+      results: { env: [], project: [], database: [], scripts: [], auth: [] },
       summary: { ok: 0, info: 0, warn: 0, error: 0, fixable: 0 },
       hasErrors: false,
       hasWarnings: false,
@@ -257,6 +260,7 @@ export function combineReports(
     project: [...(s.results.project || []), ...(r.results.project || [])],
     database: [...(s.results.database || []), ...(r.results.database || [])],
     scripts: [...(s.results.scripts || []), ...(r.results.scripts || [])],
+    auth: [...(s.results.auth || []), ...(r.results.auth || [])],
   };
 
   const mergedSummary = {

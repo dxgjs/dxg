@@ -1,22 +1,29 @@
 // Get the directory where this module is located
-import { GeneratorContext, Generator } from "../../types";
-import { addPackageScripts, open } from "@dxgjs/fs";
+import { GeneratorContext, Generator, GeneratorPrompt } from "../../types";
+import {
+  addPackageScripts,
+  open,
+  resolvePackageManagerCommand,
+  type PackageManagerAgent,
+} from "@dxgjs/fs";
 
 // Import Clack-native UX utilities from @dxgjs/prompts
 import {
-  intro,
   isCancel,
+  multiselect,
   spinner,
   note,
-  prompt,
-  multiselect,
+  intro,
 } from "@dxgjs/prompts";
 
+// Import unified terminal rendering
+import { TerminalRenderer, UnifiedPrompts, type OperationSummaryData, type NextStepsData, type OutroData } from "@dxgjs/terminal";
+
+import pc from "picocolors";
 import { fileURLToPath } from "url";
 import { dirname, join, sep, posix } from "path";
 import { executeCommand } from "@dxgjs/fs";
 import { parseNlx, getCliCommand } from "@antfu/ni";
-import pc from "picocolors";
 import type { ExecaError } from "execa";
 import type {
   DependencyPlan,
@@ -62,7 +69,6 @@ import {
   computeFileImport,
   normalizeHelperPath,
   validateHelperPath,
-  providersMatch,
   specName,
   decideEnvDatabaseUrl,
   type EnvDecisionOutput,
@@ -88,6 +94,20 @@ if (isBundled) {
 // Provider data and script catalog are now imported from @dxgjs/database-meta
 // Re-export for backward compatibility with tests
 export { providerData } from "@dxgjs/database-meta";
+
+// ============================================================================
+// VALIDATION HELPERS (aligned with auth generator)
+// ============================================================================
+
+const RELATIVE_TS_PATH_REGEX = /^[a-zA-Z0-9_/-]+\.ts$/;
+
+function validateRelativeTsPath(value: unknown): string | Error | undefined {
+  if (typeof value !== "string" || value === "") return undefined;
+  if (value.startsWith("/") || value.includes("..")) {
+    return "Must be a relative path inside the project (e.g., lib/prisma.ts or src/lib/prisma.ts)";
+  }
+  return RELATIVE_TS_PATH_REGEX.test(value) ? undefined : "Must end with .ts";
+}
 export {
   databaseScriptCatalog,
   SEED_SCRIPT_NAME,
@@ -129,13 +149,14 @@ for (const key of Object.keys(patchedProviderData)) {
 const providerDataLocal = patchedProviderData;
 
 // Prompt questions for the database generator
-export const databasePrompts = [
+export const databasePrompts: GeneratorPrompt[] = [
   {
     // ORM selection prompt: first interaction when --orm flag not provided.
     // Prisma is default; Drizzle shows "Coming soon" hint.
     type: "select" as const,
     name: "orm",
     message: "Which ORM would you like to use?",
+    helpDescription: "Select ORM (prisma; drizzle coming soon)",
     initialValue: "prisma",
     choices: [
       {
@@ -153,7 +174,8 @@ export const databasePrompts = [
   {
     type: "select" as const,
     name: "provider",
-    message: "Choose your database provider:",
+    message: "Which database provider would you like to use?",
+    helpDescription: "Select database provider (sqlite, postgresql, mysql, sqlserver, cockroachdb, planetscale, prisma-postgres)",
     default: "postgresql",
     choices: Object.values(providerDataLocal).map((p) => ({
       name: p.displayName,
@@ -166,13 +188,14 @@ export const databasePrompts = [
     // For server providers, shows a template placeholder the user can edit.
     // This prompt runs BEFORE the skills/scripts/helper prompts so the value
     // is available for planDatabase.
-    type: "input" as const,
+    type: "text" as const,
     name: "databaseUrl",
-    message: "Database connection URL (DATABASE_URL):",
+    message: "What is your database connection URL (DATABASE_URL)?",
+    helpDescription: "Set database connection URL (DATABASE_URL)",
     // The default/initialValue will be set dynamically in run() based on provider
-    validate: (value) =>
+    validate: (value: unknown) =>
       typeof value === "string" && value.length > 0
-        ? true
+        ? undefined
         : "DATABASE_URL cannot be empty",
   },
   {
@@ -182,7 +205,8 @@ export const databasePrompts = [
     // are only written into the user's project when explicitly requested.
     type: "confirm" as const,
     name: "installPrismaSkills",
-    message: "Install Prisma agent skills?",
+    message: "Should Prisma agent skills be installed?",
+    helpDescription: "Install Prisma agent skills",
     default: false,
   },
   {
@@ -190,7 +214,8 @@ export const databasePrompts = [
     // project's package.json. Default is the recommended set.
     type: "select" as const,
     name: "databaseScripts",
-    message: "Configure database scripts?",
+    message: "How would you like to configure database scripts?",
+    helpDescription: "Configure database scripts mode (recommended, customize, skip)",
     default: "recommended",
     choices: [
       { name: "Recommended", value: "recommended" },
@@ -203,26 +228,15 @@ export const databasePrompts = [
     // Prisma singleton helper lands. Relative to the project root;
     // backslashes, leading ./ and a missing .ts are normalized, and
     // protected Prisma/DXG paths are rejected by planDatabase.
-    type: "input" as const,
+    type: "text" as const,
     name: "helperPath",
     message: "Where should the Prisma client helper be created?",
+    helpDescription: "Set path for the Prisma client helper (relative to workspace root)",
     default: DEFAULT_HELPER_PATH,
     initialValue: DEFAULT_HELPER_PATH,
-    validate: (value) =>
-      typeof value === "string" &&
-      (value === "" ||
-        /^[a-zA-Z0-9_/.-]+\.[jt]s$/.test(value) ||
-        "Must be a relative path ending in .ts or .tsx"),
+    validate: validateRelativeTsPath,
   },
-] satisfies {
-  type: "input" | "confirm" | "select";
-  name: string;
-  message: string;
-  default?: unknown;
-  initialValue?: unknown;
-  choices?: Array<{ name: string; value: string; hint?: string }>;
-  validate?: (input: unknown) => boolean | string;
-}[];
+];
 
 /**
  * Builds the exact `prisma init` argument contract. This is the single
@@ -243,8 +257,13 @@ export const databasePrompts = [
 // Precondition checks
 export async function checkPreconditions(ctx: GeneratorContext): Promise<void> {
   // 1. package.json must exist (we are adding to an existing project)
+  // In dry-run mode, we allow missing package.json and continue with empty defaults
   const packageJsonExists = await ctx.fs.pathExists("package.json");
   if (!packageJsonExists) {
+    if (ctx.dryRun) {
+      // Dry-run: continue without package.json, use empty defaults
+      return;
+    }
     throw new ValidationError(
       "package.json not found. Please initialize your project (e.g., npm init) before running dxg add database.",
     );
@@ -575,20 +594,23 @@ export function planDatabase(
   };
 }
 
-/** Runs the interactive part of the customize branch (the multiselect). */
+/** Runs the interactive part of the customize branch (the multiselect).
+ * User already opted in by choosing "Customize", so no gate needed.
+ * Uses required: true with a clear hint since empty selection = "Skip" was the alternative. */
 export async function promptCustomScripts(
   providerKey: string,
+  _ctx: GeneratorContext,
 ): Promise<string[]> {
   const offered = providerScripts(providerKey);
   const selected = await multiselect({
-    message: "Select database scripts to add",
+    message: "Select database scripts to add (Space to select, Enter to confirm)",
     options: offered.map((name) => ({
-      value: name,
       label: name,
+      value: name,
       hint: databaseScriptCatalog[name].hint,
     })),
     initialValues: recommendedScripts(providerKey),
-    required: false,
+    required: true,
   });
   if (isCancel(selected)) {
     throw selected;
@@ -997,17 +1019,31 @@ export async function executeDatabase(
       }
     }
   } else {
-    // Dry-run: record the planned installs for the summary
-    if (planToUse.devPackages.length > 0) {
-      result.wouldRun.push(
-        `install dev dependencies (${planToUse.devPackages.join(", ")})`,
-      );
+    // Dry-run: record the planned installs for the summary in package-manager-aware format
+    // Resolve package manager commands using the new unified API (fallback to npm if unknown)
+    const agent = (ctx.awareness.packageManager as PackageManagerAgent) ?? "npm";
+    let addCmd: string;
+    let addDevCmd: string;
+    try {
+      const addResult = resolvePackageManagerCommand(agent, "add", planToUse.regularPackages);
+      const addDevResult = resolvePackageManagerCommand(agent, "addDev", planToUse.devPackages);
+      addCmd = addResult.display;
+      addDevCmd = addDevResult.display;
+    } catch {
+      // Fallback to npm
+      addCmd = `npm install ${planToUse.regularPackages.join(" ")}`;
+      addDevCmd = `npm install -D ${planToUse.devPackages.join(" ")}`;
     }
+
+    // Regular dependencies (production)
     if (planToUse.regularPackages.length > 0) {
-      result.wouldRun.push(
-        `install dependencies (${planToUse.regularPackages.join(", ")})`,
-      );
+      result.wouldRun.push(`$ ${addCmd}`);
     }
+    // Dev dependencies
+    if (planToUse.devPackages.length > 0) {
+      result.wouldRun.push(`$ ${addDevCmd}`);
+    }
+    // Build approval names
     if (planToUse.buildApprovalNames.length > 0) {
       result.wouldRun.push(
         `pre-approve build scripts (${planToUse.buildApprovalNames.join(", ")})`,
@@ -1453,15 +1489,13 @@ export async function executeDatabase(
       // exec command (pnpm prisma, npx prisma, yarn prisma, bunx prisma)
       // instead of dlx (which downloads Prisma fresh each time). This is
       // faster since Prisma is already installed as a dev dependency.
-      const agent = ctx.installer?.agent ?? "npm";
-      const execCmd =
-        agent === "bun" ? "bunx" : agent === "npm" ? "npx" : agent;
-      const pushArgs = ["prisma", "db", "push"];
+      const agent = (ctx.installer?.agent ?? "npm") as PackageManagerAgent;
+      const execResult = resolvePackageManagerCommand(agent, "execute-local", ["prisma", "db", "push"]);
 
       try {
         // Use stdio: "pipe" to capture output and prevent leakage into the terminal.
         // Output is only surfaced on failure for diagnostics.
-        const result = await executeCommand(execCmd, pushArgs, {
+        const result = await executeCommand(execResult.command, execResult.args, {
           cwd: process.cwd(),
           stdio: "pipe",
         });
@@ -1485,7 +1519,7 @@ export async function executeDatabase(
         const fullMessage = errorOutput
           ? `${errorMessage}\n\nCaptured output:\n${errorOutput}`
           : errorMessage;
-        throw new SpawnError(execCmd, pushArgs, fullMessage, {
+        throw new SpawnError(execResult.command, execResult.args, fullMessage, {
           cause: executeError instanceof Error ? executeError : undefined,
         });
       }
@@ -1499,7 +1533,8 @@ export async function executeDatabase(
     }
   } else if (planToUse.provider === "sqlite") {
     // Dry-run: record the planned prisma db push (SQLite only).
-    result.wouldRun.push("prisma db push");
+    // NOTE: This is intentionally NOT added here to avoid duplication.
+    // The dry-run block below (step 3e) adds it in the correct logical order.
   }
 
   // Step 3e: Generate the Prisma Client — ALWAYS (decision document,
@@ -1527,15 +1562,13 @@ export async function executeDatabase(
       s.start("Generating Prisma Client");
 
       // Map agent to exec command for running local binaries
-      const agent = ctx.installer?.agent ?? "npm";
-      const execCmd =
-        agent === "bun" ? "bunx" : agent === "npm" ? "npx" : agent;
-      const generateArgs = ["prisma", "generate", "--no-hints"];
+      const agent = (ctx.installer?.agent ?? "npm") as PackageManagerAgent;
+      const execResult = resolvePackageManagerCommand(agent, "execute-local", ["prisma", "generate", "--no-hints"]);
 
       try {
         // Use stdio: "pipe" to capture output and prevent leakage into the terminal.
         // Output is only surfaced on failure for diagnostics.
-        const generateResult = await executeCommand(execCmd, generateArgs, {
+        const generateResult = await executeCommand(execResult.command, execResult.args, {
           cwd: process.cwd(),
           stdio: "pipe",
         });
@@ -1561,7 +1594,7 @@ export async function executeDatabase(
         const fullMessage = errorOutput
           ? `${errorMessage}\n\nCaptured output:\n${errorOutput}`
           : errorMessage;
-        throw new SpawnError(execCmd, generateArgs, fullMessage, {
+        throw new SpawnError(execResult.command, execResult.args, fullMessage, {
           cause: executeError instanceof Error ? executeError : undefined,
         });
       }
@@ -1574,19 +1607,23 @@ export async function executeDatabase(
       );
     }
   } else {
-    // Dry-run: record the planned prisma init and the files Prisma owns.
-    // The gated path (initRequired=false) shows the skip instead — the
-    // wouldRun entries below reflect only what would actually execute.
+    // Dry-run: record planned operations in LOGICAL EXECUTION ORDER
+    // (matching the real execution flow and dxg add auth's Operation Summary structure):
+    // 1. Dependencies (already added above in the dry-run block for steps 1-2)
+    // 2. Initialization & Files: prisma init + Prisma-owned files
+    // 3. Environment Configuration: .env reconciliation
+    // 4. Schema Synchronization: prisma db push (SQLite only)
+    // 5. Client Generation: prisma generate --no-hints
+    // 6. NPM Scripts (added later in step 4 dry-run block)
+
+    // 2. Initialization & Files
     if (!planToUse.initRequired) {
-      result.skipped.push(
-        "Prisma initialization (schema.prisma already exists)",
-      );
-    }
-    // Reflect the DXG-owned skills decision in the planned command:
-    // No (default) → "--no-skills" is part of the planned arguments;
-    // Yes → the flag is omitted (prisma@7 then installs skills
-    // non-interactively). Nothing is executed in dry-run mode.
-    if (planToUse.initRequired) {
+      result.skipped.push("Prisma initialization (schema.prisma already exists)");
+    } else {
+      // Reflect the DXG-owned skills decision in the planned command:
+      // No (default) → "--no-skills" is part of the planned arguments;
+      // Yes → the flag is omitted (prisma@7 then installs skills
+      // non-interactively). Nothing is executed in dry-run mode.
       const plannedArgs = buildPrismaInitArgs(
         providerObj.prismaProvider,
         planToUse.installPrismaSkills === true,
@@ -1595,14 +1632,22 @@ export async function executeDatabase(
         .slice(1) // drop the "prisma@7" package spec for display
         .join(" ");
       result.wouldRun.push(`prisma ${plannedArgs}`);
-    }
-    result.wouldRun.push("prisma db push");
-    result.wouldRun.push("prisma generate --no-hints");
-    if (planToUse.initRequired) {
+      // Prisma-owned files created by prisma init
       result.wouldRun.push(
         "create prisma/schema.prisma, prisma7.config.ts, .env (Prisma-owned)",
       );
     }
+
+    // 3. Environment Configuration (already added above in the dry-run block for step 3b)
+    // The .env reconciliation dry-run entries were added earlier in the function.
+
+    // 4. Schema Synchronization (SQLite only)
+    if (planToUse.provider === "sqlite") {
+      result.wouldRun.push("prisma db push");
+    }
+
+    // 5. Client Generation
+    result.wouldRun.push("prisma generate --no-hints");
   }
 
   // Step 4: Add the selected database scripts to package.json
@@ -1639,9 +1684,15 @@ export async function executeDatabase(
       // no longer declared it, and a later `pnpm prisma ...` pruned the
       // "extraneous" packages. ProjectAwareness stays read-only knowledge.
       const packageJsonPath = join(ctx.awareness.projectRoot, "package.json");
-      const currentPackageJson = await ctx.fs.readJson<
-        Record<string, unknown> & { scripts?: Record<string, string> }
-      >(packageJsonPath);
+      let currentPackageJson: Record<string, unknown> & { scripts?: Record<string, string> };
+      try {
+        currentPackageJson = await ctx.fs.readJson<
+          Record<string, unknown> & { scripts?: Record<string, string> }
+        >(packageJsonPath);
+      } catch {
+        // package.json doesn't exist (e.g., dry-run in empty dir) - use empty object
+        currentPackageJson = { scripts: {} };
+      }
 
       scriptResult = await addPackageScripts(
         currentPackageJson,
@@ -1737,7 +1788,7 @@ export async function executeDatabase(
       });
     }
 
-    const rendered = ctx.templates.render(template, data);
+    const rendered = await ctx.templates.render(template, data);
     const exists = await fs.pathExists(path);
 
     if (exists) {
@@ -1874,105 +1925,212 @@ export async function verifyDatabase(
   // IS verified because lib/prisma.ts imports it.
 }
 
-// Summarize function using Clack UX (replaces logger-based summarization).
-// Collect first, render once: the structured result — including the dry-run
-// plan — is consolidated into a single coherent Operation Summary note.
-// Fully Clack-native: no logger output (completion itself is communicated
-// by the generator's outro).
+// Summarize function using TerminalRenderer.
+// Builds OperationSummaryData, NextStepsData, OutroData and delegates to TerminalRenderer.
 export interface SummarizeDatabaseOptions {
-  created: string[];
-  updated: string[];
-  skipped: string[];
-  conflicts: { path: string; existsAs: "file" | "directory" }[];
-  wouldRun?: string[];
+  /** Files created during execution */
+  createdFiles: string[];
+  /** Files updated during execution */
+  updatedFiles: string[];
+  /** Files skipped (already existed with same content) */
+  skippedFiles: string[];
+  /** Files with conflicts (need --force) */
+  conflictFiles: string[];
+  /** Schema action performed: "created" | "skipped" (no "merged" shown) */
+  schemaAction: "created" | "skipped";
+  /** Environment action: "created" | "appended" | "preserved" | "skipped" */
+  envAction: "created" | "appended" | "preserved" | "skipped";
+  /** Scripts added to package.json */
+  scriptsAdded: string[];
+  /** Commands executed (or planned in dry-run) - real CLI commands with package manager */
+  commandsRun: string[];
+  /** Errors encountered */
+  errors: string[];
+  /** Warnings (e.g., .gitignore not covering .env with real DATABASE_URL) */
   warnings?: string[];
-  /** Detected Prisma provider (for the "Detected" section in dry-run). */
-  detectedProvider?: string | null;
-  /** Requested provider (for the "Detected" section in dry-run). */
+  /** Existing Prisma setup description (e.g., "Prisma postgresql" or "none") */
+  detectedProvider?: string;
+  /** Existing Prisma setup info (e.g., "Prisma postgresql" or "none") */
+  prismaSetup?: string;
+  /** Requested provider from user input */
   requestedProvider?: string;
+  /** Whether this is a dry-run */
+  dryRun?: boolean;
+  /** Package manager name (pnpm, npm, yarn, bun) */
+  packageManager?: string;
+  /** Helper path for client file location */
+  helperPath?: string;
+  /** Whether running in non-interactive mode (suppresses intro) */
+  nonInteractive?: boolean;
+  /** Whether DXG wrote a placeholder DATABASE_URL to .env */
+  envWrotePlaceholder?: boolean;
+  /** The DATABASE_URL line that was written to .env (placeholder or real URL) */
+  envDatabaseUrlLine?: string;
+  /** Whether the user provided a databaseUrl (vs DXG generating a placeholder) */
+  userProvidedDatabaseUrl?: boolean;
 }
 
 /**
  * Summarizes the database generator operation.
- * Includes a "Detected" section showing the existing Prisma provider vs requested.
+ * Delegates to TerminalRenderer.renderCompleteFlow for consistent UX.
+ * Importers/callers: prisma-flow.ts (setupPrismaFlow) calls this after executeDatabase
+ * Affected API: summarizeDatabase() - changes OperationSummaryData structure (detected, prismaSetup, commandsRun)
+ * Data schemas: SummarizeDatabaseOptions interface, OperationSummaryData, NextStepsData, OutroData from @dxgjs/terminal
+ * User instruction: "Restore beautiful UX/UI lost during TerminalRenderer migration - match AVANT output format exactly"
  */
 export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
   const {
-    created,
-    updated,
-    skipped,
-    conflicts,
-    wouldRun,
+    createdFiles,
+    updatedFiles,
+    skippedFiles,
+    conflictFiles,
+    schemaAction,
+    envAction,
+    scriptsAdded,
+    commandsRun,
+    errors,
     warnings,
     detectedProvider,
+    prismaSetup,
+    dryRun,
+    packageManager,
+    helperPath,
     requestedProvider,
+    envWrotePlaceholder,
+    envDatabaseUrlLine,
+    userProvidedDatabaseUrl,
   } = options;
 
-  const sections: string[] = [];
+  const pm = packageManager ?? "unknown";
+  // For command prefix in dry-run: use fallback (npm) when detected is "unknown"
+  // This ensures commands show "npx prisma..." instead of "unknown prisma..."
+  const pmForCommands = pm === "unknown" && dryRun ? "npm" : pm;
+  const isSqlite = requestedProvider === "sqlite";
+  const providerDisplay = requestedProvider ?? detectedProvider ?? "unknown";
 
-  // Detected section (shown in dry-run and normal execution when Prisma exists)
-  if (detectedProvider !== undefined) {
-    const detectedLine = detectedProvider
-      ? `Prisma provider: ${detectedProvider}`
-      : "Prisma provider: (not determined)";
-    const requestedLine = requestedProvider
-      ? `Requested: ${requestedProvider}`
-      : "Requested: (unknown)";
+  // Strip leading $ from commands to avoid double $ in output
+  const normalizedCommandsRun = commandsRun.map((c) => {
+    const normalized = c.replace(/^\$+\s*/, "");
+    // If command already starts with package manager command, keep as is
+    if (
+      normalized.startsWith("pnpm ") ||
+      normalized.startsWith("npm ") ||
+      normalized.startsWith("yarn ") ||
+      normalized.startsWith("bunx ") ||
+      normalized.startsWith("npx ")
+    ) {
+      return normalized;
+    }
+    // Otherwise prepend package manager command
+    const pmCmd = pmForCommands === "bun" ? "bunx" : pmForCommands === "npm" ? "npx" : pmForCommands;
+    return `${pmCmd} ${normalized}`;
+  });
 
-    let matchStatus = "";
-    if (detectedProvider && requestedProvider) {
-      matchStatus = providersMatch(detectedProvider, requestedProvider)
-        ? " (match)"
-        : " (mismatch), no action";
+  // Build OperationSummaryData (matching the exact type from @dxgjs/terminal)
+  const summaryData: OperationSummaryData = {
+    title: "Database Setup",
+    detected: detectedProvider ?? "none",
+    prismaSetup: prismaSetup ?? "none",
+    requested: requestedProvider ?? "unknown",
+    created: createdFiles,
+    updated: updatedFiles,
+    schemaAction: schemaAction === "created" ? "created" : "skipped",
+    envAction,
+    scriptsAdded,
+    commandsRun: normalizedCommandsRun,
+    skipped: skippedFiles,
+    conflicts: conflictFiles,
+    errors,
+    warnings: warnings ?? [],
+    dryRun: dryRun ?? false,
+    packageManager: pm,
+    generatorType: "database",
+  };
+
+  // Build NextStepsData - conditional based on what was written to .env
+  const steps: NextStepsData["steps"] = [];
+  let stepNumber = 1;
+
+  if (!dryRun) {
+    steps.push(
+      { number: stepNumber++, title: "Review generated Prisma schema:", command: "cat prisma/schema.prisma" },
+    );
+
+    // SQLite: db push creates dev.db file
+    if (isSqlite) {
+      steps.push(
+        { number: stepNumber++, title: "Push schema to database (creates dev.db)", command: "pnpm run db:push" },
+      );
+    } else {
+      steps.push(
+        { number: stepNumber++, title: "Push schema to database:", command: "pnpm run db:push" },
+      );
     }
 
-    sections.push(
-      [
-        "Detected:",
-        `  • ${detectedLine}`,
-        `  • ${requestedLine}${matchStatus}`,
-      ].join("\n"),
+    steps.push(
+      { number: stepNumber++, title: "Generate Prisma Client:", command: "pnpm run db:generate" },
     );
-  }
 
-  if (created.length) {
-    sections.push(["Created:", ...created.map((p) => `  • ${p}`)].join("\n"));
-  }
-
-  if (updated.length) {
-    sections.push(["Updated:", ...updated.map((p) => `  • ${p}`)].join("\n"));
-  }
-
-  if (skipped.length) {
-    sections.push(["Skipped:", ...skipped.map((p) => `  • ${p}`)].join("\n"));
-  }
-
-  if (conflicts.length) {
-    sections.push(
-      [
-        "Conflicts:",
-        ...conflicts.map((c) => `  • ${c.path} (${c.existsAs})`),
-      ].join("\n"),
+    // Open Prisma Studio step
+    steps.push(
+      { number: stepNumber++, title: "Open Prisma Studio:", command: "pnpm run db:studio" },
     );
+
+    // Conditional step for placeholder DATABASE_URL
+    // SQLite never shows placeholder instruction (always gets file: URL)
+    if (envWrotePlaceholder && !isSqlite) {
+      steps.push(
+        { number: stepNumber++, title: "replace the placeholder DATABASE_URL in .env with your actual connection string", command: "edit .env" },
+      );
+    } else if (userProvidedDatabaseUrl && envDatabaseUrlLine && !isSqlite) {
+      // User provided a real URL for non-SQLite providers - show verification step
+      steps.push(
+        { number: stepNumber++, title: "Verify your connection in .env", command: `cat .env | grep DATABASE_URL` },
+      );
+      // Add tip with the actual URL - will be shown in tips below
+    }
   }
 
-  // Warnings section (e.g., .gitignore not covering .env with real DATABASE_URL)
-  if (warnings && warnings.length > 0) {
-    sections.push(["Warnings:", ...warnings.map((w) => `  • ${w}`)].join("\n"));
-  }
+  const tips: string[] = dryRun
+    ? ["Run without --dry-run to apply changes"]
+    : [
+        "Check the generated Prisma schema and .env file",
+        ...(userProvidedDatabaseUrl && envDatabaseUrlLine && !isSqlite
+          ? [
+              `Ensure .env has your connection string: ${envDatabaseUrlLine.replace(/^DATABASE_URL\s*=\s*["']?/, "").replace(/["']?$/, "")}`,
+            ]
+          : []),
+      ];
 
-  // Dry-run plan: the operations that WOULD be performed, described
-  // coherently instead of note-by-note narration.
-  if (wouldRun && wouldRun.length > 0) {
-    sections.push(
-      ["Would run:", ...wouldRun.map((op) => `  • ${op}`)].join("\n"),
-    );
-  }
+  const nextStepsData: NextStepsData = {
+    steps,
+    tips,
+    // No docsUrl - don't show docs link
+  };
 
-  // Only render the summary block when there is something to report.
-  if (sections.length > 0) {
-    note(sections.join("\n\n"), "Operation Summary");
-  }
+  // Build OutroData - match AVANT format
+  let outroMessage = pc.green("✓ Database setup complete!") + "\n";
+  outroMessage += `Database provider: ${pc.cyan(providerDisplay)}`;
+  const schemaStatus = schemaAction === "created" ? "created" : "preserved";
+  outroMessage += ` | Schema: ${schemaStatus === "created" ? pc.green("created") : pc.yellow("preserved")}`;
+  outroMessage += ` | Client: ${pc.cyan(helperPath ?? DEFAULT_HELPER_PATH)}`;
+
+  const outroData: OutroData = {
+    success: errors.length === 0,
+    dryRun: dryRun ?? false,
+    generatorType: "database",
+    databaseProvider: providerDisplay,
+    schemaStatus: schemaStatus as "created" | "preserved",
+    clientPath: helperPath ?? DEFAULT_HELPER_PATH,
+    customMessage: outroMessage,
+  };
+
+  // Render using TerminalRenderer
+  TerminalRenderer.renderCompleteFlow({
+    summary: summaryData,
+    nextSteps: nextStepsData,
+    outro: outroData,
+  });
 }
 
 /**
@@ -1981,6 +2139,7 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
  */
 export const databaseGenerator: Generator = {
   name: "database",
+  command: "db",
   description: "Adds Prisma ORM with a selected database provider",
   prompts: databasePrompts,
   async run(cliAnswers: Record<string, unknown>, context: GeneratorContext) {
@@ -1988,6 +2147,10 @@ export const databaseGenerator: Generator = {
 
     // Collect inputs - use CLI/provided answers
     const answers = { ...cliAnswers };
+
+    // Show generator intro (right after logo, before prompts)
+    // Always show - flows are wrapped with @clack/prompts
+    intro(pc.bgCyan(pc.black(" DXG Database Setup ")));
 
     // ============================================================
     // STEP 0: ORM Selection (MUST BE FIRST - before provider validation)
@@ -2022,20 +2185,13 @@ export const databaseGenerator: Generator = {
         answers.helperPath !== undefined;
 
       if (shouldPrompt && !hasPrismaAnswers) {
-        // Show intro only in interactive mode
-        intro(pc.bgCyan(pc.black(" DXG Database Setup ")));
-
-        // Prompt for ORM selection
+        // Prompt for ORM selection using UnifiedPrompts (static method)
         const ormPrompt = databasePrompts[0]; // ORM prompt is now first in array
         try {
-          const ormAnswer = await prompt([ormPrompt] as Parameters<
-            typeof prompt
-          >[0]);
+          const ormAnswer = await UnifiedPrompts.ask([ormPrompt], ctx);
           orm = ormAnswer.orm as "prisma" | "drizzle";
         } catch (error) {
-          if (isCancel(error)) {
-            throw error;
-          }
+          // UnifiedPrompts throws on cancel - propagate to CLI
           throw error;
         }
       } else {

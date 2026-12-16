@@ -7,8 +7,15 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
     },
+    "docs:sync": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
     "check": {
       "dependsOn": ["^check"]
+    },
+    "clean": {
+      "dependsOn": ["^clean"]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"]

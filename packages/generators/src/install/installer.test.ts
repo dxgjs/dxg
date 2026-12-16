@@ -60,10 +60,18 @@ function makeFsStore(): FSInterface & {
     pathExists: vi
       .fn()
       .mockImplementation(async (p: string) => files.has(key(p))),
+    // FSInterface requires `exists` as alias for `pathExists`
+    exists: vi
+      .fn()
+      .mockImplementation(async (p: string) => files.has(key(p))),
     readFile: vi
       .fn()
       .mockImplementation(async (p: string) => files.get(key(p)) as string),
     writeFile: vi.fn().mockImplementation(async (p: string, data: string) => {
+      files.set(key(p), data);
+      writeLog.push(key(p));
+    }),
+    writeSecureFile: vi.fn().mockImplementation(async (p: string, data: string) => {
       files.set(key(p), data);
       writeLog.push(key(p));
     }),
@@ -77,6 +85,8 @@ function makeFsStore(): FSInterface & {
       files.set(key(p), JSON.stringify(data, null, 2));
       writeLog.push(key(p));
     }),
+    // FSInterface requires `glob`
+    glob: vi.fn().mockImplementation(async () => []),
   };
 }
 

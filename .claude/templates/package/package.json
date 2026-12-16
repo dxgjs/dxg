@@ -1,0 +1,55 @@
+{
+  "name": "@dxgjs/{{name}}",
+  "description": "{{description}}",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dxgjs/dxg.git",
+    "directory": "packages/{{name}}"
+  },
+  "homepage": "https://github.com/dxgjs/dxg/tree/main/packages/{{name}}#readme",
+  "bugs": {
+    "url": "https://github.com/dxgjs/dxg/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsup",
+    "clean": "rimraf dist",
+    "prepack": "pnpm build",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@dxgjs/eslint-config": "workspace:*",
+    "@dxgjs/typescript-config": "workspace:*",
+    "@types/node": "^22",
+    "eslint": "^10.8.1",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
+  },
+  "dependencies": {
+    "@dxgjs/prompts": "workspace:*",
+    "@dxgjs/errors": "workspace:*"
+  }
+}

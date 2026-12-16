@@ -2,27 +2,31 @@
   "name": "dxg",
   "version": "0.0.0",
   "private": true,
-  "description": "DXG monorepo",
+  "description": "DXG (Developer Experience Generator) is a monorepo for Next.js project scaffolding and generator tools. It provides CLI commands to add authentication, database setup, and other features to Next.js projects.",
   "type": "module",
   "scripts": {
     "build": "turbo run build",
     "changeset": "changeset",
     "check": "turbo run check",
-    "check:ci": "cross-env CI=true pnpm build && cross-env CI=true pnpm check",
+    "clean": "turbo run clean",
+    "check:ci": "cross-env CI=true pnpm build && pnpm docs:sync:check && cross-env CI=true pnpm check",
     "lint": "turbo run lint",
     "test": "turbo run test",
-    "typecheck": "turbo run typecheck"
+    "typecheck": "turbo run typecheck",
+    "docs:sync": "turbo run docs:sync",
+    "docs:sync:check": "turbo run docs:sync -- --check",
+    "docs:sync:dry-run": "turbo run docs:sync -- --dry-run"
   },
   "devDependencies": {
-    "@changesets/changelog-github": "^1.0.0",
-    "@changesets/cli": "^3.0.0",
-    "@types/node": "^26.2.0",
+    "@changesets/changelog-github": "2.0.1",
+    "@changesets/cli": "3.1.0",
+    "@types/node": "26.6.12",
     "cross-env": "^10.1.0",
-    "turbo": "^2.10.9",
-    "typescript": "^7.0.2"
+    "turbo": "2.11.14",
+    "typescript": "^6.0.3"
   },
-  "packageManager": "pnpm@11.18.0",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
-    "node": ">=22.13"
+    "node": ">=22.18"
   }
 }

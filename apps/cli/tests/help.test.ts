@@ -14,7 +14,13 @@ function hasAnsiEscapeCodes(str: string): boolean {
 }
 
 vi.mock("@dxgjs/generators", () => ({
+  // generators array is used by the CLI for help text (Available generators)
+  generators: [
+    { name: "Database", command: "db", description: "Add database setup with Prisma ORM" },
+    { name: "Auth", command: "auth", description: "Add Better Auth authentication" },
+  ],
   databaseGenerator: { run: vi.fn() },
+  authGenerator: { run: vi.fn() },
   detectPackageManagerAgent: vi.fn().mockResolvedValue(null),
 }));
 

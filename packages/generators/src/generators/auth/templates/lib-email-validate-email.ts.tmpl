@@ -1,0 +1,21 @@
+// Import the generated flat array from the root data folder
+import disposableDomainsArray from "@/data/disposable-domains.json"
+
+// Convert array to a JavaScript Set once in memory for O(1) instant lookups
+const disposableDomainsSet = new Set(disposableDomainsArray)
+
+/**
+ * Checks if an email domain belongs to a known temporary/disposable email provider
+ * @param email - The user email string to validate
+ * @returns boolean - true if the email is disposable, false otherwise
+ */
+export function isDisposableEmail(email: string): boolean {
+  if (!email) return false
+
+  // Extract the domain part after the '@' symbol
+  const domain = email.split("@").pop()?.toLowerCase().trim()
+  if (!domain) return false
+
+  // Instant in-memory check (0ms latency) against the 120k+ VegaStack domains
+  return disposableDomainsSet.has(domain)
+}

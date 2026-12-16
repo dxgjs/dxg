@@ -1,0 +1,58 @@
+{
+  "name": "@dxgjs/terminal",
+  "version": "0.1.0",
+  "description": "Terminal rendering for DXG: Operation Summary, Next Steps, Outro, and Unified Prompts",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dxgjs/dxg.git",
+    "directory": "packages/terminal"
+  },
+  "homepage": "https://github.com/dxgjs/dxg/tree/main/packages/terminal#readme",
+  "bugs": {
+    "url": "https://github.com/dxgjs/dxg/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsup",
+    "clean": "rimraf dist",
+    "prepack": "pnpm build",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@dxgjs/eslint-config": "workspace:*",
+    "@dxgjs/typescript-config": "workspace:*",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "rimraf": "^6.1.4",
+    "tsup": "8.5.1",
+    "typescript": "^6.0.3",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@dxgjs/errors": "workspace:*",
+    "@dxgjs/prompts": "workspace:*",
+    "picocolors": "^1.1.1"
+  }
+}

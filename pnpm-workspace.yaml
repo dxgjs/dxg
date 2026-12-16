@@ -2,8 +2,6 @@ packages:
   - "packages/*"
   - "apps/*"
   - "tooling/*"
+  - "scripts"
 allowBuilds:
   esbuild: true
-  prisma: true
-  better-sqlite3: true
-  '@prisma/engines': true

@@ -25,10 +25,11 @@ const GRAYS = [
   "\x1b[38;5;238m",
 ] as const;
 
-const TAGLINE = "Database setup with Prisma ORM for Next.js App Router";
+const TAGLINE = "Generators for Next.js App Router projects";
 
 const BANNER_COMMANDS = [
   { command: "dxg add db", description: "Set up a database with Prisma ORM" },
+  { command: "dxg add auth", description: "Set up authentication with Better Auth" },
   { command: "dxg doctor", description: "Diagnose your DXG project" },
   { command: "dxg doctor --fix", description: "Repair what can be repaired" },
 ] as const;
@@ -92,7 +93,7 @@ export function renderBanner(
         ` ${dim("$")} ${main(command.padEnd(width))}  ${dim(description)}`,
     ),
     "",
-    `${dim("try:")} npx @dxgjs/cli add db`,
+    `${dim("try:")} npx @dxgjs/cli add --help`,
     "",
     `Docs and source: ${main("https://github.com/dxgjs/dxg")}`,
     "",

@@ -44,7 +44,7 @@ describe("banner", () => {
     expect(banner).toContain("v1.2.3");
     expect(banner).toContain("dxg add db");
     expect(banner).toContain("dxg doctor --fix");
-    expect(banner).toContain("npx @dxgjs/cli add db");
+    expect(banner).toContain("npx @dxgjs/cli add --help");
     expect(banner).toContain("https://github.com/dxgjs/dxg");
   });
 

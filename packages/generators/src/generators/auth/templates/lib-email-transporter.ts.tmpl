@@ -1,0 +1,29 @@
+import "server-only"
+
+import { createTransport } from "nodemailer"
+
+import { getEmailConfig } from "./config"
+import type { EmailConfig } from "./types"
+
+function createEmailTransporter({ smtp, auth }: EmailConfig) {
+  return createTransport({
+    service: "gmail",
+    host: smtp.host,
+    port: smtp.port,
+    secure: smtp.secure,
+    auth: { user: auth.user, pass: auth.pass },
+  })
+}
+
+type EmailTransporter = ReturnType<typeof createEmailTransporter>
+
+// Parked on globalThis so dev-mode module re-evaluation reuses the same
+// transporter instead of creating a new instance on every hot reload.
+const globalForEmail = globalThis as typeof globalThis & {
+  __emailTransporter?: EmailTransporter
+}
+
+export function getEmailTransporter(): EmailTransporter {
+  globalForEmail.__emailTransporter ??= createEmailTransporter(getEmailConfig())
+  return globalForEmail.__emailTransporter
+}

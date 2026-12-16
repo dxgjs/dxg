@@ -1,0 +1,195 @@
+"use client"
+
+import { useForm, Controller, useWatch } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { type SignUpFormData, signUpSchema } from "@/schemas/auth-schemas"
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/shared/password-input"
+import { AuthCard } from "@/components/auth/cards/auth-card"
+import Link from "next/link"
+import { DEFAULT_SIGN_IN_PAGE } from "@/lib/auth-routes"
+import { Button } from "@/components/ui/button"
+import { SocialButtons, SocialSeparator } from "../buttons/social-buttons"
+import { useTransition } from "react"
+import { Spinner } from "@/components/ui/spinner"
+import { toast } from "sonner"
+import { ArrowLeft } from "lucide-react"
+import { authClient } from "@/lib/auth-client"
+import { useEmailVerification } from "@/hooks/use-email-verification"
+import { EmailSentView } from "@/components/shared/email-sent-view"
+
+export function SignUpForm() {
+  const [isResending, startTransitionResending] = useTransition()
+  const [isPending, startTransition] = useTransition()
+
+  const { emailSent, countdown, startResend, setEmailSent, setCountdown, reset } =
+    useEmailVerification()
+
+  const form = useForm<SignUpFormData>({
+    resolver: zodResolver(signUpSchema),
+    defaultValues: {
+      fullname: "",
+      email: "",
+      password: "",
+    },
+    mode: "onBlur",
+  })
+
+  const emailValue = useWatch({
+    control: form.control,
+    name: "email",
+  })
+
+  async function sendVerificationLink(email: string) {
+    const completeResend = startResend()
+
+    startTransitionResending(async () => {
+      await authClient.sendVerificationEmail(
+        {
+          email: email,
+        },
+        {
+          onError: (ctx) => {
+            toast.error(ctx.error.message)
+            console.error(ctx.error)
+          },
+          onSuccess: () => {
+            toast.success("A new link has been sent.")
+            completeResend()
+          },
+        }
+      )
+    })
+  }
+
+  function handleSubmit(data: SignUpFormData) {
+    startTransition(async () => {
+      await authClient.signUp.email(
+        {
+          name: data.fullname,
+          email: data.email,
+          password: data.password,
+        },
+        {
+          onError: (ctx) => {
+            toast.error(ctx.error.message)
+            console.error(ctx.error)
+          },
+          onSuccess: () => {
+            setCountdown(30)
+            setEmailSent(true)
+            // router.push(callbackUrl)
+          },
+        }
+      )
+    })
+  }
+
+  return (
+    <AuthCard
+      title={emailSent ? "Check your email" : "Sign up"}
+      description={emailSent ? "" : "Sign up to your account."}
+      className="sm:max-w-md w-full"
+      footer={
+        emailSent ? (
+          <Button
+            variant="link"
+            onClick={() => {
+              reset()
+              form.reset()
+            }}
+            className="hover:underline underline-offset-4 px-0"
+          >
+            <ArrowLeft />
+            Back to sign up
+          </Button>
+        ) : (
+          <p className="text-center text-muted-foreground">
+            Already have an account?{" "}
+            <Link
+              href={DEFAULT_SIGN_IN_PAGE}
+              className="hover:underline underline-offset-4 text-primary font-medium"
+            >
+              Sign in
+            </Link>
+          </p>
+        )
+      }
+    >
+      {emailSent ? (
+        <EmailSentView
+          email={emailValue}
+          countdown={countdown}
+          isResending={isResending}
+          onResend={() => sendVerificationLink(emailValue)}
+          message="We've sent a verification link to {email}. Please click the link in the email to activate your account."
+        />
+      ) : (
+        <form id="sign-up-form" autoComplete="off" onSubmit={form.handleSubmit(handleSubmit)}>
+          <FieldGroup>
+            <Controller
+              name="fullname"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="fullname">Full name</FieldLabel>
+                  <Input
+                    id="fullname"
+                    aria-invalid={fieldState.invalid}
+                    {...field}
+                    placeholder="Enter your full name"
+                  />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
+            <Controller
+              name="email"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="email">Email</FieldLabel>
+                  <Input
+                    id="email"
+                    type="email"
+                    aria-invalid={fieldState.invalid}
+                    {...field}
+                    placeholder="user@email.com"
+                  />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
+            <Controller
+              name="password"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="password">Password</FieldLabel>
+                  <PasswordInput
+                    id="password"
+                    aria-invalid={fieldState.invalid}
+                    {...field}
+                    placeholder="••••••••••••"
+                  />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
+            <Field>
+              <Button type="submit" disabled={isPending} className="w-full">
+                {isPending && <Spinner />}
+                Sign up
+              </Button>
+            </Field>
+            <SocialSeparator text="Or continue with" />
+            <Field className="grid grid-cols-2 gap-2">
+              <SocialButtons providers={["google", "github"]} />
+            </Field>
+          </FieldGroup>
+        </form>
+      )}
+    </AuthCard>
+  )
+}

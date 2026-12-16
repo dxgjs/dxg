@@ -1,0 +1,35 @@
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { cn } from "@/lib/utils"
+import React from "react"
+
+interface AuthCardProps {
+  children: React.ReactNode
+  title: string
+  description?: string | React.ReactNode
+  footer?: React.ReactNode
+  className?: string
+}
+
+export function AuthCard(props: AuthCardProps) {
+  return (
+    <Card {...props} className={cn(props.className)}>
+      <CardHeader className="text-center">
+        <CardTitle className="text-lg font-semibold">{props.title}</CardTitle>
+        {props.description && <CardDescription>{props.description}</CardDescription>}
+      </CardHeader>
+      <CardContent>{props.children}</CardContent>
+      {props.footer && (
+        <CardFooter className="bg-transparent flex items-center justify-center">
+          {props.footer}
+        </CardFooter>
+      )}
+    </Card>
+  )
+}

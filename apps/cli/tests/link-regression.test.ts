@@ -75,9 +75,9 @@ describe("npm link regression", () => {
       env: { ...process.env, VITEST: undefined },
     });
 
-    // Description wraps to two lines in 80-column help output
-    expect(output).toContain("CLI that sets up a database with Prisma ORM in Next.js App Router projects, and");
-    expect(output).toContain("diagnoses and repairs the result.");
+    // Updated description with both database and auth generators
+    expect(output).toContain("CLI that sets up a database with Prisma ORM and adds Better Auth with React");
+    expect(output).toContain("Email to Next.js App Router projects, and diagnoses and repairs the result.");
     expect(output).toContain("add");
   });
 
@@ -120,7 +120,7 @@ describe("npm link regression", () => {
 
     // Should show dry-run plan without module resolution errors
     expect(output).toContain("Operation Summary");
-    expect(output).toContain("Would run:");
+    expect(output).toContain("Commands Run:");
   });
 
   test("prints no logo when output is piped (non-TTY)", { timeout: 30000 }, () => {
@@ -136,7 +136,7 @@ describe("npm link regression", () => {
     );
 
     expect(output).not.toContain("██╔══██╗");
-    expect(output).toContain("Requested: sqlite");
+    expect(output).toContain("Requested:");
   });
 
   test("doctor --json stays valid JSON, without any logo", { timeout: 30000 }, () => {

@@ -6,7 +6,7 @@
 import type { RuntimeCheckContext, RuntimeCheckResult } from "../types";
 import { existsSync, readFileSync } from "fs";
 import { join } from "path";
-import { executeCommand, resolvePackageManagerCommands } from "@dxgjs/fs";
+import { executeCommand, resolvePackageManagerCommand } from "@dxgjs/fs";
 
 /** Mask sensitive parts of a database URL for logging */
 function maskDatabaseUrl(url: string): string {
@@ -106,12 +106,12 @@ export async function checkConnectivity(
   const timeout = ctx.options.doctorTimeout ?? 30000;
 
   // Resolve the correct package manager command for executing Prisma
-  const { exec: pmExec } = resolvePackageManagerCommands(ctx.packageManager);
+  const execResult = resolvePackageManagerCommand(ctx.packageManager, "execute", ["prisma", "db", "execute", "--stdin"]);
 
   try {
     // Use Prisma CLI to test connectivity with a simple query
     // We use `prisma db execute --stdin` with a simple SELECT 1
-    const result = await executeCommand(pmExec, ["prisma", "db", "execute", "--stdin"], {
+    const result = await executeCommand(execResult.command, execResult.args, {
       cwd: ctx.cwd,
       timeout,
       stdio: ["pipe", "pipe", "pipe"],

@@ -5,7 +5,7 @@
 
 import type { RuntimeCheckContext, RuntimeCheckResult } from "../types";
 import { existsSync, readFileSync } from "fs";
-import { executeCommand, resolvePackageManagerCommands } from "@dxgjs/fs";
+import { executeCommand, resolvePackageManagerCommand } from "@dxgjs/fs";
 
 /** Main drift detection check function */
 export async function checkDriftDetection(
@@ -55,11 +55,11 @@ export async function checkDriftDetection(
   }
 
   const timeout = ctx.options.doctorTimeout ?? 30000;
-  const { exec: pmExec } = resolvePackageManagerCommands(ctx.packageManager);
+  const execResult = resolvePackageManagerCommand(ctx.packageManager, "execute", ["prisma", "db", "pull", "--print"]);
 
   try {
     // Use prisma db pull --print to detect drift without modifying schema
-    const result = await executeCommand(pmExec, ["prisma", "db", "pull", "--print"], {
+    const result = await executeCommand(execResult.command, execResult.args, {
       cwd: ctx.cwd,
       timeout,
       stdio: ["ignore", "pipe", "pipe"],
@@ -92,7 +92,8 @@ export async function checkDriftDetection(
             fixable: true,
             requiresLiveDatabase: true,
             fix: async () => {
-              await executeCommand(pmExec, ["prisma", "db", "pull"], {
+              const execResultFix = resolvePackageManagerCommand(ctx.packageManager, "execute", ["prisma", "db", "pull"]);
+              await executeCommand(execResultFix.command, execResultFix.args, {
                 cwd: ctx.cwd,
                 timeout: ctx.options.doctorTimeout ?? 60000,
                 stdio: ["ignore", "pipe", "pipe"],

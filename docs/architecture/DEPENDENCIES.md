@@ -23,10 +23,13 @@ graph TD
   generators --> prompts
   generators --> templates
   generators --> workspace
+  generators --> terminal
   database-meta --> errors
   database-meta --> fs
   templates --> fs
   workspace --> fs
+  terminal --> errors
+  terminal --> prompts
 ```
 
 ## Levels
@@ -39,7 +42,8 @@ A package only depends on packages from a lower level.
 | 1 | `database-meta` | `errors`, `fs` |
 | 1 | `templates` | `fs` |
 | 1 | `workspace` | `fs` |
-| 2 | `generators` | `database-meta`, `errors`, `fs`, `prompts`, `templates`, `workspace` |
+| 1 | `terminal` | `errors`, `prompts` |
+| 2 | `generators` | `database-meta`, `errors`, `fs`, `prompts`, `templates`, `workspace`, `terminal` |
 | 2 | `doctor` | `ast`, `database-meta`, `errors`, `fs`, `prompts`, `workspace` |
 | 3 | `@dxgjs/cli` | `doctor`, `errors`, `fs`, `generators`, `prompts`, `templates`, `workspace` |
 
@@ -62,4 +66,5 @@ Nothing in CI enforces these rules automatically yet, so review dependency chang
 | `@dxgjs/fs` | `fast-glob`, `package-manager-detector` |
 | `@dxgjs/generators` | `picocolors` |
 | `@dxgjs/prompts` | `@clack/prompts` |
+| `@dxgjs/terminal` | none |
 | `@dxgjs/database-meta`, `@dxgjs/errors`, `@dxgjs/templates`, `@dxgjs/workspace` | none |

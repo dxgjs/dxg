@@ -1,10 +1,11 @@
-import { detectProjectAwareness, type ProjectAwareness } from "@dxgjs/workspace";
+import { detectProjectAwareness, detectProjectAwarenessForDryRun, type ProjectAwareness } from "@dxgjs/workspace";
 import { join, dirname } from "path";
 import {
   readFile,
   readFileSync,
   writeFile,
   writeFileSync,
+  writeSecureFile,
   pathExists,
   pathExistsSync,
   stat,
@@ -101,11 +102,13 @@ export async function validateFrameworkSupport(awareness: ProjectAwareness): Pro
 }
 
 /**
- * Attempts to detect project awareness, returns a default awareness on failure but continues
+ * Attempts to detect project awareness for dry-run mode.
+ * Uses the dry-run aware detection that handles missing package.json gracefully.
+ * Returns a minimal awareness object on complete failure.
  */
 export async function detectProjectAwarenessSilently(targetDir: string): Promise<ProjectAwareness> {
   try {
-    return await detectProjectAwareness(targetDir);
+    return await detectProjectAwarenessForDryRun(targetDir);
   } catch {
     // Return a minimal awareness object to allow continuation
     return {
@@ -127,6 +130,26 @@ export async function detectProjectAwarenessSilently(targetDir: string): Promise
         scripts: undefined,
       },
     };
+  }
+}
+
+/**
+ * Validates that a real project exists (has package.json) for actual execution.
+ * Throws ValidationError with clear message if no package.json found.
+ * Does NOT show bug report link - this is an expected user error.
+ */
+export async function validateProjectExists(targetDir: string): Promise<ProjectAwareness> {
+  try {
+    return await detectProjectAwareness(targetDir);
+  } catch (err) {
+    // Check if it's the "package.json not found" error from getPackageInfo
+    if (err instanceof Error && err.message.includes("package.json not found")) {
+      throw new ValidationError(
+        `No package.json found in ${targetDir}. Run this command from the root of your project.`
+      );
+    }
+    // Re-throw other errors (e.g., project path doesn't exist)
+    throw err;
   }
 }
 
@@ -154,8 +177,11 @@ export async function prepareContext(options: CommanderOptions, awareness: Proje
     readFileSync,
     writeFile,
     writeFileSync,
+    writeSecureFile,
     pathExists,
     pathExistsSync,
+    // exists is an alias for pathExists (required by FSInterface)
+    exists: pathExists,
     readJson,
     writeJson,
     glob,
@@ -175,15 +201,26 @@ export async function prepareContext(options: CommanderOptions, awareness: Proje
   // reported and the manager that installs can never diverge. The
   // awareness's own lockfile-based value only survives as the fallback
   // when no agent is detectable (generators then surface their own error
-  // — nothing here blocks scaffolding). Detection is read-only and also
-  // runs in dry-run mode, so a planned run reports the same manager a
-  // real run would use.
-  const agent = await detectPackageManagerAgent(awareness.projectRoot).catch(
-    () => null,
-  );
+  // — nothing here blocks scaffolding).
+  // In dry-run mode, we run agent detection for consistent display (fine-grained
+  // agent like yarn@berry) but do NOT create the installer. We only update the
+  // awareness if an agent is actually detected (not null), preserving "unknown"
+  // from lockfile-based detection when no lockfile exists.
+  let agent: PackageManagerAgent | null = null;
   let installer;
-  if (agent && !options.dryRun) {
-    installer = createDependencyInstaller({ agent, fs });
+  if (options.dryRun) {
+    // Dry-run: detect agent for display consistency, but don't create installer
+    agent = await detectPackageManagerAgent(awareness.projectRoot).catch(
+      () => null,
+    );
+  } else {
+    // Real run: detect agent and create installer if detected
+    agent = await detectPackageManagerAgent(awareness.projectRoot).catch(
+      () => null,
+    );
+    if (agent) {
+      installer = createDependencyInstaller({ agent, fs });
+    }
   }
 
   return {

@@ -9,15 +9,41 @@ import { rm, rmSync } from "./rm";
 import { copyFile, copyFileSync } from "./copyFile";
 import { appendFile, appendFileSync } from "./appendFile";
 import { open, type OpenOptions } from "./open";
-import { detect, getUserAgent } from "package-manager-detector";
+import { detect, getUserAgent, type Agent, type Command } from "package-manager-detector";
 import { resolveCommand } from "package-manager-detector/commands";
 import { execa, type Options } from "execa";
 
 /**
  * Supported package manager agents.
  * Keep in sync with detectPackageManager return type.
+ * Note: "yarn@berry" is the fine-grained agent from package-manager-detector
+ * for Yarn 2+ (Berry). The coarse display name collapses it to "yarn".
+ * Uses the Agent type from package-manager-detector for type compatibility.
  */
-export type PackageManagerAgent = "npm" | "pnpm" | "yarn" | "bun";
+export type PackageManagerAgent = Agent;
+
+/**
+ * Package manager actions supported by resolvePackageManagerCommand.
+ */
+export type PackageManagerAction =
+  | "add"
+  | "addDev"
+  | "execute"
+  | "execute-local"
+  | "install"
+  | "run";
+
+/**
+ * Result of resolving a package manager command.
+ */
+export interface ResolvedPackageManagerCommand {
+  /** The executable command (e.g., "pnpm", "npm", "npx") */
+  command: string;
+  /** Arguments to pass to the command */
+  args: string[];
+  /** Human-readable display string for CLI output and dry-run (e.g., "pnpm add -D pkg") */
+  display: string;
+}
 
 export { readFile, readFileSync, type ReadFileOptions };
 export { writeFile, writeFileSync, type WriteFileOptions };
@@ -66,6 +92,25 @@ export async function writeJson<T = unknown>(
 ): Promise<void> {
   const json = JSON.stringify(data, null, options.spaces ?? 2);
   await writeFile(filePath, json, { encoding: "utf8" });
+}
+
+/**
+ * Writes a file with restricted permissions (0o600) for sensitive files like .env.
+ * Uses fs.open to explicitly set the mode, avoiding world-readable defaults.
+ * @param filePath - Absolute path to the file to write.
+ * @param content - Content to write to the file.
+ * @returns Promise that resolves when the file is written.
+ */
+export async function writeSecureFile(
+  filePath: string,
+  content: string,
+): Promise<void> {
+  const fd = await open(filePath, "w", 0o600);
+  try {
+    await fd.writeFile(content, "utf8");
+  } finally {
+    await fd.close();
+  }
 }
 
 /**
@@ -265,34 +310,71 @@ export async function detectPackageManager(
 }
 
 /**
- * Resolves the package manager command prefixes for running scripts and executing binaries.
- * Uses package-manager-detector's resolveCommand to get the correct command and args
- * for the given package manager agent.
- * @param agent - The package manager name (npm, pnpm, yarn, bun)
- * @returns Object with `run` prefix for npm scripts and `exec` prefix for binary execution
+ * Resolves a complete package manager command for a specific action.
+ * Uses package-manager-detector's resolveCommand under the hood.
+ * @param agent - The package manager agent (npm, pnpm, yarn, yarn@berry, bun)
+ * @param action - The action to perform (add, addDev, execute, execute-local, install, run)
+ * @param args - Additional arguments to pass to the command (e.g., package specs, flags)
+ * @returns Resolved command with command, args, and display string
+ * @throws Error if the action is not supported for the given agent
  */
-export function resolvePackageManagerCommands(
+export function resolvePackageManagerCommand(
   agent: PackageManagerAgent,
-): { run: string; exec: string } {
-  // resolveCommand returns { command: string; args: string[] } | null
-  // For "run" we want the command to run npm scripts (e.g., "npm run", "pnpm", "yarn", "bun run")
-  // For "exec" we want the command to execute binaries (e.g., "npx", "pnpm dlx", "yarn dlx", "bunx")
-  const runResult = resolveCommand(agent, "run", []);
-  const execResult = resolveCommand(agent, "execute", []);
+  action: PackageManagerAction,
+  args: string[] = [],
+): ResolvedPackageManagerCommand {
+  // Map DXG actions to package-manager-detector commands
+  let pmCommand: Command;
+  let pmArgs: string[];
 
-  if (!runResult || !execResult) {
-    throw new Error(`Failed to resolve commands for package manager: ${agent}`);
+  switch (action) {
+    case "add":
+      pmCommand = "add";
+      pmArgs = args;
+      break;
+    case "addDev": {
+      // For dev dependencies, prepend the dev flag.
+      // bun uses lowercase "-d", others use "-D".
+      // We pass "-D" for all; bun accepts both -D and -d per npm compatibility.
+      pmCommand = "add";
+      pmArgs = ["-D", ...args];
+      break;
+    }
+    case "execute":
+      pmCommand = "execute";
+      pmArgs = args;
+      break;
+    case "execute-local":
+      pmCommand = "execute-local";
+      pmArgs = args;
+      break;
+    case "install":
+      pmCommand = "install";
+      pmArgs = args;
+      break;
+    case "run":
+      pmCommand = "run";
+      pmArgs = args;
+      break;
+    default:
+      throw new Error(`Unsupported package manager action: ${action}`);
   }
 
-  // Build the run prefix: command + args (for run, args is typically empty or ["run"])
-  const runPrefix = runResult.args.length > 0
-    ? `${runResult.command} ${runResult.args.join(" ")}`
-    : runResult.command;
+  const result = resolveCommand(agent, pmCommand, pmArgs);
+  if (!result) {
+    throw new Error(
+      `Package manager "${agent}" does not support action "${pmCommand}"`,
+    );
+  }
 
-  // Build the exec prefix: command + args (for execute, args is typically ["dlx"] for pnpm/yarn)
-  const execPrefix = execResult.args.length > 0
-    ? `${execResult.command} ${execResult.args.join(" ")}`
-    : execResult.command;
+  // Build display string for CLI output / dry-run
+  const display = result.args.length > 0
+    ? `${result.command} ${result.args.join(" ")}`
+    : result.command;
 
-  return { run: runPrefix, exec: execPrefix };
+  return {
+    command: result.command,
+    args: result.args,
+    display,
+  };
 }
