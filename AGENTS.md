@@ -135,7 +135,7 @@ Use `@dxgjs/errors` hierarchy:
 
 ## Architecture
 
-- Provider/ORM-specific branching (`provider.key === ...`) belongs in the meta modules (`@dxgjs/database-meta`, `auth-meta`), generators consume metadata. Provider-specific branches (notably sqlite) still live in `packages/generators/src/generators/database/index.ts` and `packages/generators/src/generators/database/prisma-flow.ts`; they are known violations to be moved into `@dxgjs/database-meta` during the generators refactor, and no new ones may be added.
+- Provider/ORM-specific branching (`provider.key === ...`) belongs in the meta modules (`@dxgjs/database-meta`, `auth-meta`), generators consume metadata. One known exception: sqlite build approval in `packages/generators/src/generators/database/plan.ts` (known exception, to be moved into database-meta). SQLite-specific branches also remain in `packages/generators/src/generators/database/prisma-flow.ts`; these are known violations, and no new provider-specific branches may be added.
 - Caller-based template resolution: generators use `getTemplateBasePath(import.meta.url)` from `@dxgjs/templates` to resolve template paths relative to the calling module. Templates are shipped with DXG (not user-overridable) and live in `<generator>/templates/` next to the generator code.
 - Installer seam: generators receive `ctx.installer` built in `prepareContext`; zero package-manager logic inside generators.
 

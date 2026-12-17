@@ -233,3 +233,7 @@ export function spinner(options?: SpinnerOptions): SpinnerResult {
 }
 
 export { text, confirm, select, multiselect, intro, outro, isCancel, cancel, note };
+export {
+  createRelativeTsPathValidator,
+  createRelativeDirPathValidator,
+} from "./validators";

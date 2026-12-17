@@ -91,6 +91,16 @@ export async function inspectAuth(
   return inspection;
 }
 
+/**
+ * Extract package name from a dependency spec.
+ * Handles both regular packages (e.g., "pkg@^1.0.0") and scoped packages (e.g., "@scope/pkg@^1.0.0").
+ * Uses lastIndexOf to find the version separator, not the scope prefix.
+ */
+function extractPackageName(spec: string): string {
+  const at = spec.lastIndexOf("@");
+  return at > 0 ? spec.slice(0, at) : spec;
+}
+
 async function inspectPackageJson(
   ctx: GeneratorContext,
   inspection: AuthInspection,
@@ -108,7 +118,7 @@ async function inspectPackageJson(
 
   // Check auth dependencies
   for (const dep of authDependencies) {
-    const name = dep.split("@")[0];
+    const name = extractPackageName(dep);
     if (name in allDeps) {
       inspection.authDepsDeclared.push(name);
       if (semverSatisfies(allDeps[name], dep)) {
@@ -123,7 +133,7 @@ async function inspectPackageJson(
 
   // Check auth dev dependencies
   for (const dep of authDevDependencies) {
-    const name = dep.split("@")[0];
+    const name = extractPackageName(dep);
     if (name in allDeps) {
       inspection.authDevDepsDeclared.push(name);
       if (semverSatisfies(allDeps[name], dep)) {

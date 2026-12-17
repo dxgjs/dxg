@@ -1,0 +1,4815 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Auth Generator — Characterization (public entry point) > planAuth > all social providers — plan output 1`] = `
+"{
+  "dependencyPlan": {
+    "dependencies": [],
+    "devDependencies": [],
+    "buildApprovals": [
+      "argon2",
+      "esbuild"
+    ]
+  },
+  "filePlan": [
+    {
+      "path": "lib<PATH>
+      "template": "lib-hash.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-errors.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-types.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-validate-email.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-config.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-transporter.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-send.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-senders.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "proxy.ts",
+      "template": "proxy.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-schemas.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-verification-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-reset-password-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-two-factor-otp-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-existing-user-signup-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-components-custom-text.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-form-error.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-form-success.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-provider-icons.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-email-sent-view.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-password-input.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-routes.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-generate-routes.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-client.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "prisma<PATH>
+      "template": "prisma-schema-auth.prisma.tmpl",
+      "action": "create",
+      "reason": "Generate new schema"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-api-auth-route.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-sign-in-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-sign-up-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-forgot-password-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-reset-password-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-verify-email-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-buttons-social-buttons.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-cards-auth-card.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-layout.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-sign-in-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-sign-up-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-forgot-password-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-reset-password-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-verify-email-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-two-factor-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-two-factor-otp-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "actions<PATH>
+      "template": "actions-verify-email-actions.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "actions<PATH>
+      "template": "actions-reset-password-actions.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "hooks<PATH>
+      "template": "hooks-use-email-verification.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    }
+  ],
+  "schemaPlan": {
+    "action": "generated",
+    "mergedSchema": "\\ndatasource db {\\n  url      = env(\\"DATABASE_URL\\")\\n  provider = \\"postgresql\\"\\n}\\n\\ngenerator client {\\n  provider = \\"prisma-client-js\\"\\n  output   = \\"..<PATH> User {\\n  id            String         @id @default(cuid())\\n  name          String?\\n  email         String?        @unique\\n  emailVerified Boolean        @default(false)\\n  image         String?\\n  createdAt     DateTime       @default(now())\\n  updatedAt     DateTime       @updatedAt\\n  role          String         @default(\\"user\\")\\n  banned        Boolean        @default(false)\\n  banReason     String?\\n  banExpires    DateTime?\\n  accounts      Account[]\\n  sessions      Session[]\\n  verifications Verification[]\\n  twoFactor     TwoFactor?\\n\\n  @@map([user])\\n}\\n\\nmodel Session {\\n  id             String   @id @default(cuid())\\n  expiresAt      DateTime\\n  token          String   @unique\\n  createdAt      DateTime @default(now())\\n  updatedAt      DateTime @updatedAt\\n  ipAddress      String?\\n  userAgent      String?\\n  userId         String\\n  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)\\n  impersonatedBy String?\\n\\n  @@map([session])\\n}\\n\\nmodel Account {\\n  id                    String    @id @default(cuid())\\n  accountId             String\\n  providerId            String\\n  userId                String\\n  accessToken           String?\\n  refreshToken          String?\\n  idToken               String?\\n  accessTokenExpiresAt  DateTime?\\n  refreshTokenExpiresAt DateTime?\\n  scope                 String?\\n  password              String?\\n  createdAt             DateTime  @default(now())\\n  updatedAt             DateTime  @updatedAt\\n  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@unique([providerId, accountId])\\n  @@map([account])\\n}\\n\\nmodel Verification {\\n  id         String   @id @default(cuid())\\n  identifier String\\n  value      String\\n  expiresAt  DateTime\\n  createdAt  DateTime @default(now())\\n  updatedAt  DateTime @updatedAt\\n\\n  @@unique([identifier, value])\\n  @@map([verification])\\n}\\n\\nmodel TwoFactor {\\n  id          String  @id @default(cuid())\\n  secret      String\\n  backupCodes String?\\n  userId      String  @unique\\n  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@map([two_factor])\\n}\\n\\nmodel VerificationContext {\\n  id        String   @id @default(cuid())\\n  userId    String\\n  context   String\\n  value     String\\n  expiresAt DateTime\\n  createdAt DateTime @default(now())\\n\\n  @@unique([userId, context])\\n  @@map([verification_context])\\n}\\n\\nmodel Organization {\\n  id          String       @id @default(cuid())\\n  name        String\\n  slug        String       @unique\\n  logo        String?\\n  description String?\\n  metadata    String?\\n  createdAt   DateTime     @default(now())\\n  updatedAt   DateTime     @updatedAt\\n  members     Member[]\\n  invitations Invitation[]\\n  ownerId     String\\n  owner       User         @relation(\\"OrganizationOwner\\", fields: [ownerId], references: [id])\\n\\n  @@map([organization])\\n}\\n\\nmodel Member {\\n  id             String       @id @default(cuid())\\n  organizationId String\\n  userId         String\\n  role           String       @default(\\"member\\")\\n  createdAt      DateTime     @default(now())\\n  updatedAt      DateTime     @updatedAt\\n  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)\\n  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@unique([organizationId, userId])\\n  @@map([member])\\n}\\n\\nmodel Invitation {\\n  id             String       @id @default(cuid())\\n  organizationId String\\n  email          String\\n  role           String       @default(\\"member\\")\\n  status         String       @default(\\"pending\\")\\n  expiresAt      DateTime\\n  inviterId      String\\n  createdAt      DateTime     @default(now())\\n  updatedAt      DateTime     @updatedAt\\n  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)\\n\\n  @@unique([email, organizationId])\\n  @@map([invitation])\\n}\\n",
+    "addedModels": [
+      "User",
+      "Session",
+      "Account",
+      "Verification",
+      "TwoFactor",
+      "VerificationContext",
+      "Organization",
+      "Member",
+      "Invitation"
+    ],
+    "updatedModels": [],
+    "preservedModels": [],
+    "warnings": []
+  },
+  "envPlan": {
+    "action": "written",
+    "varsToAdd": {
+      "BETTER_AUTH_SECRET": "generate-secret-<RANDOM>",
+      "BETTER_AUTH_URL": "http:/<PATH>
+      "SITE_URL": "http:/<PATH>
+      "GITHUB_CLIENT_ID": "your-github-client-id",
+      "GITHUB_CLIENT_SECRET": "your-github-client-secret",
+      "GOOGLE_CLIENT_ID": "your-google-client-id",
+      "GOOGLE_CLIENT_SECRET": "your-google-client-secret",
+      "DISCORD_CLIENT_ID": "your-discord-client-id",
+      "DISCORD_CLIENT_SECRET": "your-discord-client-secret"
+    },
+    "varsToUpdate": {},
+    "warnings": [
+      "No .gitignore found — create one and add .env"
+    ]
+  },
+  "scriptPlan": {
+    "scriptsToAdd": {
+      "auth:generate": "pnpm dlx auth@latest generate --config .<PATH> --output .<PATH> --yes",
+      "auth:migrate": "pnpm dlx auth@latest migrate",
+      "auth:secret": "pnpm dlx auth@latest secret",
+      "routes:generate": "tsx lib<PATH>
+      "update:blocklist": "node scripts<PATH>
+      "email:dev": "email dev --dir emails",
+      "email:test": "tsx scripts<PATH>
+    }
+  },
+  "verificationPlan": {
+    "filesToVerify": [
+      "lib<PATH>
+      "lib<PATH>
+      "lib<PATH>
+      "lib<PATH>
+      "prisma<PATH>
+      "app<PATH>
+    ],
+    "commandsToRun": [
+      "prisma generate",
+      "routes:generate",
+      "update:blocklist"
+    ]
+  }
+}"
+`;
+
+exports[`Auth Generator — Characterization (public entry point) > planAuth > already configured project (noop) — plan output 1`] = `
+"{
+  "dependencyPlan": {
+    "dependencies": [],
+    "devDependencies": [],
+    "buildApprovals": [
+      "argon2",
+      "esbuild"
+    ]
+  },
+  "filePlan": [
+    {
+      "path": "lib<PATH>
+      "template": "lib-hash.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-errors.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-types.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-validate-email.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-config.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-transporter.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-send.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-senders.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "proxy.ts",
+      "template": "proxy.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-schemas.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-verification-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-reset-password-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-two-factor-otp-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-existing-user-signup-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-components-custom-text.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-form-error.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-form-success.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-provider-icons.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-email-sent-view.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-password-input.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-routes.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-generate-routes.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-client.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "prisma<PATH>
+      "template": "prisma-schema-auth.prisma.tmpl",
+      "action": "update",
+      "reason": "Merge into existing schema"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-api-auth-route.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-sign-in-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-sign-up-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-forgot-password-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-reset-password-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-verify-email-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-buttons-social-buttons.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-cards-auth-card.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-layout.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-sign-in-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-sign-up-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-forgot-password-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-reset-password-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-verify-email-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-two-factor-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-two-factor-otp-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "actions<PATH>
+      "template": "actions-verify-email-actions.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "actions<PATH>
+      "template": "actions-reset-password-actions.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "hooks<PATH>
+      "template": "hooks-use-email-verification.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    }
+  ],
+  "schemaPlan": {
+    "action": "merged",
+    "mergedSchema": "\\ndatasource db {\\n  url      = env(\\"DATABASE_URL\\")\\n  provider = \\"postgresql\\"\\n}\\n\\ngenerator client {\\n  provider = \\"prisma-client-js\\"\\n  output   = \\"..<PATH> User {\\n  id            String         @id @default(cuid())\\n  name          String?\\n  email         String?        @unique\\n  emailVerified Boolean        @default(false)\\n  image         String?\\n  createdAt     DateTime       @default(now())\\n  updatedAt     DateTime       @updatedAt\\n  role          String         @default(\\"user\\")\\n  banned        Boolean        @default(false)\\n  banReason     String?\\n  banExpires    DateTime?\\n  accounts      Account[]\\n  sessions      Session[]\\n  verifications Verification[]\\n  twoFactor     TwoFactor?\\n\\n  @@map([user])\\n}\\n\\nmodel Session {\\n  id             String   @id @default(cuid())\\n  expiresAt      DateTime\\n  token          String   @unique\\n  createdAt      DateTime @default(now())\\n  updatedAt      DateTime @updatedAt\\n  ipAddress      String?\\n  userAgent      String?\\n  userId         String\\n  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)\\n  impersonatedBy String?\\n\\n  @@map([session])\\n}\\n\\nmodel Account {\\n  id                    String    @id @default(cuid())\\n  accountId             String\\n  providerId            String\\n  userId                String\\n  accessToken           String?\\n  refreshToken          String?\\n  idToken               String?\\n  accessTokenExpiresAt  DateTime?\\n  refreshTokenExpiresAt DateTime?\\n  scope                 String?\\n  password              String?\\n  createdAt             DateTime  @default(now())\\n  updatedAt             DateTime  @updatedAt\\n  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@unique([providerId, accountId])\\n  @@map([account])\\n}\\n\\nmodel Verification {\\n  id         String   @id @default(cuid())\\n  identifier String\\n  value      String\\n  expiresAt  DateTime\\n  createdAt  DateTime @default(now())\\n  updatedAt  DateTime @updatedAt\\n\\n  @@unique([identifier, value])\\n  @@map([verification])\\n}\\n\\nmodel TwoFactor {\\n  id          String  @id @default(cuid())\\n  secret      String\\n  backupCodes String?\\n  userId      String  @unique\\n  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@map([two_factor])\\n}\\n\\nmodel VerificationContext {\\n  id        String   @id @default(cuid())\\n  userId    String\\n  context   String\\n  value     String\\n  expiresAt DateTime\\n  createdAt DateTime @default(now())\\n\\n  @@unique([userId, context])\\n  @@map([verification_context])\\n}\\n\\nmodel Organization {\\n  id          String       @id @default(cuid())\\n  name        String\\n  slug        String       @unique\\n  logo        String?\\n  description String?\\n  metadata    String?\\n  createdAt   DateTime     @default(now())\\n  updatedAt   DateTime     @updatedAt\\n  members     Member[]\\n  invitations Invitation[]\\n  ownerId     String\\n  owner       User         @relation(\\"OrganizationOwner\\", fields: [ownerId], references: [id])\\n\\n  @@map([organization])\\n}\\n\\nmodel Member {\\n  id             String       @id @default(cuid())\\n  organizationId String\\n  userId         String\\n  role           String       @default(\\"member\\")\\n  createdAt      DateTime     @default(now())\\n  updatedAt      DateTime     @updatedAt\\n  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)\\n  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@unique([organizationId, userId])\\n  @@map([member])\\n}\\n\\nmodel Invitation {\\n  id             String       @id @default(cuid())\\n  organizationId String\\n  email          String\\n  role           String       @default(\\"member\\")\\n  status         String       @default(\\"pending\\")\\n  expiresAt      DateTime\\n  inviterId      String\\n  createdAt      DateTime     @default(now())\\n  updatedAt      DateTime     @updatedAt\\n  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)\\n\\n  @@unique([email, organizationId])\\n  @@map([invitation])\\n}\\n",
+    "addedModels": [
+      "User",
+      "Session",
+      "Account",
+      "Verification",
+      "TwoFactor",
+      "VerificationContext",
+      "Organization",
+      "Member",
+      "Invitation"
+    ],
+    "updatedModels": [],
+    "preservedModels": [],
+    "warnings": []
+  },
+  "envPlan": {
+    "action": "appended",
+    "varsToAdd": {
+      "BETTER_AUTH_URL": "http:/<PATH>
+      "SITE_URL": "http:/<PATH>
+      "GITHUB_CLIENT_ID": "your-github-client-id",
+      "GITHUB_CLIENT_SECRET": "your-github-client-secret",
+      "GOOGLE_CLIENT_ID": "your-google-client-id",
+      "GOOGLE_CLIENT_SECRET": "your-google-client-secret"
+    },
+    "varsToUpdate": {},
+    "warnings": [
+      "No .gitignore found — create one and add .env"
+    ]
+  },
+  "scriptPlan": {
+    "scriptsToAdd": {
+      "auth:generate": "pnpm dlx auth@latest generate --config .<PATH> --output .<PATH> --yes",
+      "auth:migrate": "pnpm dlx auth@latest migrate",
+      "auth:secret": "pnpm dlx auth@latest secret",
+      "routes:generate": "tsx lib<PATH>
+      "update:blocklist": "node scripts<PATH>
+      "email:dev": "email dev --dir emails",
+      "email:test": "tsx scripts<PATH>
+    }
+  },
+  "verificationPlan": {
+    "filesToVerify": [
+      "lib<PATH>
+      "lib<PATH>
+      "lib<PATH>
+      "lib<PATH>
+      "prisma<PATH>
+      "app<PATH>
+    ],
+    "commandsToRun": [
+      "prisma generate",
+      "routes:generate",
+      "update:blocklist"
+    ]
+  }
+}"
+`;
+
+exports[`Auth Generator — Characterization (public entry point) > planAuth > conflict case — plan output 1`] = `
+"{
+  "dependencyPlan": {
+    "dependencies": [],
+    "devDependencies": [],
+    "buildApprovals": [
+      "argon2",
+      "esbuild"
+    ]
+  },
+  "filePlan": [
+    {
+      "path": "lib<PATH>
+      "template": "lib-hash.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-errors.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-types.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-validate-email.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-config.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-transporter.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-send.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-senders.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "proxy.ts",
+      "template": "proxy.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-schemas.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-verification-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-reset-password-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-two-factor-otp-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-existing-user-signup-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-components-custom-text.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-form-error.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-form-success.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-provider-icons.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-email-sent-view.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-password-input.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-routes.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-generate-routes.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth.ts.tmpl",
+      "action": "conflict",
+      "reason": "File exists, use --force to overwrite"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-client.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "prisma<PATH>
+      "template": "prisma-schema-auth.prisma.tmpl",
+      "action": "create",
+      "reason": "Generate new schema"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-api-auth-route.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-sign-in-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-sign-up-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-forgot-password-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-reset-password-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-verify-email-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-buttons-social-buttons.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-cards-auth-card.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-layout.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-sign-in-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-sign-up-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-forgot-password-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-reset-password-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-verify-email-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-two-factor-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-two-factor-otp-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "actions<PATH>
+      "template": "actions-verify-email-actions.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "actions<PATH>
+      "template": "actions-reset-password-actions.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "hooks<PATH>
+      "template": "hooks-use-email-verification.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    }
+  ],
+  "schemaPlan": {
+    "action": "generated",
+    "mergedSchema": "\\ndatasource db {\\n  url      = env(\\"DATABASE_URL\\")\\n  provider = \\"postgresql\\"\\n}\\n\\ngenerator client {\\n  provider = \\"prisma-client-js\\"\\n  output   = \\"..<PATH> User {\\n  id            String         @id @default(cuid())\\n  name          String?\\n  email         String?        @unique\\n  emailVerified Boolean        @default(false)\\n  image         String?\\n  createdAt     DateTime       @default(now())\\n  updatedAt     DateTime       @updatedAt\\n  role          String         @default(\\"user\\")\\n  banned        Boolean        @default(false)\\n  banReason     String?\\n  banExpires    DateTime?\\n  accounts      Account[]\\n  sessions      Session[]\\n  verifications Verification[]\\n  twoFactor     TwoFactor?\\n\\n  @@map([user])\\n}\\n\\nmodel Session {\\n  id             String   @id @default(cuid())\\n  expiresAt      DateTime\\n  token          String   @unique\\n  createdAt      DateTime @default(now())\\n  updatedAt      DateTime @updatedAt\\n  ipAddress      String?\\n  userAgent      String?\\n  userId         String\\n  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)\\n  impersonatedBy String?\\n\\n  @@map([session])\\n}\\n\\nmodel Account {\\n  id                    String    @id @default(cuid())\\n  accountId             String\\n  providerId            String\\n  userId                String\\n  accessToken           String?\\n  refreshToken          String?\\n  idToken               String?\\n  accessTokenExpiresAt  DateTime?\\n  refreshTokenExpiresAt DateTime?\\n  scope                 String?\\n  password              String?\\n  createdAt             DateTime  @default(now())\\n  updatedAt             DateTime  @updatedAt\\n  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@unique([providerId, accountId])\\n  @@map([account])\\n}\\n\\nmodel Verification {\\n  id         String   @id @default(cuid())\\n  identifier String\\n  value      String\\n  expiresAt  DateTime\\n  createdAt  DateTime @default(now())\\n  updatedAt  DateTime @updatedAt\\n\\n  @@unique([identifier, value])\\n  @@map([verification])\\n}\\n\\nmodel TwoFactor {\\n  id          String  @id @default(cuid())\\n  secret      String\\n  backupCodes String?\\n  userId      String  @unique\\n  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@map([two_factor])\\n}\\n\\nmodel VerificationContext {\\n  id        String   @id @default(cuid())\\n  userId    String\\n  context   String\\n  value     String\\n  expiresAt DateTime\\n  createdAt DateTime @default(now())\\n\\n  @@unique([userId, context])\\n  @@map([verification_context])\\n}\\n\\nmodel Organization {\\n  id          String       @id @default(cuid())\\n  name        String\\n  slug        String       @unique\\n  logo        String?\\n  description String?\\n  metadata    String?\\n  createdAt   DateTime     @default(now())\\n  updatedAt   DateTime     @updatedAt\\n  members     Member[]\\n  invitations Invitation[]\\n  ownerId     String\\n  owner       User         @relation(\\"OrganizationOwner\\", fields: [ownerId], references: [id])\\n\\n  @@map([organization])\\n}\\n\\nmodel Member {\\n  id             String       @id @default(cuid())\\n  organizationId String\\n  userId         String\\n  role           String       @default(\\"member\\")\\n  createdAt      DateTime     @default(now())\\n  updatedAt      DateTime     @updatedAt\\n  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)\\n  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@unique([organizationId, userId])\\n  @@map([member])\\n}\\n\\nmodel Invitation {\\n  id             String       @id @default(cuid())\\n  organizationId String\\n  email          String\\n  role           String       @default(\\"member\\")\\n  status         String       @default(\\"pending\\")\\n  expiresAt      DateTime\\n  inviterId      String\\n  createdAt      DateTime     @default(now())\\n  updatedAt      DateTime     @updatedAt\\n  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)\\n\\n  @@unique([email, organizationId])\\n  @@map([invitation])\\n}\\n",
+    "addedModels": [
+      "User",
+      "Session",
+      "Account",
+      "Verification",
+      "TwoFactor",
+      "VerificationContext",
+      "Organization",
+      "Member",
+      "Invitation"
+    ],
+    "updatedModels": [],
+    "preservedModels": [],
+    "warnings": []
+  },
+  "envPlan": {
+    "action": "written",
+    "varsToAdd": {
+      "BETTER_AUTH_SECRET": "generate-secret-<RANDOM>",
+      "BETTER_AUTH_URL": "http:/<PATH>
+      "SITE_URL": "http:/<PATH>
+      "GITHUB_CLIENT_ID": "your-github-client-id",
+      "GITHUB_CLIENT_SECRET": "your-github-client-secret",
+      "GOOGLE_CLIENT_ID": "your-google-client-id",
+      "GOOGLE_CLIENT_SECRET": "your-google-client-secret"
+    },
+    "varsToUpdate": {},
+    "warnings": [
+      "No .gitignore found — create one and add .env"
+    ]
+  },
+  "scriptPlan": {
+    "scriptsToAdd": {
+      "auth:generate": "pnpm dlx auth@latest generate --config .<PATH> --output .<PATH> --yes",
+      "auth:migrate": "pnpm dlx auth@latest migrate",
+      "auth:secret": "pnpm dlx auth@latest secret",
+      "routes:generate": "tsx lib<PATH>
+      "update:blocklist": "node scripts<PATH>
+      "email:dev": "email dev --dir emails",
+      "email:test": "tsx scripts<PATH>
+    }
+  },
+  "verificationPlan": {
+    "filesToVerify": [
+      "lib<PATH>
+      "lib<PATH>
+      "lib<PATH>
+      "lib<PATH>
+      "prisma<PATH>
+      "app<PATH>
+    ],
+    "commandsToRun": [
+      "prisma generate",
+      "routes:generate",
+      "update:blocklist"
+    ]
+  }
+}"
+`;
+
+exports[`Auth Generator — Characterization (public entry point) > planAuth > fresh project — plan output 1`] = `
+"{
+  "dependencyPlan": {
+    "dependencies": [],
+    "devDependencies": [],
+    "buildApprovals": [
+      "argon2",
+      "esbuild"
+    ]
+  },
+  "filePlan": [
+    {
+      "path": "lib<PATH>
+      "template": "lib-hash.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-errors.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-types.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-validate-email.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-config.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-transporter.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-send.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-senders.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "proxy.ts",
+      "template": "proxy.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-schemas.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-verification-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-reset-password-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-two-factor-otp-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-existing-user-signup-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-components-custom-text.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-form-error.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-form-success.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-provider-icons.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-email-sent-view.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-password-input.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-routes.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-generate-routes.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-client.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "prisma<PATH>
+      "template": "prisma-schema-auth.prisma.tmpl",
+      "action": "create",
+      "reason": "Generate new schema"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-api-auth-route.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-sign-in-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-sign-up-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-forgot-password-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-reset-password-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-verify-email-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-buttons-social-buttons.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-cards-auth-card.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-layout.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-sign-in-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-sign-up-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-forgot-password-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-reset-password-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-verify-email-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-two-factor-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-two-factor-otp-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "actions<PATH>
+      "template": "actions-verify-email-actions.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "actions<PATH>
+      "template": "actions-reset-password-actions.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "hooks<PATH>
+      "template": "hooks-use-email-verification.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    }
+  ],
+  "schemaPlan": {
+    "action": "generated",
+    "mergedSchema": "\\ndatasource db {\\n  url      = env(\\"DATABASE_URL\\")\\n  provider = \\"postgresql\\"\\n}\\n\\ngenerator client {\\n  provider = \\"prisma-client-js\\"\\n  output   = \\"..<PATH> User {\\n  id            String         @id @default(cuid())\\n  name          String?\\n  email         String?        @unique\\n  emailVerified Boolean        @default(false)\\n  image         String?\\n  createdAt     DateTime       @default(now())\\n  updatedAt     DateTime       @updatedAt\\n  role          String         @default(\\"user\\")\\n  banned        Boolean        @default(false)\\n  banReason     String?\\n  banExpires    DateTime?\\n  accounts      Account[]\\n  sessions      Session[]\\n  verifications Verification[]\\n  twoFactor     TwoFactor?\\n\\n  @@map([user])\\n}\\n\\nmodel Session {\\n  id             String   @id @default(cuid())\\n  expiresAt      DateTime\\n  token          String   @unique\\n  createdAt      DateTime @default(now())\\n  updatedAt      DateTime @updatedAt\\n  ipAddress      String?\\n  userAgent      String?\\n  userId         String\\n  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)\\n  impersonatedBy String?\\n\\n  @@map([session])\\n}\\n\\nmodel Account {\\n  id                    String    @id @default(cuid())\\n  accountId             String\\n  providerId            String\\n  userId                String\\n  accessToken           String?\\n  refreshToken          String?\\n  idToken               String?\\n  accessTokenExpiresAt  DateTime?\\n  refreshTokenExpiresAt DateTime?\\n  scope                 String?\\n  password              String?\\n  createdAt             DateTime  @default(now())\\n  updatedAt             DateTime  @updatedAt\\n  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@unique([providerId, accountId])\\n  @@map([account])\\n}\\n\\nmodel Verification {\\n  id         String   @id @default(cuid())\\n  identifier String\\n  value      String\\n  expiresAt  DateTime\\n  createdAt  DateTime @default(now())\\n  updatedAt  DateTime @updatedAt\\n\\n  @@unique([identifier, value])\\n  @@map([verification])\\n}\\n\\nmodel TwoFactor {\\n  id          String  @id @default(cuid())\\n  secret      String\\n  backupCodes String?\\n  userId      String  @unique\\n  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@map([two_factor])\\n}\\n\\nmodel VerificationContext {\\n  id        String   @id @default(cuid())\\n  userId    String\\n  context   String\\n  value     String\\n  expiresAt DateTime\\n  createdAt DateTime @default(now())\\n\\n  @@unique([userId, context])\\n  @@map([verification_context])\\n}\\n\\nmodel Organization {\\n  id          String       @id @default(cuid())\\n  name        String\\n  slug        String       @unique\\n  logo        String?\\n  description String?\\n  metadata    String?\\n  createdAt   DateTime     @default(now())\\n  updatedAt   DateTime     @updatedAt\\n  members     Member[]\\n  invitations Invitation[]\\n  ownerId     String\\n  owner       User         @relation(\\"OrganizationOwner\\", fields: [ownerId], references: [id])\\n\\n  @@map([organization])\\n}\\n\\nmodel Member {\\n  id             String       @id @default(cuid())\\n  organizationId String\\n  userId         String\\n  role           String       @default(\\"member\\")\\n  createdAt      DateTime     @default(now())\\n  updatedAt      DateTime     @updatedAt\\n  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)\\n  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@unique([organizationId, userId])\\n  @@map([member])\\n}\\n\\nmodel Invitation {\\n  id             String       @id @default(cuid())\\n  organizationId String\\n  email          String\\n  role           String       @default(\\"member\\")\\n  status         String       @default(\\"pending\\")\\n  expiresAt      DateTime\\n  inviterId      String\\n  createdAt      DateTime     @default(now())\\n  updatedAt      DateTime     @updatedAt\\n  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)\\n\\n  @@unique([email, organizationId])\\n  @@map([invitation])\\n}\\n",
+    "addedModels": [
+      "User",
+      "Session",
+      "Account",
+      "Verification",
+      "TwoFactor",
+      "VerificationContext",
+      "Organization",
+      "Member",
+      "Invitation"
+    ],
+    "updatedModels": [],
+    "preservedModels": [],
+    "warnings": []
+  },
+  "envPlan": {
+    "action": "written",
+    "varsToAdd": {
+      "BETTER_AUTH_SECRET": "generate-secret-<RANDOM>",
+      "BETTER_AUTH_URL": "http:/<PATH>
+      "SITE_URL": "http:/<PATH>
+      "GITHUB_CLIENT_ID": "your-github-client-id",
+      "GITHUB_CLIENT_SECRET": "your-github-client-secret",
+      "GOOGLE_CLIENT_ID": "your-google-client-id",
+      "GOOGLE_CLIENT_SECRET": "your-google-client-secret"
+    },
+    "varsToUpdate": {},
+    "warnings": [
+      "No .gitignore found — create one and add .env"
+    ]
+  },
+  "scriptPlan": {
+    "scriptsToAdd": {
+      "auth:generate": "pnpm dlx auth@latest generate --config .<PATH> --output .<PATH> --yes",
+      "auth:migrate": "pnpm dlx auth@latest migrate",
+      "auth:secret": "pnpm dlx auth@latest secret",
+      "routes:generate": "tsx lib<PATH>
+      "update:blocklist": "node scripts<PATH>
+      "email:dev": "email dev --dir emails",
+      "email:test": "tsx scripts<PATH>
+    }
+  },
+  "verificationPlan": {
+    "filesToVerify": [
+      "lib<PATH>
+      "lib<PATH>
+      "lib<PATH>
+      "lib<PATH>
+      "prisma<PATH>
+      "app<PATH>
+    ],
+    "commandsToRun": [
+      "prisma generate",
+      "routes:generate",
+      "update:blocklist"
+    ]
+  }
+}"
+`;
+
+exports[`Auth Generator — Characterization (public entry point) > planAuth > minimal config (email/password only) — plan output 1`] = `
+"{
+  "dependencyPlan": {
+    "dependencies": [],
+    "devDependencies": [],
+    "buildApprovals": [
+      "argon2",
+      "esbuild"
+    ]
+  },
+  "filePlan": [
+    {
+      "path": "lib<PATH>
+      "template": "lib-hash.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-errors.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-types.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-validate-email.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-config.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-transporter.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-send.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-senders.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "proxy.ts",
+      "template": "proxy.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-schemas.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-verification-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-reset-password-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-two-factor-otp-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-existing-user-signup-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-components-custom-text.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-form-error.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-form-success.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-provider-icons.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-email-sent-view.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-password-input.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-routes.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-generate-routes.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-client.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "prisma<PATH>
+      "template": "prisma-schema-auth.prisma.tmpl",
+      "action": "create",
+      "reason": "Generate new schema"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-api-auth-route.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-sign-in-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-sign-up-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-forgot-password-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-reset-password-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-verify-email-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-buttons-social-buttons.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-cards-auth-card.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-layout.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-sign-in-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-sign-up-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-forgot-password-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-reset-password-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-verify-email-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-two-factor-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-two-factor-otp-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "actions<PATH>
+      "template": "actions-verify-email-actions.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "actions<PATH>
+      "template": "actions-reset-password-actions.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "hooks<PATH>
+      "template": "hooks-use-email-verification.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    }
+  ],
+  "schemaPlan": {
+    "action": "generated",
+    "mergedSchema": "\\ndatasource db {\\n  url      = env(\\"DATABASE_URL\\")\\n  provider = \\"postgresql\\"\\n}\\n\\ngenerator client {\\n  provider = \\"prisma-client-js\\"\\n  output   = \\"..<PATH> User {\\n  id            String         @id @default(cuid())\\n  name          String?\\n  email         String?        @unique\\n  emailVerified Boolean        @default(false)\\n  image         String?\\n  createdAt     DateTime       @default(now())\\n  updatedAt     DateTime       @updatedAt\\n  role          String         @default(\\"user\\")\\n  banned        Boolean        @default(false)\\n  banReason     String?\\n  banExpires    DateTime?\\n  accounts      Account[]\\n  sessions      Session[]\\n  verifications Verification[]\\n  twoFactor     TwoFactor?\\n\\n  @@map([user])\\n}\\n\\nmodel Session {\\n  id             String   @id @default(cuid())\\n  expiresAt      DateTime\\n  token          String   @unique\\n  createdAt      DateTime @default(now())\\n  updatedAt      DateTime @updatedAt\\n  ipAddress      String?\\n  userAgent      String?\\n  userId         String\\n  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)\\n  impersonatedBy String?\\n\\n  @@map([session])\\n}\\n\\nmodel Account {\\n  id                    String    @id @default(cuid())\\n  accountId             String\\n  providerId            String\\n  userId                String\\n  accessToken           String?\\n  refreshToken          String?\\n  idToken               String?\\n  accessTokenExpiresAt  DateTime?\\n  refreshTokenExpiresAt DateTime?\\n  scope                 String?\\n  password              String?\\n  createdAt             DateTime  @default(now())\\n  updatedAt             DateTime  @updatedAt\\n  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@unique([providerId, accountId])\\n  @@map([account])\\n}\\n\\nmodel Verification {\\n  id         String   @id @default(cuid())\\n  identifier String\\n  value      String\\n  expiresAt  DateTime\\n  createdAt  DateTime @default(now())\\n  updatedAt  DateTime @updatedAt\\n\\n  @@unique([identifier, value])\\n  @@map([verification])\\n}\\n\\nmodel TwoFactor {\\n  id          String  @id @default(cuid())\\n  secret      String\\n  backupCodes String?\\n  userId      String  @unique\\n  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@map([two_factor])\\n}\\n\\nmodel VerificationContext {\\n  id        String   @id @default(cuid())\\n  userId    String\\n  context   String\\n  value     String\\n  expiresAt DateTime\\n  createdAt DateTime @default(now())\\n\\n  @@unique([userId, context])\\n  @@map([verification_context])\\n}\\n",
+    "addedModels": [
+      "User",
+      "Session",
+      "Account",
+      "Verification",
+      "TwoFactor",
+      "VerificationContext"
+    ],
+    "updatedModels": [],
+    "preservedModels": [],
+    "warnings": []
+  },
+  "envPlan": {
+    "action": "written",
+    "varsToAdd": {
+      "BETTER_AUTH_SECRET": "generate-secret-<RANDOM>",
+      "BETTER_AUTH_URL": "http:/<PATH>
+      "SITE_URL": "http:/<PATH>
+    },
+    "varsToUpdate": {},
+    "warnings": [
+      "No .gitignore found — create one and add .env"
+    ]
+  },
+  "scriptPlan": {
+    "scriptsToAdd": {
+      "auth:generate": "pnpm dlx auth@latest generate --config .<PATH> --output .<PATH> --yes",
+      "auth:migrate": "pnpm dlx auth@latest migrate",
+      "auth:secret": "pnpm dlx auth@latest secret",
+      "routes:generate": "tsx lib<PATH>
+      "update:blocklist": "node scripts<PATH>
+      "email:dev": "email dev --dir emails",
+      "email:test": "tsx scripts<PATH>
+    }
+  },
+  "verificationPlan": {
+    "filesToVerify": [
+      "lib<PATH>
+      "lib<PATH>
+      "lib<PATH>
+      "lib<PATH>
+      "prisma<PATH>
+      "app<PATH>
+    ],
+    "commandsToRun": [
+      "prisma generate",
+      "routes:generate",
+      "update:blocklist"
+    ]
+  }
+}"
+`;
+
+exports[`Auth Generator — Characterization (public entry point) > planAuth > partially configured project — plan output 1`] = `
+"{
+  "dependencyPlan": {
+    "dependencies": [],
+    "devDependencies": [],
+    "buildApprovals": [
+      "argon2",
+      "esbuild"
+    ]
+  },
+  "filePlan": [
+    {
+      "path": "lib<PATH>
+      "template": "lib-hash.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-errors.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-types.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-validate-email.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-config.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-transporter.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-send.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-senders.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "proxy.ts",
+      "template": "proxy.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-schemas.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-verification-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-reset-password-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-two-factor-otp-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-existing-user-signup-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-components-custom-text.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-form-error.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-form-success.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-provider-icons.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-email-sent-view.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-password-input.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-routes.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-generate-routes.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-client.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "prisma<PATH>
+      "template": "prisma-schema-auth.prisma.tmpl",
+      "action": "update",
+      "reason": "Merge into existing schema"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-api-auth-route.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-sign-in-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-sign-up-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-forgot-password-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-reset-password-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-verify-email-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-buttons-social-buttons.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-cards-auth-card.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-layout.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-sign-in-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-sign-up-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-forgot-password-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-reset-password-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-verify-email-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-two-factor-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-two-factor-otp-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "actions<PATH>
+      "template": "actions-verify-email-actions.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "actions<PATH>
+      "template": "actions-reset-password-actions.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "hooks<PATH>
+      "template": "hooks-use-email-verification.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    }
+  ],
+  "schemaPlan": {
+    "action": "merged",
+    "mergedSchema": "\\ndatasource db {\\n  url      = env(\\"DATABASE_URL\\")\\n  provider = \\"postgresql\\"\\n}\\n\\ngenerator client {\\n  provider = \\"prisma-client-js\\"\\n  output   = \\"..<PATH> User {\\n  id            String         @id @default(cuid())\\n  name          String?\\n  email         String?        @unique\\n  emailVerified Boolean        @default(false)\\n  image         String?\\n  createdAt     DateTime       @default(now())\\n  updatedAt     DateTime       @updatedAt\\n  role          String         @default(\\"user\\")\\n  banned        Boolean        @default(false)\\n  banReason     String?\\n  banExpires    DateTime?\\n  accounts      Account[]\\n  sessions      Session[]\\n  verifications Verification[]\\n  twoFactor     TwoFactor?\\n\\n  @@map([user])\\n}\\n\\nmodel Session {\\n  id             String   @id @default(cuid())\\n  expiresAt      DateTime\\n  token          String   @unique\\n  createdAt      DateTime @default(now())\\n  updatedAt      DateTime @updatedAt\\n  ipAddress      String?\\n  userAgent      String?\\n  userId         String\\n  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)\\n  impersonatedBy String?\\n\\n  @@map([session])\\n}\\n\\nmodel Account {\\n  id                    String    @id @default(cuid())\\n  accountId             String\\n  providerId            String\\n  userId                String\\n  accessToken           String?\\n  refreshToken          String?\\n  idToken               String?\\n  accessTokenExpiresAt  DateTime?\\n  refreshTokenExpiresAt DateTime?\\n  scope                 String?\\n  password              String?\\n  createdAt             DateTime  @default(now())\\n  updatedAt             DateTime  @updatedAt\\n  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@unique([providerId, accountId])\\n  @@map([account])\\n}\\n\\nmodel Verification {\\n  id         String   @id @default(cuid())\\n  identifier String\\n  value      String\\n  expiresAt  DateTime\\n  createdAt  DateTime @default(now())\\n  updatedAt  DateTime @updatedAt\\n\\n  @@unique([identifier, value])\\n  @@map([verification])\\n}\\n\\nmodel TwoFactor {\\n  id          String  @id @default(cuid())\\n  secret      String\\n  backupCodes String?\\n  userId      String  @unique\\n  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@map([two_factor])\\n}\\n\\nmodel VerificationContext {\\n  id        String   @id @default(cuid())\\n  userId    String\\n  context   String\\n  value     String\\n  expiresAt DateTime\\n  createdAt DateTime @default(now())\\n\\n  @@unique([userId, context])\\n  @@map([verification_context])\\n}\\n\\nmodel Organization {\\n  id          String       @id @default(cuid())\\n  name        String\\n  slug        String       @unique\\n  logo        String?\\n  description String?\\n  metadata    String?\\n  createdAt   DateTime     @default(now())\\n  updatedAt   DateTime     @updatedAt\\n  members     Member[]\\n  invitations Invitation[]\\n  ownerId     String\\n  owner       User         @relation(\\"OrganizationOwner\\", fields: [ownerId], references: [id])\\n\\n  @@map([organization])\\n}\\n\\nmodel Member {\\n  id             String       @id @default(cuid())\\n  organizationId String\\n  userId         String\\n  role           String       @default(\\"member\\")\\n  createdAt      DateTime     @default(now())\\n  updatedAt      DateTime     @updatedAt\\n  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)\\n  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@unique([organizationId, userId])\\n  @@map([member])\\n}\\n\\nmodel Invitation {\\n  id             String       @id @default(cuid())\\n  organizationId String\\n  email          String\\n  role           String       @default(\\"member\\")\\n  status         String       @default(\\"pending\\")\\n  expiresAt      DateTime\\n  inviterId      String\\n  createdAt      DateTime     @default(now())\\n  updatedAt      DateTime     @updatedAt\\n  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)\\n\\n  @@unique([email, organizationId])\\n  @@map([invitation])\\n}\\n",
+    "addedModels": [
+      "User",
+      "Session",
+      "Account",
+      "Verification",
+      "TwoFactor",
+      "VerificationContext",
+      "Organization",
+      "Member",
+      "Invitation"
+    ],
+    "updatedModels": [],
+    "preservedModels": [],
+    "warnings": []
+  },
+  "envPlan": {
+    "action": "written",
+    "varsToAdd": {
+      "BETTER_AUTH_SECRET": "generate-secret-<RANDOM>",
+      "BETTER_AUTH_URL": "http:/<PATH>
+      "SITE_URL": "http:/<PATH>
+      "GITHUB_CLIENT_ID": "your-github-client-id",
+      "GITHUB_CLIENT_SECRET": "your-github-client-secret",
+      "GOOGLE_CLIENT_ID": "your-google-client-id",
+      "GOOGLE_CLIENT_SECRET": "your-google-client-secret"
+    },
+    "varsToUpdate": {},
+    "warnings": [
+      "No .gitignore found — create one and add .env"
+    ]
+  },
+  "scriptPlan": {
+    "scriptsToAdd": {
+      "auth:generate": "pnpm dlx auth@latest generate --config .<PATH> --output .<PATH> --yes",
+      "auth:migrate": "pnpm dlx auth@latest migrate",
+      "auth:secret": "pnpm dlx auth@latest secret",
+      "routes:generate": "tsx lib<PATH>
+      "update:blocklist": "node scripts<PATH>
+      "email:dev": "email dev --dir emails",
+      "email:test": "tsx scripts<PATH>
+    }
+  },
+  "verificationPlan": {
+    "filesToVerify": [
+      "lib<PATH>
+      "lib<PATH>
+      "lib<PATH>
+      "lib<PATH>
+      "prisma<PATH>
+      "app<PATH>
+    ],
+    "commandsToRun": [
+      "prisma generate",
+      "routes:generate",
+      "update:blocklist"
+    ]
+  }
+}"
+`;
+
+exports[`Auth Generator — Characterization (public entry point) > planAuth > resend email provider — plan output 1`] = `
+"{
+  "dependencyPlan": {
+    "dependencies": [],
+    "devDependencies": [],
+    "buildApprovals": [
+      "argon2",
+      "esbuild"
+    ]
+  },
+  "filePlan": [
+    {
+      "path": "lib<PATH>
+      "template": "lib-hash.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-errors.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-types.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-validate-email.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-config.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-transporter.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-send.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-senders.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "proxy.ts",
+      "template": "proxy.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-schemas.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-verification-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-reset-password-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-two-factor-otp-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-existing-user-signup-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-components-custom-text.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-form-error.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-form-success.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-provider-icons.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-email-sent-view.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-password-input.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-routes.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-generate-routes.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-client.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "prisma<PATH>
+      "template": "prisma-schema-auth.prisma.tmpl",
+      "action": "create",
+      "reason": "Generate new schema"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-api-auth-route.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-sign-in-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-sign-up-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-forgot-password-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-reset-password-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-verify-email-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-buttons-social-buttons.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-cards-auth-card.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-layout.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-sign-in-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-sign-up-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-forgot-password-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-reset-password-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-verify-email-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-two-factor-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-two-factor-otp-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "actions<PATH>
+      "template": "actions-verify-email-actions.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "actions<PATH>
+      "template": "actions-reset-password-actions.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "hooks<PATH>
+      "template": "hooks-use-email-verification.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    }
+  ],
+  "schemaPlan": {
+    "action": "generated",
+    "mergedSchema": "\\ndatasource db {\\n  url      = env(\\"DATABASE_URL\\")\\n  provider = \\"postgresql\\"\\n}\\n\\ngenerator client {\\n  provider = \\"prisma-client-js\\"\\n  output   = \\"..<PATH> User {\\n  id            String         @id @default(cuid())\\n  name          String?\\n  email         String?        @unique\\n  emailVerified Boolean        @default(false)\\n  image         String?\\n  createdAt     DateTime       @default(now())\\n  updatedAt     DateTime       @updatedAt\\n  role          String         @default(\\"user\\")\\n  banned        Boolean        @default(false)\\n  banReason     String?\\n  banExpires    DateTime?\\n  accounts      Account[]\\n  sessions      Session[]\\n  verifications Verification[]\\n  twoFactor     TwoFactor?\\n\\n  @@map([user])\\n}\\n\\nmodel Session {\\n  id             String   @id @default(cuid())\\n  expiresAt      DateTime\\n  token          String   @unique\\n  createdAt      DateTime @default(now())\\n  updatedAt      DateTime @updatedAt\\n  ipAddress      String?\\n  userAgent      String?\\n  userId         String\\n  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)\\n  impersonatedBy String?\\n\\n  @@map([session])\\n}\\n\\nmodel Account {\\n  id                    String    @id @default(cuid())\\n  accountId             String\\n  providerId            String\\n  userId                String\\n  accessToken           String?\\n  refreshToken          String?\\n  idToken               String?\\n  accessTokenExpiresAt  DateTime?\\n  refreshTokenExpiresAt DateTime?\\n  scope                 String?\\n  password              String?\\n  createdAt             DateTime  @default(now())\\n  updatedAt             DateTime  @updatedAt\\n  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@unique([providerId, accountId])\\n  @@map([account])\\n}\\n\\nmodel Verification {\\n  id         String   @id @default(cuid())\\n  identifier String\\n  value      String\\n  expiresAt  DateTime\\n  createdAt  DateTime @default(now())\\n  updatedAt  DateTime @updatedAt\\n\\n  @@unique([identifier, value])\\n  @@map([verification])\\n}\\n\\nmodel TwoFactor {\\n  id          String  @id @default(cuid())\\n  secret      String\\n  backupCodes String?\\n  userId      String  @unique\\n  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@map([two_factor])\\n}\\n\\nmodel VerificationContext {\\n  id        String   @id @default(cuid())\\n  userId    String\\n  context   String\\n  value     String\\n  expiresAt DateTime\\n  createdAt DateTime @default(now())\\n\\n  @@unique([userId, context])\\n  @@map([verification_context])\\n}\\n\\nmodel Organization {\\n  id          String       @id @default(cuid())\\n  name        String\\n  slug        String       @unique\\n  logo        String?\\n  description String?\\n  metadata    String?\\n  createdAt   DateTime     @default(now())\\n  updatedAt   DateTime     @updatedAt\\n  members     Member[]\\n  invitations Invitation[]\\n  ownerId     String\\n  owner       User         @relation(\\"OrganizationOwner\\", fields: [ownerId], references: [id])\\n\\n  @@map([organization])\\n}\\n\\nmodel Member {\\n  id             String       @id @default(cuid())\\n  organizationId String\\n  userId         String\\n  role           String       @default(\\"member\\")\\n  createdAt      DateTime     @default(now())\\n  updatedAt      DateTime     @updatedAt\\n  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)\\n  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@unique([organizationId, userId])\\n  @@map([member])\\n}\\n\\nmodel Invitation {\\n  id             String       @id @default(cuid())\\n  organizationId String\\n  email          String\\n  role           String       @default(\\"member\\")\\n  status         String       @default(\\"pending\\")\\n  expiresAt      DateTime\\n  inviterId      String\\n  createdAt      DateTime     @default(now())\\n  updatedAt      DateTime     @updatedAt\\n  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)\\n\\n  @@unique([email, organizationId])\\n  @@map([invitation])\\n}\\n",
+    "addedModels": [
+      "User",
+      "Session",
+      "Account",
+      "Verification",
+      "TwoFactor",
+      "VerificationContext",
+      "Organization",
+      "Member",
+      "Invitation"
+    ],
+    "updatedModels": [],
+    "preservedModels": [],
+    "warnings": []
+  },
+  "envPlan": {
+    "action": "written",
+    "varsToAdd": {
+      "BETTER_AUTH_SECRET": "generate-secret-<RANDOM>",
+      "BETTER_AUTH_URL": "http:/<PATH>
+      "SITE_URL": "http:/<PATH>
+      "GITHUB_CLIENT_ID": "your-github-client-id",
+      "GITHUB_CLIENT_SECRET": "your-github-client-secret",
+      "GOOGLE_CLIENT_ID": "your-google-client-id",
+      "GOOGLE_CLIENT_SECRET": "your-google-client-secret",
+      "RESEND_API_KEY": "your-resend-api-key",
+      "EMAIL_FROM": ""
+    },
+    "varsToUpdate": {},
+    "warnings": [
+      "No .gitignore found — create one and add .env"
+    ]
+  },
+  "scriptPlan": {
+    "scriptsToAdd": {
+      "auth:generate": "pnpm dlx auth@latest generate --config .<PATH> --output .<PATH> --yes",
+      "auth:migrate": "pnpm dlx auth@latest migrate",
+      "auth:secret": "pnpm dlx auth@latest secret",
+      "routes:generate": "tsx lib<PATH>
+      "update:blocklist": "node scripts<PATH>
+      "email:dev": "email dev --dir emails",
+      "email:test": "tsx scripts<PATH>
+    }
+  },
+  "verificationPlan": {
+    "filesToVerify": [
+      "lib<PATH>
+      "lib<PATH>
+      "lib<PATH>
+      "lib<PATH>
+      "prisma<PATH>
+      "app<PATH>
+    ],
+    "commandsToRun": [
+      "prisma generate",
+      "routes:generate",
+      "update:blocklist"
+    ]
+  }
+}"
+`;
+
+exports[`Auth Generator — Characterization (public entry point) > planAuth > without middleware — plan output 1`] = `
+"{
+  "dependencyPlan": {
+    "dependencies": [],
+    "devDependencies": [],
+    "buildApprovals": [
+      "argon2",
+      "esbuild"
+    ]
+  },
+  "filePlan": [
+    {
+      "path": "lib<PATH>
+      "template": "lib-hash.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-errors.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-types.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-validate-email.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-config.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-transporter.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-send.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-email-senders.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "proxy.ts",
+      "template": "proxy.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-schemas.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-verification-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-reset-password-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-two-factor-otp-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-existing-user-signup-email.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "emails<PATH>
+      "template": "emails-components-custom-text.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-form-error.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-form-success.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-provider-icons.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-email-sent-view.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-shared-password-input.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-routes.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-generate-routes.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "lib<PATH>
+      "template": "lib-auth-client.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "prisma<PATH>
+      "template": "prisma-schema-auth.prisma.tmpl",
+      "action": "create",
+      "reason": "Generate new schema"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-api-auth-route.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-sign-in-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-sign-up-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-forgot-password-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-reset-password-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-verify-email-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-buttons-social-buttons.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "components<PATH>
+      "template": "components-auth-cards-auth-card.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-layout.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-sign-in-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-sign-up-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-forgot-password-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-reset-password-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-verify-email-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-two-factor-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "app<PATH>
+      "template": "app-auth-two-factor-otp-page.tsx.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "actions<PATH>
+      "template": "actions-verify-email-actions.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "actions<PATH>
+      "template": "actions-reset-password-actions.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    },
+    {
+      "path": "hooks<PATH>
+      "template": "hooks-use-email-verification.ts.tmpl",
+      "action": "create",
+      "reason": "New file"
+    }
+  ],
+  "schemaPlan": {
+    "action": "generated",
+    "mergedSchema": "\\ndatasource db {\\n  url      = env(\\"DATABASE_URL\\")\\n  provider = \\"postgresql\\"\\n}\\n\\ngenerator client {\\n  provider = \\"prisma-client-js\\"\\n  output   = \\"..<PATH> User {\\n  id            String         @id @default(cuid())\\n  name          String?\\n  email         String?        @unique\\n  emailVerified Boolean        @default(false)\\n  image         String?\\n  createdAt     DateTime       @default(now())\\n  updatedAt     DateTime       @updatedAt\\n  role          String         @default(\\"user\\")\\n  banned        Boolean        @default(false)\\n  banReason     String?\\n  banExpires    DateTime?\\n  accounts      Account[]\\n  sessions      Session[]\\n  verifications Verification[]\\n  twoFactor     TwoFactor?\\n\\n  @@map([user])\\n}\\n\\nmodel Session {\\n  id             String   @id @default(cuid())\\n  expiresAt      DateTime\\n  token          String   @unique\\n  createdAt      DateTime @default(now())\\n  updatedAt      DateTime @updatedAt\\n  ipAddress      String?\\n  userAgent      String?\\n  userId         String\\n  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)\\n  impersonatedBy String?\\n\\n  @@map([session])\\n}\\n\\nmodel Account {\\n  id                    String    @id @default(cuid())\\n  accountId             String\\n  providerId            String\\n  userId                String\\n  accessToken           String?\\n  refreshToken          String?\\n  idToken               String?\\n  accessTokenExpiresAt  DateTime?\\n  refreshTokenExpiresAt DateTime?\\n  scope                 String?\\n  password              String?\\n  createdAt             DateTime  @default(now())\\n  updatedAt             DateTime  @updatedAt\\n  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@unique([providerId, accountId])\\n  @@map([account])\\n}\\n\\nmodel Verification {\\n  id         String   @id @default(cuid())\\n  identifier String\\n  value      String\\n  expiresAt  DateTime\\n  createdAt  DateTime @default(now())\\n  updatedAt  DateTime @updatedAt\\n\\n  @@unique([identifier, value])\\n  @@map([verification])\\n}\\n\\nmodel TwoFactor {\\n  id          String  @id @default(cuid())\\n  secret      String\\n  backupCodes String?\\n  userId      String  @unique\\n  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@map([two_factor])\\n}\\n\\nmodel VerificationContext {\\n  id        String   @id @default(cuid())\\n  userId    String\\n  context   String\\n  value     String\\n  expiresAt DateTime\\n  createdAt DateTime @default(now())\\n\\n  @@unique([userId, context])\\n  @@map([verification_context])\\n}\\n\\nmodel Organization {\\n  id          String       @id @default(cuid())\\n  name        String\\n  slug        String       @unique\\n  logo        String?\\n  description String?\\n  metadata    String?\\n  createdAt   DateTime     @default(now())\\n  updatedAt   DateTime     @updatedAt\\n  members     Member[]\\n  invitations Invitation[]\\n  ownerId     String\\n  owner       User         @relation(\\"OrganizationOwner\\", fields: [ownerId], references: [id])\\n\\n  @@map([organization])\\n}\\n\\nmodel Member {\\n  id             String       @id @default(cuid())\\n  organizationId String\\n  userId         String\\n  role           String       @default(\\"member\\")\\n  createdAt      DateTime     @default(now())\\n  updatedAt      DateTime     @updatedAt\\n  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)\\n  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)\\n\\n  @@unique([organizationId, userId])\\n  @@map([member])\\n}\\n\\nmodel Invitation {\\n  id             String       @id @default(cuid())\\n  organizationId String\\n  email          String\\n  role           String       @default(\\"member\\")\\n  status         String       @default(\\"pending\\")\\n  expiresAt      DateTime\\n  inviterId      String\\n  createdAt      DateTime     @default(now())\\n  updatedAt      DateTime     @updatedAt\\n  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)\\n\\n  @@unique([email, organizationId])\\n  @@map([invitation])\\n}\\n",
+    "addedModels": [
+      "User",
+      "Session",
+      "Account",
+      "Verification",
+      "TwoFactor",
+      "VerificationContext",
+      "Organization",
+      "Member",
+      "Invitation"
+    ],
+    "updatedModels": [],
+    "preservedModels": [],
+    "warnings": []
+  },
+  "envPlan": {
+    "action": "written",
+    "varsToAdd": {
+      "BETTER_AUTH_SECRET": "generate-secret-<RANDOM>",
+      "BETTER_AUTH_URL": "http:/<PATH>
+      "SITE_URL": "http:/<PATH>
+      "GITHUB_CLIENT_ID": "your-github-client-id",
+      "GITHUB_CLIENT_SECRET": "your-github-client-secret",
+      "GOOGLE_CLIENT_ID": "your-google-client-id",
+      "GOOGLE_CLIENT_SECRET": "your-google-client-secret"
+    },
+    "varsToUpdate": {},
+    "warnings": [
+      "No .gitignore found — create one and add .env"
+    ]
+  },
+  "scriptPlan": {
+    "scriptsToAdd": {
+      "auth:generate": "pnpm dlx auth@latest generate --config .<PATH> --output .<PATH> --yes",
+      "auth:migrate": "pnpm dlx auth@latest migrate",
+      "auth:secret": "pnpm dlx auth@latest secret",
+      "routes:generate": "tsx lib<PATH>
+      "update:blocklist": "node scripts<PATH>
+      "email:dev": "email dev --dir emails",
+      "email:test": "tsx scripts<PATH>
+    }
+  },
+  "verificationPlan": {
+    "filesToVerify": [
+      "lib<PATH>
+      "lib<PATH>
+      "lib<PATH>
+      "lib<PATH>
+      "prisma<PATH>
+      "app<PATH>
+    ],
+    "commandsToRun": [
+      "prisma generate",
+      "routes:generate",
+      "update:blocklist"
+    ]
+  }
+}"
+`;
+
+exports[`Auth Generator — Characterization (public entry point) > summarizeAuth (dry-run output) > dry-run output with custom paths 1`] = `
+"Detected:
+  Package manager: unknown
+  Existing auth setup: detected
+  Existing Prisma setup: none
+
+Requested:
+  Social providers: github
+  Plugins: twoFactor
+  Email provider: nodemailer
+  Middleware: yes
+  Email<PATH> yes
+  Email verification: yes
+
+Schema:
+  Action: appended
+
+Environment:
+  Action: created
+
+1. Configure OAuth credentials in .env:
+   GITHUB_CLIENT_ID=your-client-id
+   GITHUB_CLIENT_SECRET=your-client-secret
+
+2. Configure email credentials in .env:
+   SMTP_HOST=your-smtp-host
+   SMTP_PORT=587
+   SMTP_USER=your-user
+   SMTP_PASSWORD=your-password
+   EMAIL_FROM=noreply@yourdomain.com
+
+3. Generate Better Auth Prisma schema:
+   pnpm auth:generate
+
+4. Apply schema to database:
+   pnpm db:push
+
+5. Generate Prisma Client:
+   pnpm db:generate
+
+6. Generate type-safe auth routes:
+   pnpm routes:generate
+
+7. Start dev server and test:
+   pnpm dev  Then visit http:/<PATH>"
+`;
+
+exports[`Auth Generator — Characterization (public entry point) > summarizeAuth (dry-run output) > dry-run output with default options 1`] = `
+"Detected:
+  Package manager: unknown
+  Existing auth setup: detected
+  Existing Prisma setup: none
+
+Requested:
+  Social providers: github
+  Plugins: twoFactor
+  Email provider: nodemailer
+  Middleware: yes
+  Email<PATH> yes
+  Email verification: yes
+
+Schema:
+  Action: appended
+
+Environment:
+  Action: created
+
+1. Configure OAuth credentials in .env:
+   GITHUB_CLIENT_ID=your-client-id
+   GITHUB_CLIENT_SECRET=your-client-secret
+
+2. Configure email credentials in .env:
+   SMTP_HOST=your-smtp-host
+   SMTP_PORT=587
+   SMTP_USER=your-user
+   SMTP_PASSWORD=your-password
+   EMAIL_FROM=noreply@yourdomain.com
+
+3. Generate Better Auth Prisma schema:
+   pnpm auth:generate
+
+4. Apply schema to database:
+   pnpm db:push
+
+5. Generate Prisma Client:
+   pnpm db:generate
+
+6. Generate type-safe auth routes:
+   pnpm routes:generate
+
+7. Start dev server and test:
+   pnpm dev  Then visit http:/<PATH>"
+`;
+
+exports[`Auth Generator — Characterization (public entry point) > summarizeAuth (dry-run output) > dry-run output with organization plugin 1`] = `
+"Detected:
+  Package manager: unknown
+  Existing auth setup: detected
+  Existing Prisma setup: none
+
+Requested:
+  Social providers: github
+  Plugins: organization
+  Email provider: nodemailer
+  Middleware: yes
+  Email<PATH> yes
+  Email verification: yes
+
+Schema:
+  Action: appended
+
+Environment:
+  Action: created
+
+1. Configure OAuth credentials in .env:
+   GITHUB_CLIENT_ID=your-client-id
+   GITHUB_CLIENT_SECRET=your-client-secret
+
+2. Configure email credentials in .env:
+   SMTP_HOST=your-smtp-host
+   SMTP_PORT=587
+   SMTP_USER=your-user
+   SMTP_PASSWORD=your-password
+   EMAIL_FROM=noreply@yourdomain.com
+
+3. Generate Better Auth Prisma schema:
+   pnpm auth:generate
+
+4. Apply schema to database:
+   pnpm db:push
+
+5. Generate Prisma Client:
+   pnpm db:generate
+
+6. Generate type-safe auth routes:
+   pnpm routes:generate
+
+7. Start dev server and test:
+   pnpm dev  Then visit http:/<PATH>"
+`;
+
+exports[`Auth Generator — Characterization (public entry point) > summarizeAuth (dry-run output) > dry-run with auth-scripts: skip reports no scripts 1`] = `
+"Detected:
+  Package manager: unknown
+  Existing auth setup: detected
+  Existing Prisma setup: none
+
+Requested:
+  Social providers: github
+  Plugins: twoFactor
+  Email provider: nodemailer
+  Middleware: yes
+  Email<PATH> yes
+  Email verification: yes
+
+Schema:
+  Action: appended
+
+Environment:
+  Action: created
+
+1. Configure OAuth credentials in .env:
+   GITHUB_CLIENT_ID=your-client-id
+   GITHUB_CLIENT_SECRET=your-client-secret
+
+2. Configure email credentials in .env:
+   SMTP_HOST=your-smtp-host
+   SMTP_PORT=587
+   SMTP_USER=your-user
+   SMTP_PASSWORD=your-password
+   EMAIL_FROM=noreply@yourdomain.com
+
+3. Generate Better Auth Prisma schema:
+   pnpm auth:generate
+
+4. Apply schema to database:
+   pnpm db:push
+
+5. Generate Prisma Client:
+   pnpm db:generate
+
+6. Generate type-safe auth routes:
+   pnpm routes:generate
+
+7. Start dev server and test:
+   pnpm dev  Then visit http:/<PATH>"
+`;
+
+exports[`Auth Generator — Characterization (public entry point) > summarizeAuth (dry-run output) > dry-run with custom paths reports correct output 1`] = `
+"Detected:
+  Package manager: unknown
+  Existing auth setup: detected
+  Existing Prisma setup: none
+
+Requested:
+  Social providers: github
+  Plugins: twoFactor
+  Email provider: nodemailer
+  Middleware: yes
+  Email<PATH> yes
+  Email verification: yes
+
+Schema:
+  Action: appended
+
+Environment:
+  Action: created
+
+1. Configure OAuth credentials in .env:
+   GITHUB_CLIENT_ID=your-client-id
+   GITHUB_CLIENT_SECRET=your-client-secret
+
+2. Configure email credentials in .env:
+   SMTP_HOST=your-smtp-host
+   SMTP_PORT=587
+   SMTP_USER=your-user
+   SMTP_PASSWORD=your-password
+   EMAIL_FROM=noreply@yourdomain.com
+
+3. Generate Better Auth Prisma schema:
+   pnpm auth:generate
+
+4. Apply schema to database:
+   pnpm db:push
+
+5. Generate Prisma Client:
+   pnpm db:generate
+
+6. Generate type-safe auth routes:
+   pnpm routes:generate
+
+7. Start dev server and test:
+   pnpm dev  Then visit http:/<PATH>"
+`;
+
+exports[`Auth Generator — Characterization (public entry point) > summarizeAuth (dry-run output) > noop reconciliation — dry-run with fully configured project 1`] = `
+"Detected:
+  Package manager: unknown
+  Existing auth setup: detected
+  Existing Prisma setup: none
+
+Requested:
+  Social providers: github
+  Plugins: twoFactor
+  Email provider: nodemailer
+  Middleware: yes
+  Email<PATH> yes
+  Email verification: yes
+
+Created:
+  + lib<PATH>
+  + lib<PATH>
+
+Schema:
+  Action: appended
+
+Environment:
+  Action: created
+
+1. Configure OAuth credentials in .env:
+   GITHUB_CLIENT_ID=your-client-id
+   GITHUB_CLIENT_SECRET=your-client-secret
+
+2. Configure email credentials in .env:
+   SMTP_HOST=your-smtp-host
+   SMTP_PORT=587
+   SMTP_USER=your-user
+   SMTP_PASSWORD=your-password
+   EMAIL_FROM=noreply@yourdomain.com
+
+3. Generate Better Auth Prisma schema:
+   pnpm auth:generate
+
+4. Apply schema to database:
+   pnpm db:push
+
+5. Generate Prisma Client:
+   pnpm db:generate
+
+6. Generate type-safe auth routes:
+   pnpm routes:generate
+
+7. Start dev server and test:
+   pnpm dev  Then visit http:/<PATH>"
+`;
+
+exports[`Database Generator — Characterization (public entry point) > planDatabase > already configured project (noop) — plan output 1`] = `
+"{
+  "provider": "postgresql",
+  "providerName": "PostgreSQL",
+  "year": 2026,
+  "generatedClientImport": ".<PATH>
+  "helperImportFromSeed": "..<PATH>
+  "key": "postgresql",
+  "name": "PostgreSQL",
+  "displayName": "PostgreSQL",
+  "prismaProvider": "postgresql",
+  "adapterPackage": "@prisma<PATH>
+  "adapterImport": "PrismaPg",
+  "adapterClass": "PrismaPg",
+  "driverPackage": "pg",
+  "devDependencies": [
+    "prisma@^<VERSION>",
+    "@types<PATH>
+    "@types<PATH>
+  ],
+  "dependencies": [
+    "@prisma<PATH>
+    "@prisma<PATH>
+    "pg",
+    "dotenv"
+  ],
+  "templatePath": "<WORKTREE><PATH>
+  "templateOutputPath": "lib<PATH>
+  "instantiationPattern": "connectionString",
+  "notes": "PostgreSQL is a powerful, open source object-relational database system.",
+  "recommendedScripts": [
+    "db:generate",
+    "db:push",
+    "db:studio",
+    "db:pull"
+  ],
+  "installPrismaSkills": false,
+  "seedSelected": false,
+  "devPackages": [],
+  "regularPackages": [],
+  "dependencyPlan": {
+    "devDependencies": [],
+    "dependencies": [
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": true,
+        "approvalOnly": true
+      }
+    ]
+  },
+  "buildApprovalNames": [
+    "prisma",
+    "@prisma<PATH>
+  ],
+  "filesToCreate": [
+    {
+      "path": "lib<PATH>
+      "templatePath": "<WORKTREE><PATH>
+      "data": {
+        "provider": "postgresql",
+        "providerName": "PostgreSQL",
+        "year": 2026,
+        "generatedClientImport": ".<PATH>
+        "helperImportFromSeed": "..<PATH>
+        "key": "postgresql",
+        "name": "PostgreSQL",
+        "displayName": "PostgreSQL",
+        "prismaProvider": "postgresql",
+        "adapterPackage": "@prisma<PATH>
+        "adapterImport": "PrismaPg",
+        "adapterClass": "PrismaPg",
+        "driverPackage": "pg",
+        "devDependencies": [
+          "prisma@^<VERSION>",
+          "@types<PATH>
+          "@types<PATH>
+        ],
+        "dependencies": [
+          "@prisma<PATH>
+          "@prisma<PATH>
+          "pg",
+          "dotenv"
+        ],
+        "templatePath": "<WORKTREE><PATH>
+        "templateOutputPath": "lib<PATH>
+        "instantiationPattern": "connectionString",
+        "notes": "PostgreSQL is a powerful, open source object-relational database system.",
+        "recommendedScripts": [
+          "db:generate",
+          "db:push",
+          "db:studio",
+          "db:pull"
+        ]
+      }
+    }
+  ],
+  "initRequired": false,
+  "prismaDeclarationsSatisfied": true,
+  "generatorOutput": "lib<PATH>
+  "prismaInitOutput": "..<PATH>
+  "envExists": true,
+  "envHasDatabaseUrl": true,
+  "envContent": "DATABASE_URL=postgresql:/<PATH>
+  "envNeedsDatabaseUrl": false,
+  "declaredProviderDepsDropped": [
+    "@types<PATH>
+    "@types<PATH>
+    "dotenv",
+    "pg",
+    "@prisma<PATH>
+  ],
+  "envDatabaseUrlLine": null,
+  "envWrotePlaceholder": false,
+  "helperPath": "lib<PATH>
+  "envIndividualLines": null
+}"
+`;
+
+exports[`Database Generator — Characterization (public entry point) > planDatabase > conflict case — plan output 1`] = `
+"{
+  "provider": "postgresql",
+  "providerName": "PostgreSQL",
+  "year": 2026,
+  "generatedClientImport": ".<PATH>
+  "helperImportFromSeed": "..<PATH>
+  "key": "postgresql",
+  "name": "PostgreSQL",
+  "displayName": "PostgreSQL",
+  "prismaProvider": "postgresql",
+  "adapterPackage": "@prisma<PATH>
+  "adapterImport": "PrismaPg",
+  "adapterClass": "PrismaPg",
+  "driverPackage": "pg",
+  "devDependencies": [
+    "prisma@^<VERSION>",
+    "@types<PATH>
+    "@types<PATH>
+  ],
+  "dependencies": [
+    "@prisma<PATH>
+    "@prisma<PATH>
+    "pg",
+    "dotenv"
+  ],
+  "templatePath": "<WORKTREE><PATH>
+  "templateOutputPath": "lib<PATH>
+  "instantiationPattern": "connectionString",
+  "notes": "PostgreSQL is a powerful, open source object-relational database system.",
+  "recommendedScripts": [
+    "db:generate",
+    "db:push",
+    "db:studio",
+    "db:pull"
+  ],
+  "installPrismaSkills": false,
+  "seedSelected": false,
+  "devPackages": [
+    "prisma@^<VERSION>"
+  ],
+  "regularPackages": [
+    "@prisma<PATH>
+  ],
+  "dependencyPlan": {
+    "devDependencies": [
+      {
+        "spec": "prisma@^<VERSION>",
+        "requiresBuild": true
+      }
+    ],
+    "dependencies": [
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": false
+      },
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": true,
+        "approvalOnly": true
+      }
+    ]
+  },
+  "buildApprovalNames": [
+    "prisma",
+    "@prisma<PATH>
+  ],
+  "filesToCreate": [
+    {
+      "path": "lib<PATH>
+      "templatePath": "<WORKTREE><PATH>
+      "data": {
+        "provider": "postgresql",
+        "providerName": "PostgreSQL",
+        "year": 2026,
+        "generatedClientImport": ".<PATH>
+        "helperImportFromSeed": "..<PATH>
+        "key": "postgresql",
+        "name": "PostgreSQL",
+        "displayName": "PostgreSQL",
+        "prismaProvider": "postgresql",
+        "adapterPackage": "@prisma<PATH>
+        "adapterImport": "PrismaPg",
+        "adapterClass": "PrismaPg",
+        "driverPackage": "pg",
+        "devDependencies": [
+          "prisma@^<VERSION>",
+          "@types<PATH>
+          "@types<PATH>
+        ],
+        "dependencies": [
+          "@prisma<PATH>
+          "@prisma<PATH>
+          "pg",
+          "dotenv"
+        ],
+        "templatePath": "<WORKTREE><PATH>
+        "templateOutputPath": "lib<PATH>
+        "instantiationPattern": "connectionString",
+        "notes": "PostgreSQL is a powerful, open source object-relational database system.",
+        "recommendedScripts": [
+          "db:generate",
+          "db:push",
+          "db:studio",
+          "db:pull"
+        ]
+      }
+    }
+  ],
+  "initRequired": false,
+  "prismaDeclarationsSatisfied": false,
+  "generatorOutput": "lib<PATH>
+  "prismaInitOutput": "..<PATH>
+  "envExists": false,
+  "envHasDatabaseUrl": false,
+  "envNeedsDatabaseUrl": true,
+  "declaredProviderDepsDropped": [
+    "@types<PATH>
+    "@types<PATH>
+    "dotenv",
+    "pg",
+    "@prisma<PATH>
+  ],
+  "envDatabaseUrlLine": "DATABASE_URL=\\"postgresql:/<PATH>
+  "envWrotePlaceholder": true,
+  "helperPath": "lib<PATH>
+  "envIndividualLines": null
+}"
+`;
+
+exports[`Database Generator — Characterization (public entry point) > planDatabase > custom helper path — plan output 1`] = `
+"{
+  "provider": "postgresql",
+  "providerName": "PostgreSQL",
+  "year": 2026,
+  "generatedClientImport": ".<PATH>
+  "helperImportFromSeed": "..<PATH>
+  "key": "postgresql",
+  "name": "PostgreSQL",
+  "displayName": "PostgreSQL",
+  "prismaProvider": "postgresql",
+  "adapterPackage": "@prisma<PATH>
+  "adapterImport": "PrismaPg",
+  "adapterClass": "PrismaPg",
+  "driverPackage": "pg",
+  "devDependencies": [
+    "prisma@^<VERSION>",
+    "@types<PATH>
+    "@types<PATH>
+  ],
+  "dependencies": [
+    "@prisma<PATH>
+    "@prisma<PATH>
+    "pg",
+    "dotenv"
+  ],
+  "templatePath": "<WORKTREE><PATH>
+  "templateOutputPath": "lib<PATH>
+  "instantiationPattern": "connectionString",
+  "notes": "PostgreSQL is a powerful, open source object-relational database system.",
+  "recommendedScripts": [
+    "db:generate",
+    "db:push",
+    "db:studio",
+    "db:pull"
+  ],
+  "installPrismaSkills": false,
+  "seedSelected": false,
+  "devPackages": [
+    "prisma@^<VERSION>"
+  ],
+  "regularPackages": [
+    "@prisma<PATH>
+  ],
+  "dependencyPlan": {
+    "devDependencies": [
+      {
+        "spec": "prisma@^<VERSION>",
+        "requiresBuild": true
+      }
+    ],
+    "dependencies": [
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": false
+      },
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": true,
+        "approvalOnly": true
+      }
+    ]
+  },
+  "buildApprovalNames": [
+    "prisma",
+    "@prisma<PATH>
+  ],
+  "filesToCreate": [
+    {
+      "path": "src<PATH>
+      "templatePath": "<WORKTREE><PATH>
+      "data": {
+        "provider": "postgresql",
+        "providerName": "PostgreSQL",
+        "year": 2026,
+        "generatedClientImport": ".<PATH>
+        "helperImportFromSeed": "..<PATH>
+        "key": "postgresql",
+        "name": "PostgreSQL",
+        "displayName": "PostgreSQL",
+        "prismaProvider": "postgresql",
+        "adapterPackage": "@prisma<PATH>
+        "adapterImport": "PrismaPg",
+        "adapterClass": "PrismaPg",
+        "driverPackage": "pg",
+        "devDependencies": [
+          "prisma@^<VERSION>",
+          "@types<PATH>
+          "@types<PATH>
+        ],
+        "dependencies": [
+          "@prisma<PATH>
+          "@prisma<PATH>
+          "pg",
+          "dotenv"
+        ],
+        "templatePath": "<WORKTREE><PATH>
+        "templateOutputPath": "lib<PATH>
+        "instantiationPattern": "connectionString",
+        "notes": "PostgreSQL is a powerful, open source object-relational database system.",
+        "recommendedScripts": [
+          "db:generate",
+          "db:push",
+          "db:studio",
+          "db:pull"
+        ]
+      }
+    }
+  ],
+  "initRequired": true,
+  "prismaDeclarationsSatisfied": false,
+  "generatorOutput": "src<PATH>
+  "prismaInitOutput": "..<PATH>
+  "envExists": false,
+  "envHasDatabaseUrl": false,
+  "envNeedsDatabaseUrl": true,
+  "declaredProviderDepsDropped": [
+    "@types<PATH>
+    "@types<PATH>
+    "dotenv",
+    "pg",
+    "@prisma<PATH>
+  ],
+  "envDatabaseUrlLine": "DATABASE_URL=\\"postgresql:/<PATH>
+  "envWrotePlaceholder": true,
+  "helperPath": "src<PATH>
+  "envIndividualLines": null
+}"
+`;
+
+exports[`Database Generator — Characterization (public entry point) > planDatabase > custom scripts (skip seed) — plan output 1`] = `
+"{
+  "provider": "postgresql",
+  "providerName": "PostgreSQL",
+  "year": 2026,
+  "generatedClientImport": ".<PATH>
+  "helperImportFromSeed": "..<PATH>
+  "key": "postgresql",
+  "name": "PostgreSQL",
+  "displayName": "PostgreSQL",
+  "prismaProvider": "postgresql",
+  "adapterPackage": "@prisma<PATH>
+  "adapterImport": "PrismaPg",
+  "adapterClass": "PrismaPg",
+  "driverPackage": "pg",
+  "devDependencies": [
+    "prisma@^<VERSION>",
+    "@types<PATH>
+    "@types<PATH>
+  ],
+  "dependencies": [
+    "@prisma<PATH>
+    "@prisma<PATH>
+    "pg",
+    "dotenv"
+  ],
+  "templatePath": "<WORKTREE><PATH>
+  "templateOutputPath": "lib<PATH>
+  "instantiationPattern": "connectionString",
+  "notes": "PostgreSQL is a powerful, open source object-relational database system.",
+  "recommendedScripts": [
+    "db:generate",
+    "db:push",
+    "db:studio",
+    "db:pull"
+  ],
+  "installPrismaSkills": false,
+  "seedSelected": false,
+  "devPackages": [
+    "prisma@^<VERSION>"
+  ],
+  "regularPackages": [
+    "@prisma<PATH>
+  ],
+  "dependencyPlan": {
+    "devDependencies": [
+      {
+        "spec": "prisma@^<VERSION>",
+        "requiresBuild": true
+      }
+    ],
+    "dependencies": [
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": false
+      },
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": true,
+        "approvalOnly": true
+      }
+    ]
+  },
+  "buildApprovalNames": [
+    "prisma",
+    "@prisma<PATH>
+  ],
+  "filesToCreate": [
+    {
+      "path": "lib<PATH>
+      "templatePath": "<WORKTREE><PATH>
+      "data": {
+        "provider": "postgresql",
+        "providerName": "PostgreSQL",
+        "year": 2026,
+        "generatedClientImport": ".<PATH>
+        "helperImportFromSeed": "..<PATH>
+        "key": "postgresql",
+        "name": "PostgreSQL",
+        "displayName": "PostgreSQL",
+        "prismaProvider": "postgresql",
+        "adapterPackage": "@prisma<PATH>
+        "adapterImport": "PrismaPg",
+        "adapterClass": "PrismaPg",
+        "driverPackage": "pg",
+        "devDependencies": [
+          "prisma@^<VERSION>",
+          "@types<PATH>
+          "@types<PATH>
+        ],
+        "dependencies": [
+          "@prisma<PATH>
+          "@prisma<PATH>
+          "pg",
+          "dotenv"
+        ],
+        "templatePath": "<WORKTREE><PATH>
+        "templateOutputPath": "lib<PATH>
+        "instantiationPattern": "connectionString",
+        "notes": "PostgreSQL is a powerful, open source object-relational database system.",
+        "recommendedScripts": [
+          "db:generate",
+          "db:push",
+          "db:studio",
+          "db:pull"
+        ]
+      }
+    }
+  ],
+  "initRequired": true,
+  "prismaDeclarationsSatisfied": false,
+  "generatorOutput": "lib<PATH>
+  "prismaInitOutput": "..<PATH>
+  "envExists": false,
+  "envHasDatabaseUrl": false,
+  "envNeedsDatabaseUrl": true,
+  "declaredProviderDepsDropped": [
+    "@types<PATH>
+    "@types<PATH>
+    "dotenv",
+    "pg",
+    "@prisma<PATH>
+  ],
+  "envDatabaseUrlLine": "DATABASE_URL=\\"postgresql:/<PATH>
+  "envWrotePlaceholder": true,
+  "helperPath": "lib<PATH>
+  "envIndividualLines": null
+}"
+`;
+
+exports[`Database Generator — Characterization (public entry point) > planDatabase > fresh project — plan output 1`] = `
+"{
+  "provider": "postgresql",
+  "providerName": "PostgreSQL",
+  "year": 2026,
+  "generatedClientImport": ".<PATH>
+  "helperImportFromSeed": "..<PATH>
+  "key": "postgresql",
+  "name": "PostgreSQL",
+  "displayName": "PostgreSQL",
+  "prismaProvider": "postgresql",
+  "adapterPackage": "@prisma<PATH>
+  "adapterImport": "PrismaPg",
+  "adapterClass": "PrismaPg",
+  "driverPackage": "pg",
+  "devDependencies": [
+    "prisma@^<VERSION>",
+    "@types<PATH>
+    "@types<PATH>
+  ],
+  "dependencies": [
+    "@prisma<PATH>
+    "@prisma<PATH>
+    "pg",
+    "dotenv"
+  ],
+  "templatePath": "<WORKTREE><PATH>
+  "templateOutputPath": "lib<PATH>
+  "instantiationPattern": "connectionString",
+  "notes": "PostgreSQL is a powerful, open source object-relational database system.",
+  "recommendedScripts": [
+    "db:generate",
+    "db:push",
+    "db:studio",
+    "db:pull"
+  ],
+  "installPrismaSkills": false,
+  "seedSelected": false,
+  "devPackages": [
+    "prisma@^<VERSION>"
+  ],
+  "regularPackages": [
+    "@prisma<PATH>
+  ],
+  "dependencyPlan": {
+    "devDependencies": [
+      {
+        "spec": "prisma@^<VERSION>",
+        "requiresBuild": true
+      }
+    ],
+    "dependencies": [
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": false
+      },
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": true,
+        "approvalOnly": true
+      }
+    ]
+  },
+  "buildApprovalNames": [
+    "prisma",
+    "@prisma<PATH>
+  ],
+  "filesToCreate": [
+    {
+      "path": "lib<PATH>
+      "templatePath": "<WORKTREE><PATH>
+      "data": {
+        "provider": "postgresql",
+        "providerName": "PostgreSQL",
+        "year": 2026,
+        "generatedClientImport": ".<PATH>
+        "helperImportFromSeed": "..<PATH>
+        "key": "postgresql",
+        "name": "PostgreSQL",
+        "displayName": "PostgreSQL",
+        "prismaProvider": "postgresql",
+        "adapterPackage": "@prisma<PATH>
+        "adapterImport": "PrismaPg",
+        "adapterClass": "PrismaPg",
+        "driverPackage": "pg",
+        "devDependencies": [
+          "prisma@^<VERSION>",
+          "@types<PATH>
+          "@types<PATH>
+        ],
+        "dependencies": [
+          "@prisma<PATH>
+          "@prisma<PATH>
+          "pg",
+          "dotenv"
+        ],
+        "templatePath": "<WORKTREE><PATH>
+        "templateOutputPath": "lib<PATH>
+        "instantiationPattern": "connectionString",
+        "notes": "PostgreSQL is a powerful, open source object-relational database system.",
+        "recommendedScripts": [
+          "db:generate",
+          "db:push",
+          "db:studio",
+          "db:pull"
+        ]
+      }
+    }
+  ],
+  "initRequired": true,
+  "prismaDeclarationsSatisfied": false,
+  "generatorOutput": "lib<PATH>
+  "prismaInitOutput": "..<PATH>
+  "envExists": false,
+  "envHasDatabaseUrl": false,
+  "envNeedsDatabaseUrl": true,
+  "declaredProviderDepsDropped": [
+    "@types<PATH>
+    "@types<PATH>
+    "dotenv",
+    "pg",
+    "@prisma<PATH>
+  ],
+  "envDatabaseUrlLine": "DATABASE_URL=\\"postgresql:/<PATH>
+  "envWrotePlaceholder": true,
+  "helperPath": "lib<PATH>
+  "envIndividualLines": null
+}"
+`;
+
+exports[`Database Generator — Characterization (public entry point) > planDatabase > partially configured project — plan output 1`] = `
+"{
+  "provider": "postgresql",
+  "providerName": "PostgreSQL",
+  "year": 2026,
+  "generatedClientImport": ".<PATH>
+  "helperImportFromSeed": "..<PATH>
+  "key": "postgresql",
+  "name": "PostgreSQL",
+  "displayName": "PostgreSQL",
+  "prismaProvider": "postgresql",
+  "adapterPackage": "@prisma<PATH>
+  "adapterImport": "PrismaPg",
+  "adapterClass": "PrismaPg",
+  "driverPackage": "pg",
+  "devDependencies": [
+    "prisma@^<VERSION>",
+    "@types<PATH>
+    "@types<PATH>
+  ],
+  "dependencies": [
+    "@prisma<PATH>
+    "@prisma<PATH>
+    "pg",
+    "dotenv"
+  ],
+  "templatePath": "<WORKTREE><PATH>
+  "templateOutputPath": "lib<PATH>
+  "instantiationPattern": "connectionString",
+  "notes": "PostgreSQL is a powerful, open source object-relational database system.",
+  "recommendedScripts": [
+    "db:generate",
+    "db:push",
+    "db:studio",
+    "db:pull"
+  ],
+  "installPrismaSkills": false,
+  "seedSelected": false,
+  "devPackages": [
+    "prisma@^<VERSION>"
+  ],
+  "regularPackages": [
+    "@prisma<PATH>
+  ],
+  "dependencyPlan": {
+    "devDependencies": [
+      {
+        "spec": "prisma@^<VERSION>",
+        "requiresBuild": true
+      }
+    ],
+    "dependencies": [
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": false
+      },
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": true,
+        "approvalOnly": true
+      }
+    ]
+  },
+  "buildApprovalNames": [
+    "prisma",
+    "@prisma<PATH>
+  ],
+  "filesToCreate": [
+    {
+      "path": "lib<PATH>
+      "templatePath": "<WORKTREE><PATH>
+      "data": {
+        "provider": "postgresql",
+        "providerName": "PostgreSQL",
+        "year": 2026,
+        "generatedClientImport": ".<PATH>
+        "helperImportFromSeed": "..<PATH>
+        "key": "postgresql",
+        "name": "PostgreSQL",
+        "displayName": "PostgreSQL",
+        "prismaProvider": "postgresql",
+        "adapterPackage": "@prisma<PATH>
+        "adapterImport": "PrismaPg",
+        "adapterClass": "PrismaPg",
+        "driverPackage": "pg",
+        "devDependencies": [
+          "prisma@^<VERSION>",
+          "@types<PATH>
+          "@types<PATH>
+        ],
+        "dependencies": [
+          "@prisma<PATH>
+          "@prisma<PATH>
+          "pg",
+          "dotenv"
+        ],
+        "templatePath": "<WORKTREE><PATH>
+        "templateOutputPath": "lib<PATH>
+        "instantiationPattern": "connectionString",
+        "notes": "PostgreSQL is a powerful, open source object-relational database system.",
+        "recommendedScripts": [
+          "db:generate",
+          "db:push",
+          "db:studio",
+          "db:pull"
+        ]
+      }
+    }
+  ],
+  "initRequired": false,
+  "prismaDeclarationsSatisfied": false,
+  "generatorOutput": "lib<PATH>
+  "prismaInitOutput": "..<PATH>
+  "envExists": false,
+  "envHasDatabaseUrl": false,
+  "envNeedsDatabaseUrl": true,
+  "declaredProviderDepsDropped": [
+    "@types<PATH>
+    "@types<PATH>
+    "dotenv",
+    "pg",
+    "@prisma<PATH>
+  ],
+  "envDatabaseUrlLine": "DATABASE_URL=\\"postgresql:/<PATH>
+  "envWrotePlaceholder": true,
+  "helperPath": "lib<PATH>
+  "envIndividualLines": null
+}"
+`;
+
+exports[`Database Generator — Characterization (public entry point) > planDatabase > provider: cockroachdb — plan output 1`] = `
+"{
+  "provider": "cockroachdb",
+  "providerName": "CockroachDB",
+  "year": 2026,
+  "generatedClientImport": ".<PATH>
+  "helperImportFromSeed": "..<PATH>
+  "key": "cockroachdb",
+  "name": "CockroachDB",
+  "displayName": "CockroachDB",
+  "prismaProvider": "cockroachdb",
+  "adapterPackage": "@prisma<PATH>
+  "adapterImport": "PrismaPg",
+  "adapterClass": "PrismaPg",
+  "driverPackage": "pg",
+  "devDependencies": [
+    "prisma@^<VERSION>",
+    "@types<PATH>
+    "@types<PATH>
+  ],
+  "dependencies": [
+    "@prisma<PATH>
+    "@prisma<PATH>
+    "pg",
+    "dotenv"
+  ],
+  "templatePath": "<WORKTREE><PATH>
+  "templateOutputPath": "lib<PATH>
+  "instantiationPattern": "connectionString",
+  "notes": "CockroachDB is a distributed SQL database built on a transactional and strongly-consistent key-value store.",
+  "recommendedScripts": [
+    "db:generate",
+    "db:push",
+    "db:studio",
+    "db:pull"
+  ],
+  "installPrismaSkills": false,
+  "seedSelected": false,
+  "devPackages": [
+    "prisma@^<VERSION>"
+  ],
+  "regularPackages": [
+    "@prisma<PATH>
+  ],
+  "dependencyPlan": {
+    "devDependencies": [
+      {
+        "spec": "prisma@^<VERSION>",
+        "requiresBuild": true
+      }
+    ],
+    "dependencies": [
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": false
+      },
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": true,
+        "approvalOnly": true
+      }
+    ]
+  },
+  "buildApprovalNames": [
+    "prisma",
+    "@prisma<PATH>
+  ],
+  "filesToCreate": [
+    {
+      "path": "lib<PATH>
+      "templatePath": "<WORKTREE><PATH>
+      "data": {
+        "provider": "cockroachdb",
+        "providerName": "CockroachDB",
+        "year": 2026,
+        "generatedClientImport": ".<PATH>
+        "helperImportFromSeed": "..<PATH>
+        "key": "cockroachdb",
+        "name": "CockroachDB",
+        "displayName": "CockroachDB",
+        "prismaProvider": "cockroachdb",
+        "adapterPackage": "@prisma<PATH>
+        "adapterImport": "PrismaPg",
+        "adapterClass": "PrismaPg",
+        "driverPackage": "pg",
+        "devDependencies": [
+          "prisma@^<VERSION>",
+          "@types<PATH>
+          "@types<PATH>
+        ],
+        "dependencies": [
+          "@prisma<PATH>
+          "@prisma<PATH>
+          "pg",
+          "dotenv"
+        ],
+        "templatePath": "<WORKTREE><PATH>
+        "templateOutputPath": "lib<PATH>
+        "instantiationPattern": "connectionString",
+        "notes": "CockroachDB is a distributed SQL database built on a transactional and strongly-consistent key-value store.",
+        "recommendedScripts": [
+          "db:generate",
+          "db:push",
+          "db:studio",
+          "db:pull"
+        ]
+      }
+    }
+  ],
+  "initRequired": true,
+  "prismaDeclarationsSatisfied": false,
+  "generatorOutput": "lib<PATH>
+  "prismaInitOutput": "..<PATH>
+  "envExists": false,
+  "envHasDatabaseUrl": false,
+  "envNeedsDatabaseUrl": true,
+  "declaredProviderDepsDropped": [
+    "@types<PATH>
+    "@types<PATH>
+    "dotenv",
+    "pg",
+    "@prisma<PATH>
+  ],
+  "envDatabaseUrlLine": "DATABASE_URL=\\"postgresql:/<PATH>
+  "envWrotePlaceholder": true,
+  "helperPath": "lib<PATH>
+  "envIndividualLines": null
+}"
+`;
+
+exports[`Database Generator — Characterization (public entry point) > planDatabase > provider: mysql — plan output 1`] = `
+"{
+  "provider": "mysql",
+  "providerName": "MySQL",
+  "year": 2026,
+  "generatedClientImport": ".<PATH>
+  "helperImportFromSeed": "..<PATH>
+  "key": "mysql",
+  "name": "MySQL",
+  "displayName": "MySQL",
+  "prismaProvider": "mysql",
+  "adapterPackage": "@prisma<PATH>
+  "adapterImport": "PrismaMariaDb",
+  "adapterClass": "PrismaMariaDb",
+  "driverPackage": "",
+  "devDependencies": [
+    "prisma@^<VERSION>",
+    "@types<PATH>
+  ],
+  "dependencies": [
+    "@prisma<PATH>
+    "@prisma<PATH>
+    "dotenv"
+  ],
+  "templatePath": "<WORKTREE><PATH>
+  "templateOutputPath": "lib<PATH>
+  "instantiationPattern": "individualParams",
+  "notes": "MySQL is a widely-used open source relational database management system.",
+  "recommendedScripts": [
+    "db:generate",
+    "db:push",
+    "db:studio",
+    "db:pull"
+  ],
+  "installPrismaSkills": false,
+  "seedSelected": false,
+  "devPackages": [
+    "prisma@^<VERSION>"
+  ],
+  "regularPackages": [
+    "@prisma<PATH>
+  ],
+  "dependencyPlan": {
+    "devDependencies": [
+      {
+        "spec": "prisma@^<VERSION>",
+        "requiresBuild": true
+      }
+    ],
+    "dependencies": [
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": false
+      },
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": true,
+        "approvalOnly": true
+      }
+    ]
+  },
+  "buildApprovalNames": [
+    "prisma",
+    "@prisma<PATH>
+  ],
+  "filesToCreate": [
+    {
+      "path": "lib<PATH>
+      "templatePath": "<WORKTREE><PATH>
+      "data": {
+        "provider": "mysql",
+        "providerName": "MySQL",
+        "year": 2026,
+        "generatedClientImport": ".<PATH>
+        "helperImportFromSeed": "..<PATH>
+        "key": "mysql",
+        "name": "MySQL",
+        "displayName": "MySQL",
+        "prismaProvider": "mysql",
+        "adapterPackage": "@prisma<PATH>
+        "adapterImport": "PrismaMariaDb",
+        "adapterClass": "PrismaMariaDb",
+        "driverPackage": "",
+        "devDependencies": [
+          "prisma@^<VERSION>",
+          "@types<PATH>
+        ],
+        "dependencies": [
+          "@prisma<PATH>
+          "@prisma<PATH>
+          "dotenv"
+        ],
+        "templatePath": "<WORKTREE><PATH>
+        "templateOutputPath": "lib<PATH>
+        "instantiationPattern": "individualParams",
+        "notes": "MySQL is a widely-used open source relational database management system.",
+        "recommendedScripts": [
+          "db:generate",
+          "db:push",
+          "db:studio",
+          "db:pull"
+        ]
+      }
+    }
+  ],
+  "initRequired": true,
+  "prismaDeclarationsSatisfied": false,
+  "generatorOutput": "lib<PATH>
+  "prismaInitOutput": "..<PATH>
+  "envExists": false,
+  "envHasDatabaseUrl": false,
+  "envNeedsDatabaseUrl": true,
+  "declaredProviderDepsDropped": [
+    "@types<PATH>
+    "dotenv",
+    "@prisma<PATH>
+  ],
+  "envDatabaseUrlLine": "DATABASE_URL=\\"mysql:/<PATH>
+  "envWrotePlaceholder": true,
+  "helperPath": "lib<PATH>
+  "envIndividualLines": "DATABASE_HOST=\\"HOST\\"\\nDATABASE_USER=\\"USER\\"\\nDATABASE_PASSWORD=\\"PASSWORD\\"\\nDATABASE_NAME=\\"DATABASE\\"\\nDATABASE_PORT=\\"3306\\""
+}"
+`;
+
+exports[`Database Generator — Characterization (public entry point) > planDatabase > provider: planetscale — plan output 1`] = `
+"{
+  "provider": "planetscale",
+  "providerName": "PlanetScale (MySQL)",
+  "year": 2026,
+  "generatedClientImport": ".<PATH>
+  "helperImportFromSeed": "..<PATH>
+  "key": "planetscale",
+  "name": "PlanetScale",
+  "displayName": "PlanetScale (MySQL)",
+  "prismaProvider": "mysql",
+  "adapterPackage": "@prisma<PATH>
+  "adapterImport": "PrismaPlanetScale",
+  "adapterClass": "PrismaPlanetScale",
+  "driverPackage": "undici",
+  "devDependencies": [
+    "prisma@^<VERSION>",
+    "@types<PATH>
+  ],
+  "dependencies": [
+    "@prisma<PATH>
+    "@prisma<PATH>
+    "undici",
+    "dotenv"
+  ],
+  "templatePath": "<WORKTREE><PATH>
+  "templateOutputPath": "lib<PATH>
+  "instantiationPattern": "connectionString",
+  "supportsMigrations": false,
+  "notes": "PlanetScale is a serverless database platform built on Vitess. Requires relationMode = 'prisma' in schema.prisma for MySQL variant.",
+  "recommendedScripts": [
+    "db:generate",
+    "db:push",
+    "db:studio",
+    "db:pull"
+  ],
+  "installPrismaSkills": false,
+  "seedSelected": false,
+  "devPackages": [
+    "prisma@^<VERSION>"
+  ],
+  "regularPackages": [
+    "@prisma<PATH>
+  ],
+  "dependencyPlan": {
+    "devDependencies": [
+      {
+        "spec": "prisma@^<VERSION>",
+        "requiresBuild": true
+      }
+    ],
+    "dependencies": [
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": false
+      },
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": true,
+        "approvalOnly": true
+      }
+    ]
+  },
+  "buildApprovalNames": [
+    "prisma",
+    "@prisma<PATH>
+  ],
+  "filesToCreate": [
+    {
+      "path": "lib<PATH>
+      "templatePath": "<WORKTREE><PATH>
+      "data": {
+        "provider": "planetscale",
+        "providerName": "PlanetScale (MySQL)",
+        "year": 2026,
+        "generatedClientImport": ".<PATH>
+        "helperImportFromSeed": "..<PATH>
+        "key": "planetscale",
+        "name": "PlanetScale",
+        "displayName": "PlanetScale (MySQL)",
+        "prismaProvider": "mysql",
+        "adapterPackage": "@prisma<PATH>
+        "adapterImport": "PrismaPlanetScale",
+        "adapterClass": "PrismaPlanetScale",
+        "driverPackage": "undici",
+        "devDependencies": [
+          "prisma@^<VERSION>",
+          "@types<PATH>
+        ],
+        "dependencies": [
+          "@prisma<PATH>
+          "@prisma<PATH>
+          "undici",
+          "dotenv"
+        ],
+        "templatePath": "<WORKTREE><PATH>
+        "templateOutputPath": "lib<PATH>
+        "instantiationPattern": "connectionString",
+        "supportsMigrations": false,
+        "notes": "PlanetScale is a serverless database platform built on Vitess. Requires relationMode = 'prisma' in schema.prisma for MySQL variant.",
+        "recommendedScripts": [
+          "db:generate",
+          "db:push",
+          "db:studio",
+          "db:pull"
+        ]
+      }
+    }
+  ],
+  "initRequired": true,
+  "prismaDeclarationsSatisfied": false,
+  "generatorOutput": "lib<PATH>
+  "prismaInitOutput": "..<PATH>
+  "envExists": false,
+  "envHasDatabaseUrl": false,
+  "envNeedsDatabaseUrl": true,
+  "declaredProviderDepsDropped": [
+    "@types<PATH>
+    "dotenv",
+    "undici",
+    "@prisma<PATH>
+  ],
+  "envDatabaseUrlLine": "DATABASE_URL=\\"mysql:/<PATH>
+  "envWrotePlaceholder": true,
+  "helperPath": "lib<PATH>
+  "envIndividualLines": null
+}"
+`;
+
+exports[`Database Generator — Characterization (public entry point) > planDatabase > provider: prismapostgres — plan output 1`] = `
+"{
+  "provider": "prismapostgres",
+  "providerName": "Prisma Postgres",
+  "year": 2026,
+  "generatedClientImport": ".<PATH>
+  "helperImportFromSeed": "..<PATH>
+  "key": "prismapostgres",
+  "name": "Prisma Postgres",
+  "displayName": "Prisma Postgres",
+  "prismaProvider": "postgresql",
+  "adapterPackage": "@prisma<PATH>
+  "adapterImport": "PrismaPg",
+  "adapterClass": "PrismaPg",
+  "driverPackage": "pg",
+  "devDependencies": [
+    "prisma@^<VERSION>",
+    "@types<PATH>
+    "@types<PATH>
+  ],
+  "dependencies": [
+    "@prisma<PATH>
+    "@prisma<PATH>
+    "pg",
+    "dotenv"
+  ],
+  "templatePath": "<WORKTREE><PATH>
+  "templateOutputPath": "lib<PATH>
+  "instantiationPattern": "connectionString",
+  "notes": "Prisma Postgres is a fully managed PostgreSQL-compatible database service.",
+  "recommendedScripts": [
+    "db:generate",
+    "db:push",
+    "db:studio",
+    "db:pull"
+  ],
+  "installPrismaSkills": false,
+  "seedSelected": false,
+  "devPackages": [
+    "prisma@^<VERSION>"
+  ],
+  "regularPackages": [
+    "@prisma<PATH>
+  ],
+  "dependencyPlan": {
+    "devDependencies": [
+      {
+        "spec": "prisma@^<VERSION>",
+        "requiresBuild": true
+      }
+    ],
+    "dependencies": [
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": false
+      },
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": true,
+        "approvalOnly": true
+      }
+    ]
+  },
+  "buildApprovalNames": [
+    "prisma",
+    "@prisma<PATH>
+  ],
+  "filesToCreate": [
+    {
+      "path": "lib<PATH>
+      "templatePath": "<WORKTREE><PATH>
+      "data": {
+        "provider": "prismapostgres",
+        "providerName": "Prisma Postgres",
+        "year": 2026,
+        "generatedClientImport": ".<PATH>
+        "helperImportFromSeed": "..<PATH>
+        "key": "prismapostgres",
+        "name": "Prisma Postgres",
+        "displayName": "Prisma Postgres",
+        "prismaProvider": "postgresql",
+        "adapterPackage": "@prisma<PATH>
+        "adapterImport": "PrismaPg",
+        "adapterClass": "PrismaPg",
+        "driverPackage": "pg",
+        "devDependencies": [
+          "prisma@^<VERSION>",
+          "@types<PATH>
+          "@types<PATH>
+        ],
+        "dependencies": [
+          "@prisma<PATH>
+          "@prisma<PATH>
+          "pg",
+          "dotenv"
+        ],
+        "templatePath": "<WORKTREE><PATH>
+        "templateOutputPath": "lib<PATH>
+        "instantiationPattern": "connectionString",
+        "notes": "Prisma Postgres is a fully managed PostgreSQL-compatible database service.",
+        "recommendedScripts": [
+          "db:generate",
+          "db:push",
+          "db:studio",
+          "db:pull"
+        ]
+      }
+    }
+  ],
+  "initRequired": true,
+  "prismaDeclarationsSatisfied": false,
+  "generatorOutput": "lib<PATH>
+  "prismaInitOutput": "..<PATH>
+  "envExists": false,
+  "envHasDatabaseUrl": false,
+  "envNeedsDatabaseUrl": true,
+  "declaredProviderDepsDropped": [
+    "@types<PATH>
+    "@types<PATH>
+    "dotenv",
+    "pg",
+    "@prisma<PATH>
+  ],
+  "envDatabaseUrlLine": "DATABASE_URL=\\"postgresql:/<PATH>
+  "envWrotePlaceholder": true,
+  "helperPath": "lib<PATH>
+  "envIndividualLines": null
+}"
+`;
+
+exports[`Database Generator — Characterization (public entry point) > planDatabase > provider: sqlite — plan output 1`] = `
+"{
+  "provider": "sqlite",
+  "providerName": "SQLite",
+  "year": 2026,
+  "generatedClientImport": ".<PATH>
+  "helperImportFromSeed": "..<PATH>
+  "key": "sqlite",
+  "name": "SQLite",
+  "displayName": "SQLite",
+  "prismaProvider": "sqlite",
+  "adapterPackage": "@prisma<PATH>
+  "adapterImport": "PrismaBetterSqlite3",
+  "adapterClass": "PrismaBetterSqlite3",
+  "driverPackage": "better-sqlite3",
+  "devDependencies": [
+    "prisma@^<VERSION>",
+    "@types<PATH>
+    "@types<PATH>
+  ],
+  "dependencies": [
+    "@prisma<PATH>
+    "@prisma<PATH>
+    "better-sqlite3@^<VERSION>",
+    "dotenv"
+  ],
+  "templatePath": "<WORKTREE><PATH>
+  "templateOutputPath": "lib<PATH>
+  "instantiationPattern": "connectionString",
+  "notes": "SQLite is a file-based database suited for development and prototyping.",
+  "recommendedScripts": [
+    "db:generate",
+    "db:push",
+    "db:studio",
+    "db:pull"
+  ],
+  "installPrismaSkills": false,
+  "seedSelected": false,
+  "devPackages": [
+    "prisma@^<VERSION>"
+  ],
+  "regularPackages": [
+    "@prisma<PATH>
+  ],
+  "dependencyPlan": {
+    "devDependencies": [
+      {
+        "spec": "prisma@^<VERSION>",
+        "requiresBuild": true
+      }
+    ],
+    "dependencies": [
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": false
+      },
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": true,
+        "approvalOnly": true
+      }
+    ]
+  },
+  "buildApprovalNames": [
+    "prisma",
+    "@prisma<PATH>
+    "better-sqlite3"
+  ],
+  "filesToCreate": [
+    {
+      "path": "lib<PATH>
+      "templatePath": "<WORKTREE><PATH>
+      "data": {
+        "provider": "sqlite",
+        "providerName": "SQLite",
+        "year": 2026,
+        "generatedClientImport": ".<PATH>
+        "helperImportFromSeed": "..<PATH>
+        "key": "sqlite",
+        "name": "SQLite",
+        "displayName": "SQLite",
+        "prismaProvider": "sqlite",
+        "adapterPackage": "@prisma<PATH>
+        "adapterImport": "PrismaBetterSqlite3",
+        "adapterClass": "PrismaBetterSqlite3",
+        "driverPackage": "better-sqlite3",
+        "devDependencies": [
+          "prisma@^<VERSION>",
+          "@types<PATH>
+          "@types<PATH>
+        ],
+        "dependencies": [
+          "@prisma<PATH>
+          "@prisma<PATH>
+          "better-sqlite3@^<VERSION>",
+          "dotenv"
+        ],
+        "templatePath": "<WORKTREE><PATH>
+        "templateOutputPath": "lib<PATH>
+        "instantiationPattern": "connectionString",
+        "notes": "SQLite is a file-based database suited for development and prototyping.",
+        "recommendedScripts": [
+          "db:generate",
+          "db:push",
+          "db:studio",
+          "db:pull"
+        ]
+      }
+    }
+  ],
+  "initRequired": true,
+  "prismaDeclarationsSatisfied": false,
+  "generatorOutput": "lib<PATH>
+  "prismaInitOutput": "..<PATH>
+  "envExists": false,
+  "envHasDatabaseUrl": false,
+  "envNeedsDatabaseUrl": true,
+  "declaredProviderDepsDropped": [
+    "@types<PATH>
+    "@types<PATH>
+    "dotenv",
+    "better-sqlite3",
+    "@prisma<PATH>
+  ],
+  "envDatabaseUrlLine": "DATABASE_URL=\\"file:.<PATH>
+  "envWrotePlaceholder": true,
+  "helperPath": "lib<PATH>
+  "envIndividualLines": null
+}"
+`;
+
+exports[`Database Generator — Characterization (public entry point) > planDatabase > provider: sqlserver — plan output 1`] = `
+"{
+  "provider": "sqlserver",
+  "providerName": "SQL Server",
+  "year": 2026,
+  "generatedClientImport": ".<PATH>
+  "helperImportFromSeed": "..<PATH>
+  "key": "sqlserver",
+  "name": "SQL Server",
+  "displayName": "SQL Server",
+  "prismaProvider": "sqlserver",
+  "adapterPackage": "@prisma<PATH>
+  "adapterImport": "PrismaMssql",
+  "adapterClass": "PrismaMssql",
+  "driverPackage": "",
+  "devDependencies": [
+    "prisma@^<VERSION>",
+    "@types<PATH>
+    "@types<PATH>
+  ],
+  "dependencies": [
+    "@prisma<PATH>
+    "@prisma<PATH>
+    "dotenv"
+  ],
+  "templatePath": "<WORKTREE><PATH>
+  "templateOutputPath": "lib<PATH>
+  "instantiationPattern": "individualParams",
+  "notes": "Microsoft SQL Server is a relational database management system developed by Microsoft.",
+  "recommendedScripts": [
+    "db:generate",
+    "db:push",
+    "db:studio",
+    "db:pull"
+  ],
+  "installPrismaSkills": false,
+  "seedSelected": false,
+  "devPackages": [
+    "prisma@^<VERSION>"
+  ],
+  "regularPackages": [
+    "@prisma<PATH>
+  ],
+  "dependencyPlan": {
+    "devDependencies": [
+      {
+        "spec": "prisma@^<VERSION>",
+        "requiresBuild": true
+      }
+    ],
+    "dependencies": [
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": false
+      },
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": true,
+        "approvalOnly": true
+      }
+    ]
+  },
+  "buildApprovalNames": [
+    "prisma",
+    "@prisma<PATH>
+  ],
+  "filesToCreate": [
+    {
+      "path": "lib<PATH>
+      "templatePath": "<WORKTREE><PATH>
+      "data": {
+        "provider": "sqlserver",
+        "providerName": "SQL Server",
+        "year": 2026,
+        "generatedClientImport": ".<PATH>
+        "helperImportFromSeed": "..<PATH>
+        "key": "sqlserver",
+        "name": "SQL Server",
+        "displayName": "SQL Server",
+        "prismaProvider": "sqlserver",
+        "adapterPackage": "@prisma<PATH>
+        "adapterImport": "PrismaMssql",
+        "adapterClass": "PrismaMssql",
+        "driverPackage": "",
+        "devDependencies": [
+          "prisma@^<VERSION>",
+          "@types<PATH>
+          "@types<PATH>
+        ],
+        "dependencies": [
+          "@prisma<PATH>
+          "@prisma<PATH>
+          "dotenv"
+        ],
+        "templatePath": "<WORKTREE><PATH>
+        "templateOutputPath": "lib<PATH>
+        "instantiationPattern": "individualParams",
+        "notes": "Microsoft SQL Server is a relational database management system developed by Microsoft.",
+        "recommendedScripts": [
+          "db:generate",
+          "db:push",
+          "db:studio",
+          "db:pull"
+        ]
+      }
+    }
+  ],
+  "initRequired": true,
+  "prismaDeclarationsSatisfied": false,
+  "generatorOutput": "lib<PATH>
+  "prismaInitOutput": "..<PATH>
+  "envExists": false,
+  "envHasDatabaseUrl": false,
+  "envNeedsDatabaseUrl": true,
+  "declaredProviderDepsDropped": [
+    "@types<PATH>
+    "@types<PATH>
+    "dotenv",
+    "@prisma<PATH>
+  ],
+  "envDatabaseUrlLine": "DATABASE_URL=\\"sqlserver:/<PATH>
+  "envWrotePlaceholder": true,
+  "helperPath": "lib<PATH>
+  "envIndividualLines": "HOST=\\"HOST\\"\\nDB_USER=\\"USER\\"\\nDB_PASSWORD=\\"PASSWORD\\"\\nDB_NAME=\\"DATABASE\\""
+}"
+`;
+
+exports[`Database Generator — Characterization (public entry point) > planDatabase > with seed script — plan output 1`] = `
+"{
+  "provider": "postgresql",
+  "providerName": "PostgreSQL",
+  "year": 2026,
+  "generatedClientImport": ".<PATH>
+  "helperImportFromSeed": "..<PATH>
+  "key": "postgresql",
+  "name": "PostgreSQL",
+  "displayName": "PostgreSQL",
+  "prismaProvider": "postgresql",
+  "adapterPackage": "@prisma<PATH>
+  "adapterImport": "PrismaPg",
+  "adapterClass": "PrismaPg",
+  "driverPackage": "pg",
+  "devDependencies": [
+    "prisma@^<VERSION>",
+    "@types<PATH>
+    "@types<PATH>
+  ],
+  "dependencies": [
+    "@prisma<PATH>
+    "@prisma<PATH>
+    "pg",
+    "dotenv"
+  ],
+  "templatePath": "<WORKTREE><PATH>
+  "templateOutputPath": "lib<PATH>
+  "instantiationPattern": "connectionString",
+  "notes": "PostgreSQL is a powerful, open source object-relational database system.",
+  "recommendedScripts": [
+    "db:generate",
+    "db:push",
+    "db:studio",
+    "db:pull"
+  ],
+  "installPrismaSkills": false,
+  "seedSelected": false,
+  "devPackages": [
+    "prisma@^<VERSION>"
+  ],
+  "regularPackages": [
+    "@prisma<PATH>
+  ],
+  "dependencyPlan": {
+    "devDependencies": [
+      {
+        "spec": "prisma@^<VERSION>",
+        "requiresBuild": true
+      }
+    ],
+    "dependencies": [
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": false
+      },
+      {
+        "spec": "@prisma<PATH>
+        "requiresBuild": true,
+        "approvalOnly": true
+      }
+    ]
+  },
+  "buildApprovalNames": [
+    "prisma",
+    "@prisma<PATH>
+  ],
+  "filesToCreate": [
+    {
+      "path": "lib<PATH>
+      "templatePath": "<WORKTREE><PATH>
+      "data": {
+        "provider": "postgresql",
+        "providerName": "PostgreSQL",
+        "year": 2026,
+        "generatedClientImport": ".<PATH>
+        "helperImportFromSeed": "..<PATH>
+        "key": "postgresql",
+        "name": "PostgreSQL",
+        "displayName": "PostgreSQL",
+        "prismaProvider": "postgresql",
+        "adapterPackage": "@prisma<PATH>
+        "adapterImport": "PrismaPg",
+        "adapterClass": "PrismaPg",
+        "driverPackage": "pg",
+        "devDependencies": [
+          "prisma@^<VERSION>",
+          "@types<PATH>
+          "@types<PATH>
+        ],
+        "dependencies": [
+          "@prisma<PATH>
+          "@prisma<PATH>
+          "pg",
+          "dotenv"
+        ],
+        "templatePath": "<WORKTREE><PATH>
+        "templateOutputPath": "lib<PATH>
+        "instantiationPattern": "connectionString",
+        "notes": "PostgreSQL is a powerful, open source object-relational database system.",
+        "recommendedScripts": [
+          "db:generate",
+          "db:push",
+          "db:studio",
+          "db:pull"
+        ]
+      }
+    }
+  ],
+  "initRequired": true,
+  "prismaDeclarationsSatisfied": false,
+  "generatorOutput": "lib<PATH>
+  "prismaInitOutput": "..<PATH>
+  "envExists": false,
+  "envHasDatabaseUrl": false,
+  "envNeedsDatabaseUrl": true,
+  "declaredProviderDepsDropped": [
+    "@types<PATH>
+    "@types<PATH>
+    "dotenv",
+    "pg",
+    "@prisma<PATH>
+  ],
+  "envDatabaseUrlLine": "DATABASE_URL=\\"postgresql:/<PATH>
+  "envWrotePlaceholder": true,
+  "helperPath": "lib<PATH>
+  "envIndividualLines": null
+}"
+`;
+
+exports[`Database Generator — Characterization (public entry point) > summarizeDatabase (dry-run output) > dry-run output with custom paths 1`] = `
+"Detected:
+  Package manager: pnpm
+  Existing Prisma setup: none
+
+  Requested: postgresql
+
+Schema:
+  Action: created
+
+Environment:
+  Action: created
+"
+`;
+
+exports[`Database Generator — Characterization (public entry point) > summarizeDatabase (dry-run output) > dry-run output with default options 1`] = `
+"Detected:
+  Package manager: pnpm
+  Existing Prisma setup: none
+
+  Requested: postgresql
+
+Schema:
+  Action: created
+
+Environment:
+  Action: created
+"
+`;
+
+exports[`Database Generator — Characterization (public entry point) > summarizeDatabase (dry-run output) > noop reconciliation — dry-run with fully satisfied project 1`] = `
+"Detected:
+  Package manager: pnpm
+  Existing Prisma setup: Prisma postgresql
+  Existing auth setup: postgresql
+
+  Requested: postgresql
+
+Created:
+  + lib<PATH>
+
+Environment:
+  Action: preserved
+
+Scripts Added:
+  + generate
+  + migrate
+  + seed
+  + studio
+
+Commands Run:
+  $ pnpm prisma generate
+"
+`;

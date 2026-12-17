@@ -1,0 +1,877 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Characterization: Already configured — noop reconciliation > dry-run with fully configured project > dryrun-configured-noop 1`] = `
+"Prisma schema detected at prisma/schema.prisma.
+Provider: postgresql
+The auth generator will merge Better Auth models into your existing schema
+instead of creating a new one.
+Detected:
+  Package manager: pnpm
+  Existing auth setup: detected
+  Existing Prisma setup: Prisma postgresql
+
+Requested:
+  Social providers: github, google
+  Plugins: twoFactor, lastLoginMethod
+  Email provider: resend
+  Middleware: yes
+  Email/Password: yes
+  Email verification: yes
+
+Created:
+  + lib/hash.ts
+  + lib/email/errors.ts
+  + lib/email/types.ts
+  + lib/email/validate-email.ts
+  + lib/email/transporter.ts
+  + lib/email/send.ts
+  + lib/email/senders.tsx
+  + proxy.ts
+  + emails/existing-user-signup-email.tsx
+  + emails/_components/custom-text.tsx
+  + components/auth/shared/form-error.tsx
+  + components/auth/shared/form-success.tsx
+  + components/auth/shared/provider-icons.tsx
+  + components/auth/shared/email-sent-view.tsx
+  + components/auth/shared/password-input.tsx
+  + lib/generate-routes.ts
+  + components/auth/forms/sign-in-form.tsx
+  + components/auth/forms/sign-up-form.tsx
+  + components/auth/forms/forgot-password-form.tsx
+  + components/auth/forms/reset-password-form.tsx
+  + components/auth/forms/verify-email-form.tsx
+  + components/auth/forms/two-factor-totp-form.tsx
+  + components/auth/forms/two-factor-email-otp-form.tsx
+  + components/auth/buttons/social-buttons.tsx
+  + components/auth/cards/auth-card.tsx
+  + app/(auth)/layout.tsx
+  + app/(auth)/sign-in/page.tsx
+  + app/(auth)/sign-up/page.tsx
+  + app/(auth)/forgot-password/page.tsx
+  + app/(auth)/reset-password/page.tsx
+  + app/(auth)/verify-email/page.tsx
+  + app/(auth)/two-factor/page.tsx
+  + app/(auth)/two-factor/otp/page.tsx
+  + actions/verify-email-actions.ts
+  + actions/reset-password-actions.ts
+  + hooks/use-email-verification.ts
+
+Updated:
+  ~ prisma/schema.prisma
+
+Schema:
+  Action: appended
+  Modified: User, Session, Account, Verification, TwoFactor, VerificationContext
+
+Environment:
+  Action: appended
+
+Scripts Added:
+  + auth:generate
+  + auth:migrate
+  + auth:secret
+  + routes:generate
+  + update:blocklist
+
+Commands Run:
+  $ pnpm prisma generate
+  $ pnpm routes:generate
+  $ pnpm update:blocklist
+
+Conflicts:
+  ! lib/email/config.ts
+  ! lib/auth-schemas.ts
+  ! emails/verification-email.tsx
+  ! emails/reset-password-email.tsx
+  ! emails/two-factor-otp-email.tsx
+  ! lib/auth-routes.ts
+  ! lib/auth.ts
+  ! lib/auth-client.ts
+  ! app/api/auth/[...all]/route.ts
+
+1. Configure OAuth credentials in .env:
+   GITHUB_CLIENT_ID=your-client-id
+   GITHUB_CLIENT_SECRET=your-client-secret
+   GOOGLE_CLIENT_ID=your-client-id
+   GOOGLE_CLIENT_SECRET=your-client-secret
+
+2. Configure Resend in .env:
+   RESEND_API_KEY=your-api-key
+   EMAIL_FROM=noreply@yourdomain.com
+
+3. Generate Better Auth Prisma schema:
+   pnpm auth:generate
+
+4. Apply schema to database:
+   pnpm db:push
+
+5. Generate Prisma Client:
+   pnpm db:generate
+
+6. Generate type-safe auth routes:
+   pnpm routes:generate
+
+7. Start dev server and test:
+   pnpm dev  Then visit http://localhost:3000/sign-in"
+`;
+
+exports[`Characterization: Already configured — noop reconciliation > planAuth with fully satisfied project > plan-configured-noop 1`] = `Promise {}`;
+
+exports[`Characterization: Dry-run flag behavior > dry-run with auth-scripts: skip reports no scripts > dryrun-scripts-skip 1`] = `
+"Detected:
+  Package manager: pnpm
+  Existing auth setup: none
+  Existing Prisma setup: none
+
+Requested:
+  Social providers: github, google
+  Plugins: twoFactor, lastLoginMethod
+  Email provider: resend
+  Middleware: yes
+  Email/Password: yes
+  Email verification: yes
+
+Created:
+  + lib/hash.ts
+  + lib/email/errors.ts
+  + lib/email/types.ts
+  + lib/email/validate-email.ts
+  + lib/email/config.ts
+  + lib/email/transporter.ts
+  + lib/email/send.ts
+  + lib/email/senders.tsx
+  + proxy.ts
+  + lib/auth-schemas.ts
+  + emails/verification-email.tsx
+  + emails/reset-password-email.tsx
+  + emails/two-factor-otp-email.tsx
+  + emails/existing-user-signup-email.tsx
+  + emails/_components/custom-text.tsx
+  + components/auth/shared/form-error.tsx
+  + components/auth/shared/form-success.tsx
+  + components/auth/shared/provider-icons.tsx
+  + components/auth/shared/email-sent-view.tsx
+  + components/auth/shared/password-input.tsx
+  + lib/auth-routes.ts
+  + lib/generate-routes.ts
+  + lib/auth.ts
+  + lib/auth-client.ts
+  + prisma/schema.prisma
+  + app/api/auth/[...all]/route.ts
+  + components/auth/forms/sign-in-form.tsx
+  + components/auth/forms/sign-up-form.tsx
+  + components/auth/forms/forgot-password-form.tsx
+  + components/auth/forms/reset-password-form.tsx
+  + components/auth/forms/verify-email-form.tsx
+  + components/auth/forms/two-factor-totp-form.tsx
+  + components/auth/forms/two-factor-email-otp-form.tsx
+  + components/auth/buttons/social-buttons.tsx
+  + components/auth/cards/auth-card.tsx
+  + app/(auth)/layout.tsx
+  + app/(auth)/sign-in/page.tsx
+  + app/(auth)/sign-up/page.tsx
+  + app/(auth)/forgot-password/page.tsx
+  + app/(auth)/reset-password/page.tsx
+  + app/(auth)/verify-email/page.tsx
+  + app/(auth)/two-factor/page.tsx
+  + app/(auth)/two-factor/otp/page.tsx
+  + actions/verify-email-actions.ts
+  + actions/reset-password-actions.ts
+  + hooks/use-email-verification.ts
+
+Schema:
+  Action: generated
+  Added: User, Session, Account, Verification, TwoFactor, VerificationContext
+
+Environment:
+  Action: preserved
+
+Scripts Added:
+  + auth:generate
+  + auth:migrate
+  + auth:secret
+  + routes:generate
+  + update:blocklist
+
+Commands Run:
+  $ pnpm prisma generate
+  $ pnpm routes:generate
+  $ pnpm update:blocklist
+
+1. Configure OAuth credentials in .env:
+   GITHUB_CLIENT_ID=your-client-id
+   GITHUB_CLIENT_SECRET=your-client-secret
+   GOOGLE_CLIENT_ID=your-client-id
+   GOOGLE_CLIENT_SECRET=your-client-secret
+
+2. Configure Resend in .env:
+   RESEND_API_KEY=your-api-key
+   EMAIL_FROM=noreply@yourdomain.com
+
+3. Generate Better Auth Prisma schema:
+   pnpm auth:generate
+
+4. Apply schema to database:
+   pnpm db:push
+
+5. Generate Prisma Client:
+   pnpm db:generate
+
+6. Generate type-safe auth routes:
+   pnpm routes:generate
+
+7. Start dev server and test:
+   pnpm dev  Then visit http://localhost:3000/sign-in"
+`;
+
+exports[`Characterization: Dry-run flag behavior > dry-run with custom paths reports correct output > dryrun-custom-paths 1`] = `
+"Detected:
+  Package manager: pnpm
+  Existing auth setup: none
+  Existing Prisma setup: none
+
+Requested:
+  Social providers: github, google
+  Plugins: twoFactor, lastLoginMethod
+  Email provider: resend
+  Middleware: yes
+  Email/Password: yes
+  Email verification: yes
+
+Created:
+  + lib/hash.ts
+  + lib/email/errors.ts
+  + lib/email/types.ts
+  + lib/email/validate-email.ts
+  + lib/email/config.ts
+  + lib/email/transporter.ts
+  + lib/email/send.ts
+  + lib/email/senders.tsx
+  + proxy.ts
+  + lib/auth-schemas.ts
+  + emails/verification-email.tsx
+  + emails/reset-password-email.tsx
+  + emails/two-factor-otp-email.tsx
+  + emails/existing-user-signup-email.tsx
+  + emails/_components/custom-text.tsx
+  + components/auth/shared/form-error.tsx
+  + components/auth/shared/form-success.tsx
+  + components/auth/shared/provider-icons.tsx
+  + components/auth/shared/email-sent-view.tsx
+  + components/auth/shared/password-input.tsx
+  + lib/auth-routes.ts
+  + lib/generate-routes.ts
+  + lib/auth.ts
+  + lib/auth-client.ts
+  + prisma/schema.prisma
+  + app/api/auth/[...all]/route.ts
+  + components/auth/forms/sign-in-form.tsx
+  + components/auth/forms/sign-up-form.tsx
+  + components/auth/forms/forgot-password-form.tsx
+  + components/auth/forms/reset-password-form.tsx
+  + components/auth/forms/verify-email-form.tsx
+  + components/auth/forms/two-factor-totp-form.tsx
+  + components/auth/forms/two-factor-email-otp-form.tsx
+  + components/auth/buttons/social-buttons.tsx
+  + components/auth/cards/auth-card.tsx
+  + app/(auth)/layout.tsx
+  + app/(auth)/sign-in/page.tsx
+  + app/(auth)/sign-up/page.tsx
+  + app/(auth)/forgot-password/page.tsx
+  + app/(auth)/reset-password/page.tsx
+  + app/(auth)/verify-email/page.tsx
+  + app/(auth)/two-factor/page.tsx
+  + app/(auth)/two-factor/otp/page.tsx
+  + actions/verify-email-actions.ts
+  + actions/reset-password-actions.ts
+  + hooks/use-email-verification.ts
+
+Schema:
+  Action: generated
+  Added: User, Session, Account, Verification, TwoFactor, VerificationContext
+
+Environment:
+  Action: preserved
+
+Scripts Added:
+  + auth:generate
+  + auth:migrate
+  + auth:secret
+  + routes:generate
+  + update:blocklist
+
+Commands Run:
+  $ pnpm prisma generate
+  $ pnpm routes:generate
+  $ pnpm update:blocklist
+
+1. Configure OAuth credentials in .env:
+   GITHUB_CLIENT_ID=your-client-id
+   GITHUB_CLIENT_SECRET=your-client-secret
+   GOOGLE_CLIENT_ID=your-client-id
+   GOOGLE_CLIENT_SECRET=your-client-secret
+
+2. Configure Resend in .env:
+   RESEND_API_KEY=your-api-key
+   EMAIL_FROM=noreply@yourdomain.com
+
+3. Generate Better Auth Prisma schema:
+   pnpm auth:generate
+
+4. Apply schema to database:
+   pnpm db:push
+
+5. Generate Prisma Client:
+   pnpm db:generate
+
+6. Generate type-safe auth routes:
+   pnpm routes:generate
+
+7. Start dev server and test:
+   pnpm dev  Then visit http://localhost:3000/sign-in"
+`;
+
+exports[`Characterization: Fresh project — plan output > planAuth output with custom paths > plan-fresh-custom-paths 1`] = `Promise {}`;
+
+exports[`Characterization: Fresh project — plan output > planAuth output with default options > plan-fresh-default 1`] = `Promise {}`;
+
+exports[`Characterization: Fresh project — plan output > planAuth output with minimal options (email-password only) > plan-fresh-minimal 1`] = `Promise {}`;
+
+exports[`Characterization: Fresh project — plan output > planAuth output with organization plugin > plan-fresh-organization 1`] = `Promise {}`;
+
+exports[`Characterization: Fresh project — summarize output (dry-run) > dry-run output with custom paths > dryrun-fresh-custom-paths 1`] = `
+"Detected:
+  Package manager: pnpm
+  Existing auth setup: none
+  Existing Prisma setup: none
+
+Requested:
+  Social providers: github, google
+  Plugins: twoFactor, lastLoginMethod
+  Email provider: resend
+  Middleware: yes
+  Email/Password: yes
+  Email verification: yes
+
+Created:
+  + lib/hash.ts
+  + lib/email/errors.ts
+  + lib/email/types.ts
+  + lib/email/validate-email.ts
+  + lib/email/config.ts
+  + lib/email/transporter.ts
+  + lib/email/send.ts
+  + lib/email/senders.tsx
+  + proxy.ts
+  + lib/auth-schemas.ts
+  + emails/verification-email.tsx
+  + emails/reset-password-email.tsx
+  + emails/two-factor-otp-email.tsx
+  + emails/existing-user-signup-email.tsx
+  + emails/_components/custom-text.tsx
+  + components/auth/shared/form-error.tsx
+  + components/auth/shared/form-success.tsx
+  + components/auth/shared/provider-icons.tsx
+  + components/auth/shared/email-sent-view.tsx
+  + components/auth/shared/password-input.tsx
+  + lib/auth-routes.ts
+  + lib/generate-routes.ts
+  + lib/auth.ts
+  + lib/auth-client.ts
+  + prisma/schema.prisma
+  + app/api/auth/[...all]/route.ts
+  + components/auth/forms/sign-in-form.tsx
+  + components/auth/forms/sign-up-form.tsx
+  + components/auth/forms/forgot-password-form.tsx
+  + components/auth/forms/reset-password-form.tsx
+  + components/auth/forms/verify-email-form.tsx
+  + components/auth/forms/two-factor-totp-form.tsx
+  + components/auth/forms/two-factor-email-otp-form.tsx
+  + components/auth/buttons/social-buttons.tsx
+  + components/auth/cards/auth-card.tsx
+  + app/(auth)/layout.tsx
+  + app/(auth)/sign-in/page.tsx
+  + app/(auth)/sign-up/page.tsx
+  + app/(auth)/forgot-password/page.tsx
+  + app/(auth)/reset-password/page.tsx
+  + app/(auth)/verify-email/page.tsx
+  + app/(auth)/two-factor/page.tsx
+  + app/(auth)/two-factor/otp/page.tsx
+  + actions/verify-email-actions.ts
+  + actions/reset-password-actions.ts
+  + hooks/use-email-verification.ts
+
+Schema:
+  Action: generated
+  Added: User, Session, Account, Verification, TwoFactor, VerificationContext
+
+Environment:
+  Action: preserved
+
+Scripts Added:
+  + auth:generate
+  + auth:migrate
+  + auth:secret
+  + routes:generate
+  + update:blocklist
+
+Commands Run:
+  $ pnpm prisma generate
+  $ pnpm routes:generate
+  $ pnpm update:blocklist
+
+1. Configure OAuth credentials in .env:
+   GITHUB_CLIENT_ID=your-client-id
+   GITHUB_CLIENT_SECRET=your-client-secret
+   GOOGLE_CLIENT_ID=your-client-id
+   GOOGLE_CLIENT_SECRET=your-client-secret
+
+2. Configure Resend in .env:
+   RESEND_API_KEY=your-api-key
+   EMAIL_FROM=noreply@yourdomain.com
+
+3. Generate Better Auth Prisma schema:
+   pnpm auth:generate
+
+4. Apply schema to database:
+   pnpm db:push
+
+5. Generate Prisma Client:
+   pnpm db:generate
+
+6. Generate type-safe auth routes:
+   pnpm routes:generate
+
+7. Start dev server and test:
+   pnpm dev  Then visit http://localhost:3000/sign-in"
+`;
+
+exports[`Characterization: Fresh project — summarize output (dry-run) > dry-run output with default options > dryrun-fresh-default 1`] = `
+"Detected:
+  Package manager: pnpm
+  Existing auth setup: none
+  Existing Prisma setup: none
+
+Requested:
+  Social providers: github, google
+  Plugins: twoFactor, lastLoginMethod
+  Email provider: resend
+  Middleware: yes
+  Email/Password: yes
+  Email verification: yes
+
+Created:
+  + lib/hash.ts
+  + lib/email/errors.ts
+  + lib/email/types.ts
+  + lib/email/validate-email.ts
+  + lib/email/config.ts
+  + lib/email/transporter.ts
+  + lib/email/send.ts
+  + lib/email/senders.tsx
+  + proxy.ts
+  + lib/auth-schemas.ts
+  + emails/verification-email.tsx
+  + emails/reset-password-email.tsx
+  + emails/two-factor-otp-email.tsx
+  + emails/existing-user-signup-email.tsx
+  + emails/_components/custom-text.tsx
+  + components/auth/shared/form-error.tsx
+  + components/auth/shared/form-success.tsx
+  + components/auth/shared/provider-icons.tsx
+  + components/auth/shared/email-sent-view.tsx
+  + components/auth/shared/password-input.tsx
+  + lib/auth-routes.ts
+  + lib/generate-routes.ts
+  + lib/auth.ts
+  + lib/auth-client.ts
+  + prisma/schema.prisma
+  + app/api/auth/[...all]/route.ts
+  + components/auth/forms/sign-in-form.tsx
+  + components/auth/forms/sign-up-form.tsx
+  + components/auth/forms/forgot-password-form.tsx
+  + components/auth/forms/reset-password-form.tsx
+  + components/auth/forms/verify-email-form.tsx
+  + components/auth/forms/two-factor-totp-form.tsx
+  + components/auth/forms/two-factor-email-otp-form.tsx
+  + components/auth/buttons/social-buttons.tsx
+  + components/auth/cards/auth-card.tsx
+  + app/(auth)/layout.tsx
+  + app/(auth)/sign-in/page.tsx
+  + app/(auth)/sign-up/page.tsx
+  + app/(auth)/forgot-password/page.tsx
+  + app/(auth)/reset-password/page.tsx
+  + app/(auth)/verify-email/page.tsx
+  + app/(auth)/two-factor/page.tsx
+  + app/(auth)/two-factor/otp/page.tsx
+  + actions/verify-email-actions.ts
+  + actions/reset-password-actions.ts
+  + hooks/use-email-verification.ts
+
+Schema:
+  Action: generated
+  Added: User, Session, Account, Verification, TwoFactor, VerificationContext
+
+Environment:
+  Action: preserved
+
+Scripts Added:
+  + auth:generate
+  + auth:migrate
+  + auth:secret
+  + routes:generate
+  + update:blocklist
+
+Commands Run:
+  $ pnpm prisma generate
+  $ pnpm routes:generate
+  $ pnpm update:blocklist
+
+1. Configure OAuth credentials in .env:
+   GITHUB_CLIENT_ID=your-client-id
+   GITHUB_CLIENT_SECRET=your-client-secret
+   GOOGLE_CLIENT_ID=your-client-id
+   GOOGLE_CLIENT_SECRET=your-client-secret
+
+2. Configure Resend in .env:
+   RESEND_API_KEY=your-api-key
+   EMAIL_FROM=noreply@yourdomain.com
+
+3. Generate Better Auth Prisma schema:
+   pnpm auth:generate
+
+4. Apply schema to database:
+   pnpm db:push
+
+5. Generate Prisma Client:
+   pnpm db:generate
+
+6. Generate type-safe auth routes:
+   pnpm routes:generate
+
+7. Start dev server and test:
+   pnpm dev  Then visit http://localhost:3000/sign-in"
+`;
+
+exports[`Characterization: Fresh project — summarize output (dry-run) > dry-run output with minimal options > dryrun-fresh-minimal 1`] = `
+"Detected:
+  Package manager: pnpm
+  Existing auth setup: none
+  Existing Prisma setup: none
+
+Requested:
+  Social providers: none
+  Plugins: none
+  Email provider: resend
+  Middleware: no
+  Email/Password: yes
+  Email verification: no
+
+Created:
+  + lib/hash.ts
+  + lib/email/errors.ts
+  + lib/email/types.ts
+  + lib/email/validate-email.ts
+  + lib/email/config.ts
+  + lib/email/transporter.ts
+  + lib/email/send.ts
+  + lib/email/senders.tsx
+  + proxy.ts
+  + lib/auth-schemas.ts
+  + emails/verification-email.tsx
+  + emails/reset-password-email.tsx
+  + emails/two-factor-otp-email.tsx
+  + emails/existing-user-signup-email.tsx
+  + emails/_components/custom-text.tsx
+  + components/auth/shared/form-error.tsx
+  + components/auth/shared/form-success.tsx
+  + components/auth/shared/provider-icons.tsx
+  + components/auth/shared/email-sent-view.tsx
+  + components/auth/shared/password-input.tsx
+  + lib/auth-routes.ts
+  + lib/generate-routes.ts
+  + lib/auth.ts
+  + lib/auth-client.ts
+  + prisma/schema.prisma
+  + app/api/auth/[...all]/route.ts
+  + components/auth/forms/sign-in-form.tsx
+  + components/auth/forms/sign-up-form.tsx
+  + components/auth/forms/forgot-password-form.tsx
+  + components/auth/forms/reset-password-form.tsx
+  + components/auth/forms/verify-email-form.tsx
+  + components/auth/forms/two-factor-totp-form.tsx
+  + components/auth/forms/two-factor-email-otp-form.tsx
+  + components/auth/buttons/social-buttons.tsx
+  + components/auth/cards/auth-card.tsx
+  + app/(auth)/layout.tsx
+  + app/(auth)/sign-in/page.tsx
+  + app/(auth)/sign-up/page.tsx
+  + app/(auth)/forgot-password/page.tsx
+  + app/(auth)/reset-password/page.tsx
+  + app/(auth)/verify-email/page.tsx
+  + app/(auth)/two-factor/page.tsx
+  + app/(auth)/two-factor/otp/page.tsx
+  + actions/verify-email-actions.ts
+  + actions/reset-password-actions.ts
+  + hooks/use-email-verification.ts
+
+Schema:
+  Action: generated
+  Added: User, Session, Account, Verification, TwoFactor, VerificationContext
+
+Environment:
+  Action: preserved
+
+Scripts Added:
+  + auth:generate
+  + auth:migrate
+  + auth:secret
+  + routes:generate
+  + update:blocklist
+
+Commands Run:
+  $ pnpm prisma generate
+  $ pnpm routes:generate
+  $ pnpm update:blocklist
+
+1. Configure Resend in .env:
+   RESEND_API_KEY=your-api-key
+   EMAIL_FROM=noreply@yourdomain.com
+
+2. Generate Better Auth Prisma schema:
+   pnpm auth:generate
+
+3. Apply schema to database:
+   pnpm db:push
+
+4. Generate Prisma Client:
+   pnpm db:generate
+
+5. Generate type-safe auth routes:
+   pnpm routes:generate
+
+6. Start dev server and test:
+   pnpm dev  Then visit http://localhost:3000/sign-in"
+`;
+
+exports[`Characterization: Fresh project — summarize output (dry-run) > dry-run output with organization plugin > dryrun-fresh-organization 1`] = `
+"Detected:
+  Package manager: pnpm
+  Existing auth setup: none
+  Existing Prisma setup: none
+
+Requested:
+  Social providers: github, google
+  Plugins: twoFactor, lastLoginMethod, organization
+  Email provider: resend
+  Middleware: yes
+  Email/Password: yes
+  Email verification: yes
+
+Created:
+  + lib/hash.ts
+  + lib/email/errors.ts
+  + lib/email/types.ts
+  + lib/email/validate-email.ts
+  + lib/email/config.ts
+  + lib/email/transporter.ts
+  + lib/email/send.ts
+  + lib/email/senders.tsx
+  + proxy.ts
+  + lib/auth-schemas.ts
+  + emails/verification-email.tsx
+  + emails/reset-password-email.tsx
+  + emails/two-factor-otp-email.tsx
+  + emails/existing-user-signup-email.tsx
+  + emails/_components/custom-text.tsx
+  + components/auth/shared/form-error.tsx
+  + components/auth/shared/form-success.tsx
+  + components/auth/shared/provider-icons.tsx
+  + components/auth/shared/email-sent-view.tsx
+  + components/auth/shared/password-input.tsx
+  + lib/auth-routes.ts
+  + lib/generate-routes.ts
+  + lib/auth.ts
+  + lib/auth-client.ts
+  + prisma/schema.prisma
+  + app/api/auth/[...all]/route.ts
+  + components/auth/forms/sign-in-form.tsx
+  + components/auth/forms/sign-up-form.tsx
+  + components/auth/forms/forgot-password-form.tsx
+  + components/auth/forms/reset-password-form.tsx
+  + components/auth/forms/verify-email-form.tsx
+  + components/auth/forms/two-factor-totp-form.tsx
+  + components/auth/forms/two-factor-email-otp-form.tsx
+  + components/auth/buttons/social-buttons.tsx
+  + components/auth/cards/auth-card.tsx
+  + app/(auth)/layout.tsx
+  + app/(auth)/sign-in/page.tsx
+  + app/(auth)/sign-up/page.tsx
+  + app/(auth)/forgot-password/page.tsx
+  + app/(auth)/reset-password/page.tsx
+  + app/(auth)/verify-email/page.tsx
+  + app/(auth)/two-factor/page.tsx
+  + app/(auth)/two-factor/otp/page.tsx
+  + actions/verify-email-actions.ts
+  + actions/reset-password-actions.ts
+  + hooks/use-email-verification.ts
+
+Schema:
+  Action: generated
+  Added: User, Session, Account, Verification, TwoFactor, VerificationContext, Organization, Member, Invitation
+
+Environment:
+  Action: preserved
+
+Scripts Added:
+  + auth:generate
+  + auth:migrate
+  + auth:secret
+  + routes:generate
+  + update:blocklist
+
+Commands Run:
+  $ pnpm prisma generate
+  $ pnpm routes:generate
+  $ pnpm update:blocklist
+
+1. Configure OAuth credentials in .env:
+   GITHUB_CLIENT_ID=your-client-id
+   GITHUB_CLIENT_SECRET=your-client-secret
+   GOOGLE_CLIENT_ID=your-client-id
+   GOOGLE_CLIENT_SECRET=your-client-secret
+
+2. Configure Resend in .env:
+   RESEND_API_KEY=your-api-key
+   EMAIL_FROM=noreply@yourdomain.com
+
+3. Generate Better Auth Prisma schema:
+   pnpm auth:generate
+
+4. Apply schema to database:
+   pnpm db:push
+
+5. Generate Prisma Client:
+   pnpm db:generate
+
+6. Generate type-safe auth routes:
+   pnpm routes:generate
+
+7. Start dev server and test:
+   pnpm dev  Then visit http://localhost:3000/sign-in"
+`;
+
+exports[`Characterization: Partially configured — schema has auth models > dry-run with existing auth models in schema > dryrun-partial-schema-has-auth 1`] = `
+"Prisma schema detected at prisma/schema.prisma.
+Provider: postgresql
+The auth generator will merge Better Auth models into your existing schema
+instead of creating a new one.
+Detected:
+  Package manager: pnpm
+  Existing auth setup: none
+  Existing Prisma setup: Prisma postgresql
+
+Requested:
+  Social providers: github, google
+  Plugins: twoFactor, lastLoginMethod
+  Email provider: resend
+  Middleware: yes
+  Email/Password: yes
+  Email verification: yes
+
+Created:
+  + lib/hash.ts
+  + lib/email/errors.ts
+  + lib/email/types.ts
+  + lib/email/validate-email.ts
+  + lib/email/config.ts
+  + lib/email/transporter.ts
+  + lib/email/send.ts
+  + lib/email/senders.tsx
+  + proxy.ts
+  + lib/auth-schemas.ts
+  + emails/verification-email.tsx
+  + emails/reset-password-email.tsx
+  + emails/two-factor-otp-email.tsx
+  + emails/existing-user-signup-email.tsx
+  + emails/_components/custom-text.tsx
+  + components/auth/shared/form-error.tsx
+  + components/auth/shared/form-success.tsx
+  + components/auth/shared/provider-icons.tsx
+  + components/auth/shared/email-sent-view.tsx
+  + components/auth/shared/password-input.tsx
+  + lib/auth-routes.ts
+  + lib/generate-routes.ts
+  + lib/auth.ts
+  + lib/auth-client.ts
+  + app/api/auth/[...all]/route.ts
+  + components/auth/forms/sign-in-form.tsx
+  + components/auth/forms/sign-up-form.tsx
+  + components/auth/forms/forgot-password-form.tsx
+  + components/auth/forms/reset-password-form.tsx
+  + components/auth/forms/verify-email-form.tsx
+  + components/auth/forms/two-factor-totp-form.tsx
+  + components/auth/forms/two-factor-email-otp-form.tsx
+  + components/auth/buttons/social-buttons.tsx
+  + components/auth/cards/auth-card.tsx
+  + app/(auth)/layout.tsx
+  + app/(auth)/sign-in/page.tsx
+  + app/(auth)/sign-up/page.tsx
+  + app/(auth)/forgot-password/page.tsx
+  + app/(auth)/reset-password/page.tsx
+  + app/(auth)/verify-email/page.tsx
+  + app/(auth)/two-factor/page.tsx
+  + app/(auth)/two-factor/otp/page.tsx
+  + actions/verify-email-actions.ts
+  + actions/reset-password-actions.ts
+  + hooks/use-email-verification.ts
+
+Updated:
+  ~ prisma/schema.prisma
+
+Schema:
+  Action: appended
+  Modified: User, Session, Account, Verification, TwoFactor, VerificationContext
+
+Environment:
+  Action: preserved
+
+Scripts Added:
+  + auth:generate
+  + auth:migrate
+  + auth:secret
+  + routes:generate
+  + update:blocklist
+
+Commands Run:
+  $ pnpm prisma generate
+  $ pnpm routes:generate
+  $ pnpm update:blocklist
+
+1. Configure OAuth credentials in .env:
+   GITHUB_CLIENT_ID=your-client-id
+   GITHUB_CLIENT_SECRET=your-client-secret
+   GOOGLE_CLIENT_ID=your-client-id
+   GOOGLE_CLIENT_SECRET=your-client-secret
+
+2. Configure Resend in .env:
+   RESEND_API_KEY=your-api-key
+   EMAIL_FROM=noreply@yourdomain.com
+
+3. Generate Better Auth Prisma schema:
+   pnpm auth:generate
+
+4. Apply schema to database:
+   pnpm db:push
+
+5. Generate Prisma Client:
+   pnpm db:generate
+
+6. Generate type-safe auth routes:
+   pnpm routes:generate
+
+7. Start dev server and test:
+   pnpm dev  Then visit http://localhost:3000/sign-in"
+`;
+
+exports[`Characterization: Partially configured — schema has auth models > planAuth with existing auth models in schema > plan-partial-schema-has-auth 1`] = `Promise {}`;

@@ -1,3 +1,4 @@
+
 /**
  * @dxgjs/templates — AST-based template engine
  * Handlebars-inspired syntax with {{#each}}, {{#if}}, {{#unless}}, {{>partial}},
@@ -903,6 +904,16 @@ export async function compileFile(
   const template = await readFile(fullPath, "utf-8");
   return compile(template, options);
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Template Path Resolution (caller-based)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export {
+  getTemplateBasePath,
+  createTemplateResolver,
+  resolveTemplatePath,
+} from "./resolve-template-path";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Re-export types for consumers
