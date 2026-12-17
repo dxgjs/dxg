@@ -16,6 +16,7 @@
  */
 
 import { describe, test, expect, vi, beforeEach } from "vitest";
+import { fileURLToPath } from "node:url";
 import type { GeneratorContext } from "../types";
 import { planDatabase } from "./database";
 import type { AuthAnswers, AuthExecResult, AuthSummaryData } from "./auth";
@@ -154,6 +155,11 @@ function createFilesystemFixture(files: Record<string, string>) {
  * Normalizes snapshot output by removing non-deterministic values.
  */
 function normalizeSnapshot(output: string): string {
+  const worktreePath = fileURLToPath(
+    new URL("../../../../", import.meta.url),
+  ).replace(/[\\/]+$/, "");
+  const escapedWorktreePath = JSON.stringify(worktreePath).slice(1, -1);
+
   return output
     // Remove ANSI escape codes
     .replace(/\u001b\[[0-9;]*m/g, "")
@@ -167,12 +173,9 @@ function normalizeSnapshot(output: string): string {
     .replace(/\b\d+\.\d+\.\d+(?:-[a-zA-Z0-9.]+)?\b/g, "<VERSION>")
     // Normalize generated secrets (e.g., generate-secret-1797222383823)
     .replace(/generate-secret-\d+/g, "generate-secret-<RANDOM>")
-    // Normalize worktree-specific paths (baseline vs HEAD) - handle JSON-escaped backslashes (\\)
-    .replace(/D:\\\\Programmation\\\\NEXT JS 2026\\\\dxg-baseline/g, "<WORKTREE>")
-    .replace(/D:\\\\Programmation\\\\NEXT JS 2026\\\\dxg(?!-baseline)/g, "<WORKTREE>")
-    // Also handle forward slashes in paths
-    .replace(/D:\/Programmation\/NEXT JS 2026\/dxg-baseline/g, "<WORKTREE>")
-    .replace(/D:\/Programmation\/NEXT JS 2026\/dxg(?!-baseline)/g, "<WORKTREE>")
+    // Normalize worktree-specific paths (baseline vs HEAD), including JSON-escaped paths.
+    .replaceAll(escapedWorktreePath, "<WORKTREE>")
+    .replaceAll(worktreePath, "<WORKTREE>")
     // Normalize full paths after worktree placeholders (including all path components)
     // Matches <WORKTREE> followed by path components separated by \\ or /
     .replace(/<WORKTREE>(?:\\\\|\/)[^\\/\s]+(?:(?:\\\\|\/)[^\\/\s]+)*/g, "<WORKTREE><PATH>")
@@ -182,7 +185,8 @@ function normalizeSnapshot(output: string): string {
     // Normalize memory/time values
     .replace(/\d+ms/g, "<TIME>")
     .replace(/\d+\.\d+s/g, "<TIME>")
-    // Normalize line endings
+    // Normalize line endings, including values serialized inside JSON.
+    .replace(/\\r\\n/g, "\\n")
     .replace(/\r\n/g, "\n");
 }
 
