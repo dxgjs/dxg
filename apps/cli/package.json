@@ -1,6 +1,6 @@
 {
   "name": "@dxgjs/cli",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "CLI that sets up a database with Prisma ORM and adds Better Auth with React Email to Next.js App Router projects, and diagnoses and repairs the result.",
   "license": "MIT",
   "repository": {

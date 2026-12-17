@@ -1,6 +1,6 @@
 {
   "name": "@dxgjs/workspace",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Workspace detection utilities for DXG",
   "license": "MIT",
   "repository": {
