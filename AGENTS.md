@@ -120,6 +120,7 @@ Required files (auto-generated from `.claude/templates/package/`):
 - Prefer in-process tests over spawning the CLI; spawn only for wiring (flags, exit codes, terminal snapshots).
 - Assert observable behavior (generated files, exit codes, error codes), not internals; import real production code, never copy helpers into tests.
 - Isolation: fresh temp dir per test, restore env and mocks; tests must pass in random order (`pnpm --filter=<pkg> test --sequence.shuffle`).
+- **Filesystem hermeticity**: any test that runs generator execute phases MUST `process.chdir()` into a fresh `os.tmpdir()` directory per test (`beforeEach`) and restore the original cwd + delete the directory in `afterEach`. Even when `@dxgjs/fs` is mocked, mocks pass writes through to the real fs relative to `process.cwd()` — without chdir, generated files (`.env`, `package.json`, `lib/`, `prisma/`) land inside the repo. Incident 2026-12-17: auth characterization test leaked a generated `.env` into `packages/generators/`.
 - Add tests to existing suites instead of creating one new file per PR.
 - Commands: `pnpm --filter=@dxgjs/generators test <relative/path> -t "<name>"` for single test.
 - No shared vitest config; each package uses defaults.
