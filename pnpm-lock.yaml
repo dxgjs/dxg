@@ -388,12 +388,6 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(vite@8.2.1(@types/node@26.6.12)(esbuild@0.27.7)(yaml@2.9.0))
 
-  packages/dxg:
-    dependencies:
-      '@dxgjs/cli':
-        specifier: workspace:*
-        version: link:../../apps/cli
-
   packages/errors:
     dependencies:
       picocolors:
