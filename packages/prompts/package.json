@@ -1,6 +1,6 @@
 {
   "name": "@dxgjs/prompts",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Interactive prompt system for DXG",
   "license": "MIT",
   "repository": {
