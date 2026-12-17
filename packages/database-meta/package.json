@@ -1,6 +1,6 @@
 {
   "name": "@dxgjs/database-meta",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared database metadata for DXG: supported providers, recommended scripts and path conventions",
   "license": "MIT",
   "repository": {

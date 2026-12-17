@@ -119,7 +119,7 @@ Required files (auto-generated from `.claude/templates/package/`):
 - Keep the existing characterization and idempotence suites for generators (rerun = no-op).
 - Prefer in-process tests over spawning the CLI; spawn only for wiring (flags, exit codes, terminal snapshots).
 - Assert observable behavior (generated files, exit codes, error codes), not internals; import real production code, never copy helpers into tests.
-- Isolation: fresh temp dir per test, restore env and mocks; tests must pass in random order (`pnpm vitest run --sequence.shuffle`).
+- Isolation: fresh temp dir per test, restore env and mocks; tests must pass in random order (`pnpm --filter=<pkg> test --sequence.shuffle`).
 - Add tests to existing suites instead of creating one new file per PR.
 - Commands: `pnpm --filter=@dxgjs/generators test <relative/path> -t "<name>"` for single test.
 - No shared vitest config; each package uses defaults.
@@ -127,7 +127,7 @@ Required files (auto-generated from `.claude/templates/package/`):
 ## Error Handling
 
 Use `@dxgjs/errors` hierarchy:
-- Expected, user-facing failures (invalid input, unsupported provider, missing template, installer/spawn failure, file conflicts) throw a typed `@dxgjs/errors` class (e.g., `ValidationError`, `ProviderUnsupportedError`, `TemplateNotFoundError`, `InstallerError`, `FileConflictError`) and preserve `cause` when wrapping.
+- Expected, user-facing failures (invalid input, unsupported provider, missing template, installer/spawn failure) throw a typed `@dxgjs/errors` class (e.g., `ValidationError`, `ProviderUnsupportedError`, `TemplateMissingError`, `InstallerFailureError`, `SpawnError`; full list in `packages/errors/src`) and preserve `cause` when wrapping.
 - Violated internal invariants may stay a plain `Error` and bubble up (they trigger the bug-report flow).
 - Handle errors with `instanceof`, never by comparing `error.code` strings; `DXG_ERR_*` codes are permanent (exposed in `--json` and bug-report URLs).
 - CLI handles formatting via `formatError()` / `formatErrorJSON()`.
@@ -135,8 +135,8 @@ Use `@dxgjs/errors` hierarchy:
 
 ## Architecture
 
-- Provider/ORM-specific branching (`provider.key === ...`) belongs in the meta modules (`@dxgjs/database-meta`, `auth-meta`), generators consume metadata. One known exception: sqlite build approval in `packages/generators/src/generators/database/plan.ts` (known exception, to be moved into database-meta).
-- Caller-based template resolution: generators use `getTemplateBasePath(import.meta.url)` from `@dxgjs/templates` to resolve template paths relative to the calling module.
+- Provider/ORM-specific branching (`provider.key === ...`) belongs in the meta modules (`@dxgjs/database-meta`, `auth-meta`), generators consume metadata. One known exception: sqlite build approval in `packages/generators/src/generators/database/plan.ts` (known exception, to be moved into database-meta). SQLite-specific branches also remain in `packages/generators/src/generators/database/prisma-flow.ts`; these are known violations, and no new provider-specific branches may be added.
+- Caller-based template resolution: generators use `getTemplateBasePath(import.meta.url)` from `@dxgjs/templates` to resolve template paths relative to the calling module. Templates are shipped with DXG (not user-overridable) and live in `<generator>/templates/` next to the generator code.
 - Installer seam: generators receive `ctx.installer` built in `prepareContext`; zero package-manager logic inside generators.
 
 ## Version Management
