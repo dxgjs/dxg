@@ -219,7 +219,7 @@ async function writeEnvFile(
   const fs = ctx.fs;
   const envPath = ".env";
 
-  let content = "";
+  let content: string;
   if (envPlan.action === "appended" && (await fs.pathExists(envPath))) {
     const fileContent = await fs.readFile(envPath);
     content =

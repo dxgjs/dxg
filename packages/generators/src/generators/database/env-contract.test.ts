@@ -435,6 +435,8 @@ const MY_APP_PACKAGE_JSON = {
 
 async function seedProject(manifest: unknown = MY_APP_PACKAGE_JSON) {
   await fs.writeFile("package.json", JSON.stringify(manifest, null, 2), "utf8");
+  // Ensure Next.js App Router structure exists for validateProjectContext
+  fsMockStore._directories.add("app");
 }
 
 function makeContext(
@@ -1421,8 +1423,8 @@ describe("Task 8: Next Steps conditional placeholder mention", () => {
     // Next Steps is the second note (index 1)
     expect(notes.length).toBe(2);
     const nextSteps = notes[1];
-    // Should contain "replace the placeholder"
-    expect(nextSteps).toContain("replace the placeholder");
+    // Should contain "Configure your connection" (new placeholder instruction text)
+    expect(nextSteps).toContain("Configure your connection");
   });
 
   test("Next Steps does NOT show placeholder instruction when DXG wrote real URL", async () => {
@@ -1439,12 +1441,14 @@ describe("Task 8: Next Steps conditional placeholder mention", () => {
     const notes = (noteMock as Mock).mock.calls.map((call) => String(call[0]));
     expect(notes.length).toBe(2);
     const nextSteps = notes[1];
-    // Should NOT contain "replace the placeholder"
-    expect(nextSteps).not.toContain("replace the placeholder");
-    // Should show "Verify your connection in .env" with the actual URL
-    // (strip ANSI color codes for assertion)
+    // Should NOT contain "Configure your connection" as a step title (placeholder instruction)
+    // The placeholder instruction has step title "Configure your connection"
+    // The real URL instruction has step title "Configure your connection string"
+    // eslint-disable-next-line no-control-regex -- ANSI stripping for assertions only
     const cleanNextSteps = nextSteps.replace(/\u001b\[[0-9;]*m/g, "");
-    expect(cleanNextSteps).toContain("Verify your connection in .env");
+    expect(cleanNextSteps).not.toContain("1. Configure your connection\n");
+    // Should show "Configure your connection string" with the actual URL
+    expect(cleanNextSteps).toContain("Configure your connection string");
     expect(cleanNextSteps).toContain("Ensure .env has your connection string");
     expect(cleanNextSteps).toContain("postgresql://user:pass@localhost:5432/mydb");
   });
@@ -1479,6 +1483,7 @@ describe("Task 8: Next Steps conditional placeholder mention", () => {
     // Should NOT contain "replace the placeholder"
     expect(nextSteps).not.toContain("replace the placeholder");
     // Should show numbered steps for SQLite (strip ANSI color codes for assertion)
+    // eslint-disable-next-line no-control-regex -- ANSI stripping for assertions only
     const cleanNextSteps = nextSteps.replace(/\u001b\[[0-9;]*m/g, "");
     expect(cleanNextSteps).toContain("Push schema to database (creates dev.db)");
     expect(cleanNextSteps).toContain("pnpm run db:push");

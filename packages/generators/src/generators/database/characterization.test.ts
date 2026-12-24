@@ -316,7 +316,15 @@ function normalizeContent(content: string): string {
   return content.replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "").replace(/\n+$/, "\n");
 }
 
-function normalizePackageJson(json: any): any {
+type PackageJsonManifest = {
+  scripts: Record<string, string>;
+  dependencies: Record<string, string>;
+  devDependencies: Record<string, string>;
+  allowScripts?: Record<string, boolean>;
+  [key: string]: unknown;
+};
+
+function normalizePackageJson(json: PackageJsonManifest): PackageJsonManifest {
   if (!json) return json;
   return {
     ...json,
@@ -428,7 +436,7 @@ function makeContext(overrides: Record<string, unknown> = {}) {
     awareness: {
       projectRoot: ".",
       workspaceRoot: ".",
-      framework: { name: "unknown" as const, detected: false },
+      framework: { name: "next-app" as const, detected: true },
       language: { name: "javascript" as const, detected: true },
       packageManager: "npm",
       styling: { name: "none", detected: false, version: null, configFile: null },
@@ -500,7 +508,7 @@ const fixtures: Fixture[] = [
   {
     id: "db-sqlite-fresh",
     description: "SQLite, fresh project",
-    setup: async (_context) => {
+    setup: async () => {
       await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
     },
     answers: { provider: "sqlite", orm: "prisma", installPrismaSkills: false, databaseScripts: "recommended", helperPath: "lib/prisma.ts", databaseUrl: "file:./dev.db" },
@@ -509,7 +517,7 @@ const fixtures: Fixture[] = [
   {
     id: "db-postgres-fresh",
     description: "PostgreSQL, fresh project",
-    setup: async (_context) => {
+    setup: async () => {
       await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
     },
     answers: { provider: "postgresql", orm: "prisma", installPrismaSkills: false, databaseScripts: "recommended", helperPath: "lib/prisma.ts", databaseUrl: "postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public" },
@@ -518,7 +526,7 @@ const fixtures: Fixture[] = [
   {
     id: "db-sqlite-existing-env",
     description: "SQLite, existing .env with placeholder",
-    setup: async (_context) => {
+    setup: async () => {
       await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
       await fs.writeFile(".env", "# Existing env\nDATABASE_URL=\"file:./dev.db\"\n", "utf8");
     },
@@ -528,7 +536,7 @@ const fixtures: Fixture[] = [
   {
     id: "db-postgres-existing-env",
     description: "PostgreSQL, existing .env without DATABASE_URL",
-    setup: async (_context) => {
+    setup: async () => {
       await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
       await fs.writeFile(".env", "# Existing env\nOTHER_VAR=value\n", "utf8");
     },
@@ -538,7 +546,7 @@ const fixtures: Fixture[] = [
   {
     id: "db-sqlite-existing-schema",
     description: "SQLite, existing schema.prisma",
-    setup: async (_context) => {
+    setup: async () => {
       await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
       await fs.mkdir("prisma", { recursive: true });
       await fs.writeFile("prisma/schema.prisma", 'generator client { provider = "prisma-client" output = "../lib/generated/prisma" }\ndatasource db { provider = "sqlite" url = "file:./dev.db" }', "utf8");
@@ -550,7 +558,7 @@ const fixtures: Fixture[] = [
   {
     id: "db-postgres-existing-schema",
     description: "PostgreSQL, existing schema.prisma",
-    setup: async (_context) => {
+    setup: async () => {
       await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
       await fs.mkdir("prisma", { recursive: true });
       await fs.writeFile("prisma/schema.prisma", 'generator client { provider = "prisma-client" output = "../lib/generated/prisma" }\ndatasource db { provider = "postgresql" url = env("DATABASE_URL") }', "utf8");
@@ -563,7 +571,7 @@ const fixtures: Fixture[] = [
   {
     id: "db-sqlite-rerun-noop",
     description: "SQLite, fully reconciled rerun (true no-op)",
-    setup: async (_context) => {
+    setup: async () => {
       await fs.writeFile("package.json", JSON.stringify({
         devDependencies: { prisma: "^7.10.1", "@types/node": "^20.0.0", "@types/better-sqlite3": "^7.6.0", tsx: "^4.0.0" },
         dependencies: { "@prisma/client": "^7.10.1", "@prisma/adapter-better-sqlite3": "^7.10.1", dotenv: "^16.0.0" },

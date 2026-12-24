@@ -50,11 +50,11 @@ async function getMigrationStatus(
 
     // Handle explicit timeout
     if (execaError.code === "ETIMEDOUT" || execaError.timedOut) {
-      throw new Error(`Migration status check timed out after ${timeout}ms`);
+      throw new Error(`Migration status check timed out after ${timeout}ms`, { cause: error });
     }
 
     // If command fails (e.g., no database), treat as unknown
-    throw new Error(execaError.message || "Migration status check failed");
+    throw new Error(execaError.message || "Migration status check failed", { cause: error });
   }
 }
 

@@ -18,7 +18,7 @@ export const authPrompts: GeneratorPrompt[] = [
   {
     type: "confirm" as const,
     name: "enableEmailPassword",
-    message: "Should email & password authentication be enabled?",
+    message: "Would you like to enable email & password authentication?",
     helpDescription: "Enable email & password authentication",
     default: true,
   },
@@ -29,8 +29,8 @@ export const authPrompts: GeneratorPrompt[] = [
     type: "confirm" as const,
     name: "enableEmailVerification",
     message:
-      "Should email verification flows (sign-up, email change & verification callbacks) be enabled?",
-    helpDescription: "Enable email verification flows (sign-up, email change, verification callbacks)",
+      "Would you like to enable email verification flows?",
+    helpDescription: "Enable email verification flows",
     default: true,
   },
 
@@ -38,7 +38,7 @@ export const authPrompts: GeneratorPrompt[] = [
   {
     type: "select" as const,
     name: "socialProviders",
-    message: "Which social OAuth providers would you like to configure (optional)?",
+    message: "Which social OAuth providers would you like to configure?",
     helpDescription: "Enable comma-separated social OAuth providers (github,google,discord,microsoft,apple,gitlab,twitter)",
     default: "github,google",
     choices: [
@@ -57,7 +57,7 @@ export const authPrompts: GeneratorPrompt[] = [
   {
     type: "select" as const,
     name: "plugins",
-    message: "Which Better Auth plugins would you like to enable (optional)?",
+    message: "Which Better Auth plugins would you like to enable?",
     helpDescription: "Enable comma-separated Better Auth plugins (twoFactor,organization,multiSession,lastLoginMethod,magicLink,passkey,admin)",
     default: "twoFactor,lastLoginMethod",
     choices: [
@@ -90,8 +90,8 @@ export const authPrompts: GeneratorPrompt[] = [
     type: "confirm" as const,
     name: "addMiddleware",
     message:
-      "Should Next.js middleware & route scanner ((public)/(protected) groups) be added?",
-    helpDescription: "Add Next.js middleware & route scanner ((public)/(protected) groups)",
+      "Would you like to add Next.js middleware & route scanner?",
+    helpDescription: "Add Next.js middleware & route scanner",
     default: true,
   },
 
@@ -146,7 +146,7 @@ export const authPrompts: GeneratorPrompt[] = [
   {
     type: "confirm" as const,
     name: "installAuthSkills",
-    message: "Should Better Auth agent skills & docs be installed?",
+    message: "Would you like to install Better Auth agent skills & docs?",
     helpDescription: "Install Better Auth agent skills & docs",
     default: false,
   },
@@ -159,6 +159,8 @@ export async function promptCustomScripts(
   _providerKey: string,
   _ctx: import("../../types").GeneratorContext,
 ): Promise<string[]> {
+  void _providerKey;
+  void _ctx;
   const offered = Object.keys(authScriptCatalog).filter((k) =>
     RECOMMENDED_AUTH_SCRIPTS.includes(k),
   );

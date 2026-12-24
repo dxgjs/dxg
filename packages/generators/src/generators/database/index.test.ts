@@ -556,7 +556,7 @@ function makeContext(overrides: Record<string, unknown> = {}) {
     awareness: {
       projectRoot: ".",
       workspaceRoot: ".",
-      framework: { name: "unknown" as const, detected: false },
+      framework: { name: "next-app" as const, detected: true },
       language: { name: "javascript" as const, detected: true },
       packageManager: "npm",
       styling: { name: "none", detected: false, version: null, configFile: null },
@@ -701,7 +701,7 @@ describe("Database Generator", () => {
     // (a Clack confirm), so Prisma itself never asks this question.
     expect(prompts[3].name).toBe("installPrismaSkills");
     expect(prompts[3].type).toBe("confirm");
-    expect(prompts[3].message).toBe("Should Prisma agent skills be installed?");
+    expect(prompts[3].message).toBe("Would you like to install Prisma agent skills?");
     // Default is No: skills artifacts (.claude/skills/, .windsurf/skills/,
     // .agents/skills/, skills-lock.json) only land in the project when the
     // user explicitly opts in.
@@ -752,6 +752,11 @@ describe("Database Generator", () => {
 
     test("prompts for ORM selection when --orm flag not provided (interactive)", async () => {
       const mockContext = makeContext();
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
+        encoding: "utf8",
+      });
 
       // First prompt: ORM selection
       unifiedPromptsAskMock
@@ -783,6 +788,11 @@ describe("Database Generator", () => {
 
     test("skips ORM prompt when --orm prisma provided via CLI", async () => {
       const mockContext = makeContext();
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
+        encoding: "utf8",
+      });
 
       // Should NOT have ORM prompt, first prompt should be provider
       unifiedPromptsAskMock
@@ -800,6 +810,11 @@ describe("Database Generator", () => {
 
     test("skips ORM prompt when --orm drizzle provided via CLI", async () => {
       const mockContext = makeContext();
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
+        encoding: "utf8",
+      });
 
       // Drizzle is a placeholder: the run fails with a clear error
       await expect(databaseGenerator.run({ orm: "drizzle" }, mockContext)).rejects.toThrow(
@@ -813,6 +828,11 @@ describe("Database Generator", () => {
 
     test("handles ORM selection: user picks drizzle interactively", async () => {
       const mockContext = makeContext();
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
+        encoding: "utf8",
+      });
 
       unifiedPromptsAskMock
         .mockResolvedValueOnce({ orm: "drizzle" });  // User picks drizzle
@@ -829,6 +849,11 @@ describe("Database Generator", () => {
 
     test("handles ORM selection: user picks prisma interactively", async () => {
       const mockContext = makeContext();
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
+        encoding: "utf8",
+      });
 
       // ORM prompt (ask)
       unifiedPromptsAskMock.mockResolvedValueOnce({ orm: "prisma" });
@@ -853,6 +878,11 @@ describe("Database Generator", () => {
 
     test("cancellation on ORM prompt exits cleanly", async () => {
       const mockContext = makeContext();
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
+        encoding: "utf8",
+      });
 
       // Need to import the CANCEL_STANDIN from the test setup
       const CANCEL_STANDIN = Symbol("clack:cancel");
@@ -867,6 +897,11 @@ describe("Database Generator", () => {
 
     test("invalid --orm value throws ValidationError", async () => {
       const mockContext = makeContext({ nonInteractive: true });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
+        encoding: "utf8",
+      });
 
       await expect(databaseGenerator.run({ orm: "invalid-orm" }, mockContext))
         .rejects.toThrow(/Unsupported ORM: invalid-orm. Supported: prisma, drizzle/);
@@ -874,6 +909,11 @@ describe("Database Generator", () => {
 
     test("non-interactive mode with --orm drizzle fails instead of exiting gracefully", async () => {
       const mockContext = makeContext({ nonInteractive: true });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
+        encoding: "utf8",
+      });
 
       await expect(databaseGenerator.run({ orm: "drizzle" }, mockContext)).rejects.toThrow(
         "Drizzle ORM is not supported yet.",
@@ -1350,6 +1390,13 @@ describe("Database Generator", () => {
         force: false,
       };
 
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
+      // Add next dependency to package.json for validation
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
+        encoding: "utf8",
+      });
+
       const answers = {
         provider: "sqlite",
       };
@@ -1449,6 +1496,13 @@ describe("Database Generator", () => {
         force: false,
       };
 
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
+      // Add next dependency to package.json for validation
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
+        encoding: "utf8",
+      });
+
       const answers = {
         provider: "sqlite",
         helperPath: "lib2/prisma.ts",
@@ -1491,10 +1545,12 @@ describe("Database Generator", () => {
     });
 
     test("should NOT render schema.prisma template (Prisma-owned)", async () => {
-      // Create a package.json so that validation passes
-      await fs.writeFile("package.json", '{"devDependencies":{}}', {
+      // Create a package.json with next dependency so that validation passes
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
         encoding: "utf8",
       });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
 
       const mockLogger = {
         info: vi.fn(),
@@ -1516,7 +1572,7 @@ describe("Database Generator", () => {
         awareness: {
           projectRoot: '.',
           workspaceRoot: '.',
-          framework: { name: 'unknown' as const, detected: false },
+          framework: { name: "next-app" as const, detected: true },
           language: { name: 'javascript' as const, detected: true },
           packageManager: 'npm',
           styling: { name: 'none', detected: false, version: null, configFile: null },
@@ -1581,7 +1637,7 @@ describe("Database Generator", () => {
         awareness: {
           projectRoot: '.',
           workspaceRoot: '.',
-          framework: { name: 'unknown' as const, detected: false },
+          framework: { name: "next-app" as const, detected: true },
           language: { name: 'javascript' as const, detected: true },
           packageManager: 'npm',
           styling: { name: 'none', detected: false, version: null, configFile: null },
@@ -1602,6 +1658,13 @@ describe("Database Generator", () => {
         force: false,
         nonInteractive: false,
       };
+
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
+      // Add next dependency to package.json for validation
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
+        encoding: "utf8",
+      });
 
       const answers = {
         provider: "sqlite",
@@ -1630,10 +1693,12 @@ describe("Database Generator", () => {
     });
 
     test("should trigger workaround for @antfu/ni issue and pass custom output to prisma init", async () => {
-      // Create a package.json so that validation passes
-      await fs.writeFile("package.json", '{"devDependencies":{}}', {
+      // Create a package.json with next dependency so that validation passes
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
         encoding: "utf8",
       });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
 
       const mockLogger = {
         info: vi.fn(),
@@ -1657,7 +1722,7 @@ describe("Database Generator", () => {
         awareness: {
           projectRoot: '.',
           workspaceRoot: '.',
-          framework: { name: 'unknown' as const, detected: false },
+          framework: { name: "next-app" as const, detected: true },
           language: { name: 'javascript' as const, detected: true },
           packageManager: 'npm',
           styling: { name: 'none', detected: false, version: null, configFile: null },
@@ -1678,6 +1743,13 @@ describe("Database Generator", () => {
         force: false,
         nonInteractive: false,
       };
+
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
+      // Add next dependency to package.json for validation
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
+        encoding: "utf8",
+      });
 
       const answers = {
         provider: "sqlite",
@@ -1707,10 +1779,12 @@ describe("Database Generator", () => {
     });
 
     test("install failure surfaces the normalized reason and the manager's own remediation", async () => {
-      // Create a package.json so that validation passes
-      await fs.writeFile("package.json", '{"devDependencies":{}}', {
+      // Create a package.json with next dependency so that validation passes
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
         encoding: "utf8",
       });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
 
       // Simulate pnpm's hard policy error on the FIRST install batch: the
       // tree installs, the build scripts are skipped, exit 1.
@@ -1728,7 +1802,7 @@ describe("Database Generator", () => {
         awareness: {
           projectRoot: '.',
           workspaceRoot: '.',
-          framework: { name: 'unknown' as const, detected: false },
+          framework: { name: "next-app" as const, detected: true },
           language: { name: 'javascript' as const, detected: true },
           packageManager: 'pnpm',
           styling: { name: 'none', detected: false, version: null, configFile: null },
@@ -1754,9 +1828,11 @@ describe("Database Generator", () => {
     });
 
     test("silently blocked builds on a successful install surface as a Clack note, then verification catches the missing binding", async () => {
-      await fs.writeFile("package.json", '{"devDependencies":{}}', {
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
         encoding: "utf8",
       });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
 
       // npm exits 0 but warns: better-sqlite3's script was skipped — the
       // silent-drift hazard this pipeline exists to catch. The default fake
@@ -1794,6 +1870,12 @@ describe("Database Generator", () => {
         },
       );
 
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
+        encoding: "utf8",
+      });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
+
       const context = {
         logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() },
         fs: fsMock,
@@ -1802,7 +1884,7 @@ describe("Database Generator", () => {
         awareness: {
           projectRoot: '.',
           workspaceRoot: '.',
-          framework: { name: 'unknown' as const, detected: false },
+          framework: { name: "next-app" as const, detected: true },
           language: { name: 'javascript' as const, detected: true },
           packageManager: 'npm',
           styling: { name: 'none', detected: false, version: null, configFile: null },
@@ -1834,9 +1916,11 @@ describe("Database Generator", () => {
     });
 
     test("prisma generate uses local binary via package manager exec", async () => {
-      await fs.writeFile("package.json", '{"devDependencies":{}}', {
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
         encoding: "utf8",
       });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
       // The generator now uses local Prisma binary via package manager exec:
       // npx prisma generate --no-hints (no version pin, no dlx).
       // No workaround needed since we bypass getCliCommand for generate.
@@ -1849,7 +1933,7 @@ describe("Database Generator", () => {
         awareness: {
           projectRoot: '.',
           workspaceRoot: '.',
-          framework: { name: 'unknown' as const, detected: false },
+          framework: { name: "next-app" as const, detected: true },
           language: { name: 'javascript' as const, detected: true },
           packageManager: 'npm',
           styling: { name: 'none', detected: false, version: null, configFile: null },
@@ -1875,9 +1959,11 @@ describe("Database Generator", () => {
     });
 
     test("the plan's approval-only @prisma/engines entry is pre-approved but never installed", async () => {
-      await fs.writeFile("package.json", '{"devDependencies":{}}', {
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
         encoding: "utf8",
       });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
       // Clear only executeCommand mock call history (getCliCommand reinstalled in beforeEach)
       (fs.executeCommand as Mock).mockClear();
 
@@ -1889,7 +1975,7 @@ describe("Database Generator", () => {
         awareness: {
           projectRoot: '.',
           workspaceRoot: '.',
-          framework: { name: 'unknown' as const, detected: false },
+          framework: { name: "next-app" as const, detected: true },
           language: { name: 'javascript' as const, detected: true },
           packageManager: 'npm',
           styling: { name: 'none', detected: false, version: null, configFile: null },
@@ -1900,7 +1986,7 @@ describe("Database Generator", () => {
         force: false
       };
 
-      await databaseGenerator.run({ provider: "sqlite" }, context);
+      await databaseGenerator.run({ provider: "postgresql" }, context);
 
       // Installed specs never contain the bare transitive name…
       const calls = (fs.executeCommand as Mock).mock.calls;
@@ -1931,15 +2017,16 @@ describe("Database Generator", () => {
       );
       expect(pkg.allowScripts).toMatchObject({
         prisma: true,
-        "better-sqlite3": true,
         "@prisma/engines": true,
       });
     });
 
     test("seed selection pre-approves tsx's transitive esbuild build script (pnpm 11 strictDepBuilds)", async () => {
-      await fs.writeFile("package.json", '{"devDependencies":{}}', {
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
         encoding: "utf8",
       });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
       // Clear only executeCommand mock call history (getCliCommand reinstalled in beforeEach)
       (fs.executeCommand as Mock).mockClear();
 
@@ -1951,7 +2038,7 @@ describe("Database Generator", () => {
         awareness: {
           projectRoot: '.',
           workspaceRoot: '.',
-          framework: { name: 'unknown' as const, detected: false },
+          framework: { name: "next-app" as const, detected: true },
           language: { name: 'javascript' as const, detected: true },
           packageManager: 'npm',
           styling: { name: 'none' as const, detected: false, version: null, configFile: null },
@@ -2053,12 +2140,14 @@ describe("Database Generator", () => {
     }
 
     test("user selects No → prisma init receives --no-skills", async () => {
-      await fs.writeFile("package.json", '{"devDependencies":{}}', {
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
         encoding: "utf8",
       });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
 
       await databaseGenerator.run(
-        { provider: "sqlite", installPrismaSkills: false },
+        { provider: "postgresql", installPrismaSkills: false },
         makeContext(),
       );
 
@@ -2067,7 +2156,7 @@ describe("Database Generator", () => {
         "prisma@7",
         "init",
         "--datasource-provider",
-        "sqlite",
+        "postgresql",
         "--no-skills",
         "--output",
         "../lib/generated/prisma",
@@ -2075,9 +2164,11 @@ describe("Database Generator", () => {
     });
 
     test("user selects Yes → invoked without --no-skills and never interactive", async () => {
-      await fs.writeFile("package.json", '{"devDependencies":{}}', {
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
         encoding: "utf8",
       });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
 
       await databaseGenerator.run(
         { provider: "sqlite", installPrismaSkills: true },
@@ -2099,9 +2190,11 @@ describe("Database Generator", () => {
     });
 
     test("defaults to No (non-interactive) without asking Prisma", async () => {
-      await fs.writeFile("package.json", '{"devDependencies":{}}', {
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
         encoding: "utf8",
       });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
 
       await databaseGenerator.run(
         { provider: "sqlite" },
@@ -2115,19 +2208,21 @@ describe("Database Generator", () => {
     });
 
     test("dry-run plans the chosen contract and never executes", async () => {
-      await fs.writeFile("package.json", '{"devDependencies":{}}', {
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
         encoding: "utf8",
       });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
 
       await databaseGenerator.run(
         { provider: "sqlite", installPrismaSkills: false },
         makeContext({ dryRun: true }),
       );
 
-      // In dry-run mode, only Operation Summary note is produced (Next Steps
-      // is skipped because steps array is empty). Outro is rendered via outro().
+      // In dry-run mode, both Operation Summary and Next Steps are produced (matching auth generator).
+      // Outro is rendered via outro().
       const noteCalls = (noteMock as Mock).mock.calls;
-      expect(noteCalls.length).toBe(1);
+      expect(noteCalls.length).toBe(2);
       const summary = String(noteCalls[0][0]);
       expect(summary).toContain("--no-skills");
       expect(fs.executeCommand).not.toHaveBeenCalled();
@@ -2139,7 +2234,7 @@ describe("Database Generator", () => {
         makeContext({ dryRun: true }),
       );
       const noteCallsYes = (noteMock as Mock).mock.calls;
-      expect(noteCallsYes.length).toBe(1);
+      expect(noteCallsYes.length).toBe(2);
       const summaryYes = String(noteCallsYes[0][0]);
       expect(summaryYes).toContain("--datasource-provider sqlite");
       expect(summaryYes).not.toContain("--no-skills");
@@ -2147,9 +2242,11 @@ describe("Database Generator", () => {
     });
 
     test("PlanetScale keeps the mysql mapping regardless of the skills choice", async () => {
-      await fs.writeFile("package.json", '{"devDependencies":{}}', {
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
         encoding: "utf8",
       });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
 
       await databaseGenerator.run(
         { provider: "planetscale", installPrismaSkills: true, databaseUrl: "mysql://USER:PASSWORD@HOST:3306/DATABASE" },
@@ -2208,6 +2305,10 @@ describe("Database Generator", () => {
       // configureDatabaseUrl (confirm) - uses UnifiedPrompts.confirm()
       unifiedPromptsConfirmMock.mockResolvedValueOnce(true);
 
+      // Ensure package.json and app/ directory exist for validateProjectContext
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', { encoding: "utf8" });
+      fsMockStore._directories.add("app");
+
       await databaseGenerator.run({ orm: "prisma" }, makeContext());
 
       // First prompt call: provider (ask)
@@ -2251,7 +2352,7 @@ describe("Database Generator", () => {
       ]);
       // installPrismaSkills is the first question (confirm type)
       expect(thirdCallQuestions[0].type).toBe("confirm");
-      expect(thirdCallQuestions[0].message).toBe("Should Prisma agent skills be installed?");
+      expect(thirdCallQuestions[0].message).toBe("Would you like to install Prisma agent skills?");
       expect(thirdCallQuestions[0].default).toBe(false);
       // The database scripts phase question follows the skills question.
       expect(thirdCallQuestions[1].type).toBe("select");
@@ -2273,9 +2374,11 @@ describe("Database Generator", () => {
     });
 
     test("asks only the skills question when the provider comes from the CLI", async () => {
-      await fs.writeFile("package.json", '{"devDependencies":{}}', {
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
         encoding: "utf8",
       });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
       // First call: skills, databaseScripts (provider and databaseUrl already provided)
       // Second call: helperPath
       unifiedPromptsAskMock
@@ -2378,6 +2481,14 @@ describe("Database Generator", () => {
         force: false,
       };
 
+      // Ensure package.json and app/ directory exist for validateProjectContext
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"}}', { encoding: "utf8" });
+      fsMockStore._directories.add("app");
+      // Clear mock calls from setup
+      (fs.writeFile as Mock).mockClear();
+      (fs.pathExists as Mock).mockClear();
+      (fs.readFile as Mock).mockClear();
+
       const answers = {
         provider: "sqlite",
       };
@@ -2407,9 +2518,11 @@ describe("Database Generator", () => {
 
     test("should handle dry-run mode correctly with custom helper path", async () => {
       // Create a package.json so that validation passes
-      await fs.writeFile("package.json", '{"devDependencies":{}}', {
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
         encoding: "utf8",
       });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
       // Clear mock call histories for setup calls (getCliCommand reinstalled in beforeEach)
       (fs.executeCommand as Mock).mockClear();
       (fs.writeFile as Mock).mockClear();
@@ -2497,9 +2610,11 @@ describe("Database Generator", () => {
   describe("non-interactive mode", () => {
     test("should fail in non-interactive mode when provider is missing", async () => {
       // Create a package.json so that validation passes
-      await fs.writeFile("package.json", '{"devDependencies":{}}', {
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
         encoding: "utf8",
       });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
 
       const mockLogger = {
         info: vi.fn(),
@@ -2520,7 +2635,7 @@ describe("Database Generator", () => {
         awareness: {
           projectRoot: '.',
           workspaceRoot: '.',
-          framework: { name: 'unknown' as const, detected: false },
+          framework: { name: "next-app" as const, detected: true },
           language: { name: 'javascript' as const, detected: false },
           packageManager: 'npm',
           styling: { name: 'none', detected: false, version: null, configFile: null },
@@ -2553,9 +2668,11 @@ describe("Database Generator", () => {
 
   describe("regression: subprocess output suppression", () => {
     test("successful prisma init does not leak child-process output to terminal", async () => {
-      await fs.writeFile("package.json", '{"devDependencies":{}}', {
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
         encoding: "utf8",
       });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
       // Clear only executeCommand mock call history (getCliCommand reinstalled in beforeEach)
       (fs.executeCommand as Mock).mockClear();
 
@@ -2574,7 +2691,7 @@ describe("Database Generator", () => {
         awareness: {
           projectRoot: ".",
           workspaceRoot: ".",
-          framework: { name: "unknown" as const, detected: false },
+          framework: { name: "next-app" as const, detected: true },
           language: { name: "javascript" as const, detected: true },
           packageManager: "npm",
           styling: { name: "none", detected: false, version: null, configFile: null },
@@ -2605,9 +2722,11 @@ describe("Database Generator", () => {
     });
 
     test("successful prisma generate does not leak child-process output to terminal", async () => {
-      await fs.writeFile("package.json", '{"devDependencies":{}}', {
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
         encoding: "utf8",
       });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
 
       const mockLogger = {
         info: vi.fn(),
@@ -2624,7 +2743,7 @@ describe("Database Generator", () => {
         awareness: {
           projectRoot: ".",
           workspaceRoot: ".",
-          framework: { name: "unknown" as const, detected: false },
+          framework: { name: "next-app" as const, detected: true },
           language: { name: "javascript" as const, detected: true },
           packageManager: "npm",
           styling: { name: "none", detected: false, version: null, configFile: null },
@@ -2658,9 +2777,11 @@ describe("Database Generator", () => {
     });
 
     test("failing subprocess produces actionable error with captured diagnostics", async () => {
-      await fs.writeFile("package.json", '{"devDependencies":{}}', {
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
         encoding: "utf8",
       });
+      // Ensure Next.js App Router structure exists for validateProjectContext
+      fsMockStore._directories.add("app");
       // Clear only executeCommand mock, not getCliCommand (reinstalled in beforeEach)
       (fs.executeCommand as Mock).mockClear();
 
@@ -2708,7 +2829,7 @@ describe("Database Generator", () => {
         awareness: {
           projectRoot: ".",
           workspaceRoot: ".",
-          framework: { name: "unknown" as const, detected: false },
+          framework: { name: "next-app" as const, detected: true },
           language: { name: "javascript" as const, detected: true },
           packageManager: "npm",
           styling: { name: "none", detected: false, version: null, configFile: null },

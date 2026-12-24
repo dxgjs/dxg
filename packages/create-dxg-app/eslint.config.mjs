@@ -1,3 +1,3 @@
-import eslintConfig from '@dxgjs/eslint-config';
+import { config } from "@dxgjs/eslint-config";
 
-export default eslintConfig;
+export default config;

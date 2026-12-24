@@ -206,7 +206,7 @@ export async function prepareContext(options: CommanderOptions, awareness: Proje
   // agent like yarn@berry) but do NOT create the installer. We only update the
   // awareness if an agent is actually detected (not null), preserving "unknown"
   // from lockfile-based detection when no lockfile exists.
-  let agent: PackageManagerAgent | null = null;
+  let agent: PackageManagerAgent | null;
   let installer;
   if (options.dryRun) {
     // Dry-run: detect agent for display consistency, but don't create installer

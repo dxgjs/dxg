@@ -29,6 +29,7 @@ export const authGenerator: Generator = {
     ctx.dryRun = dryRun as boolean;
     ctx.nonInteractive = nonInteractive as boolean;
 
+    
     // Show generator intro (right after logo, before prompts)
     // Always show - flows are wrapped with @clack/prompts
     intro(pc.bgCyan(pc.black(" DXG Auth Setup ")));
@@ -89,7 +90,7 @@ export const authGenerator: Generator = {
     if (isInteractive && !hasCliAnswers) {
       // Fully interactive mode - prompt for all answers
       const { promptAuthAnswers } = await import("./auth-flow");
-      answers = await promptAuthAnswers(ctx, authState, inspection);
+      answers = await promptAuthAnswers(ctx, authState);
     } else {
       // Non-interactive mode or CLI answers provided - build from CLI options
       const socialProviders =

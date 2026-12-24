@@ -1,11 +1,14 @@
-
-import { GeneratorPrompt, GeneratorContext } from "../../types";
+import { GeneratorPrompt } from "../../types";
 import { providerData } from "@dxgjs/database-meta";
 import { DEFAULT_HELPER_PATH } from "@dxgjs/database-meta";
 import { validateRelativeTsPath } from "./validation";
 import { sep } from "path";
 import { multiselect, isCancel } from "@dxgjs/prompts";
-import { providerScripts, databaseScriptCatalog, recommendedScripts } from "@dxgjs/database-meta";
+import {
+  providerScripts,
+  databaseScriptCatalog,
+  recommendedScripts,
+} from "@dxgjs/database-meta";
 
 // Provider data is imported from @dxgjs/database-meta
 // We need to patch template paths for this package
@@ -50,7 +53,8 @@ export const databasePrompts: GeneratorPrompt[] = [
     type: "select" as const,
     name: "provider",
     message: "Which database provider would you like to use?",
-    helpDescription: "Select database provider (sqlite, postgresql, mysql, sqlserver, cockroachdb, planetscale, prisma-postgres)",
+    helpDescription:
+      "Select database provider (sqlite, postgresql, mysql, sqlserver, cockroachdb, planetscale, prisma-postgres)",
     default: "postgresql",
     choices: Object.values(providerDataLocal).map((p) => ({
       name: p.displayName,
@@ -80,7 +84,7 @@ export const databasePrompts: GeneratorPrompt[] = [
     // are only written into the user's project when explicitly requested.
     type: "confirm" as const,
     name: "installPrismaSkills",
-    message: "Should Prisma agent skills be installed?",
+    message: "Would you like to install Prisma agent skills?",
     helpDescription: "Install Prisma agent skills",
     default: false,
   },
@@ -90,7 +94,8 @@ export const databasePrompts: GeneratorPrompt[] = [
     type: "select" as const,
     name: "databaseScripts",
     message: "How would you like to configure database scripts?",
-    helpDescription: "Configure database scripts mode (recommended, customize, skip)",
+    helpDescription:
+      "Configure database scripts mode (recommended, customize, skip)",
     default: "recommended",
     choices: [
       { name: "Recommended", value: "recommended" },
@@ -106,7 +111,8 @@ export const databasePrompts: GeneratorPrompt[] = [
     type: "text" as const,
     name: "helperPath",
     message: "Where should the Prisma client helper be created?",
-    helpDescription: "Set path for the Prisma client helper (relative to workspace root)",
+    helpDescription:
+      "Set path for the Prisma client helper (relative to workspace root)",
     default: DEFAULT_HELPER_PATH,
     initialValue: DEFAULT_HELPER_PATH,
     validate: validateRelativeTsPath,
@@ -118,11 +124,11 @@ export const databasePrompts: GeneratorPrompt[] = [
  * Uses required: true with a clear hint since empty selection = "Skip" was the alternative. */
 export async function promptCustomScripts(
   providerKey: string,
-  _ctx: GeneratorContext,
 ): Promise<string[]> {
   const offered = providerScripts(providerKey);
   const selected = await multiselect({
-    message: "Select database scripts to add (Space to select, Enter to confirm)",
+    message:
+      "Select database scripts to add (Space to select, Enter to confirm)",
     options: offered.map((name) => ({
       label: name,
       value: name,

@@ -316,6 +316,8 @@ const MY_APP_PACKAGE_JSON = {
 
 async function seedProject(manifest: unknown = MY_APP_PACKAGE_JSON) {
   await fs.writeFile("package.json", JSON.stringify(manifest, null, 2), "utf8");
+  // Ensure Next.js App Router structure exists for validateProjectContext
+  fsMockStore._directories.add("app");
   // Ensure emails directory exists for inspectEmailModule
   fsMockStore._directories.add("emails");
   fsMockStore._directories.add("lib/email");
@@ -654,7 +656,7 @@ describe("auth package manifest invariant (dependencies survive script injection
       name: "bare-app",
       version: "1.0.0",
       private: true,
-      dependencies: { react: "19.2.4" },
+      dependencies: { next: "16.2.12", react: "19.2.4" },
     };
     await seedProject(manifest);
 

@@ -7,7 +7,9 @@ export class OperationSummaryRenderer {
 
     // Detected section - show package manager first, then conditional detections based on generator type
     lines.push(pc.bold("Detected:"));
-    lines.push(`  Package manager: ${pc.cyan(data.packageManager || "unknown")}`);
+    lines.push(
+      `  Package manager: ${pc.cyan(data.packageManager || "unknown")}`,
+    );
 
     const generatorType = data.generatorType ?? "database";
 
@@ -34,7 +36,9 @@ export class OperationSummaryRenderer {
       // Social providers
       const socialProviders = data.socialProviders ?? [];
       if (socialProviders.length > 0) {
-        lines.push(`  Social providers: ${pc.cyan(socialProviders.join(", "))}`);
+        lines.push(
+          `  Social providers: ${pc.cyan(socialProviders.join(", "))}`,
+        );
       } else {
         lines.push(`  Social providers: ${pc.dim("none")}`);
       }
@@ -53,24 +57,55 @@ export class OperationSummaryRenderer {
 
       // Middleware
       const hasMiddleware = data.hasMiddleware ?? false;
-      lines.push(`  Middleware: ${hasMiddleware ? pc.green("yes") : pc.dim("no")}`);
+      lines.push(
+        `  Middleware: ${hasMiddleware ? pc.green("yes") : pc.dim("no")}`,
+      );
 
       // Email/Password
       const hasEmailPassword = data.hasEmailPassword ?? false;
-      lines.push(`  Email/Password: ${hasEmailPassword ? pc.green("yes") : pc.dim("no")}`);
+      lines.push(
+        `  Email/Password: ${hasEmailPassword ? pc.green("yes") : pc.dim("no")}`,
+      );
 
       // Email verification
       if (data.hasEmailVerification !== undefined) {
-        lines.push(`  Email verification: ${data.hasEmailVerification ? pc.green("yes") : pc.dim("no")}`);
+        lines.push(
+          `  Email verification: ${data.hasEmailVerification ? pc.green("yes") : pc.dim("no")}`,
+        );
       }
 
       lines.push("");
     } else {
-      // Database generator - original behavior
+      // Requested section - show detailed db options for db generator
+      lines.push(pc.bold("Requested:"));
+
+      // Database generator - detailed requested section
       const requested = Array.isArray(data.requested)
         ? data.requested.join(", ")
         : data.requested;
-      lines.push(`  Requested: ${pc.cyan(requested)}`);
+      lines.push(`  Database provider: ${pc.cyan(requested)}`);
+
+      // Prisma skills
+      const installSkills = data.installPrismaSkills ?? false;
+      lines.push(
+        `  Prisma agent skills: ${installSkills ? pc.green("yes") : pc.dim("no")}`,
+      );
+
+      // Database scripts mode
+      const dbScripts = data.databaseScripts ?? "recommended";
+      lines.push(`  Database scripts: ${pc.cyan(dbScripts)}`);
+
+      // Database URL configured
+      const hasDbUrl = data.hasDatabaseUrl ?? false;
+      lines.push(
+        `  Database URL: ${hasDbUrl ? pc.green("configured") : pc.dim("not configured")}`,
+      );
+
+      // Helper path
+      if (data.helperPath) {
+        lines.push(`  Client helper: ${pc.cyan(data.helperPath)}`);
+      }
+
       lines.push("");
     }
 
@@ -95,7 +130,8 @@ export class OperationSummaryRenderer {
     // Schema - show Action and models
     if (data.schemaAction !== "skipped") {
       lines.push(pc.bold("Schema:"));
-      const actionLabel = data.schemaAction === "created" ? "created" : data.schemaAction;
+      const actionLabel =
+        data.schemaAction === "created" ? "created" : data.schemaAction;
       lines.push(`  Action: ${pc.cyan(actionLabel)}`);
       if (data.addedModels && data.addedModels.length > 0) {
         lines.push(`  Added: ${pc.green(data.addedModels.join(", "))}`);

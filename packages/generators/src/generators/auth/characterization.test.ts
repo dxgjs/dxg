@@ -12,7 +12,6 @@ import type { ReadFileOptions, WriteFileOptions, MkdirOptions } from "@dxgjs/fs"
 import { render as realRender } from "@dxgjs/templates";
 import * as path from "path";
 import * as os from "os";
-import { getCliCommand as _getCliCommand } from "@antfu/ni";
 import { createDependencyInstaller } from "../../install";
 import type { FSInterface } from "../../types";
 import type { AuthInspection } from "./auth-meta";
@@ -418,7 +417,7 @@ function makeContext(overrides: Record<string, unknown> = {}) {
     awareness: {
       projectRoot: ".",
       workspaceRoot: ".",
-      framework: { name: "unknown" as const, detected: false },
+      framework: { name: "next-app" as const, detected: true },
       language: { name: "javascript" as const, detected: true },
       packageManager: "npm",
       styling: { name: "none", detected: false, version: null, configFile: null },

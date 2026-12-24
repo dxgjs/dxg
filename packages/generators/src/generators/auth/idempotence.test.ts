@@ -285,7 +285,7 @@ vi.mock("@dxgjs/templates", async () => {
     await vi.importActual<typeof import("@dxgjs/templates")>("@dxgjs/templates");
   return {
     ...actual,
-    render: vi.fn().mockImplementation(async (templateName: string, _data: unknown) => {
+    render: vi.fn().mockImplementation(async (templateName: string) => {
       // Return mock content based on template name
       if (templateName.includes("lib-auth.ts")) {
         return "// betterAuth config\nimport { betterAuth } from 'better-auth';\nexport const auth = betterAuth({ emailAndPassword: { enabled: true } });";
@@ -525,6 +525,8 @@ const FULLY_CONFIGURED_AUTH_PROJECT = {
 
 async function seedProject(manifest: unknown = MY_APP_PACKAGE_JSON) {
   await fs.writeFile("package.json", JSON.stringify(manifest, null, 2), "utf8");
+  // Ensure Next.js App Router structure exists for validateProjectContext
+  fsMockStore._directories.add("app");
   // Ensure email directory exists for inspectEmailModule
   fsMockStore._directories.add("emails");
   fsMockStore._directories.add("lib/email");
@@ -590,6 +592,10 @@ function seedReconciledProject(): void {
   fsMockStore._files.set("lib/generated-routes.ts", "// generated routes");
   fsMockStore._files.set("lib/auth-schemas.ts", "// auth schemas");
   fsMockStore._files.set("app/api/auth/[...all]/route.ts", "// auth route");
+  fsMockStore._directories.add("app");
+  fsMockStore._directories.add("app/api");
+  fsMockStore._directories.add("app/api/auth");
+  fsMockStore._directories.add("app/api/auth/[...all]");
   fsMockStore._directories.add("emails");
   fsMockStore._files.set("emails/verification-email.tsx", "// verification email");
   fsMockStore._files.set("emails/reset-password-email.tsx", "// reset email");

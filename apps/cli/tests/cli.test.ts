@@ -356,7 +356,7 @@ describe("add command — framework validation", () => {
     try {
       await runCli(["add", "db", "--dry-run", "--non-interactive", "--orm", "prisma", "--provider", "sqlite"]);
       expect(process.exitCode).toBe(1);
-    } catch (e) {
+    } catch {
       expect(process.exitCode).toBe(1);
     } finally {
       process.exitCode = before;
@@ -386,7 +386,7 @@ describe("add command — framework validation", () => {
     try {
       await runCli(["add", "db", "--dry-run", "--non-interactive", "--orm", "prisma", "--provider", "sqlite"]);
       expect(process.exitCode).toBe(1);
-    } catch (e) {
+    } catch {
       expect(process.exitCode).toBe(1);
     } finally {
       process.exitCode = before;
@@ -408,12 +408,11 @@ describe("add command — framework validation", () => {
     process.chdir(tmpDir);
 
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     const before = process.exitCode;
     try {
       await runCli(["add", "db", "--dry-run", "--non-interactive", "--orm", "prisma", "--provider", "sqlite"]);
-    } catch (e) {
+    } catch {
       // May throw due to missing dependencies in test env, but framework validation should pass
     } finally {
       process.exitCode = before;
@@ -439,7 +438,7 @@ describe("add command — framework validation", () => {
     const before = process.exitCode;
     try {
       await runCli(["add", "db", "--dry-run", "--non-interactive", "--orm", "prisma", "--provider", "sqlite"]);
-    } catch (e) {
+    } catch {
       // Ignore
     } finally {
       process.exitCode = before;
@@ -465,7 +464,7 @@ describe("add command — framework validation", () => {
     const before = process.exitCode;
     try {
       await runCli(["add", "db", "--dry-run", "--non-interactive", "--orm", "prisma", "--provider", "sqlite"]);
-    } catch (e) {
+    } catch {
       // Ignore
     } finally {
       process.exitCode = before;
@@ -488,7 +487,7 @@ describe("add command — framework validation", () => {
     const before = process.exitCode;
     try {
       await runCli(["add", "db", "--dry-run", "--non-interactive", "--orm", "prisma", "--provider", "sqlite"]);
-    } catch (e) {
+    } catch {
       // Ignore
     } finally {
       process.exitCode = before;

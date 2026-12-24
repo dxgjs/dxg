@@ -130,7 +130,7 @@ export async function setupPrismaFlow(
   // ============================================================
   // We need the provider to inspect correctly (provider-specific deps, env handling)
   const providerForInspection = (answers.provider as string) ?? "postgresql";
-  const inspection = await inspectDatabase(ctx, providerForInspection);
+  let inspection = await inspectDatabase(ctx, providerForInspection);
 
   // ============================================================
   // GATE 1 (fail early, before ANY installation): `prisma init` exits 1
@@ -191,9 +191,9 @@ export async function setupPrismaFlow(
   const needsSkillsAnswer = answers.installPrismaSkills === undefined;
   // Check if scripts are already configured in package.json
   const packageJsonForScripts = await ctx.fs
-    .readJson<
-      Record<string, unknown> & { scripts?: Record<string, string> }
-    >("package.json")
+    .readJson<Record<string, unknown> & { scripts?: Record<string, string> }>(
+      "package.json",
+    )
     .catch(() => undefined);
   const existingScripts = packageJsonForScripts?.scripts ?? {};
   const recommendedScriptNames = recommendedScripts(providerForInspection);
@@ -206,7 +206,8 @@ export async function setupPrismaFlow(
   // Only prompt in interactive mode (not non-interactive and TTY)
   // Note: dry-run does NOT disable prompts — it only prevents disk writes and command execution.
   // This matches dxg add auth behavior where --dry-run still shows interactive prompts.
-  const shouldPrompt = !ctx.nonInteractive && process.stdout.isTTY && !process.env.CI;
+  const shouldPrompt =
+    !ctx.nonInteractive && process.stdout.isTTY && !process.env.CI;
 
   // First: prompt for provider if needed (provider is now at index 1)
   if (shouldPrompt && needsProvider) {
@@ -216,13 +217,8 @@ export async function setupPrismaFlow(
       ...databasePrompts[1], // provider prompt is at index 1 (index 0 is ORM)
       default: providerDefault,
     };
-    try {
-      const promptAnswers = await UnifiedPrompts.ask([providerPrompt], ctx);
-      answers = { ...answers, ...promptAnswers };
-    } catch (error) {
-      // UnifiedPrompts throws on cancel - propagate to CLI
-      throw error;
-    }
+    const promptAnswers = await UnifiedPrompts.ask([providerPrompt], ctx);
+    answers = { ...answers, ...promptAnswers };
     // Re-inspect with the now-known provider
     const newProvider = answers.provider as string;
     if (newProvider !== providerForInspection) {
@@ -266,15 +262,11 @@ export async function setupPrismaFlow(
       const databaseUrlPrompt = { ...databasePrompts[2] }; // databaseUrl is at index 2
       databaseUrlPrompt.initialValue = placeholder;
       databaseUrlPrompt.default = placeholder;
-      databaseUrlPrompt.message +=
-        " (format: see template — replace USER/PASSWORD/HOST/DATABASE)";
-      try {
-        const databaseUrlAnswer = await UnifiedPrompts.ask([databaseUrlPrompt], ctx);
-        answers = { ...answers, ...databaseUrlAnswer };
-      } catch (error) {
-        // UnifiedPrompts throws on cancel - propagate to CLI
-        throw error;
-      }
+      const databaseUrlAnswer = await UnifiedPrompts.ask(
+        [databaseUrlPrompt],
+        ctx,
+      );
+      answers = { ...answers, ...databaseUrlAnswer };
     }
     // If user says No, skip databaseUrl prompt — they'll set it in .env later
   }
@@ -289,13 +281,8 @@ export async function setupPrismaFlow(
       promptQuestions.push(databasePrompts[4]); // database scripts prompt at index 4
     }
     if (promptQuestions.length > 0) {
-      try {
-        const promptAnswers = await UnifiedPrompts.ask(promptQuestions, ctx);
-        answers = { ...answers, ...promptAnswers };
-      } catch (error) {
-        // UnifiedPrompts throws on cancel - propagate to CLI
-        throw error;
-      }
+      const promptAnswers = await UnifiedPrompts.ask(promptQuestions, ctx);
+      answers = { ...answers, ...promptAnswers };
     }
   }
 
@@ -332,14 +319,9 @@ export async function setupPrismaFlow(
   // option carries its hint) with the recommended set preselected.
   // UnifiedPrompts throws on cancel - propagate to CLI
   if (answers.databaseScripts === "customize" && shouldPrompt) {
-    try {
-      answers.databaseScripts = await promptCustomScripts(
-        answers.provider as string,
-        ctx,
-      );
-    } catch (error) {
-      throw error;
-    }
+    answers.databaseScripts = await promptCustomScripts(
+      answers.provider as string,
+    );
   }
 
   // Validate (interface compliance)
@@ -347,226 +329,228 @@ export async function setupPrismaFlow(
     throw new ValidationError("Invalid responses for database generator");
   }
 
-  try {
-    // Validate preconditions
-    await checkPreconditions(ctx);
+  // Validate preconditions
+  await checkPreconditions(ctx);
 
-    // Re-inspect with the final provider (after any prompts) for provider-dependent
-    // logic: helper path resolution, planDatabase, etc.
-    // Note: GATE 1 and GATE 2 already ran earlier with provider-independent checks.
-    const inspection = await inspectDatabase(ctx, answers.provider as string);
+  // Re-inspect with the final provider (after any prompts) for provider-dependent
+  // logic: helper path resolution, planDatabase, etc.
+  // Note: GATE 1 and GATE 2 already ran earlier with provider-independent checks.
+  inspection = await inspectDatabase(ctx, answers.provider as string);
 
-    // GATE 3b: Provider installed but undetermined (unreadable schema).
-    // Warn but continue — don't block, just inform.
-    if (prismaState.installed && prismaState.provider === null) {
-      // Note: We don't use note() anymore, we'll include warnings in the summary
-      // This warning will be included in the OperationSummaryData warnings array
-    }
-
-    // ============================================================
-    // Helper path resolution: detect valid existing helpers BEFORE prompting
-    // ============================================================
-    // The inspection now returns only content-validated helpers in helperCandidates.
-    // - 0 valid helpers -> show prompt with default
-    // - 1 valid helper -> auto-reuse it, skip prompt
-    // - Multiple valid helpers -> prompt for disambiguation
-    const needsHelperPathNow = answers.helperPath === undefined;
-    const validHelpers = inspection.helperCandidates ?? [];
-    const validHelperCount = validHelpers.length;
-
-    if (needsHelperPathNow && validHelperCount === 1) {
-      // Exactly one valid helper found: auto-reuse it, no prompt
-      answers.helperPath = validHelpers[0];
-    } else if (shouldPrompt && needsHelperPathNow && validHelperCount > 1) {
-      // Multiple valid helpers: prompt for disambiguation
-      const helperPrompt = databasePrompts[5]; // helper path prompt (index 5, shifted by ORM)
-      // Show all valid helpers as hint
-      const workspaceRoot = ctx.awareness.workspaceRoot;
-      const fullDefaultPath = workspaceRoot ? `${workspaceRoot}/${DEFAULT_HELPER_PATH}` : DEFAULT_HELPER_PATH;
-      const enhancedPrompt = {
-        ...helperPrompt,
-        message: `${helperPrompt.message} (found ${validHelperCount} existing: ${validHelpers.join(", ")}; default: ${fullDefaultPath})`,
-        initialValue: DEFAULT_HELPER_PATH,
-        placeholder: fullDefaultPath,
-      };
-      try {
-        const helperAnswer = await UnifiedPrompts.ask([enhancedPrompt], ctx);
-        answers = { ...answers, ...helperAnswer };
-      } catch (error) {
-        throw error;
-      }
-    } else if (needsHelperPathNow && !shouldPrompt && validHelperCount > 0) {
-      // Non-interactive mode: auto-select first valid helper
-      answers.helperPath = validHelpers[0];
-    }
-    // If no valid helpers found, show the normal prompt with default
-    if (shouldPrompt && needsHelperPathNow && validHelperCount === 0) {
-      const helperPrompt = databasePrompts[5]; // helper path prompt (index 5, shifted by ORM)
-      // Enhance the prompt message to show the full path with workspaceRoot for clarity
-      const workspaceRoot = ctx.awareness.workspaceRoot;
-      const fullDefaultPath = workspaceRoot ? `${workspaceRoot}/${DEFAULT_HELPER_PATH}` : DEFAULT_HELPER_PATH;
-      const enhancedPrompt = {
-        ...helperPrompt,
-        message: `${helperPrompt.message} (default: ${fullDefaultPath})`,
-        initialValue: DEFAULT_HELPER_PATH,
-        placeholder: fullDefaultPath,
-      };
-      try {
-        const helperAnswer = await UnifiedPrompts.ask([enhancedPrompt], ctx);
-        answers = { ...answers, ...helperAnswer };
-      } catch (error) {
-        throw error;
-      }
-    } else if (needsHelperPathNow && !shouldPrompt && validHelperCount === 0) {
-      // Non-interactive mode with no valid helpers: use default
-      answers.helperPath = DEFAULT_HELPER_PATH;
-    }
-
-    // Plan (state-aware: the inspection drives init/install gating and
-    // the dynamic imports for the template files)
-    const plan = planDatabase(answers, inspection);
-
-    // Execute
-    const execResult = await executeDatabase(answers, ctx, plan);
-
-    // Verify (skip in dry-run mode)
-    if (!ctx.dryRun) {
-      await verifyDatabase(answers, ctx, plan);
-    }
-
-    // Build scripts added list
-    const scriptsAdded = plan.seedSelected
-      ? [...resolveDatabaseScripts(answers.databaseScripts, plan.provider), "db:seed"]
-      : resolveDatabaseScripts(answers.databaseScripts, plan.provider);
-
-    // ============================================================
-    // SUMMARIZE — Call summarizeDatabase for consistent TerminalRenderer output
-    // ============================================================
-
-    // Build the commands list dynamically from plan.dependencies/devDependencies
-    // This creates REAL CLI commands with the detected package manager
-    // Fallback to npm if package manager is not detected (e.g., in temp dirs without lockfile)
-    // Also handle "unknown" which is returned by ProjectAwareness when detection fails
-    const rawAgent = ctx.awareness.packageManager;
-    const agent =
-      rawAgent && rawAgent !== "unknown"
-        ? (rawAgent as PackageManagerAgent)
-        : "npm";
-    const addResult = resolvePackageManagerCommand(agent, "add", plan.regularPackages);
-    const addDevResult = resolvePackageManagerCommand(agent, "addDev", plan.devPackages);
-
-    const depCmds: string[] = [];
-    if (plan.regularPackages.length > 0) {
-      depCmds.push(
-        `$ ${addResult.display}`,
-      );
-    }
-    if (plan.devPackages.length > 0) {
-      depCmds.push(
-        `$ ${addDevResult.display}`,
-      );
-    }
-
-    // Prisma init command (with --no-skills unless installPrismaSkills=true)
-    // Include the datasource provider flag as specified
-    const prismaInitCmdFull = `prisma init --datasource-provider ${plan.provider}${plan.installPrismaSkills ? "" : " --no-skills"}`;
-
-    // Build commands list in logical execution order:
-    // 1. Dependencies installation
-    // 2. Prisma init (only if init required)
-    // 3. prisma db push (SQLite only)
-    // 4. prisma generate
-    // NOTE: .env write and package.json scripts are internal actions,
-    // already covered by Environment: and Scripts Added: sections
-    const commandsList: string[] = [];
-    // 1. Dependencies
-    commandsList.push(...depCmds);
-    // 2. Prisma init (only if init required)
-    if (plan.initRequired) {
-      commandsList.push(`$ ${prismaInitCmdFull}`);
-    }
-    // 3. prisma db push (SQLite only)
-    if (plan.provider === "sqlite") {
-      commandsList.push("$ prisma db push");
-    }
-    // 4. prisma generate
-    commandsList.push("$ prisma generate --no-hints");
-
-    // Build created files list for summary - include all generated files
-    // In dry-run, also show prisma-owned files that would be created
-    const allCreatedFiles = [
-      ...execResult.created,
-      // Also include prisma-owned files if init required (both dry-run and real)
-      ...(plan.initRequired ? ["prisma/schema.prisma", "prisma7.config.ts"] : []),
-    ];
-
-    // Build environment action description
-    // Check if existing .env has a placeholder DATABASE_URL (written by DXG previously)
-    let envHasPlaceholder = false;
-    if (plan.envExists && plan.envHasDatabaseUrl && plan.envContent) {
-      const { providerPlaceholders } = await import("@dxgjs/database-meta");
-      const providerPlaceholder = providerPlaceholders[plan.provider];
-      if (providerPlaceholder) {
-        const placeholderLine = `DATABASE_URL="${providerPlaceholder}"`;
-        envHasPlaceholder = plan.envContent.includes(placeholderLine);
-      }
-    }
-
-    let envActionDesc: "created" | "appended" | "preserved" | "skipped" = "skipped";
-    if (plan.envNeedsDatabaseUrl) {
-      if (!plan.envExists) {
-        envActionDesc = "created";
-      } else if (envHasPlaceholder) {
-        envActionDesc = "preserved"; // placeholder replaced with user URL
-      } else {
-        envActionDesc = "appended";
-      }
-    }
-
-    // Existing Prisma setup description
-    const existingPrismaSetup = prismaState.installed
-      ? `Prisma ${prismaState.provider ?? "unknown"}`
-      : "none";
-
-    // Build warnings array
-    const warnings: string[] = [
-      ...execResult.warnings,
-      // Add GATE 3b warning if applicable
-      ...(prismaState.installed && prismaState.provider === null
-        ? ["Existing Prisma provider not detected, verification impossible. DXG will continue by filling in what is missing."]
-        : []),
-    ];
-
-    // Call summarizeDatabase for consistent TerminalRenderer output
-    // Pass rawAgent (may be "unknown") for display; agent (with npm fallback) is used for command generation
-    summarizeDatabase({
-      createdFiles: allCreatedFiles,
-      updatedFiles: execResult.updated,
-      skippedFiles: execResult.skipped,
-      conflictFiles: execResult.conflicts.map((c) => c.path),
-      schemaAction: plan.initRequired ? "created" : "skipped",
-      envAction: envActionDesc,
-      scriptsAdded,
-      commandsRun: commandsList,
-      errors: execResult.warnings,
-      warnings,
-      detectedProvider: existingPrismaSetup,
-      prismaSetup: existingPrismaSetup,
-      dryRun: ctx.dryRun ?? false,
-      packageManager: rawAgent,
-      helperPath: plan.helperPath,
-      requestedProvider: answers.provider as string,
-      nonInteractive: ctx.nonInteractive ?? false,
-      envWrotePlaceholder: plan.envWrotePlaceholder,
-      // Convert null to undefined for type compatibility with SummarizeOptions
-      envDatabaseUrlLine: plan.envDatabaseUrlLine ?? undefined,
-      userProvidedDatabaseUrl: !!answers.databaseUrl,
-    });
-  } catch (error) {
-    // Handle cancellation - propagate to CLI for consistent rendering
-    // UnifiedPrompts throws on cancel, so we just re-throw
-    throw error;
+  // GATE 3b: Provider installed but undetermined (unreadable schema).
+  // Warn but continue — don't block, just inform.
+  if (prismaState.installed && prismaState.provider === null) {
+    // Note: We don't use note() anymore, we'll include warnings in the summary
+    // This warning will be included in the OperationSummaryData warnings array
   }
+
+  // ============================================================
+  // Helper path resolution: detect valid existing helpers BEFORE prompting
+  // ============================================================
+  // The inspection now returns only content-validated helpers in helperCandidates.
+  // - 0 valid helpers -> show prompt with default
+  // - 1 valid helper -> auto-reuse it, skip prompt
+  // - Multiple valid helpers -> prompt for disambiguation
+  const needsHelperPathNow = answers.helperPath === undefined;
+  const validHelpers = inspection.helperCandidates ?? [];
+  const validHelperCount = validHelpers.length;
+
+  if (needsHelperPathNow && validHelperCount === 1) {
+    // Exactly one valid helper found: auto-reuse it, no prompt
+    answers.helperPath = validHelpers[0];
+  } else if (shouldPrompt && needsHelperPathNow && validHelperCount > 1) {
+    // Multiple valid helpers: prompt for disambiguation
+    const helperPrompt = databasePrompts[5]; // helper path prompt (index 5, shifted by ORM)
+    // Show all valid helpers as hint
+    const workspaceRoot = ctx.awareness.workspaceRoot;
+    const fullDefaultPath = workspaceRoot
+      ? `${workspaceRoot}/${DEFAULT_HELPER_PATH}`
+      : DEFAULT_HELPER_PATH;
+    const enhancedPrompt = {
+      ...helperPrompt,
+      message: `${helperPrompt.message} (found ${validHelperCount} existing: ${validHelpers.join(", ")}; default: ${fullDefaultPath})`,
+      initialValue: DEFAULT_HELPER_PATH,
+      placeholder: fullDefaultPath,
+    };
+    const helperAnswer = await UnifiedPrompts.ask([enhancedPrompt], ctx);
+    answers = { ...answers, ...helperAnswer };
+  } else if (needsHelperPathNow && !shouldPrompt && validHelperCount > 0) {
+    // Non-interactive mode: auto-select first valid helper
+    answers.helperPath = validHelpers[0];
+  }
+  // If no valid helpers found, show the normal prompt with default
+  if (shouldPrompt && needsHelperPathNow && validHelperCount === 0) {
+    const helperPrompt = databasePrompts[5]; // helper path prompt (index 5, shifted by ORM)
+    // Enhance the prompt message to show the full path with workspaceRoot for clarity
+    const workspaceRoot = ctx.awareness.workspaceRoot;
+    const fullDefaultPath = workspaceRoot
+      ? `${workspaceRoot}/${DEFAULT_HELPER_PATH}`
+      : DEFAULT_HELPER_PATH;
+    const enhancedPrompt = {
+      ...helperPrompt,
+      message: `${helperPrompt.message} (default: ${fullDefaultPath})`,
+      initialValue: DEFAULT_HELPER_PATH,
+      placeholder: fullDefaultPath,
+    };
+    const helperAnswer = await UnifiedPrompts.ask([enhancedPrompt], ctx);
+    answers = { ...answers, ...helperAnswer };
+  } else if (needsHelperPathNow && !shouldPrompt && validHelperCount === 0) {
+    // Non-interactive mode with no valid helpers: use default
+    answers.helperPath = DEFAULT_HELPER_PATH;
+  }
+
+  // Plan (state-aware: the inspection drives init/install gating and
+  // the dynamic imports for the template files)
+  const plan = planDatabase(answers, inspection);
+
+  // Execute
+  const execResult = await executeDatabase(answers, ctx, plan);
+
+  // Verify (skip in dry-run mode)
+  if (!ctx.dryRun) {
+    await verifyDatabase(answers, ctx, plan);
+  }
+
+  // Build scripts added list - resolveDatabaseScripts already includes db:seed when selected
+  const scriptsAdded = resolveDatabaseScripts(
+    answers.databaseScripts,
+    plan.provider,
+  );
+
+  // ============================================================
+  // SUMMARIZE — Call summarizeDatabase for consistent TerminalRenderer output
+  // ============================================================
+
+  // Build the commands list dynamically from plan.dependencies/devDependencies
+  // This creates REAL CLI commands with the detected package manager
+  // Fallback to npm if package manager is not detected (e.g., in temp dirs without lockfile)
+  // Also handle "unknown" which is returned by ProjectAwareness when detection fails
+  const rawAgent = ctx.awareness.packageManager;
+  const agent =
+    rawAgent && rawAgent !== "unknown"
+      ? (rawAgent as PackageManagerAgent)
+      : "npm";
+  const addResult = resolvePackageManagerCommand(
+    agent,
+    "add",
+    plan.regularPackages,
+  );
+  const addDevResult = resolvePackageManagerCommand(
+    agent,
+    "addDev",
+    plan.devPackages,
+  );
+
+  const depCmds: string[] = [];
+  if (plan.regularPackages.length > 0) {
+    depCmds.push(`$ ${addResult.display}`);
+  }
+  if (plan.devPackages.length > 0) {
+    depCmds.push(`$ ${addDevResult.display}`);
+  }
+
+  // Prisma init command (with --no-skills unless installPrismaSkills=true)
+  // Include the datasource provider flag as specified
+  const prismaInitCmdFull = `prisma init --datasource-provider ${plan.provider}${plan.installPrismaSkills ? "" : " --no-skills"}`;
+
+  // Build commands list in logical execution order:
+  // 1. Dependencies installation
+  // 2. Prisma init (only if init required)
+  // 3. prisma db push (SQLite only)
+  // 4. prisma generate
+  // NOTE: .env write and package.json scripts are internal actions,
+  // already covered by Environment: and Scripts Added: sections
+  const commandsList: string[] = [];
+  // 1. Dependencies
+  commandsList.push(...depCmds);
+  // 2. Prisma init (only if init required)
+  if (plan.initRequired) {
+    commandsList.push(`$ ${prismaInitCmdFull}`);
+  }
+  // 3. prisma db push (SQLite only)
+  if (plan.provider === "sqlite") {
+    commandsList.push("$ prisma db push");
+  }
+  // 4. prisma generate
+  commandsList.push("$ prisma generate --no-hints");
+
+  // Build created files list for summary - include all generated files
+  // In dry-run, also show prisma-owned files that would be created
+  const allCreatedFiles = [
+    ...execResult.created,
+    // Also include prisma-owned files if init required (both dry-run and real)
+    ...(plan.initRequired ? ["prisma/schema.prisma", "prisma7.config.ts"] : []),
+  ];
+
+  // Build environment action description
+  // Check if existing .env has a placeholder DATABASE_URL (written by DXG previously)
+  let envHasPlaceholder = false;
+  if (plan.envExists && plan.envHasDatabaseUrl && plan.envContent) {
+    const { providerPlaceholders } = await import("@dxgjs/database-meta");
+    const providerPlaceholder = providerPlaceholders[plan.provider];
+    if (providerPlaceholder) {
+      const placeholderLine = `DATABASE_URL="${providerPlaceholder}"`;
+      envHasPlaceholder = plan.envContent.includes(placeholderLine);
+    }
+  }
+
+  let envActionDesc: "created" | "appended" | "preserved" | "skipped" =
+    "skipped";
+  if (plan.envNeedsDatabaseUrl) {
+    if (!plan.envExists) {
+      envActionDesc = "created";
+    } else if (envHasPlaceholder) {
+      envActionDesc = "preserved"; // placeholder replaced with user URL
+    } else {
+      envActionDesc = "appended";
+    }
+  }
+
+  // Existing Prisma setup description
+  const existingPrismaSetup = prismaState.installed
+    ? `Prisma ${prismaState.provider ?? "unknown"}`
+    : "none";
+
+  // Build warnings array
+  const warnings: string[] = [
+    ...execResult.warnings,
+    // Add GATE 3b warning if applicable
+    ...(prismaState.installed && prismaState.provider === null
+      ? [
+          "Existing Prisma provider not detected, verification impossible. DXG will continue by filling in what is missing.",
+        ]
+      : []),
+  ];
+
+  // Call summarizeDatabase for consistent TerminalRenderer output
+  // Pass rawAgent (may be "unknown") for display; agent (with npm fallback) is used for command generation
+  summarizeDatabase({
+    createdFiles: allCreatedFiles,
+    updatedFiles: execResult.updated,
+    skippedFiles: execResult.skipped,
+    conflictFiles: execResult.conflicts.map((c) => c.path),
+    schemaAction: plan.initRequired ? "created" : "skipped",
+    envAction: envActionDesc,
+    scriptsAdded,
+    commandsRun: commandsList,
+    errors: execResult.warnings,
+    warnings,
+    detectedProvider: existingPrismaSetup,
+    prismaSetup: existingPrismaSetup,
+    dryRun: ctx.dryRun ?? false,
+    packageManager: rawAgent,
+    helperPath: plan.helperPath,
+    requestedProvider: answers.provider as string,
+    nonInteractive: ctx.nonInteractive ?? false,
+    envWrotePlaceholder: plan.envWrotePlaceholder,
+    // Convert null to undefined for type compatibility with SummarizeOptions
+    envDatabaseUrlLine: plan.envDatabaseUrlLine ?? undefined,
+    userProvidedDatabaseUrl: !!answers.databaseUrl,
+    // Additional fields for detailed "Requested" section
+    installPrismaSkills: !!answers.installPrismaSkills,
+    databaseScripts: answers.databaseScripts as string | undefined,
+    hasDatabaseUrl: !!answers.databaseUrl,
+  });
 }
 
 // Type for the plan returned by planDatabase

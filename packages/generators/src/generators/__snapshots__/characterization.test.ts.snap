@@ -2827,26 +2827,20 @@ Environment:
 1. Configure OAuth credentials in .env:
    GITHUB_CLIENT_ID=your-client-id
    GITHUB_CLIENT_SECRET=your-client-secret
-
 2. Configure email credentials in .env:
    SMTP_HOST=your-smtp-host
    SMTP_PORT=587
    SMTP_USER=your-user
    SMTP_PASSWORD=your-password
    EMAIL_FROM=noreply@yourdomain.com
-
 3. Generate Better Auth Prisma schema:
    pnpm auth:generate
-
 4. Apply schema to database:
    pnpm db:push
-
 5. Generate Prisma Client:
    pnpm db:generate
-
 6. Generate type-safe auth routes:
    pnpm routes:generate
-
 7. Start dev server and test:
    pnpm dev  Then visit http:/<PATH>"
 `;
@@ -2874,26 +2868,20 @@ Environment:
 1. Configure OAuth credentials in .env:
    GITHUB_CLIENT_ID=your-client-id
    GITHUB_CLIENT_SECRET=your-client-secret
-
 2. Configure email credentials in .env:
    SMTP_HOST=your-smtp-host
    SMTP_PORT=587
    SMTP_USER=your-user
    SMTP_PASSWORD=your-password
    EMAIL_FROM=noreply@yourdomain.com
-
 3. Generate Better Auth Prisma schema:
    pnpm auth:generate
-
 4. Apply schema to database:
    pnpm db:push
-
 5. Generate Prisma Client:
    pnpm db:generate
-
 6. Generate type-safe auth routes:
    pnpm routes:generate
-
 7. Start dev server and test:
    pnpm dev  Then visit http:/<PATH>"
 `;
@@ -2921,26 +2909,20 @@ Environment:
 1. Configure OAuth credentials in .env:
    GITHUB_CLIENT_ID=your-client-id
    GITHUB_CLIENT_SECRET=your-client-secret
-
 2. Configure email credentials in .env:
    SMTP_HOST=your-smtp-host
    SMTP_PORT=587
    SMTP_USER=your-user
    SMTP_PASSWORD=your-password
    EMAIL_FROM=noreply@yourdomain.com
-
 3. Generate Better Auth Prisma schema:
    pnpm auth:generate
-
 4. Apply schema to database:
    pnpm db:push
-
 5. Generate Prisma Client:
    pnpm db:generate
-
 6. Generate type-safe auth routes:
    pnpm routes:generate
-
 7. Start dev server and test:
    pnpm dev  Then visit http:/<PATH>"
 `;
@@ -2968,26 +2950,20 @@ Environment:
 1. Configure OAuth credentials in .env:
    GITHUB_CLIENT_ID=your-client-id
    GITHUB_CLIENT_SECRET=your-client-secret
-
 2. Configure email credentials in .env:
    SMTP_HOST=your-smtp-host
    SMTP_PORT=587
    SMTP_USER=your-user
    SMTP_PASSWORD=your-password
    EMAIL_FROM=noreply@yourdomain.com
-
 3. Generate Better Auth Prisma schema:
    pnpm auth:generate
-
 4. Apply schema to database:
    pnpm db:push
-
 5. Generate Prisma Client:
    pnpm db:generate
-
 6. Generate type-safe auth routes:
    pnpm routes:generate
-
 7. Start dev server and test:
    pnpm dev  Then visit http:/<PATH>"
 `;
@@ -3015,26 +2991,20 @@ Environment:
 1. Configure OAuth credentials in .env:
    GITHUB_CLIENT_ID=your-client-id
    GITHUB_CLIENT_SECRET=your-client-secret
-
 2. Configure email credentials in .env:
    SMTP_HOST=your-smtp-host
    SMTP_PORT=587
    SMTP_USER=your-user
    SMTP_PASSWORD=your-password
    EMAIL_FROM=noreply@yourdomain.com
-
 3. Generate Better Auth Prisma schema:
    pnpm auth:generate
-
 4. Apply schema to database:
    pnpm db:push
-
 5. Generate Prisma Client:
    pnpm db:generate
-
 6. Generate type-safe auth routes:
    pnpm routes:generate
-
 7. Start dev server and test:
    pnpm dev  Then visit http:/<PATH>"
 `;
@@ -3066,26 +3036,20 @@ Environment:
 1. Configure OAuth credentials in .env:
    GITHUB_CLIENT_ID=your-client-id
    GITHUB_CLIENT_SECRET=your-client-secret
-
 2. Configure email credentials in .env:
    SMTP_HOST=your-smtp-host
    SMTP_PORT=587
    SMTP_USER=your-user
    SMTP_PASSWORD=your-password
    EMAIL_FROM=noreply@yourdomain.com
-
 3. Generate Better Auth Prisma schema:
    pnpm auth:generate
-
 4. Apply schema to database:
    pnpm db:push
-
 5. Generate Prisma Client:
    pnpm db:generate
-
 6. Generate type-safe auth routes:
    pnpm routes:generate
-
 7. Start dev server and test:
    pnpm dev  Then visit http:/<PATH>"
 `;
@@ -4764,14 +4728,29 @@ exports[`Database Generator — Characterization (public entry point) > summariz
   Package manager: pnpm
   Existing Prisma setup: none
 
-  Requested: postgresql
+Requested:
+  Database provider: postgresql
+  Prisma agent skills: no
+  Database scripts: recommended
+  Database URL: not configured
 
 Schema:
   Action: created
 
 Environment:
   Action: created
-"
+
+1. Configure your connection
+   DATABASE_URL="postgresql:/<PATH>
+2. Push schema to database:
+   pnpm run db:push
+3. Generate Prisma Client:
+   pnpm run db:generate
+4. Open Prisma Studio:
+   pnpm run db:studio
+
+Run without --dry-run to apply changes
+Tip: For Neon<PATH> use pooled URL (port 6543) for runtime via DATABASE_URL, direct URL (port 5432) for CLI via DIRECT_URL"
 `;
 
 exports[`Database Generator — Characterization (public entry point) > summarizeDatabase (dry-run output) > dry-run output with default options 1`] = `
@@ -4779,14 +4758,29 @@ exports[`Database Generator — Characterization (public entry point) > summariz
   Package manager: pnpm
   Existing Prisma setup: none
 
-  Requested: postgresql
+Requested:
+  Database provider: postgresql
+  Prisma agent skills: no
+  Database scripts: recommended
+  Database URL: not configured
 
 Schema:
   Action: created
 
 Environment:
   Action: created
-"
+
+1. Configure your connection
+   DATABASE_URL="postgresql:/<PATH>
+2. Push schema to database:
+   pnpm run db:push
+3. Generate Prisma Client:
+   pnpm run db:generate
+4. Open Prisma Studio:
+   pnpm run db:studio
+
+Run without --dry-run to apply changes
+Tip: For Neon<PATH> use pooled URL (port 6543) for runtime via DATABASE_URL, direct URL (port 5432) for CLI via DIRECT_URL"
 `;
 
 exports[`Database Generator — Characterization (public entry point) > summarizeDatabase (dry-run output) > noop reconciliation — dry-run with fully satisfied project 1`] = `
@@ -4795,7 +4789,11 @@ exports[`Database Generator — Characterization (public entry point) > summariz
   Existing Prisma setup: Prisma postgresql
   Existing auth setup: postgresql
 
-  Requested: postgresql
+Requested:
+  Database provider: postgresql
+  Prisma agent skills: no
+  Database scripts: recommended
+  Database URL: not configured
 
 Created:
   + lib<PATH>
@@ -4811,5 +4809,16 @@ Scripts Added:
 
 Commands Run:
   $ pnpm prisma generate
-"
+
+1. Configure your connection
+   DATABASE_URL="postgresql:/<PATH>
+2. Push schema to database:
+   pnpm run db:push
+3. Generate Prisma Client:
+   pnpm run db:generate
+4. Open Prisma Studio:
+   pnpm run db:studio
+
+Run without --dry-run to apply changes
+Tip: For Neon<PATH> use pooled URL (port 6543) for runtime via DATABASE_URL, direct URL (port 5432) for CLI via DIRECT_URL"
 `;

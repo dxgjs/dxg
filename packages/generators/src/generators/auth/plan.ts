@@ -261,8 +261,8 @@ async function computeFilePlan(
 
   for (const def of fileDefs) {
     const exists = await fs.pathExists(def.path);
-    let action: AuthPlan["filePlan"][0]["action"] = "create";
-    let reason = "";
+    let action: AuthPlan["filePlan"][0]["action"];
+    let reason: string;
 
     if (exists) {
       if (ctx.force) {

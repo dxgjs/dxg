@@ -15,7 +15,6 @@ import {
   type AuthState,
 } from "./detect-auth-state";
 import { inspectAuth } from "./inspect";
-import type { AuthInspection } from "./auth-meta";
 import {
   planAuth,
   executeAuth,
@@ -61,7 +60,6 @@ function validateRelativeDirPath(value: unknown): string | undefined {
 export async function promptAuthAnswers(
   ctx: GeneratorContext,
   authState: AuthState,
-  _inspection: AuthInspection,
 ): Promise<AuthAnswers> {
   // Show detected state if existing auth found
   if (authState.installed) {
@@ -81,7 +79,7 @@ export async function promptAuthAnswers(
     {
       type: "confirm",
       name: "enableEmailPassword",
-      message: "Should email & password authentication be enabled?",
+      message: "Would you like to enable email & password authentication?",
       initialValue: true,
     },
     // 2. Email Provider (select)
@@ -100,7 +98,7 @@ export async function promptAuthAnswers(
     {
       type: "confirm",
       name: "addMiddleware",
-      message: "Should Next.js middleware & route scanner ((public)/(protected) groups) be added?",
+      message: "Would you like to add Next.js middleware & route scanner?",
       initialValue: true,
     },
     // 4. Server Auth Instance Path (text)
@@ -155,7 +153,7 @@ export async function promptAuthAnswers(
     {
       type: "confirm",
       name: "installAuthSkills",
-      message: "Should Better Auth agent skills & docs be installed?",
+      message: "Would you like to install Better Auth agent skills & docs?",
       initialValue: false,
     },
   ];
@@ -167,7 +165,7 @@ export async function promptAuthAnswers(
   // 9. Social OAuth Providers (optional multiselect with gate)
   const socialProviders = await promptOptionalMultiselect(
     {
-      gateMessage: "Do you want to configure social OAuth providers?",
+      gateMessage: "Would you like to configure social OAuth providers?",
       message: "Which social OAuth providers would you like to configure?",
       options: [
         { value: "github", label: "GitHub", hint: "Adds GITHUB_CLIENT_ID & SECRET to .env" },
@@ -186,7 +184,7 @@ export async function promptAuthAnswers(
   // 10. Better Auth Plugins (optional multiselect with gate)
   const plugins = await promptOptionalMultiselect(
     {
-      gateMessage: "Do you want to enable Better Auth plugins?",
+      gateMessage: "Would you like to enable Better Auth plugins?",
       message: "Which Better Auth plugins would you like to enable?",
       options: [
         { value: "twoFactor", label: "Two-Factor (2FA)", hint: "TOTP + Email OTP & backup codes" },
@@ -206,7 +204,7 @@ export async function promptAuthAnswers(
   let enableEmailVerificationResult = true;
   if (answers.enableEmailPassword) {
     enableEmailVerificationResult = await UnifiedPrompts.confirm(
-      "Enable email verification flows (sign-up, email change & verification callbacks)?",
+      "Would you like to enable email verification flows?",
       true,
     );
   }

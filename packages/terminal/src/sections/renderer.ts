@@ -30,7 +30,7 @@ export class TerminalRenderer {
     if (data.steps.length === 0) {
       return;
     }
-    note(lines.join("\n\n"), "Next Steps");
+    note(lines.join("\n"), "Next Steps");
   }
 
   static renderOutro(data: OutroData): void {

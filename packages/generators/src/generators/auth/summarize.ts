@@ -166,7 +166,7 @@ export async function summarizeAuth(data: AuthSummaryData): Promise<void> {
       command: "pnpm routes:generate",
     },
     {
-      number: stepNumber++,
+      number: stepNumber,
       title: "Start dev server and test:",
       command: "pnpm dev",
       instruction: `Then visit ${pc.underline("http://localhost:3000/sign-in")}`,
