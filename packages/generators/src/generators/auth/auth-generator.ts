@@ -1,6 +1,7 @@
 
 import type { GeneratorContext, Generator } from "../../types";
-import { intro, note, spinner, outro } from "@dxgjs/prompts";
+import { spinner } from "@dxgjs/prompts";
+import { TerminalRenderer } from "@dxgjs/terminal";
 import pc from "picocolors";
 import { detectAuthState, getAuthConflictInfo } from "./detect-auth-state";
 import { inspectAuth } from "./inspect";
@@ -29,52 +30,31 @@ export const authGenerator: Generator = {
     ctx.dryRun = dryRun as boolean;
     ctx.nonInteractive = nonInteractive as boolean;
 
-    
-    // Show generator intro (right after logo, before prompts)
-    // Always show - flows are wrapped with @clack/prompts
-    intro(pc.bgCyan(pc.black(" DXG Auth Setup ")));
 
     const s = spinner();
-    s.start("Detecting existing auth configuration...");
+
+    // Detect existing auth and database (Prisma) — prerequisite for auth.
+    // Detection runs silently; results surface in the summary instead of before
+    // the prompts, matching `dxg add db` (questions first).
     const authState = await detectAuthState(ctx);
-    s.stop(
-      authState.installed
-        ? "Found existing Better Auth"
-        : "No existing auth found",
-    );
-
-    // Detect existing database (Prisma) — prerequisite for auth
-    s.start("Detecting existing database configuration...");
     const prismaState = await detectPrismaState(ctx);
-    s.stop(
-      prismaState.installed
-        ? `Found existing Prisma schema (${prismaState.provider ?? "unknown provider"})`
-        : "No existing database found — auth will create schema",
-    );
-
-    if (prismaState.installed) {
-      note(
-        `Prisma schema detected at ${pc.cyan(prismaState.schemaPath ?? "prisma/schema.prisma")}.\n` +
-          `Provider: ${pc.cyan(prismaState.provider ?? "unknown")}\n` +
-          `The auth generator will ${pc.bold("merge")} Better Auth models into your existing schema\n` +
-          `instead of creating a new one.`,
-        "Database Prerequisite",
-      );
-    }
 
     if (authState.installed && !ctx.force) {
       const conflict = await getAuthConflictInfo(ctx, authState.oauthProviders);
       if (conflict.hasConflict) {
-        outro(pc.red("Conflict detected: ") + conflict.message);
+        TerminalRenderer.renderOutro({
+          success: false,
+          dryRun: ctx.dryRun,
+          generatorType: "auth",
+          customMessage: `Conflict detected: ${conflict.message}`,
+        });
         return;
       }
     }
 
     const isInteractive = !ctx.nonInteractive && process.stdout.isTTY;
 
-    s.start("Inspecting project...");
     const inspection = await inspectAuth(ctx);
-    s.stop("Inspection complete");
 
     let answers: AuthAnswers;
 
@@ -90,7 +70,7 @@ export const authGenerator: Generator = {
     if (isInteractive && !hasCliAnswers) {
       // Fully interactive mode - prompt for all answers
       const { promptAuthAnswers } = await import("./auth-flow");
-      answers = await promptAuthAnswers(ctx, authState);
+      answers = await promptAuthAnswers(ctx);
     } else {
       // Non-interactive mode or CLI answers provided - build from CLI options
       const socialProviders =

@@ -1,16 +1,20 @@
 import type { Command } from "commander";
-import { isCancel, cancel, note, outro } from "@dxgjs/prompts";
+import { join } from "path";
+import { pathExists } from "@dxgjs/fs";
+import { isCancel, cancel, intro, note } from "@dxgjs/prompts";
 import { generators, type Generator } from "@dxgjs/generators";
 import { authPrompts } from "@dxgjs/generators/auth";
 import { databasePrompts } from "@dxgjs/generators/database";
 import {
   formatError,
+  DXGError,
   ValidationError,
-  ProviderMismatchError,
   isExpectedError,
   getBugReportUrl,
 } from "@dxgjs/errors";
+import { TerminalRenderer } from "@dxgjs/terminal";
 import type { GeneratorContext } from "@dxgjs/generators";
+import type { ProjectAwareness } from "@dxgjs/workspace";
 import {
   type CommanderOptions,
   detectProjectAwarenessSilently,
@@ -29,6 +33,22 @@ import pkg from "../../package.json" with { type: "json" };
  */
 function getHelpDescription(prompt: typeof authPrompts[number]): string {
   return prompt.helpDescription ?? prompt.message;
+}
+
+/**
+ * Returns the intro banner label for a generator. Unknown generators get a
+ * neutral label so a failure is never attributed to the wrong generator type.
+ */
+function setupIntroLabel(generatorName: string): string {
+  switch (generatorName) {
+    case "db":
+    case "database":
+      return " DXG Database Setup ";
+    case "auth":
+      return " DXG Auth Setup ";
+    default:
+      return " DXG Setup ";
+  }
 }
 
 /**
@@ -196,13 +216,27 @@ Examples:
     const projectRoot = await findProjectRoot(targetDir);
     const isDryRun = mergedOptions.dryRun === true;
 
-    // Use silent detection for dry-run (handles missing package.json gracefully)
-    // Use strict validation for real runs (throws clear error if no package.json)
-    const awareness = isDryRun
-      ? await detectProjectAwarenessSilently(projectRoot)
-      : await validateProjectExists(projectRoot);
+    let awareness: ProjectAwareness | undefined;
+    let introShown = false;
 
     try {
+      // Use silent detection for dry-run (handles missing package.json gracefully)
+      // Use strict validation for real runs (throws clear error if no package.json)
+      awareness = isDryRun
+        ? await detectProjectAwarenessSilently(projectRoot)
+        : await validateProjectExists(projectRoot);
+
+      // Ensure a real project exists (package.json) even in dry-run mode.
+      // detectProjectAwarenessSilently swallows the "package.json not found"
+      // error and returns a minimal awareness, which would let validateFrameworkSupport
+      // pass silently on detected: false. Guard here so an empty directory cannot
+      // slip through without a project.
+      if (!(await pathExists(join(projectRoot, "package.json")))) {
+        throw new ValidationError(
+          `No package.json found in ${projectRoot}. Run this command from the root of your project.`
+        );
+      }
+
       // Validate framework support (App Router only)
       await validateFrameworkSupport(awareness);
 
@@ -229,9 +263,14 @@ Examples:
       };
       const cliAnswers = { ...mergedOptions, ...configAnswers };
 
+      // Show the generator intro once (centralized here so validation errors
+      // thrown before the generator runs still get a consistent intro).
+      intro(pc.bgCyan(pc.black(setupIntroLabel(generatorName))));
+      introShown = true;
+
       // Run generator in project root directory
       await runInTargetDirectory(projectRoot, async () => {
-        const context = await prepareContext(mergedOptions, awareness);
+        const context = await prepareContext(mergedOptions, awareness!);
         // Cast context to match GeneratorContext expected by generators
         // The context has all required properties (fs, logger, templates, awareness, etc.)
         await generator.run(cliAnswers, context as GeneratorContext);
@@ -247,35 +286,47 @@ Examples:
         return;
       }
 
-      // Special handling for ProviderMismatchError: use Clack's note() for
-      // a nicely boxed display matching the success output style (single note
-      // with multiple sections, like summarizeDatabase's Operation Summary).
-      if (err instanceof ProviderMismatchError) {
-        const { existingProvider, requestedProvider } = err;
+      // All DXG errors (validation, unsupported provider, etc.) are rendered
+      // in a styled box via note() + outro(), consistent with the success
+      // output style. This avoids raw Node.js stack traces leaking to the user.
+      if (err instanceof DXGError) {
+        // Show intro only if the generator hasn't already displayed it
+        // (errors thrown before generator.run(), e.g. missing package.json).
+        if (!introShown) {
+          intro(pc.bgCyan(pc.black(setupIntroLabel(generatorName))));
+        }
 
-        const sections = [
-          `${pc.red(`[${err.code}]`)}: Prisma is already configured with "${existingProvider}", but you requested "${requestedProvider}"`,
-          `Hints:\n${err.hints.map((h) => `  • ${h}`).join("\n")}`,
-          `Info:\n  • Docs: ${err.docsUrl}\n  • Recovery: ${err.recoveryAction}`,
-        ];
+        note(formatError(err), pc.red("Error"));
 
-        note(sections.join("\n\n"), pc.red("Error"));
+        // Route the failure outro through TerminalRenderer so every outro in the
+        // CLI is formatted by OutroRenderer instead of raw outro() calls.
+        // generatorType does not influence outro rendering
+        // (OutroRenderer.format never reads it); for an unknown generator there
+        // is no type to attribute, so the message stays neutral: "setup failed".
+        let setupType: string | undefined;
+        if (generatorName === "db" || generatorName === "database") {
+          setupType = "Database";
+        } else if (generatorName === "auth") {
+          setupType = "Auth";
+        }
 
-        // Outro: clear final message (red for error)
-        outro(pc.red(`Failed to setup database for ${requestedProvider}`));
-
+        TerminalRenderer.renderOutro({
+          success: false,
+          dryRun: isDryRun,
+          generatorType: setupType === "Database" ? "database" : "auth",
+          customMessage: setupType ? `${setupType} setup failed` : "setup failed",
+        });
         process.exitCode = 1;
         return;
       }
 
-      // Default formatting for other errors
+      // Non-DXG errors (unexpected bugs): raw formatError output + bug report link.
       console.error(formatError(err));
 
-      // Show bug report link for unexpected errors (potential bugs)
       if (!isExpectedError(err)) {
         const bugReportUrl = getBugReportUrl(err, {
           cliVersion: pkg.version,
-          framework: awareness.framework,
+          framework: awareness!.framework,
         });
         if (bugReportUrl) {
           console.error(pc.dim(`\nIf this is unexpected, please report it:`));

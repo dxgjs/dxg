@@ -224,6 +224,9 @@ importers:
       '@dxgjs/templates':
         specifier: workspace:*
         version: link:../../packages/templates
+      '@dxgjs/terminal':
+        specifier: workspace:*
+        version: link:../../packages/terminal
       '@dxgjs/workspace':
         specifier: workspace:*
         version: link:../../packages/workspace

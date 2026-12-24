@@ -7,12 +7,11 @@
 
 import type { GeneratorContext } from "../../types";
 import pc from "picocolors";
-import { outro, note, spinner } from "@dxgjs/prompts";
-import { UnifiedPrompts, type PromptDefinition, promptOptionalMultiselect } from "@dxgjs/terminal";
+import { note, spinner } from "@dxgjs/prompts";
+import { TerminalRenderer, UnifiedPrompts, type PromptDefinition, promptOptionalMultiselect } from "@dxgjs/terminal";
 import {
   detectAuthState,
   getAuthConflictInfo,
-  type AuthState,
 } from "./detect-auth-state";
 import { inspectAuth } from "./inspect";
 import {
@@ -59,18 +58,8 @@ function validateRelativeDirPath(value: unknown): string | undefined {
  */
 export async function promptAuthAnswers(
   ctx: GeneratorContext,
-  authState: AuthState,
 ): Promise<AuthAnswers> {
-  // Show detected state if existing auth found
-  if (authState.installed) {
-    note(
-      `Existing Better Auth detected:\n` +
-      `  OAuth Providers: ${authState.oauthProviders.length > 0 ? authState.oauthProviders.join(", ") : "none"}\n` +
-      `  2FA: ${authState.has2FA ? "enabled" : "disabled"}\n` +
-      `  Email Module: ${authState.hasEmailModule ? "yes" : "no"}`,
-      "Current Configuration"
-    );
-  }
+  // Existing auth state is surfaced in the summary, not before the prompts.
 
   // Define all prompts using UnifiedPrompts PromptDefinition format
   // Optional multiselects (socialProviders, plugins) are handled separately via promptOptionalMultiselect
@@ -260,7 +249,12 @@ export async function setupAuthFlow(
   const { valid, invalid } = validateOAuthProviders(answers.socialProviders);
   if (invalid.length > 0) {
     s.stop("Invalid providers found");
-    outro(pc.red(`Unsupported OAuth providers: ${invalid.join(", ")}`));
+    TerminalRenderer.renderOutro({
+      success: false,
+      dryRun: ctx.dryRun,
+      generatorType: "auth",
+      customMessage: `Unsupported OAuth providers: ${invalid.join(", ")}`,
+    });
     return;
   }
   s.stop(`Valid providers: ${valid.join(", ") || "none"}`);
@@ -291,7 +285,12 @@ export async function setupAuthFlow(
   if (authState.installed && !ctx.force) {
     const conflict = await getAuthConflictInfo(ctx, answers.socialProviders);
     if (conflict.hasConflict) {
-      outro(pc.red("Conflict detected: ") + conflict.message);
+      TerminalRenderer.renderOutro({
+        success: false,
+        dryRun: ctx.dryRun,
+        generatorType: "auth",
+        customMessage: `Conflict detected: ${conflict.message}`,
+      });
       return;
     }
   }
