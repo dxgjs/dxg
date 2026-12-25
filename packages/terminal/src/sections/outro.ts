@@ -8,24 +8,17 @@ export class OutroRenderer {
       return pc.red(data.customMessage ?? "Setup failed");
     }
 
-    // Dry-run case - simple message, detailed config is in Operation Summary
-    if (data.dryRun) {
-      return pc.green("✓ Dry run complete!");
-    }
-
     // Use customMessage when provided (contains detailed summary from generators)
     if (data.customMessage) {
       return data.customMessage;
     }
 
-    // Success case - simple message, detailed config is in Operation Summary
-    if (data.generatorType === "database") {
-      return pc.green("✓ Database setup complete!");
-    } else if (data.generatorType === "auth") {
-      return pc.green("✓ Auth setup complete!");
+    // Dry-run: nothing to surface here, everything is in the Operation Summary
+    if (data.dryRun) {
+      return "";
     }
 
-    // Fallback (should not happen)
-    return pc.green("✓ Setup complete!");
+    // Fallback success - detailed config is in Operation Summary
+    return pc.green("Setup complete!");
   }
 }

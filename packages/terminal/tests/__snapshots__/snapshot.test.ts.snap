@@ -204,7 +204,7 @@ exports[`TerminalRenderer - snapshot tests > formatOperationSummary > renders su
 ]
 `;
 
-exports[`TerminalRenderer - snapshot tests > formatOutro > renders dry-run outro correctly 1`] = `"[32m✓ Dry run complete![39m"`;
+exports[`TerminalRenderer - snapshot tests > formatOutro > renders dry-run outro correctly 1`] = `"Database setup complete! Provider: PostgreSQL | Adapter: @prisma/adapter-pg | Client: lib/prisma.ts"`;
 
 exports[`TerminalRenderer - snapshot tests > formatOutro > renders failure outro correctly 1`] = `"[31mDatabase setup complete! Provider: PostgreSQL | Adapter: @prisma/adapter-pg | Client: lib/prisma.ts[39m"`;
 

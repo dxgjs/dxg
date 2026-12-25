@@ -35,6 +35,10 @@ export class TerminalRenderer {
 
   static renderOutro(data: OutroData): void {
     const message = OutroRenderer.format(data);
+    // No outro surface for dry-runs without a custom message
+    if (!message) {
+      return;
+    }
     outro(message);
   }
 
