@@ -696,7 +696,7 @@ describe("Database Generator", () => {
     // This prompt is shown when provider is sqlite and databaseUrl is not provided.
     expect(prompts[2].name).toBe("databaseUrl");
     expect(prompts[2].type).toBe("text");
-    expect(prompts[2].message).toBe("What is your database connection URL (DATABASE_URL)?");
+    expect(prompts[2].message).toBe("What is your database connection URL?");
     // Fourth prompt: the Prisma agent skills decision — owned by DXG
     // (a Clack confirm), so Prisma itself never asks this question.
     expect(prompts[3].name).toBe("installPrismaSkills");
@@ -2337,7 +2337,7 @@ describe("Database Generator", () => {
       // databaseUrl is now the first question (text type)
       expect(secondCallQuestions[0].type).toBe("text");
       // The generator appends format hint to the message
-      expect(secondCallQuestions[0].message).toContain("What is your database connection URL (DATABASE_URL)?");
+      expect(secondCallQuestions[0].message).toContain("What is your database connection URL?");
 
       // Fourth prompt call: skills, databaseScripts (ask)
       const thirdCallQuestions = unifiedPromptsAskMock.mock.calls[2][0] as Array<{

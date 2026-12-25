@@ -69,7 +69,7 @@ export const databasePrompts: GeneratorPrompt[] = [
     // is available for planDatabase.
     type: "text" as const,
     name: "databaseUrl",
-    message: "What is your database connection URL (DATABASE_URL)?",
+    message: "What is your database connection URL?",
     helpDescription: "Set database connection URL (DATABASE_URL)",
     // The default/initialValue will be set dynamically in run() based on provider
     validate: (value: unknown) =>
@@ -127,8 +127,7 @@ export async function promptCustomScripts(
 ): Promise<string[]> {
   const offered = providerScripts(providerKey);
   const selected = await multiselect({
-    message:
-      "Select database scripts to add (Space to select, Enter to confirm)",
+    message: "Select database scripts to add",
     options: offered.map((name) => ({
       label: name,
       value: name,

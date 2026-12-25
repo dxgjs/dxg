@@ -248,11 +248,8 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
   };
 
   // Build OutroData - match AVANT format
-  let outroMessage = pc.green("✓ Database setup complete!") + "\n";
-  outroMessage += `Database provider: ${pc.cyan(providerDisplay)}`;
   const schemaStatus = schemaAction === "created" ? "created" : "preserved";
-  outroMessage += ` | Schema: ${schemaStatus === "created" ? pc.green("created") : pc.yellow("preserved")}`;
-  outroMessage += ` | Client: ${pc.cyan(helperPath ?? "lib/prisma.ts")}`;
+  const outroMessage = pc.green("Database setup complete!");
 
   const outroData: OutroData = {
     success: errors.length === 0,

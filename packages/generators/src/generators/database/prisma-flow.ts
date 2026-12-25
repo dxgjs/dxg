@@ -368,7 +368,7 @@ export async function setupPrismaFlow(
       : DEFAULT_HELPER_PATH;
     const enhancedPrompt = {
       ...helperPrompt,
-      message: `${helperPrompt.message} (found ${validHelperCount} existing: ${validHelpers.join(", ")}; default: ${fullDefaultPath})`,
+      message: helperPrompt.message,
       initialValue: DEFAULT_HELPER_PATH,
       placeholder: fullDefaultPath,
     };
@@ -388,7 +388,7 @@ export async function setupPrismaFlow(
       : DEFAULT_HELPER_PATH;
     const enhancedPrompt = {
       ...helperPrompt,
-      message: `${helperPrompt.message} (default: ${fullDefaultPath})`,
+      message: helperPrompt.message,
       initialValue: DEFAULT_HELPER_PATH,
       placeholder: fullDefaultPath,
     };
