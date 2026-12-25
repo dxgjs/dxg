@@ -357,7 +357,7 @@ export function formatError(error: unknown): string {
   if (error instanceof DXGError) {
     // Special formatting for ProviderMismatchError - clean format with providers in parentheses
     if (error instanceof ProviderMismatchError) {
-      let message = `${pc.red(`Error [${error.code}]`)}: Prisma is already configured with "${error.existingProvider}" (requested: "${error.requestedProvider}")`;
+      let message = pc.red(`[${error.code}]: Prisma is already configured with "${error.existingProvider}" (requested: "${error.requestedProvider}")`);
 
       if (error.hints.length > 0) {
         message += "\n\nHints:";
@@ -382,7 +382,7 @@ export function formatError(error: unknown): string {
     }
 
     // Default formatting for DXG errors
-    let message = `${pc.red(`Error [${error.code}]`)}: ${error.message}`;
+    let message = pc.red(`[${error.code}]: ${error.message}`);
 
     if (error.hints.length > 0) {
       message += "\n\nHints:";
