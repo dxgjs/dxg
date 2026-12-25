@@ -9,17 +9,8 @@ import { stat } from "@dxgjs/fs";
     detectWorkspace,
   } from "./workspace";
   import {
-    detectLanguage,
-  } from "./language";
-  import {
     detectFramework,
   } from "./framework";
-  import {
-    detectStyling,
-  } from "./styling";
-  import {
-    detectCapabilities,
-  } from "./capabilities";
   import type { ProjectAwareness } from "./types";
 
   /**
@@ -62,26 +53,14 @@ import { stat } from "@dxgjs/fs";
       packageManager = "unknown";
     }
 
-    // Detect language
-    const language = await detectLanguage(projectRoot);
-
     // Detect framework
     const framework = await detectFramework(projectRoot, packageJson);
-
-    // Detect styling (Tailwind)
-    const styling = await detectStyling(projectRoot, packageJson);
-
-    // Detect capabilities
-    const capabilities = await detectCapabilities(projectRoot, packageJson);
 
     return {
       projectRoot,
       workspaceRoot,
       framework,
-      language,
       packageManager,
-      styling,
-      capabilities,
       packageJson,
     };
   }
@@ -135,26 +114,14 @@ import { stat } from "@dxgjs/fs";
       packageManager = "unknown";
     }
 
-    // Detect language
-    const language = await detectLanguage(projectRoot);
-
     // Detect framework - pass empty packageJson if not found
     const framework = await detectFramework(projectRoot, packageJson);
-
-    // Detect styling (Tailwind)
-    const styling = await detectStyling(projectRoot, packageJson);
-
-    // Detect capabilities
-    const capabilities = await detectCapabilities(projectRoot, packageJson);
 
     return {
       projectRoot,
       workspaceRoot,
       framework,
-      language,
       packageManager,
-      styling,
-      capabilities,
       packageJson,
     };
   }
@@ -174,9 +141,6 @@ import { stat } from "@dxgjs/fs";
     WorkspaceProject,
     WorkspaceResult,
     FrameworkInfo,
-    LanguageInfo,
-    StylingInfo,
-    CapabilityInfo,
     ProjectAwareness,
     PackageJson,
   } from "./types";

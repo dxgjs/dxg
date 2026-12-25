@@ -43,7 +43,9 @@ export async function readProjectPackageJson(projectRoot: string): Promise<Packa
   try {
     packageJson = JSON.parse(packageJsonContent);
   } catch (e) {
-    throw new Error(`Invalid JSON in package.json at ${packageJsonPath}: ${e}`);
+    throw new Error(`Invalid JSON in package.json at ${packageJsonPath}: ${e}`, {
+      cause: e,
+    });
   }
 
   return {

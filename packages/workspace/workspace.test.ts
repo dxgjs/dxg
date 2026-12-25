@@ -413,30 +413,10 @@ describe("Workspace Detection", () => {
         // Check basic properties
         expect(result.projectRoot).toBe(testDir);
         expect(result.workspaceRoot).toBe(testDir); // Same as project root for standalone
-        expect(result.language).toEqual(
-          expect.objectContaining({
-            name: "javascript",
-            detected: true,
-          }),
-        );
         expect(result.packageManager).toBe("unknown"); // No lockfile, so unknown
-        expect(result.styling).toEqual(
-          expect.objectContaining({
-            detected: false,
-          }),
-        );
         expect(result.framework).toEqual(
           expect.objectContaining({
             detected: false,
-          }),
-        );
-        expect(result.capabilities).toEqual(
-          expect.objectContaining({
-            hasTests: false,
-            hasLinting: false,
-            hasFormatter: false,
-            hasCI: false,
-            hasDocker: false,
           }),
         );
       } finally {
@@ -488,12 +468,6 @@ describe("Workspace Detection", () => {
         expect(result.projectRoot).toBe(testDir);
         expect(result.workspaceRoot).toBe(testDir);
         expect(result.packageManager).toBe("pnpm"); // Should detect pnpm from lockfile
-        expect(result.language).toEqual(
-          expect.objectContaining({
-            name: "javascript",
-            detected: true,
-          }),
-        );
       } finally {
         // Clean up test directory
         await rm(testDir, { recursive: true, force: true });
@@ -586,87 +560,6 @@ describe("Workspace Detection", () => {
       }
     });
 
-    test("should detect styling (Tailwind CSS)", async () => {
-      // Create a temporary directory for testing
-      const testDir = path.join(tmpdir(), `dxg-awareness-test-${Date.now()}`);
-      await mkdir(testDir, { recursive: true });
-
-      try {
-        // Create a package.json with Tailwind dependency and config file
-        await writeFile(
-          path.join(testDir, "package.json"),
-          JSON.stringify({
-            name: "tailwind-app",
-            version: "1.0.0",
-            dependencies: {
-              tailwindcss: "^3.0.0",
-            },
-          }),
-          { encoding: "utf8" },
-        );
-        await writeFile(
-          path.join(testDir, "tailwind.config.js"),
-          "module.exports = { content: ['./src/**/*.{js,ts,jsx,tsx}'] };",
-          { encoding: "utf8" },
-        );
-
-        const result = await detectProjectAwareness(testDir);
-
-        // Should detect Tailwind styling
-        expect(result.styling).toEqual(
-          expect.objectContaining({
-            name: "tailwindcss",
-            detected: true,
-          }),
-        );
-      } finally {
-        // Clean up test directory
-        await rm(testDir, { recursive: true, force: true });
-      }
-    });
-
-    test("should detect capabilities", async () => {
-      // Create a temporary directory for testing
-      const testDir = path.join(tmpdir(), `dxg-awareness-test-${Date.now()}`);
-      await mkdir(testDir, { recursive: true });
-
-      try {
-        // Create a package.json with test, lint, and format scripts
-        await writeFile(
-          path.join(testDir, "package.json"),
-          JSON.stringify({
-            name: "capable-app",
-            version: "1.0.0",
-            scripts: {
-              test: "jest",
-              lint: "eslint src",
-              format: "prettier --write src",
-            },
-            devDependencies: {
-              jest: "^27.0.0",
-              eslint: "^8.0.0",
-              prettier: "^2.0.0",
-            },
-          }),
-          { encoding: "utf8" },
-        );
-
-        const result = await detectProjectAwareness(testDir);
-
-        // Should detect capabilities
-        expect(result.capabilities).toEqual(
-          expect.objectContaining({
-            hasTests: true,
-            hasLinting: true,
-            hasFormatter: true,
-          }),
-        );
-      } finally {
-        // Clean up test directory
-        await rm(testDir, { recursive: true, force: true });
-      }
-    });
-
     test("should handle nested directory (call from subdirectory)", async () => {
       // Create a temporary directory for testing
       const testDir = path.join(tmpdir(), `dxg-awareness-test-${Date.now()}`);
@@ -694,12 +587,6 @@ describe("Workspace Detection", () => {
         // Should still detect correctly from subdirectory
         expect(result.projectRoot).toBe(subDir);
         expect(result.workspaceRoot).toBe(subDir); // No workspace found, so same as project root
-        expect(result.language).toEqual(
-          expect.objectContaining({
-            name: "javascript",
-            detected: true,
-          }),
-        );
         expect(result.packageManager).toBe("unknown"); // No lockfile
       } finally {
         // Clean up test directory

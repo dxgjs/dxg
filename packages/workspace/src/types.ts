@@ -16,27 +16,6 @@ export interface FrameworkInfo {
   version?: string;
 }
 
-export interface LanguageInfo {
-  name: "typescript" | "javascript";
-  detected: boolean;
-  version?: string;
-}
-
-export interface StylingInfo {
-  name: string;
-  detected: boolean;
-  version: "v3" | "v4" | null;
-  configFile: string | null;
-}
-
-export interface CapabilityInfo {
-  hasTests: boolean;
-  hasLinting: boolean;
-  hasFormatter: boolean;
-  hasCI: boolean;
-  hasDocker: boolean;
-}
-
 export interface PackageJson {
   name: string;
   version?: string;
@@ -53,9 +32,6 @@ export interface ProjectAwareness {
   projectRoot: string;
   workspaceRoot: string;
   framework: FrameworkInfo;
-  language: LanguageInfo;
   packageManager: string;
-  styling: StylingInfo;
-  capabilities: CapabilityInfo;
   packageJson: PackageJson;
 }
