@@ -89,8 +89,6 @@ Running `dxg` without arguments in an interactive terminal shows a welcome banne
 |--------|-------------|
 | --enable-email-password | Enable email & password authentication (default: true) |
 | --enable-email-verification | Enable email verification flows (default: true) |
-| --social-providers | Enable comma-separated social OAuth providers (github,google,discord,microsoft,apple,gitlab,twitter) (default: "github,google") |
-| --plugins | Enable comma-separated Better Auth plugins (twoFactor,organization,multiSession,lastLoginMethod,magicLink,passkey,admin) (default: "twoFactor,lastLoginMethod") |
 | --email-provider | Select email provider preset (gmail, sendgrid, mailgun, resend, custom) (default: "gmail") |
 | --add-middleware | Add Next.js middleware & route scanner (default: true) |
 | --auth-helper-path | Set path for the Better Auth server instance (relative to workspace root) (default: "lib/auth.ts") |

@@ -230,18 +230,23 @@ describe("add command (dxg add <generator>)", () => {
   });
 
   test("unknown generator falls back to parent action with ValidationError", async () => {
-    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const stdoutSpy = vi.spyOn(process.stdout, "write").mockImplementation(() => {});
     const before = process.exitCode;
     try {
       // Unknown "generator" falls back to parent add command action
       // which throws ValidationError "Unknown generator: nope"
       await runCli(["add", "nope"]);
 
-      expect(errorSpy).toHaveBeenCalledOnce();
-      const actualErrorOutput = errorSpy.mock.calls[0][0] as string;
-      expect(stripAnsi(actualErrorOutput)).toContain(
-        "Error [DXG_ERR_VALIDATION]: Unknown generator: nope",
-      );
+      const output = stdoutSpy.mock.calls.map((c) => c[0] as string).join("");
+      const stripped = stripAnsi(output);
+
+      // Le corps du panneau ne doit PAS répéter le préfixe "Error " (le titre du panneau suffit)
+      expect(stripped).not.toContain("Error [DXG_ERR_VALIDATION]:");
+      // Le code d'erreur et le message doivent être présents
+      expect(stripped).toContain("[DXG_ERR_VALIDATION]: Unknown generator: nope");
+      // L'outro doit résumer l'opération, pas répéter le message d'erreur
+      // (générateur inconnu → message générique, pas "Auth" par défaut)
+      expect(stripped).toContain("setup failed");
 
       // The failed run must not dispatch to any generator
       expect(vi.mocked(databaseGenerator.run).mock.calls).toHaveLength(0);
@@ -350,7 +355,7 @@ describe("add command — framework validation", () => {
     );
     process.chdir(tmpDir);
 
-    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const stdoutSpy = vi.spyOn(process.stdout, "write").mockImplementation(() => {});
 
     const before = process.exitCode;
     try {
@@ -362,12 +367,17 @@ describe("add command — framework validation", () => {
       process.exitCode = before;
     }
 
-    expect(errorSpy).toHaveBeenCalled();
-    const errorOutput = errorSpy.mock.calls.join("\n");
-    expect(errorOutput).toContain("DXG_ERR_VALIDATION");
-    expect(errorOutput).toContain("Found pages/ directory with no app/ directory");
-    expect(errorOutput).toContain("Create or migrate to the App Router to use dxg");
-    expect(errorOutput).not.toContain("github.com/dxgjs/dxg/issues");
+    const output = stdoutSpy.mock.calls.map((c) => c[0] as string).join("");
+    // Strip box-drawing characters and collapse whitespace so multi-line panel
+    // text can be matched as a single substring
+    const stripped = stripAnsi(output)
+      .replace(/[│├└┌─╮╯┘]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(stripped).toContain("DXG_ERR_VALIDATION");
+    expect(stripped).toContain("Found pages/ directory with no app/ directory");
+    expect(stripped).toContain("Create or migrate to the App Router to use dxg");
+    expect(stripped).not.toContain("github.com/dxgjs/dxg/issues");
   });
 
   test("blocks Pages Router (src/pages/) with ValidationError", async () => {
@@ -380,7 +390,7 @@ describe("add command — framework validation", () => {
     );
     process.chdir(tmpDir);
 
-    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const stdoutSpy = vi.spyOn(process.stdout, "write").mockImplementation(() => {});
 
     const before = process.exitCode;
     try {
@@ -392,9 +402,10 @@ describe("add command — framework validation", () => {
       process.exitCode = before;
     }
 
-    const errorOutput = errorSpy.mock.calls.join("\n");
-    expect(errorOutput).toContain("DXG_ERR_VALIDATION");
-    expect(errorOutput).toContain("Found src/pages/ directory with no app/ directory");
+    const output = stdoutSpy.mock.calls.map((c) => c[0] as string).join("");
+    const stripped = stripAnsi(output);
+    expect(stripped).toContain("DXG_ERR_VALIDATION");
+    expect(stripped).toContain("Found src/pages/ directory with no app/ directory");
   });
 
   test("warns for Vite but allows execution", async () => {

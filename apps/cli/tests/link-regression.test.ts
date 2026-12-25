@@ -143,7 +143,7 @@ describe("npm link regression", () => {
 
     expect(output).not.toContain("██╔══██╗");
     // Dry-run output contains the plan summary
-    expect(output).toContain("Dry run complete!");
+    expect(output).toContain("Operation Summary");
   });
 
   test("doctor --json stays valid JSON, without any logo", { timeout: 30000 }, () => {
@@ -295,9 +295,9 @@ describe("npm link regression", () => {
         name: "src-app-only",
         dirs: ["src/app"],
         pkg: { name: "test", private: true, dependencies: { next: "^15.0.0" } },
-        // CLI: next-app detected (has src/app) -> pass; DB gen: NO app/ or pages/ at root -> FAIL
-        expectExitCode: 1,
-        expectStdout: "Next.js project not detected",
+        // CLI: next-app detected (has src/app) -> pass; DB gen: has src/app -> pass
+        expectExitCode: 0,
+        expectStdout: "Operation Summary",
       },
       {
         name: "src-pages-only",
@@ -311,43 +311,40 @@ describe("npm link regression", () => {
         name: "src-app-pages-hybrid",
         dirs: ["src/app", "src/pages"],
         pkg: { name: "test", private: true, dependencies: { next: "^15.0.0" } },
-        // CLI: next-app detected (has src/app) -> pass; DB gen: NO app/ or pages/ at root -> FAIL
-        expectExitCode: 1,
-        expectStdout: "Next.js project not detected",
+        // CLI: next-app detected (has src/app) -> pass; DB gen: has src/app -> pass
+        expectExitCode: 0,
+        expectStdout: "Operation Summary",
       },
       {
         name: "next-no-app-no-pages",
         dirs: [],
         pkg: { name: "test", private: true, dependencies: { next: "^15.0.0" } },
-        // CLI: unknown framework -> pass; DB gen: NO app/ or pages/ at root -> FAIL
+        // CLI: next detected but no app/ or src/app/ -> FAIL "dxg requires the Next.js App Router"
         expectExitCode: 1,
-        expectStdout: "Next.js project not detected",
+        expectStdout: "dxg requires the Next.js App Router",
       },
       {
         name: "vite",
         dirs: [],
         pkg: { name: "test", private: true, dependencies: { vite: "^5.0.0" } },
         extraFiles: { "vite.config.ts": "export default {};" },
-        // CLI: vite detected -> warn but pass; DB gen: NO app/ or pages/ at root -> FAIL
-        expectExitCode: 1,
-        expectStdout: "Next.js project not detected",
+        // CLI: vite detected (not Next.js) -> validateFrameworkSupport allows; DB gen runs -> pass
+        expectExitCode: 0,
       },
       {
         name: "astro",
         dirs: [],
         pkg: { name: "test", private: true, dependencies: { astro: "^5.0.0" } },
         extraFiles: { "astro.config.mjs": "export default {};" },
-        // CLI: astro detected -> warn but pass; DB gen: NO app/ or pages/ at root -> FAIL
-        expectExitCode: 1,
-        expectStdout: "Next.js project not detected",
+        // CLI: astro detected (not Next.js) -> validateFrameworkSupport allows; DB gen runs -> pass
+        expectExitCode: 0,
       },
       {
         name: "no-framework",
         dirs: [],
         pkg: { name: "test", private: true, dependencies: {} },
-        // CLI: unknown framework -> pass; DB gen: NO app/ or pages/ at root -> FAIL
-        expectExitCode: 1,
-        expectStdout: "Next.js project not detected",
+        // CLI: unknown framework -> validateFrameworkSupport allows; DB gen runs -> pass
+        expectExitCode: 0,
       },
     ];
 
