@@ -133,6 +133,7 @@ Use `@dxgjs/errors` hierarchy:
 - Handle errors with `instanceof`, never by comparing `error.code` strings; `DXG_ERR_*` codes are permanent (exposed in `--json` and bug-report URLs).
 - CLI handles formatting via `formatError()` / `formatErrorJSON()`.
 - Legacy modules (`@dxgjs/workspace`, `@dxgjs/fs`) still throw plain `Error` for some user-facing cases — this pattern must not be copied in new code.
+- **Fail-fast guards + terminal rendering**: user-facing preconditions (e.g. "no database found before auth") must be checked **before** any install or file write, in both real and dry-run runs. Wrap the failure in a typed `@dxgjs/errors` class (e.g. `ValidationError`) and **never** let a raw stack trace reach `console.error`. The CLI catch block in `add.ts` already renders `DXGError` instances through `intro()` + `note()` + `outro()` via `formatError()`, so a wrapped error gets the proper terminal UI instead of a bare stack trace.
 
 ## Architecture
 
