@@ -116,6 +116,11 @@ vi.mock("@dxgjs/fs", async () => {
       fsMockStore._files.set(path, data.toString());
       const dir = path.split("/").slice(0, -1).join("/");
       if (dir) fsMockStore._directories.add(dir);
+      // The passthrough writes to the real disk (temp dir per test). Ensure the
+      // parent directory exists there too, otherwise actual.writeFile throws
+      // ENOENT for the very first file written into a new subdirectory (e.g.
+      // prisma/schema.prisma before any fixture created prisma/ on disk).
+      if (dir) await actual.mkdir(dir, { recursive: true });
       return actual.writeFile(path, data, options);
     }),
     stat: vi.fn().mockImplementation(async (path: string) => {
@@ -525,6 +530,8 @@ const fixtures: Fixture[] = [
     description: "Email/password only, no social providers, custom SMTP (empty fields)",
     setup: async () => {
       await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+      await fs.mkdir("prisma", { recursive: true });
+      await fs.writeFile("prisma/schema.prisma", existingSchemaWithUser, "utf8");
     },
     answers: {
       ...defaultAuthAnswers,
@@ -541,6 +548,8 @@ const fixtures: Fixture[] = [
     description: "Email/password + Resend email provider",
     setup: async () => {
       await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+      await fs.mkdir("prisma", { recursive: true });
+      await fs.writeFile("prisma/schema.prisma", existingSchemaWithUser, "utf8");
     },
     answers: {
       ...defaultAuthAnswers,
@@ -557,6 +566,8 @@ const fixtures: Fixture[] = [
     description: "GitHub + Google OAuth providers",
     setup: async () => {
       await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+      await fs.mkdir("prisma", { recursive: true });
+      await fs.writeFile("prisma/schema.prisma", existingSchemaWithUser, "utf8");
     },
     answers: {
       ...defaultAuthAnswers,
@@ -573,6 +584,8 @@ const fixtures: Fixture[] = [
     description: "All 7 social providers and all plugins",
     setup: async () => {
       await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+      await fs.mkdir("prisma", { recursive: true });
+      await fs.writeFile("prisma/schema.prisma", existingSchemaWithUser, "utf8");
     },
     answers: {
       ...defaultAuthAnswers,

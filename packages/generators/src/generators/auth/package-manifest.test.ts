@@ -322,6 +322,27 @@ async function seedProject(manifest: unknown = MY_APP_PACKAGE_JSON) {
   fsMockStore._directories.add("emails");
   fsMockStore._directories.add("lib/email");
   fsMockStore._directories.add("data");
+  // Prisma schema required by the auth database-existence guard
+  fsMockStore._directories.add("prisma");
+  fsMockStore._files.set(
+    "prisma/schema.prisma",
+    [
+      'generator client {',
+      '  provider = "prisma-client"',
+      '  output = "../lib/generated/prisma"',
+      "}",
+      '',
+      'datasource db {',
+      '  provider = "postgresql"',
+      '  url = env("DATABASE_URL")',
+      "}",
+      '',
+      "model User {",
+      '  id    String  @id @default(cuid())',
+      '  email String  @unique',
+      "}",
+    ].join("\n"),
+  );
 }
 
 /** The manifest exactly as pnpm/the outside world would read it from disk. */

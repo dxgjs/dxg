@@ -1,13 +1,11 @@
 
 import type { GeneratorContext, Generator } from "../../types";
-import { spinner } from "@dxgjs/prompts";
 import { TerminalRenderer } from "@dxgjs/terminal";
-import pc from "picocolors";
 import { detectAuthState, getAuthConflictInfo } from "./detect-auth-state";
 import { inspectAuth } from "./inspect";
 import { detectPrismaState } from "../database/detect-prisma-state";
 import { planAuth } from "./plan";
-import { executeAuth } from "./execute";
+import { executeAuth, assertDatabaseExists } from "./execute";
 import { verifyAuth } from "./verify";
 import { summarizeAuth } from "./summarize";
 import { authPrompts } from "./prompts";
@@ -29,9 +27,6 @@ export const authGenerator: Generator = {
     ctx.force = force as boolean;
     ctx.dryRun = dryRun as boolean;
     ctx.nonInteractive = nonInteractive as boolean;
-
-
-    const s = spinner();
 
     // Detect existing auth and database (Prisma) — prerequisite for auth.
     // Detection runs silently; results surface in the summary instead of before
@@ -133,9 +128,11 @@ export const authGenerator: Generator = {
       };
     }
 
-    s.start("Planning...");
     const plan = await planAuth(answers, ctx, inspection);
-    s.stop("Plan ready");
+
+    // Fail-fast: no database → no auth, before any install or file write,
+    // in both dry-run and real runs.
+    await assertDatabaseExists(ctx);
 
     if (ctx.dryRun) {
       const dryRunExecResult: import("./types").AuthExecResult = {
@@ -182,9 +179,7 @@ export const authGenerator: Generator = {
 
     const execResult = await executeAuth(answers, ctx, plan, inspection);
 
-    s.start("Verifying...");
     const verification = await verifyAuth(answers, ctx, plan);
-    s.stop(verification.passed ? "Verification passed" : "Verification failed");
 
     if (!verification.passed) {
       execResult.errors.push(...verification.failures);

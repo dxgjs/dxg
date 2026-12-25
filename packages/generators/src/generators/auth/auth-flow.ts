@@ -6,50 +6,17 @@
  */
 
 import type { GeneratorContext } from "../../types";
-import pc from "picocolors";
-import { note, spinner } from "@dxgjs/prompts";
-import { TerminalRenderer, UnifiedPrompts, type PromptDefinition, promptOptionalMultiselect } from "@dxgjs/terminal";
-import {
-  detectAuthState,
-  getAuthConflictInfo,
-} from "./detect-auth-state";
-import { inspectAuth } from "./inspect";
-import {
-  planAuth,
-  executeAuth,
-  verifyAuth,
-  summarizeAuth,
-  type AuthAnswers,
-} from "./index";
+import { UnifiedPrompts, type PromptDefinition, promptOptionalMultiselect } from "@dxgjs/terminal";
+import type { AuthAnswers } from "./index";
 import {
   DEFAULT_OAUTH_PROVIDERS,
   emailProviderPresets,
   DEFAULT_EMAIL_PROVIDER,
-  isSupportedOAuthProvider,
   AUTH_CONFIG_PATH,
   AUTH_CLIENT_PATH,
   EMAIL_DIR,
 } from "./auth-meta";
-import { detectPrismaState } from "../database/detect-prisma-state";
-
-const RELATIVE_TS_PATH_REGEX = /^[a-zA-Z0-9_/-]+\.ts$/;
-const RELATIVE_DIR_PATH_REGEX = /^[a-zA-Z0-9_/-]+$/;
-
-function validateRelativeTsPath(value: unknown): string | undefined {
-  if (typeof value !== "string" || value === "") return undefined;
-  if (value.startsWith("/") || value.includes("..")) {
-    return "Must be a relative path inside the project (e.g., lib/auth.ts or src/lib/auth.ts)";
-  }
-  return RELATIVE_TS_PATH_REGEX.test(value) ? undefined : "Must end with .ts";
-}
-
-function validateRelativeDirPath(value: unknown): string | undefined {
-  if (typeof value !== "string" || value === "") return undefined;
-  if (value.startsWith("/") || value.includes("..")) {
-    return "Must be a relative directory path inside the project (e.g., lib/email)";
-  }
-  return RELATIVE_DIR_PATH_REGEX.test(value) ? undefined : "Must be a valid relative directory path";
-}
+import { validateRelativeTsPath, validateRelativeDirPath } from "./validation";
 
 /**
  * Interactive prompting for auth configuration.
@@ -210,173 +177,5 @@ export async function promptAuthAnswers(
     emailDir: answers.emailDir as string,
     authScripts: answers.authScripts as "recommended" | "customize" | "skip",
     installAuthSkills: answers.installAuthSkills as boolean,
-  };
-}
-
-/**
- * Validate OAuth providers against supported list.
- */
-export function validateOAuthProviders(providers: string[]): {
-  valid: string[];
-  invalid: string[];
-} {
-  const valid: string[] = [];
-  const invalid: string[] = [];
-
-  for (const provider of providers) {
-    if (isSupportedOAuthProvider(provider)) {
-      valid.push(provider);
-    } else {
-      invalid.push(provider);
-    }
-  }
-
-  return { valid, invalid };
-}
-
-/**
- * Main auth setup flow orchestrator.
- * Called from index.ts run() method.
- */
-export async function setupAuthFlow(
-  answers: AuthAnswers,
-  ctx: GeneratorContext,
-): Promise<void> {
-  const s = spinner();
-
-  // Step 1: Validate OAuth providers
-  s.start("Validating OAuth providers...");
-  const { valid, invalid } = validateOAuthProviders(answers.socialProviders);
-  if (invalid.length > 0) {
-    s.stop("Invalid providers found");
-    TerminalRenderer.renderOutro({
-      success: false,
-      dryRun: ctx.dryRun,
-      generatorType: "auth",
-      customMessage: `Unsupported OAuth providers: ${invalid.join(", ")}`,
-    });
-    return;
-  }
-  s.stop(`Valid providers: ${valid.join(", ") || "none"}`);
-
-  // Step 2: Detect existing database (Prisma) — prerequisite for auth
-  s.start("Detecting existing database configuration...");
-  const prismaState = await detectPrismaState(ctx);
-  s.stop(prismaState.installed
-    ? `Found existing Prisma schema (${prismaState.provider ?? "unknown provider"})`
-    : "No existing database found — auth will create schema");
-
-  if (prismaState.installed) {
-    note(
-      `Prisma schema detected at ${pc.cyan(prismaState.schemaPath ?? "prisma/schema.prisma")}.\n` +
-      `Provider: ${pc.cyan(prismaState.provider ?? "unknown")}\n` +
-      `The auth generator will ${pc.bold("merge")} Better Auth models into your existing schema\n` +
-      `instead of creating a new one.`,
-      "Database Prerequisite"
-    );
-  }
-
-  // Step 3: Detect existing auth state
-  s.start("Detecting existing auth configuration...");
-  const authState = await detectAuthState(ctx);
-  s.stop(authState.installed ? "Found existing Better Auth" : "No existing auth found");
-
-  // Step 3: Conflict check
-  if (authState.installed && !ctx.force) {
-    const conflict = await getAuthConflictInfo(ctx, answers.socialProviders);
-    if (conflict.hasConflict) {
-      TerminalRenderer.renderOutro({
-        success: false,
-        dryRun: ctx.dryRun,
-        generatorType: "auth",
-        customMessage: `Conflict detected: ${conflict.message}`,
-      });
-      return;
-    }
-  }
-
-  // Step 4: Deep inspection for idempotence
-  s.start("Inspecting project...");
-  const inspection = await inspectAuth(ctx);
-  s.stop("Inspection complete");
-
-  // Step 5: Plan
-  s.start("Planning...");
-  const plan = await planAuth(answers, ctx, inspection);
-  s.stop("Plan ready");
-
-  // Step 6: Execute (skip in dry-run)
-  if (ctx.dryRun) {
-    // Dry-run summary handled in index.ts
-    return;
-  }
-
-  const execResult = await executeAuth(answers, ctx, plan, inspection);
-
-  // Step 7: Verify
-  s.start("Verifying...");
-  const verification = await verifyAuth(answers, ctx, plan);
-  s.stop(verification.passed ? "Verification passed" : "Verification failed");
-
-  if (!verification.passed) {
-    execResult.errors.push(...verification.failures);
-  }
-
-  // Step 8: Summarize
-  await summarizeAuth({
-    detectedProvider: authState.provider,
-    requestedProviders: answers.socialProviders,
-    with2FA: answers.plugins.includes("twoFactor"),
-    withEmailVerification: answers.enableEmailVerification,
-    emailProvider: answers.emailProvider,
-    withOrganization: answers.plugins.includes("organization"),
-    execResult,
-    inspection,
-    dryRun: false,
-    schemaPlan: plan.schemaPlan,
-    envPlan: plan.envPlan,
-    prismaState,
-    nonInteractive: ctx.nonInteractive ?? false,
-    executionAnswers: answers,
-  });
-}
-
-/**
- * Non-interactive answers builder (for --non-interactive mode).
- */
-export function buildNonInteractiveAnswers(options: {
-  "social-providers"?: string;
-  plugins?: string;
-  "enable-email-password"?: boolean;
-  "enable-email-verification"?: boolean;
-  "email-provider"?: string;
-  "add-middleware"?: boolean;
-  "auth-helper-path"?: string;
-  "auth-client-path"?: string;
-  "email-dir"?: string;
-  "auth-scripts"?: "recommended" | "customize" | "skip";
-  "install-auth-skills"?: boolean;
-}): AuthAnswers {
-  // Validate CLI-provided paths to prevent path traversal
-  const rawHelperPath = options["auth-helper-path"] ?? AUTH_CONFIG_PATH;
-  const rawClientPath = options["auth-client-path"] ?? AUTH_CLIENT_PATH;
-  const rawEmailDir = options["email-dir"] ?? EMAIL_DIR;
-
-  const validatedHelperPath = validateRelativeTsPath(rawHelperPath) === undefined ? rawHelperPath : AUTH_CONFIG_PATH;
-  const validatedClientPath = validateRelativeTsPath(rawClientPath) === undefined ? rawClientPath : AUTH_CLIENT_PATH;
-  const validatedEmailDir = validateRelativeDirPath(rawEmailDir) === undefined ? rawEmailDir : EMAIL_DIR;
-
-  return {
-    enableEmailPassword: options["enable-email-password"] ?? true,
-    enableEmailVerification: options["enable-email-verification"] ?? true,
-    socialProviders: options["social-providers"]?.split(",").filter(Boolean) ?? DEFAULT_OAUTH_PROVIDERS,
-    plugins: options.plugins?.split(",").filter(Boolean) ?? ["twoFactor", "lastLoginMethod"],
-    emailProvider: options["email-provider"] ?? DEFAULT_EMAIL_PROVIDER,
-    addMiddleware: options["add-middleware"] ?? true,
-    authHelperPath: validatedHelperPath,
-    authClientPath: validatedClientPath,
-    emailDir: validatedEmailDir,
-    authScripts: options["auth-scripts"] ?? "recommended",
-    installAuthSkills: options["install-auth-skills"] ?? false,
   };
 }

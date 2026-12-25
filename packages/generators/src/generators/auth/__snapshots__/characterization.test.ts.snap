@@ -2,9 +2,76 @@
 
 exports[`Auth Generator - Dry-run Characterization > auth-email-none-dryrun 1`] = `
 {
-  "commandsRun": [],
+  "commandsRun": [
+    {
+      "args": [
+        "generate",
+      ],
+      "command": "prisma",
+      "cwd": ".",
+      "type": "prisma-generate",
+    },
+    {
+      "args": [],
+      "command": "routes:generate",
+      "cwd": ".",
+      "type": "routes-generate",
+    },
+    {
+      "args": [],
+      "command": "update:blocklist",
+      "cwd": ".",
+      "type": "update-blocklist",
+    },
+  ],
   "conflictFiles": [],
-  "createdFiles": [],
+  "createdFiles": [
+    "actions/reset-password-actions.ts",
+    "actions/verify-email-actions.ts",
+    "app/(auth)/forgot-password/page.tsx",
+    "app/(auth)/layout.tsx",
+    "app/(auth)/reset-password/page.tsx",
+    "app/(auth)/sign-in/page.tsx",
+    "app/(auth)/sign-up/page.tsx",
+    "app/(auth)/two-factor/otp/page.tsx",
+    "app/(auth)/two-factor/page.tsx",
+    "app/(auth)/verify-email/page.tsx",
+    "app/api/auth/[...all]/route.ts",
+    "components/auth/buttons/social-buttons.tsx",
+    "components/auth/cards/auth-card.tsx",
+    "components/auth/forms/forgot-password-form.tsx",
+    "components/auth/forms/reset-password-form.tsx",
+    "components/auth/forms/sign-in-form.tsx",
+    "components/auth/forms/sign-up-form.tsx",
+    "components/auth/forms/two-factor-email-otp-form.tsx",
+    "components/auth/forms/two-factor-totp-form.tsx",
+    "components/auth/forms/verify-email-form.tsx",
+    "components/auth/shared/email-sent-view.tsx",
+    "components/auth/shared/form-error.tsx",
+    "components/auth/shared/form-success.tsx",
+    "components/auth/shared/password-input.tsx",
+    "components/auth/shared/provider-icons.tsx",
+    "emails/_components/custom-text.tsx",
+    "emails/existing-user-signup-email.tsx",
+    "emails/reset-password-email.tsx",
+    "emails/two-factor-otp-email.tsx",
+    "emails/verification-email.tsx",
+    "hooks/use-email-verification.ts",
+    "lib/auth-client.ts",
+    "lib/auth-routes.ts",
+    "lib/auth-schemas.ts",
+    "lib/auth.ts",
+    "lib/email/config.ts",
+    "lib/email/errors.ts",
+    "lib/email/send.ts",
+    "lib/email/senders.tsx",
+    "lib/email/transporter.ts",
+    "lib/email/types.ts",
+    "lib/email/validate-email.ts",
+    "lib/generate-routes.ts",
+    "lib/hash.ts",
+    "proxy.ts",
+  ],
   "envFile": {
     "action": "appended",
     "content": "# DXG Auth Environment Variables
@@ -35,6 +102,53 @@ SMTP_USER=
 SMTP_PASSWORD=
 EMAIL_FROM=
 ",
+    "actions/reset-password-actions.ts": "actions-reset-password-actions.ts.tmpl",
+    "actions/verify-email-actions.ts": "actions-verify-email-actions.ts.tmpl",
+    "app/(auth)/forgot-password/page.tsx": "app-auth-forgot-password-page.tsx.tmpl",
+    "app/(auth)/layout.tsx": "app-auth-layout.tsx.tmpl",
+    "app/(auth)/reset-password/page.tsx": "app-auth-reset-password-page.tsx.tmpl",
+    "app/(auth)/sign-in/page.tsx": "app-auth-sign-in-page.tsx.tmpl",
+    "app/(auth)/sign-up/page.tsx": "app-auth-sign-up-page.tsx.tmpl",
+    "app/(auth)/two-factor/otp/page.tsx": "app-auth-two-factor-otp-page.tsx.tmpl",
+    "app/(auth)/two-factor/page.tsx": "app-auth-two-factor-page.tsx.tmpl",
+    "app/(auth)/verify-email/page.tsx": "app-auth-verify-email-page.tsx.tmpl",
+    "app/api/auth/[...all]/route.ts": "app-api-auth-route.ts.tmpl",
+    "components/auth/buttons/social-buttons.tsx": "components-auth-buttons-social-buttons.tsx.tmpl",
+    "components/auth/cards/auth-card.tsx": "components-auth-cards-auth-card.tsx.tmpl",
+    "components/auth/forms/forgot-password-form.tsx": "components-auth-forms-forgot-password-form.tsx.tmpl",
+    "components/auth/forms/reset-password-form.tsx": "components-auth-forms-reset-password-form.tsx.tmpl",
+    "components/auth/forms/sign-in-form.tsx": "components-auth-forms-sign-in-form.tsx.tmpl",
+    "components/auth/forms/sign-up-form.tsx": "components-auth-forms-sign-up-form.tsx.tmpl",
+    "components/auth/forms/two-factor-email-otp-form.tsx": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
+    "components/auth/forms/two-factor-totp-form.tsx": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
+    "components/auth/forms/verify-email-form.tsx": "components-auth-forms-verify-email-form.tsx.tmpl",
+    "components/auth/shared/email-sent-view.tsx": "components-auth-shared-email-sent-view.tsx.tmpl",
+    "components/auth/shared/form-error.tsx": "components-auth-shared-form-error.tsx.tmpl",
+    "components/auth/shared/form-success.tsx": "components-auth-shared-form-success.tsx.tmpl",
+    "components/auth/shared/password-input.tsx": "components-auth-shared-password-input.tsx.tmpl",
+    "components/auth/shared/provider-icons.tsx": "components-auth-shared-provider-icons.tsx.tmpl",
+    "data/disposable-domains.json": "["example.com"]",
+    "emails/_components/custom-text.tsx": "emails-components-custom-text.tsx.tmpl",
+    "emails/existing-user-signup-email.tsx": "emails-existing-user-signup-email.tsx.tmpl",
+    "emails/reset-password-email.tsx": "emails-reset-password-email.tsx.tmpl",
+    "emails/two-factor-otp-email.tsx": "emails-two-factor-otp-email.tsx.tmpl",
+    "emails/verification-email.tsx": "emails-verification-email.tsx.tmpl",
+    "hooks/use-email-verification.ts": "hooks-use-email-verification.ts.tmpl",
+    "lib/auth-client.ts": "lib-auth-client.ts.tmpl",
+    "lib/auth-routes.ts": "lib-auth-routes.ts.tmpl",
+    "lib/auth-schemas.ts": "lib-auth-schemas.ts.tmpl",
+    "lib/auth.ts": "lib-auth.ts.tmpl",
+    "lib/email/config.ts": "lib-email-config.ts.tmpl",
+    "lib/email/errors.ts": "lib-email-errors.ts.tmpl",
+    "lib/email/send.ts": "lib-email-send.ts.tmpl",
+    "lib/email/senders.tsx": "lib-email-senders.tsx.tmpl",
+    "lib/email/transporter.ts": "lib-email-transporter.ts.tmpl",
+    "lib/email/types.ts": "lib-email-types.ts.tmpl",
+    "lib/email/validate-email.ts": "lib-email-validate-email.ts.tmpl",
+    "lib/generate-routes.ts": "lib-generate-routes.ts.tmpl",
+    "lib/generated-routes.ts": "// generated routes
+",
+    "lib/hash.ts": "lib-hash.ts.tmpl",
     "package.json": "{
   "scripts": {},
   "dependencies": {},
@@ -140,22 +254,81 @@ model VerificationContext {
   @@map([verification_context])
 }
 ",
+    "proxy.ts": "proxy.ts.tmpl",
   },
   "generatorResult": {
-    "commandsRun": [],
-    "conflictFiles": [],
-    "createdFiles": [],
-    "envAction": "written",
-    "errors": [
-      "Error: ENOENT: no such file or directory, open 'C:\\Users\\hp\\AppData\\Local\\Temp\\dxg-char-auth-<TEMP_DIR>\\prisma\\schema.prisma'",
+    "commandsRun": [
+      "prisma generate",
+      "routes:generate",
+      "update:blocklist",
     ],
+    "conflictFiles": [],
+    "createdFiles": [
+      "lib/hash.ts",
+      "lib/email/errors.ts",
+      "lib/email/types.ts",
+      "lib/email/validate-email.ts",
+      "lib/email/config.ts",
+      "lib/email/transporter.ts",
+      "lib/email/send.ts",
+      "lib/email/senders.tsx",
+      "proxy.ts",
+      "lib/auth-schemas.ts",
+      "emails/verification-email.tsx",
+      "emails/reset-password-email.tsx",
+      "emails/two-factor-otp-email.tsx",
+      "emails/existing-user-signup-email.tsx",
+      "emails/_components/custom-text.tsx",
+      "components/auth/shared/form-error.tsx",
+      "components/auth/shared/form-success.tsx",
+      "components/auth/shared/provider-icons.tsx",
+      "components/auth/shared/email-sent-view.tsx",
+      "components/auth/shared/password-input.tsx",
+      "lib/auth-routes.ts",
+      "lib/generate-routes.ts",
+      "lib/auth.ts",
+      "lib/auth-client.ts",
+      "app/api/auth/[...all]/route.ts",
+      "components/auth/forms/sign-in-form.tsx",
+      "components/auth/forms/sign-up-form.tsx",
+      "components/auth/forms/forgot-password-form.tsx",
+      "components/auth/forms/reset-password-form.tsx",
+      "components/auth/forms/verify-email-form.tsx",
+      "components/auth/forms/two-factor-totp-form.tsx",
+      "components/auth/forms/two-factor-email-otp-form.tsx",
+      "components/auth/buttons/social-buttons.tsx",
+      "components/auth/cards/auth-card.tsx",
+      "app/(auth)/layout.tsx",
+      "app/(auth)/sign-in/page.tsx",
+      "app/(auth)/sign-up/page.tsx",
+      "app/(auth)/forgot-password/page.tsx",
+      "app/(auth)/reset-password/page.tsx",
+      "app/(auth)/verify-email/page.tsx",
+      "app/(auth)/two-factor/page.tsx",
+      "app/(auth)/two-factor/otp/page.tsx",
+      "actions/verify-email-actions.ts",
+      "actions/reset-password-actions.ts",
+      "hooks/use-email-verification.ts",
+    ],
+    "envAction": "written",
+    "errors": [],
     "installedDeps": [],
     "packageManager": "npm",
-    "schemaAction": "skipped",
-    "scriptsAdded": [],
+    "schemaAction": "generated",
+    "scriptsAdded": [
+      "auth:generate",
+      "auth:migrate",
+      "auth:secret",
+      "routes:generate",
+      "update:blocklist",
+      "email:dev",
+      "email:test",
+    ],
     "skippedDeps": [],
     "skippedFiles": [],
-    "updatedFiles": [],
+    "updatedFiles": [
+      "prisma/schema.prisma",
+    ],
   },
   "installerCalls": [],
   "metadata": {
@@ -272,316 +445,9 @@ model VerificationContext {
     "generatorOutput": "node_modules/.prisma/client",
   },
   "skippedFiles": [],
-  "updatedFiles": [],
-  "verification": {
-    "failures": [],
-    "passed": true,
-  },
-}
-`;
-
-exports[`Auth Generator - Dry-run Characterization > auth-email-none-dryrun 2`] = `
-{
-  "commandsRun": [],
-  "conflictFiles": [],
-  "createdFiles": [],
-  "envFile": {
-    "action": "appended",
-    "content": "# DXG Auth Environment Variables
-# Generated by dxg add auth
-
-BETTER_AUTH_SECRET=generate-secret-<RANDOM>
-BETTER_AUTH_URL=http://localhost:3000
-SITE_URL=http://localhost:3000
-SMTP_HOST=
-SMTP_PORT=
-SMTP_SECURE=
-SMTP_USER=
-SMTP_PASSWORD=
-EMAIL_FROM=
-",
-  },
-  "fileContents": {
-    ".env": "# DXG Auth Environment Variables
-# Generated by dxg add auth
-
-BETTER_AUTH_SECRET=generate-secret-<RANDOM>
-BETTER_AUTH_URL=http://localhost:3000
-SITE_URL=http://localhost:3000
-SMTP_HOST=
-SMTP_PORT=
-SMTP_SECURE=
-SMTP_USER=
-SMTP_PASSWORD=
-EMAIL_FROM=
-",
-    "actions/reset-password-actions.ts": "actions-reset-password-actions.ts.tmpl",
-    "actions/verify-email-actions.ts": "actions-verify-email-actions.ts.tmpl",
-    "app/(auth)/layout.tsx": "app-auth-layout.tsx.tmpl",
-    "app/(auth)/sign-in/page.tsx": "app-auth-sign-in-page.tsx.tmpl",
-    "app/(auth)/two-factor/otp/page.tsx": "app-auth-two-factor-otp-page.tsx.tmpl",
-    "components/auth/buttons/social-buttons.tsx": "components-auth-buttons-social-buttons.tsx.tmpl",
-    "components/auth/cards/auth-card.tsx": "components-auth-cards-auth-card.tsx.tmpl",
-    "components/auth/forms/two-factor-email-otp-form.tsx": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
-    "components/auth/forms/two-factor-totp-form.tsx": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
-    "data/disposable-domains.json": "["example.com"]",
-    "hooks/use-email-verification.ts": "hooks-use-email-verification.ts.tmpl",
-    "lib/generated-routes.ts": "// generated routes
-",
-    "package.json": "{
-  "scripts": {
-    "auth:generate": "pnpm dlx auth@latest generate --config ./lib/auth.ts --output ./prisma/new-schema.prisma --yes",
-    "auth:migrate": "pnpm dlx auth@latest migrate",
-    "auth:secret": "pnpm dlx auth@latest secret",
-    "email:dev": "email dev --dir emails",
-    "email:test": "tsx scripts/test-email.ts",
-    "routes:generate": "tsx lib/generate-routes.ts",
-    "update:blocklist": "node scripts/update-blocklist.mjs"
-  },
-  "dependencies": {},
-  "devDependencies": {}
-}",
-    "prisma/schema.prisma": "
-datasource db {
-  url      = env("DATABASE_URL")
-  provider = "postgresql"
-}
-
-generator client {
-  provider = "prisma-client-js"
-  output   = "../node_modules/.prisma/client"
-}
-
-model User {
-  id            String         @id @default(cuid())
-  name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
-  image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
-  banReason     String?
-  banExpires    DateTime?
-  accounts      Account[]
-  sessions      Session[]
-  verifications Verification[]
-  twoFactor     TwoFactor?
-
-  @@map([user])
-}
-
-model Session {
-  id             String   @id @default(cuid())
-  expiresAt      DateTime
-  token          String   @unique
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  ipAddress      String?
-  userAgent      String?
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  impersonatedBy String?
-
-  @@map([session])
-}
-
-model Account {
-  id                    String    @id @default(cuid())
-  accountId             String
-  providerId            String
-  userId                String
-  accessToken           String?
-  refreshToken          String?
-  idToken               String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?
-  password              String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([providerId, accountId])
-  @@map([account])
-}
-
-model Verification {
-  id         String   @id @default(cuid())
-  identifier String
-  value      String
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  @@unique([identifier, value])
-  @@map([verification])
-}
-
-model TwoFactor {
-  id          String  @id @default(cuid())
-  secret      String
-  backupCodes String?
-  userId      String  @unique
-  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map([two_factor])
-}
-
-model VerificationContext {
-  id        String   @id @default(cuid())
-  userId    String
-  context   String
-  value     String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
-
-  @@unique([userId, context])
-  @@map([verification_context])
-}
-",
-  },
-  "generatorResult": {
-    "commandsRun": [],
-    "conflictFiles": [],
-    "createdFiles": [],
-    "envAction": "written",
-    "errors": [
-      "Error: ENOENT: no such file or directory, open 'C:\\Users\\hp\\AppData\\Local\\Temp\\dxg-char-auth-<TEMP_DIR>\\prisma\\schema.prisma'",
-    ],
-    "installedDeps": [],
-    "packageManager": "npm",
-    "schemaAction": "skipped",
-    "scriptsAdded": [],
-    "skippedDeps": [],
-    "skippedFiles": [],
-    "updatedFiles": [],
-  },
-  "installerCalls": [],
-  "metadata": {
-    "fixtureId": "auth-email-none-dryrun",
-    "generator": "auth",
-  },
-  "packageJson": {
-    "dependencies": {},
-    "devDependencies": {},
-    "scripts": {
-      "auth:generate": "pnpm dlx auth@latest generate --config ./lib/auth.ts --output ./prisma/new-schema.prisma --yes",
-      "auth:migrate": "pnpm dlx auth@latest migrate",
-      "auth:secret": "pnpm dlx auth@latest secret",
-      "email:dev": "email dev --dir emails",
-      "email:test": "tsx scripts/test-email.ts",
-      "routes:generate": "tsx lib/generate-routes.ts",
-      "update:blocklist": "node scripts/update-blocklist.mjs",
-    },
-  },
-  "prismaSchema": {
-    "action": "merged",
-    "content": "
-datasource db {
-  url      = env("DATABASE_URL")
-  provider = "postgresql"
-}
-
-generator client {
-  provider = "prisma-client-js"
-  output   = "../node_modules/.prisma/client"
-}
-
-model User {
-  id            String         @id @default(cuid())
-  name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
-  image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
-  banReason     String?
-  banExpires    DateTime?
-  accounts      Account[]
-  sessions      Session[]
-  verifications Verification[]
-  twoFactor     TwoFactor?
-
-  @@map([user])
-}
-
-model Session {
-  id             String   @id @default(cuid())
-  expiresAt      DateTime
-  token          String   @unique
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  ipAddress      String?
-  userAgent      String?
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  impersonatedBy String?
-
-  @@map([session])
-}
-
-model Account {
-  id                    String    @id @default(cuid())
-  accountId             String
-  providerId            String
-  userId                String
-  accessToken           String?
-  refreshToken          String?
-  idToken               String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?
-  password              String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([providerId, accountId])
-  @@map([account])
-}
-
-model Verification {
-  id         String   @id @default(cuid())
-  identifier String
-  value      String
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  @@unique([identifier, value])
-  @@map([verification])
-}
-
-model TwoFactor {
-  id          String  @id @default(cuid())
-  secret      String
-  backupCodes String?
-  userId      String  @unique
-  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map([two_factor])
-}
-
-model VerificationContext {
-  id        String   @id @default(cuid())
-  userId    String
-  context   String
-  value     String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
-
-  @@unique([userId, context])
-  @@map([verification_context])
-}
-",
-    "generatorOutput": "node_modules/.prisma/client",
-  },
-  "skippedFiles": [],
-  "updatedFiles": [],
+  "updatedFiles": [
+    "prisma/schema.prisma",
+  ],
   "verification": {
     "failures": [],
     "passed": true,
@@ -591,9 +457,76 @@ model VerificationContext {
 
 exports[`Auth Generator - Dry-run Characterization > auth-email-resend-dryrun 1`] = `
 {
-  "commandsRun": [],
+  "commandsRun": [
+    {
+      "args": [
+        "generate",
+      ],
+      "command": "prisma",
+      "cwd": ".",
+      "type": "prisma-generate",
+    },
+    {
+      "args": [],
+      "command": "routes:generate",
+      "cwd": ".",
+      "type": "routes-generate",
+    },
+    {
+      "args": [],
+      "command": "update:blocklist",
+      "cwd": ".",
+      "type": "update-blocklist",
+    },
+  ],
   "conflictFiles": [],
-  "createdFiles": [],
+  "createdFiles": [
+    "actions/reset-password-actions.ts",
+    "actions/verify-email-actions.ts",
+    "app/(auth)/forgot-password/page.tsx",
+    "app/(auth)/layout.tsx",
+    "app/(auth)/reset-password/page.tsx",
+    "app/(auth)/sign-in/page.tsx",
+    "app/(auth)/sign-up/page.tsx",
+    "app/(auth)/two-factor/otp/page.tsx",
+    "app/(auth)/two-factor/page.tsx",
+    "app/(auth)/verify-email/page.tsx",
+    "app/api/auth/[...all]/route.ts",
+    "components/auth/buttons/social-buttons.tsx",
+    "components/auth/cards/auth-card.tsx",
+    "components/auth/forms/forgot-password-form.tsx",
+    "components/auth/forms/reset-password-form.tsx",
+    "components/auth/forms/sign-in-form.tsx",
+    "components/auth/forms/sign-up-form.tsx",
+    "components/auth/forms/two-factor-email-otp-form.tsx",
+    "components/auth/forms/two-factor-totp-form.tsx",
+    "components/auth/forms/verify-email-form.tsx",
+    "components/auth/shared/email-sent-view.tsx",
+    "components/auth/shared/form-error.tsx",
+    "components/auth/shared/form-success.tsx",
+    "components/auth/shared/password-input.tsx",
+    "components/auth/shared/provider-icons.tsx",
+    "emails/_components/custom-text.tsx",
+    "emails/existing-user-signup-email.tsx",
+    "emails/reset-password-email.tsx",
+    "emails/two-factor-otp-email.tsx",
+    "emails/verification-email.tsx",
+    "hooks/use-email-verification.ts",
+    "lib/auth-client.ts",
+    "lib/auth-routes.ts",
+    "lib/auth-schemas.ts",
+    "lib/auth.ts",
+    "lib/email/config.ts",
+    "lib/email/errors.ts",
+    "lib/email/send.ts",
+    "lib/email/senders.tsx",
+    "lib/email/transporter.ts",
+    "lib/email/types.ts",
+    "lib/email/validate-email.ts",
+    "lib/generate-routes.ts",
+    "lib/hash.ts",
+    "proxy.ts",
+  ],
   "envFile": {
     "action": "appended",
     "content": "# DXG Auth Environment Variables
@@ -616,6 +549,53 @@ SITE_URL=http://localhost:3000
 RESEND_API_KEY=your-resend-api-key
 EMAIL_FROM=
 ",
+    "actions/reset-password-actions.ts": "actions-reset-password-actions.ts.tmpl",
+    "actions/verify-email-actions.ts": "actions-verify-email-actions.ts.tmpl",
+    "app/(auth)/forgot-password/page.tsx": "app-auth-forgot-password-page.tsx.tmpl",
+    "app/(auth)/layout.tsx": "app-auth-layout.tsx.tmpl",
+    "app/(auth)/reset-password/page.tsx": "app-auth-reset-password-page.tsx.tmpl",
+    "app/(auth)/sign-in/page.tsx": "app-auth-sign-in-page.tsx.tmpl",
+    "app/(auth)/sign-up/page.tsx": "app-auth-sign-up-page.tsx.tmpl",
+    "app/(auth)/two-factor/otp/page.tsx": "app-auth-two-factor-otp-page.tsx.tmpl",
+    "app/(auth)/two-factor/page.tsx": "app-auth-two-factor-page.tsx.tmpl",
+    "app/(auth)/verify-email/page.tsx": "app-auth-verify-email-page.tsx.tmpl",
+    "app/api/auth/[...all]/route.ts": "app-api-auth-route.ts.tmpl",
+    "components/auth/buttons/social-buttons.tsx": "components-auth-buttons-social-buttons.tsx.tmpl",
+    "components/auth/cards/auth-card.tsx": "components-auth-cards-auth-card.tsx.tmpl",
+    "components/auth/forms/forgot-password-form.tsx": "components-auth-forms-forgot-password-form.tsx.tmpl",
+    "components/auth/forms/reset-password-form.tsx": "components-auth-forms-reset-password-form.tsx.tmpl",
+    "components/auth/forms/sign-in-form.tsx": "components-auth-forms-sign-in-form.tsx.tmpl",
+    "components/auth/forms/sign-up-form.tsx": "components-auth-forms-sign-up-form.tsx.tmpl",
+    "components/auth/forms/two-factor-email-otp-form.tsx": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
+    "components/auth/forms/two-factor-totp-form.tsx": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
+    "components/auth/forms/verify-email-form.tsx": "components-auth-forms-verify-email-form.tsx.tmpl",
+    "components/auth/shared/email-sent-view.tsx": "components-auth-shared-email-sent-view.tsx.tmpl",
+    "components/auth/shared/form-error.tsx": "components-auth-shared-form-error.tsx.tmpl",
+    "components/auth/shared/form-success.tsx": "components-auth-shared-form-success.tsx.tmpl",
+    "components/auth/shared/password-input.tsx": "components-auth-shared-password-input.tsx.tmpl",
+    "components/auth/shared/provider-icons.tsx": "components-auth-shared-provider-icons.tsx.tmpl",
+    "data/disposable-domains.json": "["example.com"]",
+    "emails/_components/custom-text.tsx": "emails-components-custom-text.tsx.tmpl",
+    "emails/existing-user-signup-email.tsx": "emails-existing-user-signup-email.tsx.tmpl",
+    "emails/reset-password-email.tsx": "emails-reset-password-email.tsx.tmpl",
+    "emails/two-factor-otp-email.tsx": "emails-two-factor-otp-email.tsx.tmpl",
+    "emails/verification-email.tsx": "emails-verification-email.tsx.tmpl",
+    "hooks/use-email-verification.ts": "hooks-use-email-verification.ts.tmpl",
+    "lib/auth-client.ts": "lib-auth-client.ts.tmpl",
+    "lib/auth-routes.ts": "lib-auth-routes.ts.tmpl",
+    "lib/auth-schemas.ts": "lib-auth-schemas.ts.tmpl",
+    "lib/auth.ts": "lib-auth.ts.tmpl",
+    "lib/email/config.ts": "lib-email-config.ts.tmpl",
+    "lib/email/errors.ts": "lib-email-errors.ts.tmpl",
+    "lib/email/send.ts": "lib-email-send.ts.tmpl",
+    "lib/email/senders.tsx": "lib-email-senders.tsx.tmpl",
+    "lib/email/transporter.ts": "lib-email-transporter.ts.tmpl",
+    "lib/email/types.ts": "lib-email-types.ts.tmpl",
+    "lib/email/validate-email.ts": "lib-email-validate-email.ts.tmpl",
+    "lib/generate-routes.ts": "lib-generate-routes.ts.tmpl",
+    "lib/generated-routes.ts": "// generated routes
+",
+    "lib/hash.ts": "lib-hash.ts.tmpl",
     "package.json": "{
   "scripts": {},
   "dependencies": {},
@@ -721,22 +701,81 @@ model VerificationContext {
   @@map([verification_context])
 }
 ",
+    "proxy.ts": "proxy.ts.tmpl",
   },
   "generatorResult": {
-    "commandsRun": [],
-    "conflictFiles": [],
-    "createdFiles": [],
-    "envAction": "written",
-    "errors": [
-      "Error: ENOENT: no such file or directory, open 'C:\\Users\\hp\\AppData\\Local\\Temp\\dxg-char-auth-<TEMP_DIR>\\prisma\\schema.prisma'",
+    "commandsRun": [
+      "prisma generate",
+      "routes:generate",
+      "update:blocklist",
     ],
+    "conflictFiles": [],
+    "createdFiles": [
+      "lib/hash.ts",
+      "lib/email/errors.ts",
+      "lib/email/types.ts",
+      "lib/email/validate-email.ts",
+      "lib/email/config.ts",
+      "lib/email/transporter.ts",
+      "lib/email/send.ts",
+      "lib/email/senders.tsx",
+      "proxy.ts",
+      "lib/auth-schemas.ts",
+      "emails/verification-email.tsx",
+      "emails/reset-password-email.tsx",
+      "emails/two-factor-otp-email.tsx",
+      "emails/existing-user-signup-email.tsx",
+      "emails/_components/custom-text.tsx",
+      "components/auth/shared/form-error.tsx",
+      "components/auth/shared/form-success.tsx",
+      "components/auth/shared/provider-icons.tsx",
+      "components/auth/shared/email-sent-view.tsx",
+      "components/auth/shared/password-input.tsx",
+      "lib/auth-routes.ts",
+      "lib/generate-routes.ts",
+      "lib/auth.ts",
+      "lib/auth-client.ts",
+      "app/api/auth/[...all]/route.ts",
+      "components/auth/forms/sign-in-form.tsx",
+      "components/auth/forms/sign-up-form.tsx",
+      "components/auth/forms/forgot-password-form.tsx",
+      "components/auth/forms/reset-password-form.tsx",
+      "components/auth/forms/verify-email-form.tsx",
+      "components/auth/forms/two-factor-totp-form.tsx",
+      "components/auth/forms/two-factor-email-otp-form.tsx",
+      "components/auth/buttons/social-buttons.tsx",
+      "components/auth/cards/auth-card.tsx",
+      "app/(auth)/layout.tsx",
+      "app/(auth)/sign-in/page.tsx",
+      "app/(auth)/sign-up/page.tsx",
+      "app/(auth)/forgot-password/page.tsx",
+      "app/(auth)/reset-password/page.tsx",
+      "app/(auth)/verify-email/page.tsx",
+      "app/(auth)/two-factor/page.tsx",
+      "app/(auth)/two-factor/otp/page.tsx",
+      "actions/verify-email-actions.ts",
+      "actions/reset-password-actions.ts",
+      "hooks/use-email-verification.ts",
+    ],
+    "envAction": "written",
+    "errors": [],
     "installedDeps": [],
     "packageManager": "npm",
-    "schemaAction": "skipped",
-    "scriptsAdded": [],
+    "schemaAction": "generated",
+    "scriptsAdded": [
+      "auth:generate",
+      "auth:migrate",
+      "auth:secret",
+      "routes:generate",
+      "update:blocklist",
+      "email:dev",
+      "email:test",
+    ],
     "skippedDeps": [],
     "skippedFiles": [],
-    "updatedFiles": [],
+    "updatedFiles": [
+      "prisma/schema.prisma",
+    ],
   },
   "installerCalls": [],
   "metadata": {
@@ -853,7 +892,9 @@ model VerificationContext {
     "generatorOutput": "node_modules/.prisma/client",
   },
   "skippedFiles": [],
-  "updatedFiles": [],
+  "updatedFiles": [
+    "prisma/schema.prisma",
+  ],
   "verification": {
     "failures": [],
     "passed": true,
@@ -1322,944 +1363,6 @@ model VerificationContext {
   },
   "skippedFiles": [],
   "updatedFiles": [
-    "prisma/schema.prisma",
-  ],
-  "verification": {
-    "failures": [],
-    "passed": true,
-  },
-}
-`;
-
-exports[`Auth Generator - Dry-run Characterization > auth-existing-scripts-dryrun 2`] = `
-{
-  "commandsRun": [
-    {
-      "args": [
-        "generate",
-      ],
-      "command": "prisma",
-      "cwd": ".",
-      "type": "prisma-generate",
-    },
-    {
-      "args": [],
-      "command": "routes:generate",
-      "cwd": ".",
-      "type": "routes-generate",
-    },
-    {
-      "args": [],
-      "command": "update:blocklist",
-      "cwd": ".",
-      "type": "update-blocklist",
-    },
-  ],
-  "conflictFiles": [],
-  "createdFiles": [
-    "actions/reset-password-actions.ts",
-    "actions/verify-email-actions.ts",
-    "app/(auth)/forgot-password/page.tsx",
-    "app/(auth)/layout.tsx",
-    "app/(auth)/reset-password/page.tsx",
-    "app/(auth)/sign-in/page.tsx",
-    "app/(auth)/sign-up/page.tsx",
-    "app/(auth)/two-factor/otp/page.tsx",
-    "app/(auth)/two-factor/page.tsx",
-    "app/(auth)/verify-email/page.tsx",
-    "app/api/auth/[...all]/route.ts",
-    "components/auth/buttons/social-buttons.tsx",
-    "components/auth/cards/auth-card.tsx",
-    "components/auth/forms/forgot-password-form.tsx",
-    "components/auth/forms/reset-password-form.tsx",
-    "components/auth/forms/sign-in-form.tsx",
-    "components/auth/forms/sign-up-form.tsx",
-    "components/auth/forms/two-factor-email-otp-form.tsx",
-    "components/auth/forms/two-factor-totp-form.tsx",
-    "components/auth/forms/verify-email-form.tsx",
-    "components/auth/shared/email-sent-view.tsx",
-    "components/auth/shared/form-error.tsx",
-    "components/auth/shared/form-success.tsx",
-    "components/auth/shared/password-input.tsx",
-    "components/auth/shared/provider-icons.tsx",
-    "emails/_components/custom-text.tsx",
-    "emails/existing-user-signup-email.tsx",
-    "emails/reset-password-email.tsx",
-    "emails/two-factor-otp-email.tsx",
-    "emails/verification-email.tsx",
-    "hooks/use-email-verification.ts",
-    "lib/auth-client.ts",
-    "lib/auth-routes.ts",
-    "lib/auth-schemas.ts",
-    "lib/auth.ts",
-    "lib/email/config.ts",
-    "lib/email/errors.ts",
-    "lib/email/send.ts",
-    "lib/email/senders.tsx",
-    "lib/email/transporter.ts",
-    "lib/email/types.ts",
-    "lib/email/validate-email.ts",
-    "lib/generate-routes.ts",
-    "lib/hash.ts",
-    "proxy.ts",
-  ],
-  "envFile": {
-    "action": "appended",
-    "content": "DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"
-BETTER_AUTH_SECRET="existing-real-secret"
-BETTER_AUTH_URL=http://localhost:3000
-SITE_URL=http://localhost:3000
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=465
-SMTP_SECURE=true
-SMTP_USER=your-smtp-user
-SMTP_PASSWORD=your-smtp-password
-EMAIL_FROM=
-",
-  },
-  "fileContents": {
-    ".env": "DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"
-BETTER_AUTH_SECRET="existing-real-secret"
-BETTER_AUTH_URL=http://localhost:3000
-SITE_URL=http://localhost:3000
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=465
-SMTP_SECURE=true
-SMTP_USER=your-smtp-user
-SMTP_PASSWORD=your-smtp-password
-EMAIL_FROM=
-",
-    "actions/reset-password-actions.ts": "actions-reset-password-actions.ts.tmpl",
-    "actions/verify-email-actions.ts": "actions-verify-email-actions.ts.tmpl",
-    "app/(auth)/forgot-password/page.tsx": "app-auth-forgot-password-page.tsx.tmpl",
-    "app/(auth)/layout.tsx": "app-auth-layout.tsx.tmpl",
-    "app/(auth)/reset-password/page.tsx": "app-auth-reset-password-page.tsx.tmpl",
-    "app/(auth)/sign-in/page.tsx": "app-auth-sign-in-page.tsx.tmpl",
-    "app/(auth)/sign-up/page.tsx": "app-auth-sign-up-page.tsx.tmpl",
-    "app/(auth)/two-factor/otp/page.tsx": "app-auth-two-factor-otp-page.tsx.tmpl",
-    "app/(auth)/two-factor/page.tsx": "app-auth-two-factor-page.tsx.tmpl",
-    "app/(auth)/verify-email/page.tsx": "app-auth-verify-email-page.tsx.tmpl",
-    "app/api/auth/[...all]/route.ts": "app-api-auth-route.ts.tmpl",
-    "components/auth/buttons/social-buttons.tsx": "components-auth-buttons-social-buttons.tsx.tmpl",
-    "components/auth/cards/auth-card.tsx": "components-auth-cards-auth-card.tsx.tmpl",
-    "components/auth/forms/forgot-password-form.tsx": "components-auth-forms-forgot-password-form.tsx.tmpl",
-    "components/auth/forms/reset-password-form.tsx": "components-auth-forms-reset-password-form.tsx.tmpl",
-    "components/auth/forms/sign-in-form.tsx": "components-auth-forms-sign-in-form.tsx.tmpl",
-    "components/auth/forms/sign-up-form.tsx": "components-auth-forms-sign-up-form.tsx.tmpl",
-    "components/auth/forms/two-factor-email-otp-form.tsx": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
-    "components/auth/forms/two-factor-totp-form.tsx": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
-    "components/auth/forms/verify-email-form.tsx": "components-auth-forms-verify-email-form.tsx.tmpl",
-    "components/auth/shared/email-sent-view.tsx": "components-auth-shared-email-sent-view.tsx.tmpl",
-    "components/auth/shared/password-input.tsx": "components-auth-shared-password-input.tsx.tmpl",
-    "data/disposable-domains.json": "["example.com"]",
-    "emails/reset-password-email.tsx": "emails-reset-password-email.tsx.tmpl",
-    "emails/two-factor-otp-email.tsx": "emails-two-factor-otp-email.tsx.tmpl",
-    "emails/verification-email.tsx": "emails-verification-email.tsx.tmpl",
-    "hooks/use-email-verification.ts": "hooks-use-email-verification.ts.tmpl",
-    "lib/auth-client.ts": "lib-auth-client.ts.tmpl",
-    "lib/auth-routes.ts": "lib-auth-routes.ts.tmpl",
-    "lib/auth-schemas.ts": "lib-auth-schemas.ts.tmpl",
-    "lib/auth.ts": "lib-auth.ts.tmpl",
-    "lib/email/config.ts": "lib-email-config.ts.tmpl",
-    "lib/email/errors.ts": "lib-email-errors.ts.tmpl",
-    "lib/email/send.ts": "lib-email-send.ts.tmpl",
-    "lib/email/senders.tsx": "lib-email-senders.tsx.tmpl",
-    "lib/email/transporter.ts": "lib-email-transporter.ts.tmpl",
-    "lib/email/types.ts": "lib-email-types.ts.tmpl",
-    "lib/email/validate-email.ts": "lib-email-validate-email.ts.tmpl",
-    "lib/generate-routes.ts": "lib-generate-routes.ts.tmpl",
-    "lib/generated-routes.ts": "// generated routes
-",
-    "lib/generated/prisma/index.js": "// generated prisma client
-",
-    "lib/hash.ts": "lib-hash.ts.tmpl",
-    "package.json": "{
-  "scripts": {
-    "auth:generate": "pnpm dlx auth@latest generate --config ./lib/auth.ts --output ./prisma/new-schema.prisma --yes",
-    "auth:migrate": "pnpm dlx auth@latest migrate",
-    "routes:generate": "tsx lib/generate-routes.ts"
-  },
-  "dependencies": {
-    "@prisma/client": "^7.10.1",
-    "better-auth": "^1.6.28"
-  },
-  "devDependencies": {
-    "prisma": "^7.10.1",
-    "tsx": "^4.0.0"
-  }
-}",
-    "prisma/schema.prisma": "
-generator client {
-  provider = "prisma-client"
-  output   = "../lib/generated/prisma"
-}
-
-datasource db {
-  url      = env("DATABASE_URL")
-  provider = "postgresql"
-}
-
-model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
-  name          String?
-  emailVerified Boolean        @default(false)
-  image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
-  banReason     String?
-  banExpires    DateTime?
-  accounts      Account[]
-  sessions      Session[]
-  verifications Verification[]
-  twoFactor     TwoFactor?
-
-  @@map([user])
-}
-
-model Session {
-  id             String   @id @default(cuid())
-  expiresAt      DateTime
-  token          String   @unique
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  ipAddress      String?
-  userAgent      String?
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  impersonatedBy String?
-
-  @@map([session])
-}
-
-model Account {
-  id                    String    @id @default(cuid())
-  accountId             String
-  providerId            String
-  userId                String
-  accessToken           String?
-  refreshToken          String?
-  idToken               String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?
-  password              String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([providerId, accountId])
-  @@map([account])
-}
-
-model Verification {
-  id         String   @id @default(cuid())
-  identifier String
-  value      String
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  @@unique([identifier, value])
-  @@map([verification])
-}
-
-model TwoFactor {
-  id          String  @id @default(cuid())
-  secret      String
-  backupCodes String?
-  userId      String  @unique
-  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map([two_factor])
-}
-
-model VerificationContext {
-  id        String   @id @default(cuid())
-  userId    String
-  context   String
-  value     String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
-
-  @@unique([userId, context])
-  @@map([verification_context])
-}
-",
-    "proxy.ts": "proxy.ts.tmpl",
-  },
-  "generatorResult": {
-    "commandsRun": [
-      "prisma generate",
-      "routes:generate",
-      "update:blocklist",
-    ],
-    "conflictFiles": [],
-    "createdFiles": [
-      "lib/hash.ts",
-      "lib/email/errors.ts",
-      "lib/email/types.ts",
-      "lib/email/validate-email.ts",
-      "lib/email/config.ts",
-      "lib/email/transporter.ts",
-      "lib/email/send.ts",
-      "lib/email/senders.tsx",
-      "proxy.ts",
-      "lib/auth-schemas.ts",
-      "emails/verification-email.tsx",
-      "emails/reset-password-email.tsx",
-      "emails/two-factor-otp-email.tsx",
-      "emails/existing-user-signup-email.tsx",
-      "emails/_components/custom-text.tsx",
-      "components/auth/shared/form-error.tsx",
-      "components/auth/shared/form-success.tsx",
-      "components/auth/shared/provider-icons.tsx",
-      "components/auth/shared/email-sent-view.tsx",
-      "components/auth/shared/password-input.tsx",
-      "lib/auth-routes.ts",
-      "lib/generate-routes.ts",
-      "lib/auth.ts",
-      "lib/auth-client.ts",
-      "app/api/auth/[...all]/route.ts",
-      "components/auth/forms/sign-in-form.tsx",
-      "components/auth/forms/sign-up-form.tsx",
-      "components/auth/forms/forgot-password-form.tsx",
-      "components/auth/forms/reset-password-form.tsx",
-      "components/auth/forms/verify-email-form.tsx",
-      "components/auth/forms/two-factor-totp-form.tsx",
-      "components/auth/forms/two-factor-email-otp-form.tsx",
-      "components/auth/buttons/social-buttons.tsx",
-      "components/auth/cards/auth-card.tsx",
-      "app/(auth)/layout.tsx",
-      "app/(auth)/sign-in/page.tsx",
-      "app/(auth)/sign-up/page.tsx",
-      "app/(auth)/forgot-password/page.tsx",
-      "app/(auth)/reset-password/page.tsx",
-      "app/(auth)/verify-email/page.tsx",
-      "app/(auth)/two-factor/page.tsx",
-      "app/(auth)/two-factor/otp/page.tsx",
-      "actions/verify-email-actions.ts",
-      "actions/reset-password-actions.ts",
-      "hooks/use-email-verification.ts",
-    ],
-    "envAction": "appended",
-    "errors": [],
-    "installedDeps": [],
-    "packageManager": "npm",
-    "schemaAction": "merged",
-    "scriptsAdded": [
-      "auth:generate",
-      "auth:migrate",
-      "auth:secret",
-      "routes:generate",
-      "update:blocklist",
-      "email:dev",
-      "email:test",
-    ],
-    "skippedDeps": [],
-    "skippedFiles": [],
-    "updatedFiles": [
-      "prisma/schema.prisma",
-    ],
-  },
-  "installerCalls": [],
-  "metadata": {
-    "fixtureId": "auth-existing-user-model-dryrun",
-    "generator": "auth",
-  },
-  "packageJson": {
-    "dependencies": {
-      "@prisma/client": "^7.10.1",
-      "better-auth": "^1.6.28",
-    },
-    "devDependencies": {
-      "prisma": "^7.10.1",
-      "tsx": "^4.0.0",
-    },
-    "scripts": {
-      "auth:generate": "pnpm dlx auth@latest generate --config ./lib/auth.ts --output ./prisma/new-schema.prisma --yes",
-      "auth:migrate": "pnpm dlx auth@latest migrate",
-      "routes:generate": "tsx lib/generate-routes.ts",
-    },
-  },
-  "prismaSchema": {
-    "action": "merged",
-    "content": "
-generator client {
-  provider = "prisma-client"
-  output   = "../lib/generated/prisma"
-}
-
-datasource db {
-  url      = env("DATABASE_URL")
-  provider = "postgresql"
-}
-
-model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
-  name          String?
-  emailVerified Boolean        @default(false)
-  image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
-  banReason     String?
-  banExpires    DateTime?
-  accounts      Account[]
-  sessions      Session[]
-  verifications Verification[]
-  twoFactor     TwoFactor?
-
-  @@map([user])
-}
-
-model Session {
-  id             String   @id @default(cuid())
-  expiresAt      DateTime
-  token          String   @unique
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  ipAddress      String?
-  userAgent      String?
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  impersonatedBy String?
-
-  @@map([session])
-}
-
-model Account {
-  id                    String    @id @default(cuid())
-  accountId             String
-  providerId            String
-  userId                String
-  accessToken           String?
-  refreshToken          String?
-  idToken               String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?
-  password              String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([providerId, accountId])
-  @@map([account])
-}
-
-model Verification {
-  id         String   @id @default(cuid())
-  identifier String
-  value      String
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  @@unique([identifier, value])
-  @@map([verification])
-}
-
-model TwoFactor {
-  id          String  @id @default(cuid())
-  secret      String
-  backupCodes String?
-  userId      String  @unique
-  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map([two_factor])
-}
-
-model VerificationContext {
-  id        String   @id @default(cuid())
-  userId    String
-  context   String
-  value     String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
-
-  @@unique([userId, context])
-  @@map([verification_context])
-}
-",
-    "generatorOutput": "lib/generated/prisma",
-  },
-  "skippedFiles": [],
-  "updatedFiles": [
-    "prisma/schema.prisma",
-  ],
-  "verification": {
-    "failures": [],
-    "passed": true,
-  },
-}
-`;
-
-exports[`Auth Generator - Dry-run Characterization > auth-existing-scripts-dryrun 3`] = `
-{
-  "commandsRun": [
-    {
-      "args": [
-        "generate",
-      ],
-      "command": "prisma",
-      "cwd": ".",
-      "type": "prisma-generate",
-    },
-    {
-      "args": [],
-      "command": "routes:generate",
-      "cwd": ".",
-      "type": "routes-generate",
-    },
-    {
-      "args": [],
-      "command": "update:blocklist",
-      "cwd": ".",
-      "type": "update-blocklist",
-    },
-  ],
-  "conflictFiles": [],
-  "createdFiles": [
-    "components/auth/shared/form-error.tsx",
-    "components/auth/shared/form-success.tsx",
-    "components/auth/shared/provider-icons.tsx",
-    "emails/_components/custom-text.tsx",
-    "emails/existing-user-signup-email.tsx",
-    "emails/reset-password-email.tsx",
-    "emails/two-factor-otp-email.tsx",
-    "emails/verification-email.tsx",
-    "lib/auth-schemas.ts",
-    "lib/email/config.ts",
-    "lib/email/errors.ts",
-    "lib/email/send.ts",
-    "lib/email/senders.tsx",
-    "lib/email/transporter.ts",
-    "lib/email/types.ts",
-    "lib/email/validate-email.ts",
-    "lib/hash.ts",
-    "proxy.ts",
-  ],
-  "envFile": {
-    "action": "appended",
-    "content": "DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"
-BETTER_AUTH_SECRET="existing-real-secret"
-BETTER_AUTH_URL=http://localhost:3000
-SITE_URL=http://localhost:3000
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=465
-SMTP_SECURE=true
-SMTP_USER=your-smtp-user
-SMTP_PASSWORD=your-smtp-password
-EMAIL_FROM=
-",
-  },
-  "fileContents": {
-    ".env": "DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"
-BETTER_AUTH_SECRET="existing-real-secret"
-BETTER_AUTH_URL=http://localhost:3000
-SITE_URL=http://localhost:3000
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=465
-SMTP_SECURE=true
-SMTP_USER=your-smtp-user
-SMTP_PASSWORD=your-smtp-password
-EMAIL_FROM=
-",
-    "actions/reset-password-actions.ts": "actions-reset-password-actions.ts.tmpl",
-    "actions/verify-email-actions.ts": "actions-verify-email-actions.ts.tmpl",
-    "app/(auth)/forgot-password/page.tsx": "app-auth-forgot-password-page.tsx.tmpl",
-    "app/(auth)/layout.tsx": "app-auth-layout.tsx.tmpl",
-    "app/(auth)/reset-password/page.tsx": "app-auth-reset-password-page.tsx.tmpl",
-    "app/(auth)/sign-in/page.tsx": "app-auth-sign-in-page.tsx.tmpl",
-    "app/(auth)/sign-up/page.tsx": "app-auth-sign-up-page.tsx.tmpl",
-    "app/(auth)/two-factor/otp/page.tsx": "app-auth-two-factor-otp-page.tsx.tmpl",
-    "app/(auth)/two-factor/page.tsx": "app-auth-two-factor-page.tsx.tmpl",
-    "app/(auth)/verify-email/page.tsx": "app-auth-verify-email-page.tsx.tmpl",
-    "app/api/auth/[...all]/route.ts": "app-api-auth-route.ts.tmpl",
-    "components/auth/buttons/social-buttons.tsx": "components-auth-buttons-social-buttons.tsx.tmpl",
-    "components/auth/cards/auth-card.tsx": "components-auth-cards-auth-card.tsx.tmpl",
-    "components/auth/forms/forgot-password-form.tsx": "components-auth-forms-forgot-password-form.tsx.tmpl",
-    "components/auth/forms/reset-password-form.tsx": "components-auth-forms-reset-password-form.tsx.tmpl",
-    "components/auth/forms/sign-in-form.tsx": "components-auth-forms-sign-in-form.tsx.tmpl",
-    "components/auth/forms/sign-up-form.tsx": "components-auth-forms-sign-up-form.tsx.tmpl",
-    "components/auth/forms/two-factor-email-otp-form.tsx": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
-    "components/auth/forms/two-factor-totp-form.tsx": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
-    "components/auth/forms/verify-email-form.tsx": "components-auth-forms-verify-email-form.tsx.tmpl",
-    "components/auth/shared/email-sent-view.tsx": "components-auth-shared-email-sent-view.tsx.tmpl",
-    "components/auth/shared/form-error.tsx": "components-auth-shared-form-error.tsx.tmpl",
-    "components/auth/shared/form-success.tsx": "components-auth-shared-form-success.tsx.tmpl",
-    "components/auth/shared/password-input.tsx": "components-auth-shared-password-input.tsx.tmpl",
-    "components/auth/shared/provider-icons.tsx": "components-auth-shared-provider-icons.tsx.tmpl",
-    "data/disposable-domains.json": "["example.com"]",
-    "emails/_components/custom-text.tsx": "emails-components-custom-text.tsx.tmpl",
-    "emails/existing-user-signup-email.tsx": "emails-existing-user-signup-email.tsx.tmpl",
-    "emails/reset-password-email.tsx": "emails-reset-password-email.tsx.tmpl",
-    "emails/two-factor-otp-email.tsx": "emails-two-factor-otp-email.tsx.tmpl",
-    "emails/verification-email.tsx": "emails-verification-email.tsx.tmpl",
-    "hooks/use-email-verification.ts": "hooks-use-email-verification.ts.tmpl",
-    "lib/auth-client.ts": "lib-auth-client.ts.tmpl",
-    "lib/auth-routes.ts": "lib-auth-routes.ts.tmpl",
-    "lib/auth-schemas.ts": "lib-auth-schemas.ts.tmpl",
-    "lib/auth.ts": "lib-auth.ts.tmpl",
-    "lib/email/config.ts": "lib-email-config.ts.tmpl",
-    "lib/email/errors.ts": "lib-email-errors.ts.tmpl",
-    "lib/email/send.ts": "lib-email-send.ts.tmpl",
-    "lib/email/senders.tsx": "lib-email-senders.tsx.tmpl",
-    "lib/email/transporter.ts": "lib-email-transporter.ts.tmpl",
-    "lib/email/types.ts": "lib-email-types.ts.tmpl",
-    "lib/email/validate-email.ts": "lib-email-validate-email.ts.tmpl",
-    "lib/generate-routes.ts": "lib-generate-routes.ts.tmpl",
-    "lib/generated-routes.ts": "// generated routes
-",
-    "lib/generated/prisma/index.js": "// generated prisma client
-",
-    "lib/hash.ts": "lib-hash.ts.tmpl",
-    "package.json": "{
-  "scripts": {
-    "auth:generate": "pnpm dlx auth@latest generate --config ./lib/auth.ts --output ./prisma/new-schema.prisma --yes",
-    "auth:migrate": "pnpm dlx auth@latest migrate",
-    "routes:generate": "tsx lib/generate-routes.ts"
-  },
-  "dependencies": {
-    "@prisma/client": "^7.10.1",
-    "better-auth": "^1.6.28"
-  },
-  "devDependencies": {
-    "prisma": "^7.10.1",
-    "tsx": "^4.0.0"
-  }
-}",
-    "prisma/schema.prisma": "
-generator client {
-  provider = "prisma-client"
-  output   = "../lib/generated/prisma"
-}
-
-datasource db {
-  url      = env("DATABASE_URL")
-  provider = "postgresql"
-}
-
-model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
-  name          String?
-  emailVerified Boolean        @default(false)
-  image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
-  banReason     String?
-  banExpires    DateTime?
-  accounts      Account[]
-  sessions      Session[]
-  verifications Verification[]
-  twoFactor     TwoFactor?
-
-  @@map([user])
-}
-
-model Session {
-  id             String   @id @default(cuid())
-  expiresAt      DateTime
-  token          String   @unique
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  ipAddress      String?
-  userAgent      String?
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  impersonatedBy String?
-
-  @@map([session])
-}
-
-model Account {
-  id                    String    @id @default(cuid())
-  accountId             String
-  providerId            String
-  userId                String
-  accessToken           String?
-  refreshToken          String?
-  idToken               String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?
-  password              String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([providerId, accountId])
-  @@map([account])
-}
-
-model Verification {
-  id         String   @id @default(cuid())
-  identifier String
-  value      String
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  @@unique([identifier, value])
-  @@map([verification])
-}
-
-model TwoFactor {
-  id          String  @id @default(cuid())
-  secret      String
-  backupCodes String?
-  userId      String  @unique
-  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map([two_factor])
-}
-
-model VerificationContext {
-  id        String   @id @default(cuid())
-  userId    String
-  context   String
-  value     String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
-
-  @@unique([userId, context])
-  @@map([verification_context])
-}
-",
-    "proxy.ts": "proxy.ts.tmpl",
-  },
-  "generatorResult": {
-    "commandsRun": [
-      "prisma generate",
-      "routes:generate",
-      "update:blocklist",
-    ],
-    "conflictFiles": [],
-    "createdFiles": [
-      "lib/hash.ts",
-      "lib/email/errors.ts",
-      "lib/email/types.ts",
-      "lib/email/validate-email.ts",
-      "lib/email/config.ts",
-      "lib/email/transporter.ts",
-      "lib/email/send.ts",
-      "lib/email/senders.tsx",
-      "proxy.ts",
-      "lib/auth-schemas.ts",
-      "emails/verification-email.tsx",
-      "emails/reset-password-email.tsx",
-      "emails/two-factor-otp-email.tsx",
-      "emails/existing-user-signup-email.tsx",
-      "emails/_components/custom-text.tsx",
-      "components/auth/shared/form-error.tsx",
-      "components/auth/shared/form-success.tsx",
-      "components/auth/shared/provider-icons.tsx",
-    ],
-    "envAction": "appended",
-    "errors": [],
-    "installedDeps": [],
-    "packageManager": "npm",
-    "schemaAction": "merged",
-    "scriptsAdded": [
-      "auth:secret",
-      "update:blocklist",
-      "email:dev",
-      "email:test",
-    ],
-    "skippedDeps": [],
-    "skippedFiles": [],
-    "updatedFiles": [
-      "components/auth/shared/email-sent-view.tsx",
-      "components/auth/shared/password-input.tsx",
-      "lib/auth-routes.ts",
-      "lib/generate-routes.ts",
-      "lib/auth.ts",
-      "lib/auth-client.ts",
-      "prisma/schema.prisma",
-      "app/api/auth/[...all]/route.ts",
-      "components/auth/forms/sign-in-form.tsx",
-      "components/auth/forms/sign-up-form.tsx",
-      "components/auth/forms/forgot-password-form.tsx",
-      "components/auth/forms/reset-password-form.tsx",
-      "components/auth/forms/verify-email-form.tsx",
-      "components/auth/forms/two-factor-totp-form.tsx",
-      "components/auth/forms/two-factor-email-otp-form.tsx",
-      "components/auth/buttons/social-buttons.tsx",
-      "components/auth/cards/auth-card.tsx",
-      "app/(auth)/layout.tsx",
-      "app/(auth)/sign-in/page.tsx",
-      "app/(auth)/sign-up/page.tsx",
-      "app/(auth)/forgot-password/page.tsx",
-      "app/(auth)/reset-password/page.tsx",
-      "app/(auth)/verify-email/page.tsx",
-      "app/(auth)/two-factor/page.tsx",
-      "app/(auth)/two-factor/otp/page.tsx",
-      "actions/verify-email-actions.ts",
-      "actions/reset-password-actions.ts",
-      "hooks/use-email-verification.ts",
-    ],
-  },
-  "installerCalls": [],
-  "metadata": {
-    "fixtureId": "auth-existing-scripts-dryrun",
-    "generator": "auth",
-  },
-  "packageJson": {
-    "dependencies": {
-      "@prisma/client": "^7.10.1",
-      "better-auth": "^1.6.28",
-    },
-    "devDependencies": {
-      "prisma": "^7.10.1",
-      "tsx": "^4.0.0",
-    },
-    "scripts": {
-      "auth:generate": "pnpm dlx auth@latest generate --config ./lib/auth.ts --output ./prisma/new-schema.prisma --yes",
-      "auth:migrate": "pnpm dlx auth@latest migrate",
-      "routes:generate": "tsx lib/generate-routes.ts",
-    },
-  },
-  "prismaSchema": {
-    "action": "merged",
-    "content": "
-generator client {
-  provider = "prisma-client"
-  output   = "../lib/generated/prisma"
-}
-
-datasource db {
-  url      = env("DATABASE_URL")
-  provider = "postgresql"
-}
-
-model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
-  name          String?
-  emailVerified Boolean        @default(false)
-  image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
-  banReason     String?
-  banExpires    DateTime?
-  accounts      Account[]
-  sessions      Session[]
-  verifications Verification[]
-  twoFactor     TwoFactor?
-
-  @@map([user])
-}
-
-model Session {
-  id             String   @id @default(cuid())
-  expiresAt      DateTime
-  token          String   @unique
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  ipAddress      String?
-  userAgent      String?
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  impersonatedBy String?
-
-  @@map([session])
-}
-
-model Account {
-  id                    String    @id @default(cuid())
-  accountId             String
-  providerId            String
-  userId                String
-  accessToken           String?
-  refreshToken          String?
-  idToken               String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?
-  password              String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([providerId, accountId])
-  @@map([account])
-}
-
-model Verification {
-  id         String   @id @default(cuid())
-  identifier String
-  value      String
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  @@unique([identifier, value])
-  @@map([verification])
-}
-
-model TwoFactor {
-  id          String  @id @default(cuid())
-  secret      String
-  backupCodes String?
-  userId      String  @unique
-  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map([two_factor])
-}
-
-model VerificationContext {
-  id        String   @id @default(cuid())
-  userId    String
-  context   String
-  value     String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
-
-  @@unique([userId, context])
-  @@map([verification_context])
-}
-",
-    "generatorOutput": "lib/generated/prisma",
-  },
-  "skippedFiles": [],
-  "updatedFiles": [
-    "actions/reset-password-actions.ts",
-    "actions/verify-email-actions.ts",
-    "app/(auth)/forgot-password/page.tsx",
-    "app/(auth)/layout.tsx",
-    "app/(auth)/reset-password/page.tsx",
-    "app/(auth)/sign-in/page.tsx",
-    "app/(auth)/sign-up/page.tsx",
-    "app/(auth)/two-factor/otp/page.tsx",
-    "app/(auth)/two-factor/page.tsx",
-    "app/(auth)/verify-email/page.tsx",
-    "app/api/auth/[...all]/route.ts",
-    "components/auth/buttons/social-buttons.tsx",
-    "components/auth/cards/auth-card.tsx",
-    "components/auth/forms/forgot-password-form.tsx",
-    "components/auth/forms/reset-password-form.tsx",
-    "components/auth/forms/sign-in-form.tsx",
-    "components/auth/forms/sign-up-form.tsx",
-    "components/auth/forms/two-factor-email-otp-form.tsx",
-    "components/auth/forms/two-factor-totp-form.tsx",
-    "components/auth/forms/verify-email-form.tsx",
-    "components/auth/shared/email-sent-view.tsx",
-    "components/auth/shared/password-input.tsx",
-    "hooks/use-email-verification.ts",
-    "lib/auth-client.ts",
-    "lib/auth-routes.ts",
-    "lib/auth.ts",
-    "lib/generate-routes.ts",
     "prisma/schema.prisma",
   ],
   "verification": {
@@ -3245,9 +2348,76 @@ model VerificationContext {
 
 exports[`Auth Generator - Dry-run Characterization > auth-social-all-dryrun 1`] = `
 {
-  "commandsRun": [],
+  "commandsRun": [
+    {
+      "args": [
+        "generate",
+      ],
+      "command": "prisma",
+      "cwd": ".",
+      "type": "prisma-generate",
+    },
+    {
+      "args": [],
+      "command": "routes:generate",
+      "cwd": ".",
+      "type": "routes-generate",
+    },
+    {
+      "args": [],
+      "command": "update:blocklist",
+      "cwd": ".",
+      "type": "update-blocklist",
+    },
+  ],
   "conflictFiles": [],
-  "createdFiles": [],
+  "createdFiles": [
+    "actions/reset-password-actions.ts",
+    "actions/verify-email-actions.ts",
+    "app/(auth)/forgot-password/page.tsx",
+    "app/(auth)/layout.tsx",
+    "app/(auth)/reset-password/page.tsx",
+    "app/(auth)/sign-in/page.tsx",
+    "app/(auth)/sign-up/page.tsx",
+    "app/(auth)/two-factor/otp/page.tsx",
+    "app/(auth)/two-factor/page.tsx",
+    "app/(auth)/verify-email/page.tsx",
+    "app/api/auth/[...all]/route.ts",
+    "components/auth/buttons/social-buttons.tsx",
+    "components/auth/cards/auth-card.tsx",
+    "components/auth/forms/forgot-password-form.tsx",
+    "components/auth/forms/reset-password-form.tsx",
+    "components/auth/forms/sign-in-form.tsx",
+    "components/auth/forms/sign-up-form.tsx",
+    "components/auth/forms/two-factor-email-otp-form.tsx",
+    "components/auth/forms/two-factor-totp-form.tsx",
+    "components/auth/forms/verify-email-form.tsx",
+    "components/auth/shared/email-sent-view.tsx",
+    "components/auth/shared/form-error.tsx",
+    "components/auth/shared/form-success.tsx",
+    "components/auth/shared/password-input.tsx",
+    "components/auth/shared/provider-icons.tsx",
+    "emails/_components/custom-text.tsx",
+    "emails/existing-user-signup-email.tsx",
+    "emails/reset-password-email.tsx",
+    "emails/two-factor-otp-email.tsx",
+    "emails/verification-email.tsx",
+    "hooks/use-email-verification.ts",
+    "lib/auth-client.ts",
+    "lib/auth-routes.ts",
+    "lib/auth-schemas.ts",
+    "lib/auth.ts",
+    "lib/email/config.ts",
+    "lib/email/errors.ts",
+    "lib/email/send.ts",
+    "lib/email/senders.tsx",
+    "lib/email/transporter.ts",
+    "lib/email/types.ts",
+    "lib/email/validate-email.ts",
+    "lib/generate-routes.ts",
+    "lib/hash.ts",
+    "proxy.ts",
+  ],
   "envFile": {
     "action": "appended",
     "content": "# DXG Auth Environment Variables
@@ -3306,6 +2476,53 @@ SMTP_USER=your-smtp-user
 SMTP_PASSWORD=your-smtp-password
 EMAIL_FROM=
 ",
+    "actions/reset-password-actions.ts": "actions-reset-password-actions.ts.tmpl",
+    "actions/verify-email-actions.ts": "actions-verify-email-actions.ts.tmpl",
+    "app/(auth)/forgot-password/page.tsx": "app-auth-forgot-password-page.tsx.tmpl",
+    "app/(auth)/layout.tsx": "app-auth-layout.tsx.tmpl",
+    "app/(auth)/reset-password/page.tsx": "app-auth-reset-password-page.tsx.tmpl",
+    "app/(auth)/sign-in/page.tsx": "app-auth-sign-in-page.tsx.tmpl",
+    "app/(auth)/sign-up/page.tsx": "app-auth-sign-up-page.tsx.tmpl",
+    "app/(auth)/two-factor/otp/page.tsx": "app-auth-two-factor-otp-page.tsx.tmpl",
+    "app/(auth)/two-factor/page.tsx": "app-auth-two-factor-page.tsx.tmpl",
+    "app/(auth)/verify-email/page.tsx": "app-auth-verify-email-page.tsx.tmpl",
+    "app/api/auth/[...all]/route.ts": "app-api-auth-route.ts.tmpl",
+    "components/auth/buttons/social-buttons.tsx": "components-auth-buttons-social-buttons.tsx.tmpl",
+    "components/auth/cards/auth-card.tsx": "components-auth-cards-auth-card.tsx.tmpl",
+    "components/auth/forms/forgot-password-form.tsx": "components-auth-forms-forgot-password-form.tsx.tmpl",
+    "components/auth/forms/reset-password-form.tsx": "components-auth-forms-reset-password-form.tsx.tmpl",
+    "components/auth/forms/sign-in-form.tsx": "components-auth-forms-sign-in-form.tsx.tmpl",
+    "components/auth/forms/sign-up-form.tsx": "components-auth-forms-sign-up-form.tsx.tmpl",
+    "components/auth/forms/two-factor-email-otp-form.tsx": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
+    "components/auth/forms/two-factor-totp-form.tsx": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
+    "components/auth/forms/verify-email-form.tsx": "components-auth-forms-verify-email-form.tsx.tmpl",
+    "components/auth/shared/email-sent-view.tsx": "components-auth-shared-email-sent-view.tsx.tmpl",
+    "components/auth/shared/form-error.tsx": "components-auth-shared-form-error.tsx.tmpl",
+    "components/auth/shared/form-success.tsx": "components-auth-shared-form-success.tsx.tmpl",
+    "components/auth/shared/password-input.tsx": "components-auth-shared-password-input.tsx.tmpl",
+    "components/auth/shared/provider-icons.tsx": "components-auth-shared-provider-icons.tsx.tmpl",
+    "data/disposable-domains.json": "["example.com"]",
+    "emails/_components/custom-text.tsx": "emails-components-custom-text.tsx.tmpl",
+    "emails/existing-user-signup-email.tsx": "emails-existing-user-signup-email.tsx.tmpl",
+    "emails/reset-password-email.tsx": "emails-reset-password-email.tsx.tmpl",
+    "emails/two-factor-otp-email.tsx": "emails-two-factor-otp-email.tsx.tmpl",
+    "emails/verification-email.tsx": "emails-verification-email.tsx.tmpl",
+    "hooks/use-email-verification.ts": "hooks-use-email-verification.ts.tmpl",
+    "lib/auth-client.ts": "lib-auth-client.ts.tmpl",
+    "lib/auth-routes.ts": "lib-auth-routes.ts.tmpl",
+    "lib/auth-schemas.ts": "lib-auth-schemas.ts.tmpl",
+    "lib/auth.ts": "lib-auth.ts.tmpl",
+    "lib/email/config.ts": "lib-email-config.ts.tmpl",
+    "lib/email/errors.ts": "lib-email-errors.ts.tmpl",
+    "lib/email/send.ts": "lib-email-send.ts.tmpl",
+    "lib/email/senders.tsx": "lib-email-senders.tsx.tmpl",
+    "lib/email/transporter.ts": "lib-email-transporter.ts.tmpl",
+    "lib/email/types.ts": "lib-email-types.ts.tmpl",
+    "lib/email/validate-email.ts": "lib-email-validate-email.ts.tmpl",
+    "lib/generate-routes.ts": "lib-generate-routes.ts.tmpl",
+    "lib/generated-routes.ts": "// generated routes
+",
+    "lib/hash.ts": "lib-hash.ts.tmpl",
     "package.json": "{
   "scripts": {},
   "dependencies": {},
@@ -3458,22 +2675,81 @@ model Invitation {
   @@map([invitation])
 }
 ",
+    "proxy.ts": "proxy.ts.tmpl",
   },
   "generatorResult": {
-    "commandsRun": [],
-    "conflictFiles": [],
-    "createdFiles": [],
-    "envAction": "written",
-    "errors": [
-      "Error: ENOENT: no such file or directory, open 'C:\\Users\\hp\\AppData\\Local\\Temp\\dxg-char-auth-<TEMP_DIR>\\prisma\\schema.prisma'",
+    "commandsRun": [
+      "prisma generate",
+      "routes:generate",
+      "update:blocklist",
     ],
+    "conflictFiles": [],
+    "createdFiles": [
+      "lib/hash.ts",
+      "lib/email/errors.ts",
+      "lib/email/types.ts",
+      "lib/email/validate-email.ts",
+      "lib/email/config.ts",
+      "lib/email/transporter.ts",
+      "lib/email/send.ts",
+      "lib/email/senders.tsx",
+      "proxy.ts",
+      "lib/auth-schemas.ts",
+      "emails/verification-email.tsx",
+      "emails/reset-password-email.tsx",
+      "emails/two-factor-otp-email.tsx",
+      "emails/existing-user-signup-email.tsx",
+      "emails/_components/custom-text.tsx",
+      "components/auth/shared/form-error.tsx",
+      "components/auth/shared/form-success.tsx",
+      "components/auth/shared/provider-icons.tsx",
+      "components/auth/shared/email-sent-view.tsx",
+      "components/auth/shared/password-input.tsx",
+      "lib/auth-routes.ts",
+      "lib/generate-routes.ts",
+      "lib/auth.ts",
+      "lib/auth-client.ts",
+      "app/api/auth/[...all]/route.ts",
+      "components/auth/forms/sign-in-form.tsx",
+      "components/auth/forms/sign-up-form.tsx",
+      "components/auth/forms/forgot-password-form.tsx",
+      "components/auth/forms/reset-password-form.tsx",
+      "components/auth/forms/verify-email-form.tsx",
+      "components/auth/forms/two-factor-totp-form.tsx",
+      "components/auth/forms/two-factor-email-otp-form.tsx",
+      "components/auth/buttons/social-buttons.tsx",
+      "components/auth/cards/auth-card.tsx",
+      "app/(auth)/layout.tsx",
+      "app/(auth)/sign-in/page.tsx",
+      "app/(auth)/sign-up/page.tsx",
+      "app/(auth)/forgot-password/page.tsx",
+      "app/(auth)/reset-password/page.tsx",
+      "app/(auth)/verify-email/page.tsx",
+      "app/(auth)/two-factor/page.tsx",
+      "app/(auth)/two-factor/otp/page.tsx",
+      "actions/verify-email-actions.ts",
+      "actions/reset-password-actions.ts",
+      "hooks/use-email-verification.ts",
+    ],
+    "envAction": "written",
+    "errors": [],
     "installedDeps": [],
     "packageManager": "npm",
-    "schemaAction": "skipped",
-    "scriptsAdded": [],
+    "schemaAction": "generated",
+    "scriptsAdded": [
+      "auth:generate",
+      "auth:migrate",
+      "auth:secret",
+      "routes:generate",
+      "update:blocklist",
+      "email:dev",
+      "email:test",
+    ],
     "skippedDeps": [],
     "skippedFiles": [],
-    "updatedFiles": [],
+    "updatedFiles": [
+      "prisma/schema.prisma",
+    ],
   },
   "installerCalls": [],
   "metadata": {
@@ -3637,7 +2913,9 @@ model Invitation {
     "generatorOutput": "node_modules/.prisma/client",
   },
   "skippedFiles": [],
-  "updatedFiles": [],
+  "updatedFiles": [
+    "prisma/schema.prisma",
+  ],
   "verification": {
     "failures": [],
     "passed": true,
@@ -3647,9 +2925,76 @@ model Invitation {
 
 exports[`Auth Generator - Dry-run Characterization > auth-social-github-google-dryrun 1`] = `
 {
-  "commandsRun": [],
+  "commandsRun": [
+    {
+      "args": [
+        "generate",
+      ],
+      "command": "prisma",
+      "cwd": ".",
+      "type": "prisma-generate",
+    },
+    {
+      "args": [],
+      "command": "routes:generate",
+      "cwd": ".",
+      "type": "routes-generate",
+    },
+    {
+      "args": [],
+      "command": "update:blocklist",
+      "cwd": ".",
+      "type": "update-blocklist",
+    },
+  ],
   "conflictFiles": [],
-  "createdFiles": [],
+  "createdFiles": [
+    "actions/reset-password-actions.ts",
+    "actions/verify-email-actions.ts",
+    "app/(auth)/forgot-password/page.tsx",
+    "app/(auth)/layout.tsx",
+    "app/(auth)/reset-password/page.tsx",
+    "app/(auth)/sign-in/page.tsx",
+    "app/(auth)/sign-up/page.tsx",
+    "app/(auth)/two-factor/otp/page.tsx",
+    "app/(auth)/two-factor/page.tsx",
+    "app/(auth)/verify-email/page.tsx",
+    "app/api/auth/[...all]/route.ts",
+    "components/auth/buttons/social-buttons.tsx",
+    "components/auth/cards/auth-card.tsx",
+    "components/auth/forms/forgot-password-form.tsx",
+    "components/auth/forms/reset-password-form.tsx",
+    "components/auth/forms/sign-in-form.tsx",
+    "components/auth/forms/sign-up-form.tsx",
+    "components/auth/forms/two-factor-email-otp-form.tsx",
+    "components/auth/forms/two-factor-totp-form.tsx",
+    "components/auth/forms/verify-email-form.tsx",
+    "components/auth/shared/email-sent-view.tsx",
+    "components/auth/shared/form-error.tsx",
+    "components/auth/shared/form-success.tsx",
+    "components/auth/shared/password-input.tsx",
+    "components/auth/shared/provider-icons.tsx",
+    "emails/_components/custom-text.tsx",
+    "emails/existing-user-signup-email.tsx",
+    "emails/reset-password-email.tsx",
+    "emails/two-factor-otp-email.tsx",
+    "emails/verification-email.tsx",
+    "hooks/use-email-verification.ts",
+    "lib/auth-client.ts",
+    "lib/auth-routes.ts",
+    "lib/auth-schemas.ts",
+    "lib/auth.ts",
+    "lib/email/config.ts",
+    "lib/email/errors.ts",
+    "lib/email/send.ts",
+    "lib/email/senders.tsx",
+    "lib/email/transporter.ts",
+    "lib/email/types.ts",
+    "lib/email/validate-email.ts",
+    "lib/generate-routes.ts",
+    "lib/hash.ts",
+    "proxy.ts",
+  ],
   "envFile": {
     "action": "appended",
     "content": "# DXG Auth Environment Variables
@@ -3688,6 +3033,53 @@ SMTP_USER=your-smtp-user
 SMTP_PASSWORD=your-smtp-password
 EMAIL_FROM=
 ",
+    "actions/reset-password-actions.ts": "actions-reset-password-actions.ts.tmpl",
+    "actions/verify-email-actions.ts": "actions-verify-email-actions.ts.tmpl",
+    "app/(auth)/forgot-password/page.tsx": "app-auth-forgot-password-page.tsx.tmpl",
+    "app/(auth)/layout.tsx": "app-auth-layout.tsx.tmpl",
+    "app/(auth)/reset-password/page.tsx": "app-auth-reset-password-page.tsx.tmpl",
+    "app/(auth)/sign-in/page.tsx": "app-auth-sign-in-page.tsx.tmpl",
+    "app/(auth)/sign-up/page.tsx": "app-auth-sign-up-page.tsx.tmpl",
+    "app/(auth)/two-factor/otp/page.tsx": "app-auth-two-factor-otp-page.tsx.tmpl",
+    "app/(auth)/two-factor/page.tsx": "app-auth-two-factor-page.tsx.tmpl",
+    "app/(auth)/verify-email/page.tsx": "app-auth-verify-email-page.tsx.tmpl",
+    "app/api/auth/[...all]/route.ts": "app-api-auth-route.ts.tmpl",
+    "components/auth/buttons/social-buttons.tsx": "components-auth-buttons-social-buttons.tsx.tmpl",
+    "components/auth/cards/auth-card.tsx": "components-auth-cards-auth-card.tsx.tmpl",
+    "components/auth/forms/forgot-password-form.tsx": "components-auth-forms-forgot-password-form.tsx.tmpl",
+    "components/auth/forms/reset-password-form.tsx": "components-auth-forms-reset-password-form.tsx.tmpl",
+    "components/auth/forms/sign-in-form.tsx": "components-auth-forms-sign-in-form.tsx.tmpl",
+    "components/auth/forms/sign-up-form.tsx": "components-auth-forms-sign-up-form.tsx.tmpl",
+    "components/auth/forms/two-factor-email-otp-form.tsx": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
+    "components/auth/forms/two-factor-totp-form.tsx": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
+    "components/auth/forms/verify-email-form.tsx": "components-auth-forms-verify-email-form.tsx.tmpl",
+    "components/auth/shared/email-sent-view.tsx": "components-auth-shared-email-sent-view.tsx.tmpl",
+    "components/auth/shared/form-error.tsx": "components-auth-shared-form-error.tsx.tmpl",
+    "components/auth/shared/form-success.tsx": "components-auth-shared-form-success.tsx.tmpl",
+    "components/auth/shared/password-input.tsx": "components-auth-shared-password-input.tsx.tmpl",
+    "components/auth/shared/provider-icons.tsx": "components-auth-shared-provider-icons.tsx.tmpl",
+    "data/disposable-domains.json": "["example.com"]",
+    "emails/_components/custom-text.tsx": "emails-components-custom-text.tsx.tmpl",
+    "emails/existing-user-signup-email.tsx": "emails-existing-user-signup-email.tsx.tmpl",
+    "emails/reset-password-email.tsx": "emails-reset-password-email.tsx.tmpl",
+    "emails/two-factor-otp-email.tsx": "emails-two-factor-otp-email.tsx.tmpl",
+    "emails/verification-email.tsx": "emails-verification-email.tsx.tmpl",
+    "hooks/use-email-verification.ts": "hooks-use-email-verification.ts.tmpl",
+    "lib/auth-client.ts": "lib-auth-client.ts.tmpl",
+    "lib/auth-routes.ts": "lib-auth-routes.ts.tmpl",
+    "lib/auth-schemas.ts": "lib-auth-schemas.ts.tmpl",
+    "lib/auth.ts": "lib-auth.ts.tmpl",
+    "lib/email/config.ts": "lib-email-config.ts.tmpl",
+    "lib/email/errors.ts": "lib-email-errors.ts.tmpl",
+    "lib/email/send.ts": "lib-email-send.ts.tmpl",
+    "lib/email/senders.tsx": "lib-email-senders.tsx.tmpl",
+    "lib/email/transporter.ts": "lib-email-transporter.ts.tmpl",
+    "lib/email/types.ts": "lib-email-types.ts.tmpl",
+    "lib/email/validate-email.ts": "lib-email-validate-email.ts.tmpl",
+    "lib/generate-routes.ts": "lib-generate-routes.ts.tmpl",
+    "lib/generated-routes.ts": "// generated routes
+",
+    "lib/hash.ts": "lib-hash.ts.tmpl",
     "package.json": "{
   "scripts": {},
   "dependencies": {},
@@ -3840,22 +3232,81 @@ model Invitation {
   @@map([invitation])
 }
 ",
+    "proxy.ts": "proxy.ts.tmpl",
   },
   "generatorResult": {
-    "commandsRun": [],
-    "conflictFiles": [],
-    "createdFiles": [],
-    "envAction": "written",
-    "errors": [
-      "Error: ENOENT: no such file or directory, open 'C:\\Users\\hp\\AppData\\Local\\Temp\\dxg-char-auth-<TEMP_DIR>\\prisma\\schema.prisma'",
+    "commandsRun": [
+      "prisma generate",
+      "routes:generate",
+      "update:blocklist",
     ],
+    "conflictFiles": [],
+    "createdFiles": [
+      "lib/hash.ts",
+      "lib/email/errors.ts",
+      "lib/email/types.ts",
+      "lib/email/validate-email.ts",
+      "lib/email/config.ts",
+      "lib/email/transporter.ts",
+      "lib/email/send.ts",
+      "lib/email/senders.tsx",
+      "proxy.ts",
+      "lib/auth-schemas.ts",
+      "emails/verification-email.tsx",
+      "emails/reset-password-email.tsx",
+      "emails/two-factor-otp-email.tsx",
+      "emails/existing-user-signup-email.tsx",
+      "emails/_components/custom-text.tsx",
+      "components/auth/shared/form-error.tsx",
+      "components/auth/shared/form-success.tsx",
+      "components/auth/shared/provider-icons.tsx",
+      "components/auth/shared/email-sent-view.tsx",
+      "components/auth/shared/password-input.tsx",
+      "lib/auth-routes.ts",
+      "lib/generate-routes.ts",
+      "lib/auth.ts",
+      "lib/auth-client.ts",
+      "app/api/auth/[...all]/route.ts",
+      "components/auth/forms/sign-in-form.tsx",
+      "components/auth/forms/sign-up-form.tsx",
+      "components/auth/forms/forgot-password-form.tsx",
+      "components/auth/forms/reset-password-form.tsx",
+      "components/auth/forms/verify-email-form.tsx",
+      "components/auth/forms/two-factor-totp-form.tsx",
+      "components/auth/forms/two-factor-email-otp-form.tsx",
+      "components/auth/buttons/social-buttons.tsx",
+      "components/auth/cards/auth-card.tsx",
+      "app/(auth)/layout.tsx",
+      "app/(auth)/sign-in/page.tsx",
+      "app/(auth)/sign-up/page.tsx",
+      "app/(auth)/forgot-password/page.tsx",
+      "app/(auth)/reset-password/page.tsx",
+      "app/(auth)/verify-email/page.tsx",
+      "app/(auth)/two-factor/page.tsx",
+      "app/(auth)/two-factor/otp/page.tsx",
+      "actions/verify-email-actions.ts",
+      "actions/reset-password-actions.ts",
+      "hooks/use-email-verification.ts",
+    ],
+    "envAction": "written",
+    "errors": [],
     "installedDeps": [],
     "packageManager": "npm",
-    "schemaAction": "skipped",
-    "scriptsAdded": [],
+    "schemaAction": "generated",
+    "scriptsAdded": [
+      "auth:generate",
+      "auth:migrate",
+      "auth:secret",
+      "routes:generate",
+      "update:blocklist",
+      "email:dev",
+      "email:test",
+    ],
     "skippedDeps": [],
     "skippedFiles": [],
-    "updatedFiles": [],
+    "updatedFiles": [
+      "prisma/schema.prisma",
+    ],
   },
   "installerCalls": [],
   "metadata": {
@@ -4019,7 +3470,9 @@ model Invitation {
     "generatorOutput": "node_modules/.prisma/client",
   },
   "skippedFiles": [],
-  "updatedFiles": [],
+  "updatedFiles": [
+    "prisma/schema.prisma",
+  ],
   "verification": {
     "failures": [],
     "passed": true,
@@ -4027,11 +3480,78 @@ model Invitation {
 }
 `;
 
-exports[`Auth Generator - Dry-run Characterization > auth-social-github-google-dryrun 2`] = `
+exports[`Auth Generator - Execute Phase Characterization > auth-email-none 1`] = `
 {
-  "commandsRun": [],
+  "commandsRun": [
+    {
+      "args": [
+        "generate",
+      ],
+      "command": "prisma",
+      "cwd": ".",
+      "type": "prisma-generate",
+    },
+    {
+      "args": [],
+      "command": "routes:generate",
+      "cwd": ".",
+      "type": "routes-generate",
+    },
+    {
+      "args": [],
+      "command": "update:blocklist",
+      "cwd": ".",
+      "type": "update-blocklist",
+    },
+  ],
   "conflictFiles": [],
-  "createdFiles": [],
+  "createdFiles": [
+    "actions/reset-password-actions.ts",
+    "actions/verify-email-actions.ts",
+    "app/(auth)/forgot-password/page.tsx",
+    "app/(auth)/layout.tsx",
+    "app/(auth)/reset-password/page.tsx",
+    "app/(auth)/sign-in/page.tsx",
+    "app/(auth)/sign-up/page.tsx",
+    "app/(auth)/two-factor/otp/page.tsx",
+    "app/(auth)/two-factor/page.tsx",
+    "app/(auth)/verify-email/page.tsx",
+    "app/api/auth/[...all]/route.ts",
+    "components/auth/buttons/social-buttons.tsx",
+    "components/auth/cards/auth-card.tsx",
+    "components/auth/forms/forgot-password-form.tsx",
+    "components/auth/forms/reset-password-form.tsx",
+    "components/auth/forms/sign-in-form.tsx",
+    "components/auth/forms/sign-up-form.tsx",
+    "components/auth/forms/two-factor-email-otp-form.tsx",
+    "components/auth/forms/two-factor-totp-form.tsx",
+    "components/auth/forms/verify-email-form.tsx",
+    "components/auth/shared/email-sent-view.tsx",
+    "components/auth/shared/form-error.tsx",
+    "components/auth/shared/form-success.tsx",
+    "components/auth/shared/password-input.tsx",
+    "components/auth/shared/provider-icons.tsx",
+    "emails/_components/custom-text.tsx",
+    "emails/existing-user-signup-email.tsx",
+    "emails/reset-password-email.tsx",
+    "emails/two-factor-otp-email.tsx",
+    "emails/verification-email.tsx",
+    "hooks/use-email-verification.ts",
+    "lib/auth-client.ts",
+    "lib/auth-routes.ts",
+    "lib/auth-schemas.ts",
+    "lib/auth.ts",
+    "lib/email/config.ts",
+    "lib/email/errors.ts",
+    "lib/email/send.ts",
+    "lib/email/senders.tsx",
+    "lib/email/transporter.ts",
+    "lib/email/types.ts",
+    "lib/email/validate-email.ts",
+    "lib/generate-routes.ts",
+    "lib/hash.ts",
+    "proxy.ts",
+  ],
   "envFile": {
     "action": "appended",
     "content": "# DXG Auth Environment Variables
@@ -4040,15 +3560,11 @@ exports[`Auth Generator - Dry-run Characterization > auth-social-github-google-d
 BETTER_AUTH_SECRET=generate-secret-<RANDOM>
 BETTER_AUTH_URL=http://localhost:3000
 SITE_URL=http://localhost:3000
-GITHUB_CLIENT_ID=your-github-client-id
-GITHUB_CLIENT_SECRET=your-github-client-secret
-GOOGLE_CLIENT_ID=your-google-client-id
-GOOGLE_CLIENT_SECRET=your-google-client-secret
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=465
-SMTP_SECURE=true
-SMTP_USER=your-smtp-user
-SMTP_PASSWORD=your-smtp-password
+SMTP_HOST=
+SMTP_PORT=
+SMTP_SECURE=
+SMTP_USER=
+SMTP_PASSWORD=
 EMAIL_FROM=
 ",
   },
@@ -4059,21 +3575,60 @@ EMAIL_FROM=
 BETTER_AUTH_SECRET=generate-secret-<RANDOM>
 BETTER_AUTH_URL=http://localhost:3000
 SITE_URL=http://localhost:3000
-GITHUB_CLIENT_ID=your-github-client-id
-GITHUB_CLIENT_SECRET=your-github-client-secret
-GOOGLE_CLIENT_ID=your-google-client-id
-GOOGLE_CLIENT_SECRET=your-google-client-secret
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=465
-SMTP_SECURE=true
-SMTP_USER=your-smtp-user
-SMTP_PASSWORD=your-smtp-password
+SMTP_HOST=
+SMTP_PORT=
+SMTP_SECURE=
+SMTP_USER=
+SMTP_PASSWORD=
 EMAIL_FROM=
 ",
+    "actions/reset-password-actions.ts": "actions-reset-password-actions.ts.tmpl",
+    "actions/verify-email-actions.ts": "actions-verify-email-actions.ts.tmpl",
+    "app/(auth)/forgot-password/page.tsx": "app-auth-forgot-password-page.tsx.tmpl",
+    "app/(auth)/layout.tsx": "app-auth-layout.tsx.tmpl",
+    "app/(auth)/reset-password/page.tsx": "app-auth-reset-password-page.tsx.tmpl",
+    "app/(auth)/sign-in/page.tsx": "app-auth-sign-in-page.tsx.tmpl",
+    "app/(auth)/sign-up/page.tsx": "app-auth-sign-up-page.tsx.tmpl",
+    "app/(auth)/two-factor/otp/page.tsx": "app-auth-two-factor-otp-page.tsx.tmpl",
+    "app/(auth)/two-factor/page.tsx": "app-auth-two-factor-page.tsx.tmpl",
+    "app/(auth)/verify-email/page.tsx": "app-auth-verify-email-page.tsx.tmpl",
+    "app/api/auth/[...all]/route.ts": "app-api-auth-route.ts.tmpl",
+    "components/auth/buttons/social-buttons.tsx": "components-auth-buttons-social-buttons.tsx.tmpl",
+    "components/auth/cards/auth-card.tsx": "components-auth-cards-auth-card.tsx.tmpl",
+    "components/auth/forms/forgot-password-form.tsx": "components-auth-forms-forgot-password-form.tsx.tmpl",
+    "components/auth/forms/reset-password-form.tsx": "components-auth-forms-reset-password-form.tsx.tmpl",
+    "components/auth/forms/sign-in-form.tsx": "components-auth-forms-sign-in-form.tsx.tmpl",
+    "components/auth/forms/sign-up-form.tsx": "components-auth-forms-sign-up-form.tsx.tmpl",
+    "components/auth/forms/two-factor-email-otp-form.tsx": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
+    "components/auth/forms/two-factor-totp-form.tsx": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
+    "components/auth/forms/verify-email-form.tsx": "components-auth-forms-verify-email-form.tsx.tmpl",
+    "components/auth/shared/email-sent-view.tsx": "components-auth-shared-email-sent-view.tsx.tmpl",
+    "components/auth/shared/form-error.tsx": "components-auth-shared-form-error.tsx.tmpl",
+    "components/auth/shared/form-success.tsx": "components-auth-shared-form-success.tsx.tmpl",
+    "components/auth/shared/password-input.tsx": "components-auth-shared-password-input.tsx.tmpl",
+    "components/auth/shared/provider-icons.tsx": "components-auth-shared-provider-icons.tsx.tmpl",
     "data/disposable-domains.json": "["example.com"]",
+    "emails/_components/custom-text.tsx": "emails-components-custom-text.tsx.tmpl",
+    "emails/existing-user-signup-email.tsx": "emails-existing-user-signup-email.tsx.tmpl",
+    "emails/reset-password-email.tsx": "emails-reset-password-email.tsx.tmpl",
+    "emails/two-factor-otp-email.tsx": "emails-two-factor-otp-email.tsx.tmpl",
+    "emails/verification-email.tsx": "emails-verification-email.tsx.tmpl",
     "hooks/use-email-verification.ts": "hooks-use-email-verification.ts.tmpl",
+    "lib/auth-client.ts": "lib-auth-client.ts.tmpl",
+    "lib/auth-routes.ts": "lib-auth-routes.ts.tmpl",
+    "lib/auth-schemas.ts": "lib-auth-schemas.ts.tmpl",
+    "lib/auth.ts": "lib-auth.ts.tmpl",
+    "lib/email/config.ts": "lib-email-config.ts.tmpl",
+    "lib/email/errors.ts": "lib-email-errors.ts.tmpl",
+    "lib/email/send.ts": "lib-email-send.ts.tmpl",
+    "lib/email/senders.tsx": "lib-email-senders.tsx.tmpl",
+    "lib/email/transporter.ts": "lib-email-transporter.ts.tmpl",
+    "lib/email/types.ts": "lib-email-types.ts.tmpl",
+    "lib/email/validate-email.ts": "lib-email-validate-email.ts.tmpl",
+    "lib/generate-routes.ts": "lib-generate-routes.ts.tmpl",
     "lib/generated-routes.ts": "// generated routes
 ",
+    "lib/hash.ts": "lib-hash.ts.tmpl",
     "package.json": "{
   "scripts": {
     "auth:generate": "pnpm dlx auth@latest generate --config ./lib/auth.ts --output ./prisma/new-schema.prisma --yes",
@@ -4084,14 +3639,8 @@ EMAIL_FROM=
     "routes:generate": "tsx lib/generate-routes.ts",
     "update:blocklist": "node scripts/update-blocklist.mjs"
   },
-  "dependencies": {
-    "@prisma/client": "^7.10.1",
-    "better-auth": "^1.6.28"
-  },
-  "devDependencies": {
-    "prisma": "^7.10.1",
-    "tsx": "^4.0.0"
-  }
+  "dependencies": {},
+  "devDependencies": {}
 }",
     "prisma/schema.prisma": "
 datasource db {
@@ -4192,85 +3741,91 @@ model VerificationContext {
   @@unique([userId, context])
   @@map([verification_context])
 }
-
-model Organization {
-  id          String       @id @default(cuid())
-  name        String
-  slug        String       @unique
-  logo        String?
-  description String?
-  metadata    String?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  members     Member[]
-  invitations Invitation[]
-  ownerId     String
-  owner       User         @relation("OrganizationOwner", fields: [ownerId], references: [id])
-
-  @@map([organization])
-}
-
-model Member {
-  id             String       @id @default(cuid())
-  organizationId String
-  userId         String
-  role           String       @default("member")
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([organizationId, userId])
-  @@map([member])
-}
-
-model Invitation {
-  id             String       @id @default(cuid())
-  organizationId String
-  email          String
-  role           String       @default("member")
-  status         String       @default("pending")
-  expiresAt      DateTime
-  inviterId      String
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@unique([email, organizationId])
-  @@map([invitation])
-}
 ",
+    "proxy.ts": "proxy.ts.tmpl",
   },
   "generatorResult": {
-    "commandsRun": [],
-    "conflictFiles": [],
-    "createdFiles": [],
-    "envAction": "written",
-    "errors": [
-      "Error: ENOENT: no such file or directory, open 'C:\\Users\\hp\\AppData\\Local\\Temp\\dxg-char-auth-<TEMP_DIR>\\prisma\\schema.prisma'",
+    "commandsRun": [
+      "prisma generate",
+      "routes:generate",
+      "update:blocklist",
     ],
+    "conflictFiles": [],
+    "createdFiles": [
+      "lib/hash.ts",
+      "lib/email/errors.ts",
+      "lib/email/types.ts",
+      "lib/email/validate-email.ts",
+      "lib/email/config.ts",
+      "lib/email/transporter.ts",
+      "lib/email/send.ts",
+      "lib/email/senders.tsx",
+      "proxy.ts",
+      "lib/auth-schemas.ts",
+      "emails/verification-email.tsx",
+      "emails/reset-password-email.tsx",
+      "emails/two-factor-otp-email.tsx",
+      "emails/existing-user-signup-email.tsx",
+      "emails/_components/custom-text.tsx",
+      "components/auth/shared/form-error.tsx",
+      "components/auth/shared/form-success.tsx",
+      "components/auth/shared/provider-icons.tsx",
+      "components/auth/shared/email-sent-view.tsx",
+      "components/auth/shared/password-input.tsx",
+      "lib/auth-routes.ts",
+      "lib/generate-routes.ts",
+      "lib/auth.ts",
+      "lib/auth-client.ts",
+      "app/api/auth/[...all]/route.ts",
+      "components/auth/forms/sign-in-form.tsx",
+      "components/auth/forms/sign-up-form.tsx",
+      "components/auth/forms/forgot-password-form.tsx",
+      "components/auth/forms/reset-password-form.tsx",
+      "components/auth/forms/verify-email-form.tsx",
+      "components/auth/forms/two-factor-totp-form.tsx",
+      "components/auth/forms/two-factor-email-otp-form.tsx",
+      "components/auth/buttons/social-buttons.tsx",
+      "components/auth/cards/auth-card.tsx",
+      "app/(auth)/layout.tsx",
+      "app/(auth)/sign-in/page.tsx",
+      "app/(auth)/sign-up/page.tsx",
+      "app/(auth)/forgot-password/page.tsx",
+      "app/(auth)/reset-password/page.tsx",
+      "app/(auth)/verify-email/page.tsx",
+      "app/(auth)/two-factor/page.tsx",
+      "app/(auth)/two-factor/otp/page.tsx",
+      "actions/verify-email-actions.ts",
+      "actions/reset-password-actions.ts",
+      "hooks/use-email-verification.ts",
+    ],
+    "envAction": "written",
+    "errors": [],
     "installedDeps": [],
     "packageManager": "npm",
-    "schemaAction": "skipped",
-    "scriptsAdded": [],
+    "schemaAction": "generated",
+    "scriptsAdded": [
+      "auth:generate",
+      "auth:migrate",
+      "auth:secret",
+      "routes:generate",
+      "update:blocklist",
+      "email:dev",
+      "email:test",
+    ],
     "skippedDeps": [],
     "skippedFiles": [],
-    "updatedFiles": [],
+    "updatedFiles": [
+      "prisma/schema.prisma",
+    ],
   },
   "installerCalls": [],
   "metadata": {
-    "fixtureId": "auth-social-github-google-dryrun",
+    "fixtureId": "auth-email-none",
     "generator": "auth",
   },
   "packageJson": {
-    "dependencies": {
-      "@prisma/client": "^7.10.1",
-      "better-auth": "^1.6.28",
-    },
-    "devDependencies": {
-      "prisma": "^7.10.1",
-      "tsx": "^4.0.0",
-    },
+    "dependencies": {},
+    "devDependencies": {},
     "scripts": {
       "auth:generate": "pnpm dlx auth@latest generate --config ./lib/auth.ts --output ./prisma/new-schema.prisma --yes",
       "auth:migrate": "pnpm dlx auth@latest migrate",
@@ -4382,725 +3937,13 @@ model VerificationContext {
   @@unique([userId, context])
   @@map([verification_context])
 }
-
-model Organization {
-  id          String       @id @default(cuid())
-  name        String
-  slug        String       @unique
-  logo        String?
-  description String?
-  metadata    String?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  members     Member[]
-  invitations Invitation[]
-  ownerId     String
-  owner       User         @relation("OrganizationOwner", fields: [ownerId], references: [id])
-
-  @@map([organization])
-}
-
-model Member {
-  id             String       @id @default(cuid())
-  organizationId String
-  userId         String
-  role           String       @default("member")
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([organizationId, userId])
-  @@map([member])
-}
-
-model Invitation {
-  id             String       @id @default(cuid())
-  organizationId String
-  email          String
-  role           String       @default("member")
-  status         String       @default("pending")
-  expiresAt      DateTime
-  inviterId      String
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@unique([email, organizationId])
-  @@map([invitation])
-}
 ",
     "generatorOutput": "node_modules/.prisma/client",
   },
   "skippedFiles": [],
-  "updatedFiles": [],
-  "verification": {
-    "failures": [],
-    "passed": true,
-  },
-}
-`;
-
-exports[`Auth Generator - Dry-run Characterization > auth-social-github-google-dryrun 3`] = `
-{
-  "commandsRun": [],
-  "conflictFiles": [],
-  "createdFiles": [],
-  "envFile": {
-    "action": "appended",
-    "content": "# DXG Auth Environment Variables
-# Generated by dxg add auth
-
-BETTER_AUTH_SECRET=generate-secret-<RANDOM>
-BETTER_AUTH_URL=http://localhost:3000
-SITE_URL=http://localhost:3000
-GITHUB_CLIENT_ID=your-github-client-id
-GITHUB_CLIENT_SECRET=your-github-client-secret
-GOOGLE_CLIENT_ID=your-google-client-id
-GOOGLE_CLIENT_SECRET=your-google-client-secret
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=465
-SMTP_SECURE=true
-SMTP_USER=your-smtp-user
-SMTP_PASSWORD=your-smtp-password
-EMAIL_FROM=
-",
-  },
-  "fileContents": {
-    ".env": "# DXG Auth Environment Variables
-# Generated by dxg add auth
-
-BETTER_AUTH_SECRET=generate-secret-<RANDOM>
-BETTER_AUTH_URL=http://localhost:3000
-SITE_URL=http://localhost:3000
-GITHUB_CLIENT_ID=your-github-client-id
-GITHUB_CLIENT_SECRET=your-github-client-secret
-GOOGLE_CLIENT_ID=your-google-client-id
-GOOGLE_CLIENT_SECRET=your-google-client-secret
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=465
-SMTP_SECURE=true
-SMTP_USER=your-smtp-user
-SMTP_PASSWORD=your-smtp-password
-EMAIL_FROM=
-",
-    "emails/_components/custom-text.tsx": "emails-components-custom-text.tsx.tmpl",
-    "emails/existing-user-signup-email.tsx": "emails-existing-user-signup-email.tsx.tmpl",
-    "emails/reset-password-email.tsx": "emails-reset-password-email.tsx.tmpl",
-    "emails/two-factor-otp-email.tsx": "emails-two-factor-otp-email.tsx.tmpl",
-    "emails/verification-email.tsx": "emails-verification-email.tsx.tmpl",
-    "package.json": "{
-  "scripts": {},
-  "dependencies": {},
-  "devDependencies": {}
-}",
-    "prisma/schema.prisma": "
-datasource db {
-  url      = env("DATABASE_URL")
-  provider = "postgresql"
-}
-
-generator client {
-  provider = "prisma-client-js"
-  output   = "../node_modules/.prisma/client"
-}
-
-model User {
-  id            String         @id @default(cuid())
-  name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
-  image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
-  banReason     String?
-  banExpires    DateTime?
-  accounts      Account[]
-  sessions      Session[]
-  verifications Verification[]
-  twoFactor     TwoFactor?
-
-  @@map([user])
-}
-
-model Session {
-  id             String   @id @default(cuid())
-  expiresAt      DateTime
-  token          String   @unique
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  ipAddress      String?
-  userAgent      String?
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  impersonatedBy String?
-
-  @@map([session])
-}
-
-model Account {
-  id                    String    @id @default(cuid())
-  accountId             String
-  providerId            String
-  userId                String
-  accessToken           String?
-  refreshToken          String?
-  idToken               String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?
-  password              String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([providerId, accountId])
-  @@map([account])
-}
-
-model Verification {
-  id         String   @id @default(cuid())
-  identifier String
-  value      String
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  @@unique([identifier, value])
-  @@map([verification])
-}
-
-model TwoFactor {
-  id          String  @id @default(cuid())
-  secret      String
-  backupCodes String?
-  userId      String  @unique
-  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map([two_factor])
-}
-
-model VerificationContext {
-  id        String   @id @default(cuid())
-  userId    String
-  context   String
-  value     String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
-
-  @@unique([userId, context])
-  @@map([verification_context])
-}
-
-model Organization {
-  id          String       @id @default(cuid())
-  name        String
-  slug        String       @unique
-  logo        String?
-  description String?
-  metadata    String?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  members     Member[]
-  invitations Invitation[]
-  ownerId     String
-  owner       User         @relation("OrganizationOwner", fields: [ownerId], references: [id])
-
-  @@map([organization])
-}
-
-model Member {
-  id             String       @id @default(cuid())
-  organizationId String
-  userId         String
-  role           String       @default("member")
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([organizationId, userId])
-  @@map([member])
-}
-
-model Invitation {
-  id             String       @id @default(cuid())
-  organizationId String
-  email          String
-  role           String       @default("member")
-  status         String       @default("pending")
-  expiresAt      DateTime
-  inviterId      String
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@unique([email, organizationId])
-  @@map([invitation])
-}
-",
-  },
-  "generatorResult": {
-    "commandsRun": [],
-    "conflictFiles": [],
-    "createdFiles": [],
-    "envAction": "written",
-    "errors": [
-      "Error: ENOENT: no such file or directory, open 'C:\\Users\\hp\\AppData\\Local\\Temp\\dxg-char-auth-<TEMP_DIR>\\prisma\\schema.prisma'",
-    ],
-    "installedDeps": [],
-    "packageManager": "npm",
-    "schemaAction": "skipped",
-    "scriptsAdded": [],
-    "skippedDeps": [],
-    "skippedFiles": [],
-    "updatedFiles": [],
-  },
-  "installerCalls": [],
-  "metadata": {
-    "fixtureId": "auth-social-github-google-dryrun",
-    "generator": "auth",
-  },
-  "packageJson": {
-    "dependencies": {},
-    "devDependencies": {},
-    "scripts": {},
-  },
-  "prismaSchema": {
-    "action": "merged",
-    "content": "
-datasource db {
-  url      = env("DATABASE_URL")
-  provider = "postgresql"
-}
-
-generator client {
-  provider = "prisma-client-js"
-  output   = "../node_modules/.prisma/client"
-}
-
-model User {
-  id            String         @id @default(cuid())
-  name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
-  image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
-  banReason     String?
-  banExpires    DateTime?
-  accounts      Account[]
-  sessions      Session[]
-  verifications Verification[]
-  twoFactor     TwoFactor?
-
-  @@map([user])
-}
-
-model Session {
-  id             String   @id @default(cuid())
-  expiresAt      DateTime
-  token          String   @unique
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  ipAddress      String?
-  userAgent      String?
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  impersonatedBy String?
-
-  @@map([session])
-}
-
-model Account {
-  id                    String    @id @default(cuid())
-  accountId             String
-  providerId            String
-  userId                String
-  accessToken           String?
-  refreshToken          String?
-  idToken               String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?
-  password              String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([providerId, accountId])
-  @@map([account])
-}
-
-model Verification {
-  id         String   @id @default(cuid())
-  identifier String
-  value      String
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  @@unique([identifier, value])
-  @@map([verification])
-}
-
-model TwoFactor {
-  id          String  @id @default(cuid())
-  secret      String
-  backupCodes String?
-  userId      String  @unique
-  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map([two_factor])
-}
-
-model VerificationContext {
-  id        String   @id @default(cuid())
-  userId    String
-  context   String
-  value     String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
-
-  @@unique([userId, context])
-  @@map([verification_context])
-}
-
-model Organization {
-  id          String       @id @default(cuid())
-  name        String
-  slug        String       @unique
-  logo        String?
-  description String?
-  metadata    String?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  members     Member[]
-  invitations Invitation[]
-  ownerId     String
-  owner       User         @relation("OrganizationOwner", fields: [ownerId], references: [id])
-
-  @@map([organization])
-}
-
-model Member {
-  id             String       @id @default(cuid())
-  organizationId String
-  userId         String
-  role           String       @default("member")
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([organizationId, userId])
-  @@map([member])
-}
-
-model Invitation {
-  id             String       @id @default(cuid())
-  organizationId String
-  email          String
-  role           String       @default("member")
-  status         String       @default("pending")
-  expiresAt      DateTime
-  inviterId      String
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@unique([email, organizationId])
-  @@map([invitation])
-}
-",
-    "generatorOutput": "node_modules/.prisma/client",
-  },
-  "skippedFiles": [],
-  "updatedFiles": [],
-  "verification": {
-    "failures": [],
-    "passed": true,
-  },
-}
-`;
-
-exports[`Auth Generator - Execute Phase Characterization > auth-email-none 1`] = `
-{
-  "commandsRun": [],
-  "conflictFiles": [],
-  "createdFiles": [],
-  "envFile": {
-    "action": "appended",
-    "content": "# DXG Auth Environment Variables
-# Generated by dxg add auth
-
-BETTER_AUTH_SECRET=generate-secret-<RANDOM>
-BETTER_AUTH_URL=http://localhost:3000
-SITE_URL=http://localhost:3000
-SMTP_HOST=
-SMTP_PORT=
-SMTP_SECURE=
-SMTP_USER=
-SMTP_PASSWORD=
-EMAIL_FROM=
-",
-  },
-  "fileContents": {
-    ".env": "# DXG Auth Environment Variables
-# Generated by dxg add auth
-
-BETTER_AUTH_SECRET=generate-secret-<RANDOM>
-BETTER_AUTH_URL=http://localhost:3000
-SITE_URL=http://localhost:3000
-SMTP_HOST=
-SMTP_PORT=
-SMTP_SECURE=
-SMTP_USER=
-SMTP_PASSWORD=
-EMAIL_FROM=
-",
-    "package.json": "{
-  "scripts": {},
-  "dependencies": {},
-  "devDependencies": {}
-}",
-    "prisma/schema.prisma": "
-datasource db {
-  url      = env("DATABASE_URL")
-  provider = "postgresql"
-}
-
-generator client {
-  provider = "prisma-client-js"
-  output   = "../node_modules/.prisma/client"
-}
-
-model User {
-  id            String         @id @default(cuid())
-  name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
-  image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
-  banReason     String?
-  banExpires    DateTime?
-  accounts      Account[]
-  sessions      Session[]
-  verifications Verification[]
-  twoFactor     TwoFactor?
-
-  @@map([user])
-}
-
-model Session {
-  id             String   @id @default(cuid())
-  expiresAt      DateTime
-  token          String   @unique
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  ipAddress      String?
-  userAgent      String?
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  impersonatedBy String?
-
-  @@map([session])
-}
-
-model Account {
-  id                    String    @id @default(cuid())
-  accountId             String
-  providerId            String
-  userId                String
-  accessToken           String?
-  refreshToken          String?
-  idToken               String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?
-  password              String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([providerId, accountId])
-  @@map([account])
-}
-
-model Verification {
-  id         String   @id @default(cuid())
-  identifier String
-  value      String
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  @@unique([identifier, value])
-  @@map([verification])
-}
-
-model TwoFactor {
-  id          String  @id @default(cuid())
-  secret      String
-  backupCodes String?
-  userId      String  @unique
-  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map([two_factor])
-}
-
-model VerificationContext {
-  id        String   @id @default(cuid())
-  userId    String
-  context   String
-  value     String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
-
-  @@unique([userId, context])
-  @@map([verification_context])
-}
-",
-  },
-  "generatorResult": {
-    "commandsRun": [],
-    "conflictFiles": [],
-    "createdFiles": [],
-    "envAction": "written",
-    "errors": [
-      "Error: ENOENT: no such file or directory, open 'C:\\Users\\hp\\AppData\\Local\\Temp\\dxg-char-auth-<TEMP_DIR>\\prisma\\schema.prisma'",
-    ],
-    "installedDeps": [],
-    "packageManager": "npm",
-    "schemaAction": "skipped",
-    "scriptsAdded": [],
-    "skippedDeps": [],
-    "skippedFiles": [],
-    "updatedFiles": [],
-  },
-  "installerCalls": [],
-  "metadata": {
-    "fixtureId": "auth-email-none",
-    "generator": "auth",
-  },
-  "packageJson": {
-    "dependencies": {},
-    "devDependencies": {},
-    "scripts": {},
-  },
-  "prismaSchema": {
-    "action": "merged",
-    "content": "
-datasource db {
-  url      = env("DATABASE_URL")
-  provider = "postgresql"
-}
-
-generator client {
-  provider = "prisma-client-js"
-  output   = "../node_modules/.prisma/client"
-}
-
-model User {
-  id            String         @id @default(cuid())
-  name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
-  image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
-  banReason     String?
-  banExpires    DateTime?
-  accounts      Account[]
-  sessions      Session[]
-  verifications Verification[]
-  twoFactor     TwoFactor?
-
-  @@map([user])
-}
-
-model Session {
-  id             String   @id @default(cuid())
-  expiresAt      DateTime
-  token          String   @unique
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  ipAddress      String?
-  userAgent      String?
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  impersonatedBy String?
-
-  @@map([session])
-}
-
-model Account {
-  id                    String    @id @default(cuid())
-  accountId             String
-  providerId            String
-  userId                String
-  accessToken           String?
-  refreshToken          String?
-  idToken               String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?
-  password              String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([providerId, accountId])
-  @@map([account])
-}
-
-model Verification {
-  id         String   @id @default(cuid())
-  identifier String
-  value      String
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  @@unique([identifier, value])
-  @@map([verification])
-}
-
-model TwoFactor {
-  id          String  @id @default(cuid())
-  secret      String
-  backupCodes String?
-  userId      String  @unique
-  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map([two_factor])
-}
-
-model VerificationContext {
-  id        String   @id @default(cuid())
-  userId    String
-  context   String
-  value     String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
-
-  @@unique([userId, context])
-  @@map([verification_context])
-}
-",
-    "generatorOutput": "node_modules/.prisma/client",
-  },
-  "skippedFiles": [],
-  "updatedFiles": [],
+  "updatedFiles": [
+    "prisma/schema.prisma",
+  ],
   "verification": {
     "failures": [],
     "passed": true,
@@ -5110,9 +3953,76 @@ model VerificationContext {
 
 exports[`Auth Generator - Execute Phase Characterization > auth-email-resend 1`] = `
 {
-  "commandsRun": [],
+  "commandsRun": [
+    {
+      "args": [
+        "generate",
+      ],
+      "command": "prisma",
+      "cwd": ".",
+      "type": "prisma-generate",
+    },
+    {
+      "args": [],
+      "command": "routes:generate",
+      "cwd": ".",
+      "type": "routes-generate",
+    },
+    {
+      "args": [],
+      "command": "update:blocklist",
+      "cwd": ".",
+      "type": "update-blocklist",
+    },
+  ],
   "conflictFiles": [],
-  "createdFiles": [],
+  "createdFiles": [
+    "actions/reset-password-actions.ts",
+    "actions/verify-email-actions.ts",
+    "app/(auth)/forgot-password/page.tsx",
+    "app/(auth)/layout.tsx",
+    "app/(auth)/reset-password/page.tsx",
+    "app/(auth)/sign-in/page.tsx",
+    "app/(auth)/sign-up/page.tsx",
+    "app/(auth)/two-factor/otp/page.tsx",
+    "app/(auth)/two-factor/page.tsx",
+    "app/(auth)/verify-email/page.tsx",
+    "app/api/auth/[...all]/route.ts",
+    "components/auth/buttons/social-buttons.tsx",
+    "components/auth/cards/auth-card.tsx",
+    "components/auth/forms/forgot-password-form.tsx",
+    "components/auth/forms/reset-password-form.tsx",
+    "components/auth/forms/sign-in-form.tsx",
+    "components/auth/forms/sign-up-form.tsx",
+    "components/auth/forms/two-factor-email-otp-form.tsx",
+    "components/auth/forms/two-factor-totp-form.tsx",
+    "components/auth/forms/verify-email-form.tsx",
+    "components/auth/shared/email-sent-view.tsx",
+    "components/auth/shared/form-error.tsx",
+    "components/auth/shared/form-success.tsx",
+    "components/auth/shared/password-input.tsx",
+    "components/auth/shared/provider-icons.tsx",
+    "emails/_components/custom-text.tsx",
+    "emails/existing-user-signup-email.tsx",
+    "emails/reset-password-email.tsx",
+    "emails/two-factor-otp-email.tsx",
+    "emails/verification-email.tsx",
+    "hooks/use-email-verification.ts",
+    "lib/auth-client.ts",
+    "lib/auth-routes.ts",
+    "lib/auth-schemas.ts",
+    "lib/auth.ts",
+    "lib/email/config.ts",
+    "lib/email/errors.ts",
+    "lib/email/send.ts",
+    "lib/email/senders.tsx",
+    "lib/email/transporter.ts",
+    "lib/email/types.ts",
+    "lib/email/validate-email.ts",
+    "lib/generate-routes.ts",
+    "lib/hash.ts",
+    "proxy.ts",
+  ],
   "envFile": {
     "action": "appended",
     "content": "# DXG Auth Environment Variables
@@ -5135,8 +4045,63 @@ SITE_URL=http://localhost:3000
 RESEND_API_KEY=your-resend-api-key
 EMAIL_FROM=
 ",
+    "actions/reset-password-actions.ts": "actions-reset-password-actions.ts.tmpl",
+    "actions/verify-email-actions.ts": "actions-verify-email-actions.ts.tmpl",
+    "app/(auth)/forgot-password/page.tsx": "app-auth-forgot-password-page.tsx.tmpl",
+    "app/(auth)/layout.tsx": "app-auth-layout.tsx.tmpl",
+    "app/(auth)/reset-password/page.tsx": "app-auth-reset-password-page.tsx.tmpl",
+    "app/(auth)/sign-in/page.tsx": "app-auth-sign-in-page.tsx.tmpl",
+    "app/(auth)/sign-up/page.tsx": "app-auth-sign-up-page.tsx.tmpl",
+    "app/(auth)/two-factor/otp/page.tsx": "app-auth-two-factor-otp-page.tsx.tmpl",
+    "app/(auth)/two-factor/page.tsx": "app-auth-two-factor-page.tsx.tmpl",
+    "app/(auth)/verify-email/page.tsx": "app-auth-verify-email-page.tsx.tmpl",
+    "app/api/auth/[...all]/route.ts": "app-api-auth-route.ts.tmpl",
+    "components/auth/buttons/social-buttons.tsx": "components-auth-buttons-social-buttons.tsx.tmpl",
+    "components/auth/cards/auth-card.tsx": "components-auth-cards-auth-card.tsx.tmpl",
+    "components/auth/forms/forgot-password-form.tsx": "components-auth-forms-forgot-password-form.tsx.tmpl",
+    "components/auth/forms/reset-password-form.tsx": "components-auth-forms-reset-password-form.tsx.tmpl",
+    "components/auth/forms/sign-in-form.tsx": "components-auth-forms-sign-in-form.tsx.tmpl",
+    "components/auth/forms/sign-up-form.tsx": "components-auth-forms-sign-up-form.tsx.tmpl",
+    "components/auth/forms/two-factor-email-otp-form.tsx": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
+    "components/auth/forms/two-factor-totp-form.tsx": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
+    "components/auth/forms/verify-email-form.tsx": "components-auth-forms-verify-email-form.tsx.tmpl",
+    "components/auth/shared/email-sent-view.tsx": "components-auth-shared-email-sent-view.tsx.tmpl",
+    "components/auth/shared/form-error.tsx": "components-auth-shared-form-error.tsx.tmpl",
+    "components/auth/shared/form-success.tsx": "components-auth-shared-form-success.tsx.tmpl",
+    "components/auth/shared/password-input.tsx": "components-auth-shared-password-input.tsx.tmpl",
+    "components/auth/shared/provider-icons.tsx": "components-auth-shared-provider-icons.tsx.tmpl",
+    "data/disposable-domains.json": "["example.com"]",
+    "emails/_components/custom-text.tsx": "emails-components-custom-text.tsx.tmpl",
+    "emails/existing-user-signup-email.tsx": "emails-existing-user-signup-email.tsx.tmpl",
+    "emails/reset-password-email.tsx": "emails-reset-password-email.tsx.tmpl",
+    "emails/two-factor-otp-email.tsx": "emails-two-factor-otp-email.tsx.tmpl",
+    "emails/verification-email.tsx": "emails-verification-email.tsx.tmpl",
+    "hooks/use-email-verification.ts": "hooks-use-email-verification.ts.tmpl",
+    "lib/auth-client.ts": "lib-auth-client.ts.tmpl",
+    "lib/auth-routes.ts": "lib-auth-routes.ts.tmpl",
+    "lib/auth-schemas.ts": "lib-auth-schemas.ts.tmpl",
+    "lib/auth.ts": "lib-auth.ts.tmpl",
+    "lib/email/config.ts": "lib-email-config.ts.tmpl",
+    "lib/email/errors.ts": "lib-email-errors.ts.tmpl",
+    "lib/email/send.ts": "lib-email-send.ts.tmpl",
+    "lib/email/senders.tsx": "lib-email-senders.tsx.tmpl",
+    "lib/email/transporter.ts": "lib-email-transporter.ts.tmpl",
+    "lib/email/types.ts": "lib-email-types.ts.tmpl",
+    "lib/email/validate-email.ts": "lib-email-validate-email.ts.tmpl",
+    "lib/generate-routes.ts": "lib-generate-routes.ts.tmpl",
+    "lib/generated-routes.ts": "// generated routes
+",
+    "lib/hash.ts": "lib-hash.ts.tmpl",
     "package.json": "{
-  "scripts": {},
+  "scripts": {
+    "auth:generate": "pnpm dlx auth@latest generate --config ./lib/auth.ts --output ./prisma/new-schema.prisma --yes",
+    "auth:migrate": "pnpm dlx auth@latest migrate",
+    "auth:secret": "pnpm dlx auth@latest secret",
+    "email:dev": "email dev --dir emails",
+    "email:test": "tsx scripts/test-email.ts",
+    "routes:generate": "tsx lib/generate-routes.ts",
+    "update:blocklist": "node scripts/update-blocklist.mjs"
+  },
   "dependencies": {},
   "devDependencies": {}
 }",
@@ -5240,22 +4205,81 @@ model VerificationContext {
   @@map([verification_context])
 }
 ",
+    "proxy.ts": "proxy.ts.tmpl",
   },
   "generatorResult": {
-    "commandsRun": [],
-    "conflictFiles": [],
-    "createdFiles": [],
-    "envAction": "written",
-    "errors": [
-      "Error: ENOENT: no such file or directory, open 'C:\\Users\\hp\\AppData\\Local\\Temp\\dxg-char-auth-<TEMP_DIR>\\prisma\\schema.prisma'",
+    "commandsRun": [
+      "prisma generate",
+      "routes:generate",
+      "update:blocklist",
     ],
+    "conflictFiles": [],
+    "createdFiles": [
+      "lib/hash.ts",
+      "lib/email/errors.ts",
+      "lib/email/types.ts",
+      "lib/email/validate-email.ts",
+      "lib/email/config.ts",
+      "lib/email/transporter.ts",
+      "lib/email/send.ts",
+      "lib/email/senders.tsx",
+      "proxy.ts",
+      "lib/auth-schemas.ts",
+      "emails/verification-email.tsx",
+      "emails/reset-password-email.tsx",
+      "emails/two-factor-otp-email.tsx",
+      "emails/existing-user-signup-email.tsx",
+      "emails/_components/custom-text.tsx",
+      "components/auth/shared/form-error.tsx",
+      "components/auth/shared/form-success.tsx",
+      "components/auth/shared/provider-icons.tsx",
+      "components/auth/shared/email-sent-view.tsx",
+      "components/auth/shared/password-input.tsx",
+      "lib/auth-routes.ts",
+      "lib/generate-routes.ts",
+      "lib/auth.ts",
+      "lib/auth-client.ts",
+      "app/api/auth/[...all]/route.ts",
+      "components/auth/forms/sign-in-form.tsx",
+      "components/auth/forms/sign-up-form.tsx",
+      "components/auth/forms/forgot-password-form.tsx",
+      "components/auth/forms/reset-password-form.tsx",
+      "components/auth/forms/verify-email-form.tsx",
+      "components/auth/forms/two-factor-totp-form.tsx",
+      "components/auth/forms/two-factor-email-otp-form.tsx",
+      "components/auth/buttons/social-buttons.tsx",
+      "components/auth/cards/auth-card.tsx",
+      "app/(auth)/layout.tsx",
+      "app/(auth)/sign-in/page.tsx",
+      "app/(auth)/sign-up/page.tsx",
+      "app/(auth)/forgot-password/page.tsx",
+      "app/(auth)/reset-password/page.tsx",
+      "app/(auth)/verify-email/page.tsx",
+      "app/(auth)/two-factor/page.tsx",
+      "app/(auth)/two-factor/otp/page.tsx",
+      "actions/verify-email-actions.ts",
+      "actions/reset-password-actions.ts",
+      "hooks/use-email-verification.ts",
+    ],
+    "envAction": "written",
+    "errors": [],
     "installedDeps": [],
     "packageManager": "npm",
-    "schemaAction": "skipped",
-    "scriptsAdded": [],
+    "schemaAction": "generated",
+    "scriptsAdded": [
+      "auth:generate",
+      "auth:migrate",
+      "auth:secret",
+      "routes:generate",
+      "update:blocklist",
+      "email:dev",
+      "email:test",
+    ],
     "skippedDeps": [],
     "skippedFiles": [],
-    "updatedFiles": [],
+    "updatedFiles": [
+      "prisma/schema.prisma",
+    ],
   },
   "installerCalls": [],
   "metadata": {
@@ -5265,7 +4289,15 @@ model VerificationContext {
   "packageJson": {
     "dependencies": {},
     "devDependencies": {},
-    "scripts": {},
+    "scripts": {
+      "auth:generate": "pnpm dlx auth@latest generate --config ./lib/auth.ts --output ./prisma/new-schema.prisma --yes",
+      "auth:migrate": "pnpm dlx auth@latest migrate",
+      "auth:secret": "pnpm dlx auth@latest secret",
+      "email:dev": "email dev --dir emails",
+      "email:test": "tsx scripts/test-email.ts",
+      "routes:generate": "tsx lib/generate-routes.ts",
+      "update:blocklist": "node scripts/update-blocklist.mjs",
+    },
   },
   "prismaSchema": {
     "action": "merged",
@@ -5372,7 +4404,9 @@ model VerificationContext {
     "generatorOutput": "node_modules/.prisma/client",
   },
   "skippedFiles": [],
-  "updatedFiles": [],
+  "updatedFiles": [
+    "prisma/schema.prisma",
+  ],
   "verification": {
     "failures": [],
     "passed": true,
@@ -5849,484 +4883,6 @@ model VerificationContext {
   },
   "skippedFiles": [],
   "updatedFiles": [
-    "prisma/schema.prisma",
-  ],
-  "verification": {
-    "failures": [],
-    "passed": true,
-  },
-}
-`;
-
-exports[`Auth Generator - Execute Phase Characterization > auth-existing-scripts 2`] = `
-{
-  "commandsRun": [
-    {
-      "args": [
-        "generate",
-      ],
-      "command": "prisma",
-      "cwd": ".",
-      "type": "prisma-generate",
-    },
-    {
-      "args": [],
-      "command": "routes:generate",
-      "cwd": ".",
-      "type": "routes-generate",
-    },
-    {
-      "args": [],
-      "command": "update:blocklist",
-      "cwd": ".",
-      "type": "update-blocklist",
-    },
-  ],
-  "conflictFiles": [],
-  "createdFiles": [
-    "app/(auth)/layout.tsx",
-    "app/api/auth/[...all]/route.ts",
-    "components/auth/buttons/social-buttons.tsx",
-    "components/auth/cards/auth-card.tsx",
-    "components/auth/forms/forgot-password-form.tsx",
-    "components/auth/forms/reset-password-form.tsx",
-    "components/auth/forms/sign-in-form.tsx",
-    "components/auth/forms/sign-up-form.tsx",
-    "components/auth/forms/two-factor-email-otp-form.tsx",
-    "components/auth/forms/two-factor-totp-form.tsx",
-    "components/auth/forms/verify-email-form.tsx",
-    "components/auth/shared/email-sent-view.tsx",
-    "components/auth/shared/form-error.tsx",
-    "components/auth/shared/form-success.tsx",
-    "components/auth/shared/password-input.tsx",
-    "components/auth/shared/provider-icons.tsx",
-    "emails/_components/custom-text.tsx",
-    "emails/existing-user-signup-email.tsx",
-    "emails/reset-password-email.tsx",
-    "emails/two-factor-otp-email.tsx",
-    "emails/verification-email.tsx",
-    "lib/auth-client.ts",
-    "lib/auth-routes.ts",
-    "lib/auth-schemas.ts",
-    "lib/auth.ts",
-    "lib/email/config.ts",
-    "lib/email/errors.ts",
-    "lib/email/send.ts",
-    "lib/email/senders.tsx",
-    "lib/email/transporter.ts",
-    "lib/email/types.ts",
-    "lib/email/validate-email.ts",
-    "lib/generate-routes.ts",
-    "lib/hash.ts",
-    "proxy.ts",
-  ],
-  "envFile": {
-    "action": "appended",
-    "content": "DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"
-BETTER_AUTH_SECRET="existing-real-secret"
-BETTER_AUTH_URL=http://localhost:3000
-SITE_URL=http://localhost:3000
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=465
-SMTP_SECURE=true
-SMTP_USER=your-smtp-user
-SMTP_PASSWORD=your-smtp-password
-EMAIL_FROM=
-",
-  },
-  "fileContents": {
-    ".env": "DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"
-BETTER_AUTH_SECRET="existing-real-secret"
-BETTER_AUTH_URL=http://localhost:3000
-SITE_URL=http://localhost:3000
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=465
-SMTP_SECURE=true
-SMTP_USER=your-smtp-user
-SMTP_PASSWORD=your-smtp-password
-EMAIL_FROM=
-",
-    "actions/reset-password-actions.ts": "actions-reset-password-actions.ts.tmpl",
-    "actions/verify-email-actions.ts": "actions-verify-email-actions.ts.tmpl",
-    "app/(auth)/forgot-password/page.tsx": "app-auth-forgot-password-page.tsx.tmpl",
-    "app/(auth)/layout.tsx": "app-auth-layout.tsx.tmpl",
-    "app/(auth)/reset-password/page.tsx": "app-auth-reset-password-page.tsx.tmpl",
-    "app/(auth)/sign-in/page.tsx": "app-auth-sign-in-page.tsx.tmpl",
-    "app/(auth)/sign-up/page.tsx": "app-auth-sign-up-page.tsx.tmpl",
-    "app/(auth)/two-factor/otp/page.tsx": "app-auth-two-factor-otp-page.tsx.tmpl",
-    "app/(auth)/two-factor/page.tsx": "app-auth-two-factor-page.tsx.tmpl",
-    "app/(auth)/verify-email/page.tsx": "app-auth-verify-email-page.tsx.tmpl",
-    "app/api/auth/[...all]/route.ts": "app-api-auth-route.ts.tmpl",
-    "components/auth/buttons/social-buttons.tsx": "components-auth-buttons-social-buttons.tsx.tmpl",
-    "components/auth/cards/auth-card.tsx": "components-auth-cards-auth-card.tsx.tmpl",
-    "components/auth/forms/forgot-password-form.tsx": "components-auth-forms-forgot-password-form.tsx.tmpl",
-    "components/auth/forms/reset-password-form.tsx": "components-auth-forms-reset-password-form.tsx.tmpl",
-    "components/auth/forms/sign-in-form.tsx": "components-auth-forms-sign-in-form.tsx.tmpl",
-    "components/auth/forms/sign-up-form.tsx": "components-auth-forms-sign-up-form.tsx.tmpl",
-    "components/auth/forms/two-factor-email-otp-form.tsx": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
-    "components/auth/forms/two-factor-totp-form.tsx": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
-    "components/auth/forms/verify-email-form.tsx": "components-auth-forms-verify-email-form.tsx.tmpl",
-    "components/auth/shared/email-sent-view.tsx": "components-auth-shared-email-sent-view.tsx.tmpl",
-    "components/auth/shared/form-error.tsx": "components-auth-shared-form-error.tsx.tmpl",
-    "components/auth/shared/form-success.tsx": "components-auth-shared-form-success.tsx.tmpl",
-    "components/auth/shared/password-input.tsx": "components-auth-shared-password-input.tsx.tmpl",
-    "components/auth/shared/provider-icons.tsx": "components-auth-shared-provider-icons.tsx.tmpl",
-    "data/disposable-domains.json": "["example.com"]",
-    "emails/_components/custom-text.tsx": "emails-components-custom-text.tsx.tmpl",
-    "emails/existing-user-signup-email.tsx": "emails-existing-user-signup-email.tsx.tmpl",
-    "emails/reset-password-email.tsx": "emails-reset-password-email.tsx.tmpl",
-    "emails/two-factor-otp-email.tsx": "emails-two-factor-otp-email.tsx.tmpl",
-    "emails/verification-email.tsx": "emails-verification-email.tsx.tmpl",
-    "hooks/use-email-verification.ts": "hooks-use-email-verification.ts.tmpl",
-    "lib/auth-client.ts": "lib-auth-client.ts.tmpl",
-    "lib/auth-routes.ts": "lib-auth-routes.ts.tmpl",
-    "lib/auth-schemas.ts": "lib-auth-schemas.ts.tmpl",
-    "lib/auth.ts": "lib-auth.ts.tmpl",
-    "lib/email/config.ts": "lib-email-config.ts.tmpl",
-    "lib/email/errors.ts": "lib-email-errors.ts.tmpl",
-    "lib/email/send.ts": "lib-email-send.ts.tmpl",
-    "lib/email/senders.tsx": "lib-email-senders.tsx.tmpl",
-    "lib/email/transporter.ts": "lib-email-transporter.ts.tmpl",
-    "lib/email/types.ts": "lib-email-types.ts.tmpl",
-    "lib/email/validate-email.ts": "lib-email-validate-email.ts.tmpl",
-    "lib/generate-routes.ts": "lib-generate-routes.ts.tmpl",
-    "lib/generated-routes.ts": "// generated routes
-",
-    "lib/generated/prisma/index.js": "// generated prisma client
-",
-    "lib/hash.ts": "lib-hash.ts.tmpl",
-    "package.json": "{
-  "scripts": {
-    "auth:generate": "pnpm dlx auth@latest generate --config ./lib/auth.ts --output ./prisma/new-schema.prisma --yes",
-    "auth:migrate": "pnpm dlx auth@latest migrate",
-    "auth:secret": "pnpm dlx auth@latest secret",
-    "email:dev": "email dev --dir emails",
-    "email:test": "tsx scripts/test-email.ts",
-    "routes:generate": "tsx lib/generate-routes.ts",
-    "update:blocklist": "node scripts/update-blocklist.mjs"
-  },
-  "dependencies": {
-    "@prisma/client": "^7.10.1",
-    "better-auth": "^1.6.28"
-  },
-  "devDependencies": {
-    "prisma": "^7.10.1",
-    "tsx": "^4.0.0"
-  }
-}",
-    "prisma/schema.prisma": "
-generator client {
-  provider = "prisma-client"
-  output   = "../lib/generated/prisma"
-}
-
-datasource db {
-  url      = env("DATABASE_URL")
-  provider = "postgresql"
-}
-
-model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
-  name          String?
-  emailVerified Boolean        @default(false)
-  image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
-  banReason     String?
-  banExpires    DateTime?
-  accounts      Account[]
-  sessions      Session[]
-  verifications Verification[]
-  twoFactor     TwoFactor?
-
-  @@map([user])
-}
-
-model Session {
-  id             String   @id @default(cuid())
-  expiresAt      DateTime
-  token          String   @unique
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  ipAddress      String?
-  userAgent      String?
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  impersonatedBy String?
-
-  @@map([session])
-}
-
-model Account {
-  id                    String    @id @default(cuid())
-  accountId             String
-  providerId            String
-  userId                String
-  accessToken           String?
-  refreshToken          String?
-  idToken               String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?
-  password              String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([providerId, accountId])
-  @@map([account])
-}
-
-model Verification {
-  id         String   @id @default(cuid())
-  identifier String
-  value      String
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  @@unique([identifier, value])
-  @@map([verification])
-}
-
-model TwoFactor {
-  id          String  @id @default(cuid())
-  secret      String
-  backupCodes String?
-  userId      String  @unique
-  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map([two_factor])
-}
-
-model VerificationContext {
-  id        String   @id @default(cuid())
-  userId    String
-  context   String
-  value     String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
-
-  @@unique([userId, context])
-  @@map([verification_context])
-}
-",
-    "proxy.ts": "proxy.ts.tmpl",
-  },
-  "generatorResult": {
-    "commandsRun": [
-      "prisma generate",
-      "routes:generate",
-      "update:blocklist",
-    ],
-    "conflictFiles": [],
-    "createdFiles": [
-      "lib/hash.ts",
-      "lib/email/errors.ts",
-      "lib/email/types.ts",
-      "lib/email/validate-email.ts",
-      "lib/email/config.ts",
-      "lib/email/transporter.ts",
-      "lib/email/send.ts",
-      "lib/email/senders.tsx",
-      "proxy.ts",
-      "lib/auth-schemas.ts",
-      "emails/verification-email.tsx",
-      "emails/reset-password-email.tsx",
-      "emails/two-factor-otp-email.tsx",
-      "emails/existing-user-signup-email.tsx",
-      "emails/_components/custom-text.tsx",
-      "components/auth/shared/form-error.tsx",
-      "components/auth/shared/form-success.tsx",
-      "components/auth/shared/provider-icons.tsx",
-      "components/auth/shared/email-sent-view.tsx",
-      "components/auth/shared/password-input.tsx",
-      "lib/auth-routes.ts",
-      "lib/generate-routes.ts",
-      "lib/auth.ts",
-      "lib/auth-client.ts",
-      "app/api/auth/[...all]/route.ts",
-      "components/auth/forms/sign-in-form.tsx",
-      "components/auth/forms/sign-up-form.tsx",
-      "components/auth/forms/forgot-password-form.tsx",
-      "components/auth/forms/reset-password-form.tsx",
-      "components/auth/forms/verify-email-form.tsx",
-      "components/auth/forms/two-factor-totp-form.tsx",
-      "components/auth/forms/two-factor-email-otp-form.tsx",
-      "components/auth/buttons/social-buttons.tsx",
-      "components/auth/cards/auth-card.tsx",
-      "app/(auth)/layout.tsx",
-    ],
-    "envAction": "appended",
-    "errors": [],
-    "installedDeps": [],
-    "packageManager": "npm",
-    "schemaAction": "merged",
-    "scriptsAdded": [
-      "auth:secret",
-      "update:blocklist",
-      "email:dev",
-      "email:test",
-    ],
-    "skippedDeps": [],
-    "skippedFiles": [],
-    "updatedFiles": [
-      "prisma/schema.prisma",
-      "app/(auth)/sign-in/page.tsx",
-      "app/(auth)/sign-up/page.tsx",
-      "app/(auth)/forgot-password/page.tsx",
-      "app/(auth)/reset-password/page.tsx",
-      "app/(auth)/verify-email/page.tsx",
-      "app/(auth)/two-factor/page.tsx",
-      "app/(auth)/two-factor/otp/page.tsx",
-      "actions/verify-email-actions.ts",
-      "actions/reset-password-actions.ts",
-      "hooks/use-email-verification.ts",
-    ],
-  },
-  "installerCalls": [],
-  "metadata": {
-    "fixtureId": "auth-existing-scripts",
-    "generator": "auth",
-  },
-  "packageJson": {
-    "dependencies": {
-      "@prisma/client": "^7.10.1",
-      "better-auth": "^1.6.28",
-    },
-    "devDependencies": {
-      "prisma": "^7.10.1",
-      "tsx": "^4.0.0",
-    },
-    "scripts": {
-      "auth:generate": "pnpm dlx auth@latest generate --config ./lib/auth.ts --output ./prisma/new-schema.prisma --yes",
-      "auth:migrate": "pnpm dlx auth@latest migrate",
-      "auth:secret": "pnpm dlx auth@latest secret",
-      "email:dev": "email dev --dir emails",
-      "email:test": "tsx scripts/test-email.ts",
-      "routes:generate": "tsx lib/generate-routes.ts",
-      "update:blocklist": "node scripts/update-blocklist.mjs",
-    },
-  },
-  "prismaSchema": {
-    "action": "merged",
-    "content": "
-generator client {
-  provider = "prisma-client"
-  output   = "../lib/generated/prisma"
-}
-
-datasource db {
-  url      = env("DATABASE_URL")
-  provider = "postgresql"
-}
-
-model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
-  name          String?
-  emailVerified Boolean        @default(false)
-  image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
-  banReason     String?
-  banExpires    DateTime?
-  accounts      Account[]
-  sessions      Session[]
-  verifications Verification[]
-  twoFactor     TwoFactor?
-
-  @@map([user])
-}
-
-model Session {
-  id             String   @id @default(cuid())
-  expiresAt      DateTime
-  token          String   @unique
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  ipAddress      String?
-  userAgent      String?
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  impersonatedBy String?
-
-  @@map([session])
-}
-
-model Account {
-  id                    String    @id @default(cuid())
-  accountId             String
-  providerId            String
-  userId                String
-  accessToken           String?
-  refreshToken          String?
-  idToken               String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?
-  password              String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([providerId, accountId])
-  @@map([account])
-}
-
-model Verification {
-  id         String   @id @default(cuid())
-  identifier String
-  value      String
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  @@unique([identifier, value])
-  @@map([verification])
-}
-
-model TwoFactor {
-  id          String  @id @default(cuid())
-  secret      String
-  backupCodes String?
-  userId      String  @unique
-  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map([two_factor])
-}
-
-model VerificationContext {
-  id        String   @id @default(cuid())
-  userId    String
-  context   String
-  value     String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
-
-  @@unique([userId, context])
-  @@map([verification_context])
-}
-",
-    "generatorOutput": "lib/generated/prisma",
-  },
-  "skippedFiles": [],
-  "updatedFiles": [
-    "actions/reset-password-actions.ts",
-    "actions/verify-email-actions.ts",
-    "app/(auth)/forgot-password/page.tsx",
-    "app/(auth)/reset-password/page.tsx",
-    "app/(auth)/sign-in/page.tsx",
-    "app/(auth)/sign-up/page.tsx",
-    "app/(auth)/two-factor/otp/page.tsx",
-    "app/(auth)/two-factor/page.tsx",
-    "app/(auth)/verify-email/page.tsx",
-    "hooks/use-email-verification.ts",
     "prisma/schema.prisma",
   ],
   "verification": {
@@ -7328,9 +5884,76 @@ model VerificationContext {
 
 exports[`Auth Generator - Execute Phase Characterization > auth-social-all 1`] = `
 {
-  "commandsRun": [],
+  "commandsRun": [
+    {
+      "args": [
+        "generate",
+      ],
+      "command": "prisma",
+      "cwd": ".",
+      "type": "prisma-generate",
+    },
+    {
+      "args": [],
+      "command": "routes:generate",
+      "cwd": ".",
+      "type": "routes-generate",
+    },
+    {
+      "args": [],
+      "command": "update:blocklist",
+      "cwd": ".",
+      "type": "update-blocklist",
+    },
+  ],
   "conflictFiles": [],
-  "createdFiles": [],
+  "createdFiles": [
+    "actions/reset-password-actions.ts",
+    "actions/verify-email-actions.ts",
+    "app/(auth)/forgot-password/page.tsx",
+    "app/(auth)/layout.tsx",
+    "app/(auth)/reset-password/page.tsx",
+    "app/(auth)/sign-in/page.tsx",
+    "app/(auth)/sign-up/page.tsx",
+    "app/(auth)/two-factor/otp/page.tsx",
+    "app/(auth)/two-factor/page.tsx",
+    "app/(auth)/verify-email/page.tsx",
+    "app/api/auth/[...all]/route.ts",
+    "components/auth/buttons/social-buttons.tsx",
+    "components/auth/cards/auth-card.tsx",
+    "components/auth/forms/forgot-password-form.tsx",
+    "components/auth/forms/reset-password-form.tsx",
+    "components/auth/forms/sign-in-form.tsx",
+    "components/auth/forms/sign-up-form.tsx",
+    "components/auth/forms/two-factor-email-otp-form.tsx",
+    "components/auth/forms/two-factor-totp-form.tsx",
+    "components/auth/forms/verify-email-form.tsx",
+    "components/auth/shared/email-sent-view.tsx",
+    "components/auth/shared/form-error.tsx",
+    "components/auth/shared/form-success.tsx",
+    "components/auth/shared/password-input.tsx",
+    "components/auth/shared/provider-icons.tsx",
+    "emails/_components/custom-text.tsx",
+    "emails/existing-user-signup-email.tsx",
+    "emails/reset-password-email.tsx",
+    "emails/two-factor-otp-email.tsx",
+    "emails/verification-email.tsx",
+    "hooks/use-email-verification.ts",
+    "lib/auth-client.ts",
+    "lib/auth-routes.ts",
+    "lib/auth-schemas.ts",
+    "lib/auth.ts",
+    "lib/email/config.ts",
+    "lib/email/errors.ts",
+    "lib/email/send.ts",
+    "lib/email/senders.tsx",
+    "lib/email/transporter.ts",
+    "lib/email/types.ts",
+    "lib/email/validate-email.ts",
+    "lib/generate-routes.ts",
+    "lib/hash.ts",
+    "proxy.ts",
+  ],
   "envFile": {
     "action": "appended",
     "content": "# DXG Auth Environment Variables
@@ -7389,8 +6012,63 @@ SMTP_USER=your-smtp-user
 SMTP_PASSWORD=your-smtp-password
 EMAIL_FROM=
 ",
+    "actions/reset-password-actions.ts": "actions-reset-password-actions.ts.tmpl",
+    "actions/verify-email-actions.ts": "actions-verify-email-actions.ts.tmpl",
+    "app/(auth)/forgot-password/page.tsx": "app-auth-forgot-password-page.tsx.tmpl",
+    "app/(auth)/layout.tsx": "app-auth-layout.tsx.tmpl",
+    "app/(auth)/reset-password/page.tsx": "app-auth-reset-password-page.tsx.tmpl",
+    "app/(auth)/sign-in/page.tsx": "app-auth-sign-in-page.tsx.tmpl",
+    "app/(auth)/sign-up/page.tsx": "app-auth-sign-up-page.tsx.tmpl",
+    "app/(auth)/two-factor/otp/page.tsx": "app-auth-two-factor-otp-page.tsx.tmpl",
+    "app/(auth)/two-factor/page.tsx": "app-auth-two-factor-page.tsx.tmpl",
+    "app/(auth)/verify-email/page.tsx": "app-auth-verify-email-page.tsx.tmpl",
+    "app/api/auth/[...all]/route.ts": "app-api-auth-route.ts.tmpl",
+    "components/auth/buttons/social-buttons.tsx": "components-auth-buttons-social-buttons.tsx.tmpl",
+    "components/auth/cards/auth-card.tsx": "components-auth-cards-auth-card.tsx.tmpl",
+    "components/auth/forms/forgot-password-form.tsx": "components-auth-forms-forgot-password-form.tsx.tmpl",
+    "components/auth/forms/reset-password-form.tsx": "components-auth-forms-reset-password-form.tsx.tmpl",
+    "components/auth/forms/sign-in-form.tsx": "components-auth-forms-sign-in-form.tsx.tmpl",
+    "components/auth/forms/sign-up-form.tsx": "components-auth-forms-sign-up-form.tsx.tmpl",
+    "components/auth/forms/two-factor-email-otp-form.tsx": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
+    "components/auth/forms/two-factor-totp-form.tsx": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
+    "components/auth/forms/verify-email-form.tsx": "components-auth-forms-verify-email-form.tsx.tmpl",
+    "components/auth/shared/email-sent-view.tsx": "components-auth-shared-email-sent-view.tsx.tmpl",
+    "components/auth/shared/form-error.tsx": "components-auth-shared-form-error.tsx.tmpl",
+    "components/auth/shared/form-success.tsx": "components-auth-shared-form-success.tsx.tmpl",
+    "components/auth/shared/password-input.tsx": "components-auth-shared-password-input.tsx.tmpl",
+    "components/auth/shared/provider-icons.tsx": "components-auth-shared-provider-icons.tsx.tmpl",
+    "data/disposable-domains.json": "["example.com"]",
+    "emails/_components/custom-text.tsx": "emails-components-custom-text.tsx.tmpl",
+    "emails/existing-user-signup-email.tsx": "emails-existing-user-signup-email.tsx.tmpl",
+    "emails/reset-password-email.tsx": "emails-reset-password-email.tsx.tmpl",
+    "emails/two-factor-otp-email.tsx": "emails-two-factor-otp-email.tsx.tmpl",
+    "emails/verification-email.tsx": "emails-verification-email.tsx.tmpl",
+    "hooks/use-email-verification.ts": "hooks-use-email-verification.ts.tmpl",
+    "lib/auth-client.ts": "lib-auth-client.ts.tmpl",
+    "lib/auth-routes.ts": "lib-auth-routes.ts.tmpl",
+    "lib/auth-schemas.ts": "lib-auth-schemas.ts.tmpl",
+    "lib/auth.ts": "lib-auth.ts.tmpl",
+    "lib/email/config.ts": "lib-email-config.ts.tmpl",
+    "lib/email/errors.ts": "lib-email-errors.ts.tmpl",
+    "lib/email/send.ts": "lib-email-send.ts.tmpl",
+    "lib/email/senders.tsx": "lib-email-senders.tsx.tmpl",
+    "lib/email/transporter.ts": "lib-email-transporter.ts.tmpl",
+    "lib/email/types.ts": "lib-email-types.ts.tmpl",
+    "lib/email/validate-email.ts": "lib-email-validate-email.ts.tmpl",
+    "lib/generate-routes.ts": "lib-generate-routes.ts.tmpl",
+    "lib/generated-routes.ts": "// generated routes
+",
+    "lib/hash.ts": "lib-hash.ts.tmpl",
     "package.json": "{
-  "scripts": {},
+  "scripts": {
+    "auth:generate": "pnpm dlx auth@latest generate --config ./lib/auth.ts --output ./prisma/new-schema.prisma --yes",
+    "auth:migrate": "pnpm dlx auth@latest migrate",
+    "auth:secret": "pnpm dlx auth@latest secret",
+    "email:dev": "email dev --dir emails",
+    "email:test": "tsx scripts/test-email.ts",
+    "routes:generate": "tsx lib/generate-routes.ts",
+    "update:blocklist": "node scripts/update-blocklist.mjs"
+  },
   "dependencies": {},
   "devDependencies": {}
 }",
@@ -7541,22 +6219,81 @@ model Invitation {
   @@map([invitation])
 }
 ",
+    "proxy.ts": "proxy.ts.tmpl",
   },
   "generatorResult": {
-    "commandsRun": [],
-    "conflictFiles": [],
-    "createdFiles": [],
-    "envAction": "written",
-    "errors": [
-      "Error: ENOENT: no such file or directory, open 'C:\\Users\\hp\\AppData\\Local\\Temp\\dxg-char-auth-<TEMP_DIR>\\prisma\\schema.prisma'",
+    "commandsRun": [
+      "prisma generate",
+      "routes:generate",
+      "update:blocklist",
     ],
+    "conflictFiles": [],
+    "createdFiles": [
+      "lib/hash.ts",
+      "lib/email/errors.ts",
+      "lib/email/types.ts",
+      "lib/email/validate-email.ts",
+      "lib/email/config.ts",
+      "lib/email/transporter.ts",
+      "lib/email/send.ts",
+      "lib/email/senders.tsx",
+      "proxy.ts",
+      "lib/auth-schemas.ts",
+      "emails/verification-email.tsx",
+      "emails/reset-password-email.tsx",
+      "emails/two-factor-otp-email.tsx",
+      "emails/existing-user-signup-email.tsx",
+      "emails/_components/custom-text.tsx",
+      "components/auth/shared/form-error.tsx",
+      "components/auth/shared/form-success.tsx",
+      "components/auth/shared/provider-icons.tsx",
+      "components/auth/shared/email-sent-view.tsx",
+      "components/auth/shared/password-input.tsx",
+      "lib/auth-routes.ts",
+      "lib/generate-routes.ts",
+      "lib/auth.ts",
+      "lib/auth-client.ts",
+      "app/api/auth/[...all]/route.ts",
+      "components/auth/forms/sign-in-form.tsx",
+      "components/auth/forms/sign-up-form.tsx",
+      "components/auth/forms/forgot-password-form.tsx",
+      "components/auth/forms/reset-password-form.tsx",
+      "components/auth/forms/verify-email-form.tsx",
+      "components/auth/forms/two-factor-totp-form.tsx",
+      "components/auth/forms/two-factor-email-otp-form.tsx",
+      "components/auth/buttons/social-buttons.tsx",
+      "components/auth/cards/auth-card.tsx",
+      "app/(auth)/layout.tsx",
+      "app/(auth)/sign-in/page.tsx",
+      "app/(auth)/sign-up/page.tsx",
+      "app/(auth)/forgot-password/page.tsx",
+      "app/(auth)/reset-password/page.tsx",
+      "app/(auth)/verify-email/page.tsx",
+      "app/(auth)/two-factor/page.tsx",
+      "app/(auth)/two-factor/otp/page.tsx",
+      "actions/verify-email-actions.ts",
+      "actions/reset-password-actions.ts",
+      "hooks/use-email-verification.ts",
+    ],
+    "envAction": "written",
+    "errors": [],
     "installedDeps": [],
     "packageManager": "npm",
-    "schemaAction": "skipped",
-    "scriptsAdded": [],
+    "schemaAction": "generated",
+    "scriptsAdded": [
+      "auth:generate",
+      "auth:migrate",
+      "auth:secret",
+      "routes:generate",
+      "update:blocklist",
+      "email:dev",
+      "email:test",
+    ],
     "skippedDeps": [],
     "skippedFiles": [],
-    "updatedFiles": [],
+    "updatedFiles": [
+      "prisma/schema.prisma",
+    ],
   },
   "installerCalls": [],
   "metadata": {
@@ -7566,7 +6303,15 @@ model Invitation {
   "packageJson": {
     "dependencies": {},
     "devDependencies": {},
-    "scripts": {},
+    "scripts": {
+      "auth:generate": "pnpm dlx auth@latest generate --config ./lib/auth.ts --output ./prisma/new-schema.prisma --yes",
+      "auth:migrate": "pnpm dlx auth@latest migrate",
+      "auth:secret": "pnpm dlx auth@latest secret",
+      "email:dev": "email dev --dir emails",
+      "email:test": "tsx scripts/test-email.ts",
+      "routes:generate": "tsx lib/generate-routes.ts",
+      "update:blocklist": "node scripts/update-blocklist.mjs",
+    },
   },
   "prismaSchema": {
     "action": "merged",
@@ -7720,7 +6465,9 @@ model Invitation {
     "generatorOutput": "node_modules/.prisma/client",
   },
   "skippedFiles": [],
-  "updatedFiles": [],
+  "updatedFiles": [
+    "prisma/schema.prisma",
+  ],
   "verification": {
     "failures": [],
     "passed": true,
@@ -7730,9 +6477,76 @@ model Invitation {
 
 exports[`Auth Generator - Execute Phase Characterization > auth-social-github-google 1`] = `
 {
-  "commandsRun": [],
+  "commandsRun": [
+    {
+      "args": [
+        "generate",
+      ],
+      "command": "prisma",
+      "cwd": ".",
+      "type": "prisma-generate",
+    },
+    {
+      "args": [],
+      "command": "routes:generate",
+      "cwd": ".",
+      "type": "routes-generate",
+    },
+    {
+      "args": [],
+      "command": "update:blocklist",
+      "cwd": ".",
+      "type": "update-blocklist",
+    },
+  ],
   "conflictFiles": [],
-  "createdFiles": [],
+  "createdFiles": [
+    "actions/reset-password-actions.ts",
+    "actions/verify-email-actions.ts",
+    "app/(auth)/forgot-password/page.tsx",
+    "app/(auth)/layout.tsx",
+    "app/(auth)/reset-password/page.tsx",
+    "app/(auth)/sign-in/page.tsx",
+    "app/(auth)/sign-up/page.tsx",
+    "app/(auth)/two-factor/otp/page.tsx",
+    "app/(auth)/two-factor/page.tsx",
+    "app/(auth)/verify-email/page.tsx",
+    "app/api/auth/[...all]/route.ts",
+    "components/auth/buttons/social-buttons.tsx",
+    "components/auth/cards/auth-card.tsx",
+    "components/auth/forms/forgot-password-form.tsx",
+    "components/auth/forms/reset-password-form.tsx",
+    "components/auth/forms/sign-in-form.tsx",
+    "components/auth/forms/sign-up-form.tsx",
+    "components/auth/forms/two-factor-email-otp-form.tsx",
+    "components/auth/forms/two-factor-totp-form.tsx",
+    "components/auth/forms/verify-email-form.tsx",
+    "components/auth/shared/email-sent-view.tsx",
+    "components/auth/shared/form-error.tsx",
+    "components/auth/shared/form-success.tsx",
+    "components/auth/shared/password-input.tsx",
+    "components/auth/shared/provider-icons.tsx",
+    "emails/_components/custom-text.tsx",
+    "emails/existing-user-signup-email.tsx",
+    "emails/reset-password-email.tsx",
+    "emails/two-factor-otp-email.tsx",
+    "emails/verification-email.tsx",
+    "hooks/use-email-verification.ts",
+    "lib/auth-client.ts",
+    "lib/auth-routes.ts",
+    "lib/auth-schemas.ts",
+    "lib/auth.ts",
+    "lib/email/config.ts",
+    "lib/email/errors.ts",
+    "lib/email/send.ts",
+    "lib/email/senders.tsx",
+    "lib/email/transporter.ts",
+    "lib/email/types.ts",
+    "lib/email/validate-email.ts",
+    "lib/generate-routes.ts",
+    "lib/hash.ts",
+    "proxy.ts",
+  ],
   "envFile": {
     "action": "appended",
     "content": "# DXG Auth Environment Variables
@@ -7771,8 +6585,63 @@ SMTP_USER=your-smtp-user
 SMTP_PASSWORD=your-smtp-password
 EMAIL_FROM=
 ",
+    "actions/reset-password-actions.ts": "actions-reset-password-actions.ts.tmpl",
+    "actions/verify-email-actions.ts": "actions-verify-email-actions.ts.tmpl",
+    "app/(auth)/forgot-password/page.tsx": "app-auth-forgot-password-page.tsx.tmpl",
+    "app/(auth)/layout.tsx": "app-auth-layout.tsx.tmpl",
+    "app/(auth)/reset-password/page.tsx": "app-auth-reset-password-page.tsx.tmpl",
+    "app/(auth)/sign-in/page.tsx": "app-auth-sign-in-page.tsx.tmpl",
+    "app/(auth)/sign-up/page.tsx": "app-auth-sign-up-page.tsx.tmpl",
+    "app/(auth)/two-factor/otp/page.tsx": "app-auth-two-factor-otp-page.tsx.tmpl",
+    "app/(auth)/two-factor/page.tsx": "app-auth-two-factor-page.tsx.tmpl",
+    "app/(auth)/verify-email/page.tsx": "app-auth-verify-email-page.tsx.tmpl",
+    "app/api/auth/[...all]/route.ts": "app-api-auth-route.ts.tmpl",
+    "components/auth/buttons/social-buttons.tsx": "components-auth-buttons-social-buttons.tsx.tmpl",
+    "components/auth/cards/auth-card.tsx": "components-auth-cards-auth-card.tsx.tmpl",
+    "components/auth/forms/forgot-password-form.tsx": "components-auth-forms-forgot-password-form.tsx.tmpl",
+    "components/auth/forms/reset-password-form.tsx": "components-auth-forms-reset-password-form.tsx.tmpl",
+    "components/auth/forms/sign-in-form.tsx": "components-auth-forms-sign-in-form.tsx.tmpl",
+    "components/auth/forms/sign-up-form.tsx": "components-auth-forms-sign-up-form.tsx.tmpl",
+    "components/auth/forms/two-factor-email-otp-form.tsx": "components-auth-forms-two-factor-email-otp-form.tsx.tmpl",
+    "components/auth/forms/two-factor-totp-form.tsx": "components-auth-forms-two-factor-totp-form.tsx.tmpl",
+    "components/auth/forms/verify-email-form.tsx": "components-auth-forms-verify-email-form.tsx.tmpl",
+    "components/auth/shared/email-sent-view.tsx": "components-auth-shared-email-sent-view.tsx.tmpl",
+    "components/auth/shared/form-error.tsx": "components-auth-shared-form-error.tsx.tmpl",
+    "components/auth/shared/form-success.tsx": "components-auth-shared-form-success.tsx.tmpl",
+    "components/auth/shared/password-input.tsx": "components-auth-shared-password-input.tsx.tmpl",
+    "components/auth/shared/provider-icons.tsx": "components-auth-shared-provider-icons.tsx.tmpl",
+    "data/disposable-domains.json": "["example.com"]",
+    "emails/_components/custom-text.tsx": "emails-components-custom-text.tsx.tmpl",
+    "emails/existing-user-signup-email.tsx": "emails-existing-user-signup-email.tsx.tmpl",
+    "emails/reset-password-email.tsx": "emails-reset-password-email.tsx.tmpl",
+    "emails/two-factor-otp-email.tsx": "emails-two-factor-otp-email.tsx.tmpl",
+    "emails/verification-email.tsx": "emails-verification-email.tsx.tmpl",
+    "hooks/use-email-verification.ts": "hooks-use-email-verification.ts.tmpl",
+    "lib/auth-client.ts": "lib-auth-client.ts.tmpl",
+    "lib/auth-routes.ts": "lib-auth-routes.ts.tmpl",
+    "lib/auth-schemas.ts": "lib-auth-schemas.ts.tmpl",
+    "lib/auth.ts": "lib-auth.ts.tmpl",
+    "lib/email/config.ts": "lib-email-config.ts.tmpl",
+    "lib/email/errors.ts": "lib-email-errors.ts.tmpl",
+    "lib/email/send.ts": "lib-email-send.ts.tmpl",
+    "lib/email/senders.tsx": "lib-email-senders.tsx.tmpl",
+    "lib/email/transporter.ts": "lib-email-transporter.ts.tmpl",
+    "lib/email/types.ts": "lib-email-types.ts.tmpl",
+    "lib/email/validate-email.ts": "lib-email-validate-email.ts.tmpl",
+    "lib/generate-routes.ts": "lib-generate-routes.ts.tmpl",
+    "lib/generated-routes.ts": "// generated routes
+",
+    "lib/hash.ts": "lib-hash.ts.tmpl",
     "package.json": "{
-  "scripts": {},
+  "scripts": {
+    "auth:generate": "pnpm dlx auth@latest generate --config ./lib/auth.ts --output ./prisma/new-schema.prisma --yes",
+    "auth:migrate": "pnpm dlx auth@latest migrate",
+    "auth:secret": "pnpm dlx auth@latest secret",
+    "email:dev": "email dev --dir emails",
+    "email:test": "tsx scripts/test-email.ts",
+    "routes:generate": "tsx lib/generate-routes.ts",
+    "update:blocklist": "node scripts/update-blocklist.mjs"
+  },
   "dependencies": {},
   "devDependencies": {}
 }",
@@ -7923,22 +6792,81 @@ model Invitation {
   @@map([invitation])
 }
 ",
+    "proxy.ts": "proxy.ts.tmpl",
   },
   "generatorResult": {
-    "commandsRun": [],
-    "conflictFiles": [],
-    "createdFiles": [],
-    "envAction": "written",
-    "errors": [
-      "Error: ENOENT: no such file or directory, open 'C:\\Users\\hp\\AppData\\Local\\Temp\\dxg-char-auth-<TEMP_DIR>\\prisma\\schema.prisma'",
+    "commandsRun": [
+      "prisma generate",
+      "routes:generate",
+      "update:blocklist",
     ],
+    "conflictFiles": [],
+    "createdFiles": [
+      "lib/hash.ts",
+      "lib/email/errors.ts",
+      "lib/email/types.ts",
+      "lib/email/validate-email.ts",
+      "lib/email/config.ts",
+      "lib/email/transporter.ts",
+      "lib/email/send.ts",
+      "lib/email/senders.tsx",
+      "proxy.ts",
+      "lib/auth-schemas.ts",
+      "emails/verification-email.tsx",
+      "emails/reset-password-email.tsx",
+      "emails/two-factor-otp-email.tsx",
+      "emails/existing-user-signup-email.tsx",
+      "emails/_components/custom-text.tsx",
+      "components/auth/shared/form-error.tsx",
+      "components/auth/shared/form-success.tsx",
+      "components/auth/shared/provider-icons.tsx",
+      "components/auth/shared/email-sent-view.tsx",
+      "components/auth/shared/password-input.tsx",
+      "lib/auth-routes.ts",
+      "lib/generate-routes.ts",
+      "lib/auth.ts",
+      "lib/auth-client.ts",
+      "app/api/auth/[...all]/route.ts",
+      "components/auth/forms/sign-in-form.tsx",
+      "components/auth/forms/sign-up-form.tsx",
+      "components/auth/forms/forgot-password-form.tsx",
+      "components/auth/forms/reset-password-form.tsx",
+      "components/auth/forms/verify-email-form.tsx",
+      "components/auth/forms/two-factor-totp-form.tsx",
+      "components/auth/forms/two-factor-email-otp-form.tsx",
+      "components/auth/buttons/social-buttons.tsx",
+      "components/auth/cards/auth-card.tsx",
+      "app/(auth)/layout.tsx",
+      "app/(auth)/sign-in/page.tsx",
+      "app/(auth)/sign-up/page.tsx",
+      "app/(auth)/forgot-password/page.tsx",
+      "app/(auth)/reset-password/page.tsx",
+      "app/(auth)/verify-email/page.tsx",
+      "app/(auth)/two-factor/page.tsx",
+      "app/(auth)/two-factor/otp/page.tsx",
+      "actions/verify-email-actions.ts",
+      "actions/reset-password-actions.ts",
+      "hooks/use-email-verification.ts",
+    ],
+    "envAction": "written",
+    "errors": [],
     "installedDeps": [],
     "packageManager": "npm",
-    "schemaAction": "skipped",
-    "scriptsAdded": [],
+    "schemaAction": "generated",
+    "scriptsAdded": [
+      "auth:generate",
+      "auth:migrate",
+      "auth:secret",
+      "routes:generate",
+      "update:blocklist",
+      "email:dev",
+      "email:test",
+    ],
     "skippedDeps": [],
     "skippedFiles": [],
-    "updatedFiles": [],
+    "updatedFiles": [
+      "prisma/schema.prisma",
+    ],
   },
   "installerCalls": [],
   "metadata": {
@@ -7948,7 +6876,15 @@ model Invitation {
   "packageJson": {
     "dependencies": {},
     "devDependencies": {},
-    "scripts": {},
+    "scripts": {
+      "auth:generate": "pnpm dlx auth@latest generate --config ./lib/auth.ts --output ./prisma/new-schema.prisma --yes",
+      "auth:migrate": "pnpm dlx auth@latest migrate",
+      "auth:secret": "pnpm dlx auth@latest secret",
+      "email:dev": "email dev --dir emails",
+      "email:test": "tsx scripts/test-email.ts",
+      "routes:generate": "tsx lib/generate-routes.ts",
+      "update:blocklist": "node scripts/update-blocklist.mjs",
+    },
   },
   "prismaSchema": {
     "action": "merged",
@@ -8102,7 +7038,9 @@ model Invitation {
     "generatorOutput": "node_modules/.prisma/client",
   },
   "skippedFiles": [],
-  "updatedFiles": [],
+  "updatedFiles": [
+    "prisma/schema.prisma",
+  ],
   "verification": {
     "failures": [],
     "passed": true,

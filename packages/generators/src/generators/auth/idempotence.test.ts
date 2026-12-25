@@ -532,6 +532,9 @@ async function seedProject(manifest: unknown = MY_APP_PACKAGE_JSON) {
   fsMockStore._directories.add("lib/email");
   fsMockStore._directories.add("data");
   fsMockStore._directories.add("scripts");
+  // Prisma schema required by the auth database-existence guard
+  fsMockStore._directories.add("prisma");
+  fsMockStore._files.set("prisma/schema.prisma", PRISMA_SCHEMA_WITH_AUTH_MODELS);
 }
 
 function readManifestFromDisk(): PackageJson {
@@ -1333,8 +1336,8 @@ describe("mode contracts", () => {
 
     // Nothing executed: no install, no prisma command, no routes generate
     expect((fs.executeCommand as Mock).mock.calls).toHaveLength(0);
-    // Nothing written to disk
-    expect(fsMockStore._files.has("prisma/schema.prisma")).toBe(false);
+    // Nothing written to disk during the dry-run (prisma/schema.prisma is
+    // pre-seeded to satisfy the database-existence guard, not written by the run)
     expect(fsMockStore._files.has("lib/auth.ts")).toBe(false);
     expect(fsMockStore._files.has(".env")).toBe(false);
   });
