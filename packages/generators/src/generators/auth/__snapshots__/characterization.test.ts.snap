@@ -156,7 +156,6 @@ EMAIL_FROM=
 }",
     "prisma/schema.prisma": "
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
 }
 
@@ -166,23 +165,22 @@ generator client {
 }
 
 model User {
-  id            String         @id @default(cuid())
+  id            String     @id @default(cuid())
   name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
+  email         String?    @unique
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -197,7 +195,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -217,7 +215,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -229,7 +227,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -239,7 +237,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -251,7 +249,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "proxy.ts": "proxy.ts.tmpl",
@@ -344,7 +342,6 @@ model VerificationContext {
     "action": "merged",
     "content": "
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
 }
 
@@ -354,23 +351,22 @@ generator client {
 }
 
 model User {
-  id            String         @id @default(cuid())
+  id            String     @id @default(cuid())
   name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
+  email         String?    @unique
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -385,7 +381,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -405,7 +401,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -417,7 +413,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -427,7 +423,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -439,7 +435,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "generatorOutput": "node_modules/.prisma/client",
@@ -603,7 +599,6 @@ EMAIL_FROM=
 }",
     "prisma/schema.prisma": "
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
 }
 
@@ -613,23 +608,22 @@ generator client {
 }
 
 model User {
-  id            String         @id @default(cuid())
+  id            String     @id @default(cuid())
   name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
+  email         String?    @unique
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -644,7 +638,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -664,7 +658,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -676,7 +670,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -686,7 +680,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -698,7 +692,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "proxy.ts": "proxy.ts.tmpl",
@@ -791,7 +785,6 @@ model VerificationContext {
     "action": "merged",
     "content": "
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
 }
 
@@ -801,23 +794,22 @@ generator client {
 }
 
 model User {
-  id            String         @id @default(cuid())
+  id            String     @id @default(cuid())
   name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
+  email         String?    @unique
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -832,7 +824,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -852,7 +844,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -864,7 +856,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -874,7 +866,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -886,7 +878,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "generatorOutput": "node_modules/.prisma/client",
@@ -1071,28 +1063,27 @@ generator client {
 }
 
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
+  id            String     @id @default(cuid())
+  email         String     @unique
   name          String?
-  emailVerified Boolean        @default(false)
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -1107,7 +1098,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -1127,7 +1118,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -1139,7 +1130,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -1149,7 +1140,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -1161,7 +1152,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "proxy.ts": "proxy.ts.tmpl",
@@ -1266,28 +1257,27 @@ generator client {
 }
 
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
+  id            String     @id @default(cuid())
+  email         String     @unique
   name          String?
-  emailVerified Boolean        @default(false)
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -1302,7 +1292,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -1322,7 +1312,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -1334,7 +1324,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -1344,7 +1334,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -1356,7 +1346,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "generatorOutput": "lib/generated/prisma",
@@ -1531,28 +1521,27 @@ generator client {
 }
 
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
+  id            String     @id @default(cuid())
+  email         String     @unique
   name          String?
-  emailVerified Boolean        @default(false)
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -1567,7 +1556,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -1587,7 +1576,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -1599,7 +1588,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -1609,7 +1598,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -1621,7 +1610,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "proxy.ts": "proxy.ts.tmpl",
@@ -1719,28 +1708,27 @@ generator client {
 }
 
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
+  id            String     @id @default(cuid())
+  email         String     @unique
   name          String?
-  emailVerified Boolean        @default(false)
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -1755,7 +1743,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -1775,7 +1763,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -1787,7 +1775,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -1797,7 +1785,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -1809,7 +1797,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "generatorOutput": "lib/generated/prisma",
@@ -2020,28 +2008,27 @@ generator client {
 }
 
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
+  id            String     @id @default(cuid())
+  email         String     @unique
   name          String?
-  emailVerified Boolean        @default(false)
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -2056,7 +2043,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -2076,7 +2063,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -2088,7 +2075,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -2098,7 +2085,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -2110,7 +2097,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "proxy.ts": "proxy.ts.tmpl",
@@ -2233,28 +2220,27 @@ generator client {
 }
 
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
+  id            String     @id @default(cuid())
+  email         String     @unique
   name          String?
-  emailVerified Boolean        @default(false)
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -2269,7 +2255,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -2289,7 +2275,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -2301,7 +2287,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -2311,7 +2297,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -2323,7 +2309,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "generatorOutput": "lib/generated/prisma",
@@ -2530,7 +2516,6 @@ EMAIL_FROM=
 }",
     "prisma/schema.prisma": "
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
 }
 
@@ -2540,23 +2525,22 @@ generator client {
 }
 
 model User {
-  id            String         @id @default(cuid())
+  id            String     @id @default(cuid())
   name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
+  email         String?    @unique
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -2571,7 +2555,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -2591,7 +2575,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -2603,7 +2587,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -2613,7 +2597,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -2625,7 +2609,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 
 model Organization {
@@ -2642,7 +2626,7 @@ model Organization {
   ownerId     String
   owner       User         @relation("OrganizationOwner", fields: [ownerId], references: [id])
 
-  @@map([organization])
+  @@map("organization")
 }
 
 model Member {
@@ -2656,7 +2640,7 @@ model Member {
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, userId])
-  @@map([member])
+  @@map("member")
 }
 
 model Invitation {
@@ -2672,7 +2656,7 @@ model Invitation {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([email, organizationId])
-  @@map([invitation])
+  @@map("invitation")
 }
 ",
     "proxy.ts": "proxy.ts.tmpl",
@@ -2765,7 +2749,6 @@ model Invitation {
     "action": "merged",
     "content": "
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
 }
 
@@ -2775,23 +2758,22 @@ generator client {
 }
 
 model User {
-  id            String         @id @default(cuid())
+  id            String     @id @default(cuid())
   name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
+  email         String?    @unique
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -2806,7 +2788,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -2826,7 +2808,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -2838,7 +2820,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -2848,7 +2830,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -2860,7 +2842,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 
 model Organization {
@@ -2877,7 +2859,7 @@ model Organization {
   ownerId     String
   owner       User         @relation("OrganizationOwner", fields: [ownerId], references: [id])
 
-  @@map([organization])
+  @@map("organization")
 }
 
 model Member {
@@ -2891,7 +2873,7 @@ model Member {
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, userId])
-  @@map([member])
+  @@map("member")
 }
 
 model Invitation {
@@ -2907,7 +2889,7 @@ model Invitation {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([email, organizationId])
-  @@map([invitation])
+  @@map("invitation")
 }
 ",
     "generatorOutput": "node_modules/.prisma/client",
@@ -3087,7 +3069,6 @@ EMAIL_FROM=
 }",
     "prisma/schema.prisma": "
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
 }
 
@@ -3097,23 +3078,22 @@ generator client {
 }
 
 model User {
-  id            String         @id @default(cuid())
+  id            String     @id @default(cuid())
   name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
+  email         String?    @unique
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -3128,7 +3108,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -3148,7 +3128,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -3160,7 +3140,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -3170,7 +3150,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -3182,7 +3162,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 
 model Organization {
@@ -3199,7 +3179,7 @@ model Organization {
   ownerId     String
   owner       User         @relation("OrganizationOwner", fields: [ownerId], references: [id])
 
-  @@map([organization])
+  @@map("organization")
 }
 
 model Member {
@@ -3213,7 +3193,7 @@ model Member {
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, userId])
-  @@map([member])
+  @@map("member")
 }
 
 model Invitation {
@@ -3229,7 +3209,7 @@ model Invitation {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([email, organizationId])
-  @@map([invitation])
+  @@map("invitation")
 }
 ",
     "proxy.ts": "proxy.ts.tmpl",
@@ -3322,7 +3302,6 @@ model Invitation {
     "action": "merged",
     "content": "
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
 }
 
@@ -3332,23 +3311,22 @@ generator client {
 }
 
 model User {
-  id            String         @id @default(cuid())
+  id            String     @id @default(cuid())
   name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
+  email         String?    @unique
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -3363,7 +3341,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -3383,7 +3361,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -3395,7 +3373,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -3405,7 +3383,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -3417,7 +3395,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 
 model Organization {
@@ -3434,7 +3412,7 @@ model Organization {
   ownerId     String
   owner       User         @relation("OrganizationOwner", fields: [ownerId], references: [id])
 
-  @@map([organization])
+  @@map("organization")
 }
 
 model Member {
@@ -3448,7 +3426,7 @@ model Member {
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, userId])
-  @@map([member])
+  @@map("member")
 }
 
 model Invitation {
@@ -3464,7 +3442,7 @@ model Invitation {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([email, organizationId])
-  @@map([invitation])
+  @@map("invitation")
 }
 ",
     "generatorOutput": "node_modules/.prisma/client",
@@ -3644,7 +3622,6 @@ EMAIL_FROM=
 }",
     "prisma/schema.prisma": "
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
 }
 
@@ -3654,23 +3631,22 @@ generator client {
 }
 
 model User {
-  id            String         @id @default(cuid())
+  id            String     @id @default(cuid())
   name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
+  email         String?    @unique
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -3685,7 +3661,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -3705,7 +3681,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -3717,7 +3693,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -3727,7 +3703,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -3739,7 +3715,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "proxy.ts": "proxy.ts.tmpl",
@@ -3840,7 +3816,6 @@ model VerificationContext {
     "action": "merged",
     "content": "
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
 }
 
@@ -3850,23 +3825,22 @@ generator client {
 }
 
 model User {
-  id            String         @id @default(cuid())
+  id            String     @id @default(cuid())
   name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
+  email         String?    @unique
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -3881,7 +3855,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -3901,7 +3875,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -3913,7 +3887,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -3923,7 +3897,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -3935,7 +3909,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "generatorOutput": "node_modules/.prisma/client",
@@ -4107,7 +4081,6 @@ EMAIL_FROM=
 }",
     "prisma/schema.prisma": "
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
 }
 
@@ -4117,23 +4090,22 @@ generator client {
 }
 
 model User {
-  id            String         @id @default(cuid())
+  id            String     @id @default(cuid())
   name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
+  email         String?    @unique
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -4148,7 +4120,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -4168,7 +4140,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -4180,7 +4152,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -4190,7 +4162,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -4202,7 +4174,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "proxy.ts": "proxy.ts.tmpl",
@@ -4303,7 +4275,6 @@ model VerificationContext {
     "action": "merged",
     "content": "
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
 }
 
@@ -4313,23 +4284,22 @@ generator client {
 }
 
 model User {
-  id            String         @id @default(cuid())
+  id            String     @id @default(cuid())
   name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
+  email         String?    @unique
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -4344,7 +4314,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -4364,7 +4334,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -4376,7 +4346,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -4386,7 +4356,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -4398,7 +4368,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "generatorOutput": "node_modules/.prisma/client",
@@ -4587,28 +4557,27 @@ generator client {
 }
 
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
+  id            String     @id @default(cuid())
+  email         String     @unique
   name          String?
-  emailVerified Boolean        @default(false)
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -4623,7 +4592,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -4643,7 +4612,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -4655,7 +4624,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -4665,7 +4634,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -4677,7 +4646,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "proxy.ts": "proxy.ts.tmpl",
@@ -4786,28 +4755,27 @@ generator client {
 }
 
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
+  id            String     @id @default(cuid())
+  email         String     @unique
   name          String?
-  emailVerified Boolean        @default(false)
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -4822,7 +4790,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -4842,7 +4810,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -4854,7 +4822,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -4864,7 +4832,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -4876,7 +4844,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "generatorOutput": "lib/generated/prisma",
@@ -5059,28 +5027,27 @@ generator client {
 }
 
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
+  id            String     @id @default(cuid())
+  email         String     @unique
   name          String?
-  emailVerified Boolean        @default(false)
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -5095,7 +5062,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -5115,7 +5082,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -5127,7 +5094,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -5137,7 +5104,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -5149,7 +5116,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "proxy.ts": "proxy.ts.tmpl",
@@ -5255,28 +5222,27 @@ generator client {
 }
 
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
+  id            String     @id @default(cuid())
+  email         String     @unique
   name          String?
-  emailVerified Boolean        @default(false)
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -5291,7 +5257,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -5311,7 +5277,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -5323,7 +5289,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -5333,7 +5299,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -5345,7 +5311,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "generatorOutput": "lib/generated/prisma",
@@ -5556,28 +5522,27 @@ generator client {
 }
 
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
+  id            String     @id @default(cuid())
+  email         String     @unique
   name          String?
-  emailVerified Boolean        @default(false)
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -5592,7 +5557,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -5612,7 +5577,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -5624,7 +5589,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -5634,7 +5599,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -5646,7 +5611,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "proxy.ts": "proxy.ts.tmpl",
@@ -5769,28 +5734,27 @@ generator client {
 }
 
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
+  id            String     @id @default(cuid())
+  email         String     @unique
   name          String?
-  emailVerified Boolean        @default(false)
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -5805,7 +5769,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -5825,7 +5789,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -5837,7 +5801,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -5847,7 +5811,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -5859,7 +5823,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 ",
     "generatorOutput": "lib/generated/prisma",
@@ -6074,7 +6038,6 @@ EMAIL_FROM=
 }",
     "prisma/schema.prisma": "
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
 }
 
@@ -6084,23 +6047,22 @@ generator client {
 }
 
 model User {
-  id            String         @id @default(cuid())
+  id            String     @id @default(cuid())
   name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
+  email         String?    @unique
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -6115,7 +6077,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -6135,7 +6097,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -6147,7 +6109,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -6157,7 +6119,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -6169,7 +6131,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 
 model Organization {
@@ -6186,7 +6148,7 @@ model Organization {
   ownerId     String
   owner       User         @relation("OrganizationOwner", fields: [ownerId], references: [id])
 
-  @@map([organization])
+  @@map("organization")
 }
 
 model Member {
@@ -6200,7 +6162,7 @@ model Member {
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, userId])
-  @@map([member])
+  @@map("member")
 }
 
 model Invitation {
@@ -6216,7 +6178,7 @@ model Invitation {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([email, organizationId])
-  @@map([invitation])
+  @@map("invitation")
 }
 ",
     "proxy.ts": "proxy.ts.tmpl",
@@ -6317,7 +6279,6 @@ model Invitation {
     "action": "merged",
     "content": "
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
 }
 
@@ -6327,23 +6288,22 @@ generator client {
 }
 
 model User {
-  id            String         @id @default(cuid())
+  id            String     @id @default(cuid())
   name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
+  email         String?    @unique
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -6358,7 +6318,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -6378,7 +6338,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -6390,7 +6350,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -6400,7 +6360,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -6412,7 +6372,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 
 model Organization {
@@ -6429,7 +6389,7 @@ model Organization {
   ownerId     String
   owner       User         @relation("OrganizationOwner", fields: [ownerId], references: [id])
 
-  @@map([organization])
+  @@map("organization")
 }
 
 model Member {
@@ -6443,7 +6403,7 @@ model Member {
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, userId])
-  @@map([member])
+  @@map("member")
 }
 
 model Invitation {
@@ -6459,7 +6419,7 @@ model Invitation {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([email, organizationId])
-  @@map([invitation])
+  @@map("invitation")
 }
 ",
     "generatorOutput": "node_modules/.prisma/client",
@@ -6647,7 +6607,6 @@ EMAIL_FROM=
 }",
     "prisma/schema.prisma": "
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
 }
 
@@ -6657,23 +6616,22 @@ generator client {
 }
 
 model User {
-  id            String         @id @default(cuid())
+  id            String     @id @default(cuid())
   name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
+  email         String?    @unique
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -6688,7 +6646,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -6708,7 +6666,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -6720,7 +6678,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -6730,7 +6688,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -6742,7 +6700,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 
 model Organization {
@@ -6759,7 +6717,7 @@ model Organization {
   ownerId     String
   owner       User         @relation("OrganizationOwner", fields: [ownerId], references: [id])
 
-  @@map([organization])
+  @@map("organization")
 }
 
 model Member {
@@ -6773,7 +6731,7 @@ model Member {
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, userId])
-  @@map([member])
+  @@map("member")
 }
 
 model Invitation {
@@ -6789,7 +6747,7 @@ model Invitation {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([email, organizationId])
-  @@map([invitation])
+  @@map("invitation")
 }
 ",
     "proxy.ts": "proxy.ts.tmpl",
@@ -6890,7 +6848,6 @@ model Invitation {
     "action": "merged",
     "content": "
 datasource db {
-  url      = env("DATABASE_URL")
   provider = "postgresql"
 }
 
@@ -6900,23 +6857,22 @@ generator client {
 }
 
 model User {
-  id            String         @id @default(cuid())
+  id            String     @id @default(cuid())
   name          String?
-  email         String?        @unique
-  emailVerified Boolean        @default(false)
+  email         String?    @unique
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  role          String         @default("user")
-  banned        Boolean        @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String     @default("user")
+  banned        Boolean    @default(false)
   banReason     String?
   banExpires    DateTime?
   accounts      Account[]
   sessions      Session[]
-  verifications Verification[]
   twoFactor     TwoFactor?
 
-  @@map([user])
+  @@map("user")
 }
 
 model Session {
@@ -6931,7 +6887,7 @@ model Session {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy String?
 
-  @@map([session])
+  @@map("session")
 }
 
 model Account {
@@ -6951,7 +6907,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, accountId])
-  @@map([account])
+  @@map("account")
 }
 
 model Verification {
@@ -6963,7 +6919,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@unique([identifier, value])
-  @@map([verification])
+  @@map("verification")
 }
 
 model TwoFactor {
@@ -6973,7 +6929,7 @@ model TwoFactor {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map([two_factor])
+  @@map("two_factor")
 }
 
 model VerificationContext {
@@ -6985,7 +6941,7 @@ model VerificationContext {
   createdAt DateTime @default(now())
 
   @@unique([userId, context])
-  @@map([verification_context])
+  @@map("verification_context")
 }
 
 model Organization {
@@ -7002,7 +6958,7 @@ model Organization {
   ownerId     String
   owner       User         @relation("OrganizationOwner", fields: [ownerId], references: [id])
 
-  @@map([organization])
+  @@map("organization")
 }
 
 model Member {
@@ -7016,7 +6972,7 @@ model Member {
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, userId])
-  @@map([member])
+  @@map("member")
 }
 
 model Invitation {
@@ -7032,7 +6988,7 @@ model Invitation {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([email, organizationId])
-  @@map([invitation])
+  @@map("invitation")
 }
 ",
     "generatorOutput": "node_modules/.prisma/client",

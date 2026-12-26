@@ -29,6 +29,7 @@ import { note as noteMock } from "@dxgjs/prompts";
 import { createDependencyInstaller } from "../../install/installer";
 import * as path from "path";
 import * as os from "os";
+import { mergeAuthSchema, generateFullAuthSchema } from "./merge-schema";
 import type { FSInterface, Generator } from "../../types";
 import type { ProjectAwareness } from "@dxgjs/workspace";
 
@@ -1616,5 +1617,88 @@ describe("blocklist idempotence", () => {
     // Blocklist updated
     const blocklist = fsMockStore._files.get("data/disposable-domains.json")!;
     expect(blocklist).toBe('["example.com"]'); // mock value
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Schema merge — Prisma 7 datasource (no url)
+// ---------------------------------------------------------------------------
+
+describe("schema merge — Prisma 7 datasource (no url)", () => {
+  const ctx = makeContext();
+
+  function datasourceBlock(schema: string): string | undefined {
+    const m = schema.match(/datasource\s+\w+\s*\{[^}]*\}/s);
+    if (!m) return undefined;
+    // Normalize CRLF and Prisma's alignment whitespace for stable comparisons
+    return m[0].replace(/\r\n/g, "\n").replace(/\s+/g, " ");
+  }
+
+  test("(a) generateFullAuthSchema emits postgresql datasource without url", () => {
+    const schema = generateFullAuthSchema({});
+    expect(schema).toContain('provider = "postgresql"');
+    expect(schema).not.toContain("url = env(");
+    expect(schema).not.toContain('url = ""');
+  });
+
+  test("(b) existing postgresql datasource with url → preserved (not rewritten)", async () => {
+    const existing = 'datasource db {\n  provider = "postgresql"\n  url = env("DATABASE_URL")\n}';
+    const result = await mergeAuthSchema(ctx, existing);
+    const block = datasourceBlock(result.schema)!;
+    // User-owned datasource is never rewritten (provider, url, or any attribute)
+    expect(block).toContain('provider = "postgresql"');
+    expect(block).toContain('url = env("DATABASE_URL")');
+    expect(result.schema).toContain("model User");
+    expect(result.schema).not.toContain('url = ""');
+  });
+
+  test("(c) existing postgresql datasource with url and models → preserved", async () => {
+    const existing = [
+      "datasource db {",
+      '  provider = "postgresql"',
+      '  url = env("DATABASE_URL")',
+      "}",
+      "",
+      'model Post {',
+      "  id String @id",
+      "}",
+    ].join("\n");
+    const result = await mergeAuthSchema(ctx, existing);
+    const block = datasourceBlock(result.schema)!;
+    expect(block).toContain('provider = "postgresql"');
+    expect(block).toContain('url = env("DATABASE_URL")');
+    expect(result.schema).toContain("model Post");
+    expect(result.schema).toContain("model User");
+  });
+
+  test("(d) existing mysql datasource with url → preserved (not replaced by postgresql)", async () => {
+    const existing = 'datasource db {\n  provider = "mysql"\n  url = env("DATABASE_URL")\n}';
+    const result = await mergeAuthSchema(ctx, existing);
+    const block = datasourceBlock(result.schema)!;
+    expect(block).toContain('provider = "mysql"');
+    expect(block).toContain('url = env("DATABASE_URL")');
+    expect(result.schema).not.toContain('provider = "postgresql"');
+  });
+
+  test("(e) schema with models but no datasource → postgresql added without url", async () => {
+    const existing = 'model Post {\n  id String @id\n}';
+    const result = await mergeAuthSchema(ctx, existing);
+    const block = datasourceBlock(result.schema)!;
+    expect(block).toContain('datasource db {');
+    expect(block).toContain('provider = "postgresql"');
+    expect(block).not.toContain("url = env(");
+    expect(block).not.toContain('url = ""');
+    expect(result.schema).toContain("model Post");
+    expect(result.schema).toContain("model User");
+  });
+
+  test("(f) existing postgresql datasource without url → preserved", async () => {
+    const existing = 'datasource db {\n  provider = "postgresql"\n}';
+    const result = await mergeAuthSchema(ctx, existing);
+    const block = datasourceBlock(result.schema)!;
+    expect(block).toContain('provider = "postgresql"');
+    expect(block).not.toContain("url = env(");
+    expect(block).not.toContain('url = ""');
+    expect(result.schema).toContain("model User");
   });
 });
