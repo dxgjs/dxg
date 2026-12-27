@@ -55,7 +55,7 @@
     "execa": "10.2.1",
     "package-manager-detector": "1.10.0",
     "rimraf": "^6.1.4",
-    "tsup": "8.5.1",
+    "tsup": "9.0.0",
     "typescript": "^6.0.3",
     "vitest": "5.1.2"
   }
