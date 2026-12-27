@@ -1,5 +1,12 @@
 # @dxgjs/errors
 
+## 0.2.2
+
+### Patch Changes
+
+- [#6](https://github.com/dxgjs/dxg/pull/6) [`d67c8f9`](https://github.com/dxgjs/dxg/commit/d67c8f96e84f5e965778f0901feeca6c49ead20f) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - Simplify `formatError` output by dropping the redundant `Error [` prefix so
+  error codes render consistently as `[DXG_ERR_*]: <message>`.
+
 ## 0.2.1
 
 ### Patch Changes

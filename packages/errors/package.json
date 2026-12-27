@@ -1,6 +1,6 @@
 {
   "name": "@dxgjs/errors",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "DXG Error hierarchy and formatting utilities",
   "license": "MIT",
   "repository": {

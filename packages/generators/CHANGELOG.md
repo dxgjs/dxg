@@ -1,5 +1,30 @@
 # @dxgjs/generators
 
+## 0.3.1
+
+### Patch Changes
+
+- [#6](https://github.com/dxgjs/dxg/pull/6) [`c769f56`](https://github.com/dxgjs/dxg/commit/c769f56a90a527293ebc98e77095f0d3a692c2ab) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - The auth generator now emits Prisma 7-compatible Prisma schemas:
+  
+  - The datasource declares the `postgresql` provider without a `url`. Prisma 7 rejects `url = env(...)` in schema files (error P1012); the connection URL lives only in `prisma.config.ts` and `.env`. Existing user-owned schemas are preserved untouched (`forceReplace` defaults to false).
+  - Model `@@map` block attributes use a string argument (`@@map("user")`) instead of the array form (`@@map([user])`), which Prisma 7 rejects (error P1012).
+  - The orphan `user`/`userId` relation on the generated `Verification` model (and the inverse `verifications` field on `User`) is removed. Better Auth writes no `userId` into its verification table, so the relation was unbalanced and triggered Prisma 7 error P1012 ("missing opposite relation field"). No `userId` column or foreign key is added to `verifications`.
+
+- [#6](https://github.com/dxgjs/dxg/pull/6) [`c72e815`](https://github.com/dxgjs/dxg/commit/c72e8151783a7682ab46793f265151787b5fa281) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - Improve the auth generator execute phase and idempotence so re-running
+  `dxg add auth` is a no-op when already configured, and route provider
+  selection through the shared auth meta module.
+
+- [#6](https://github.com/dxgjs/dxg/pull/6) [`ebf49d8`](https://github.com/dxgjs/dxg/commit/ebf49d8821c8c3a6aa477e2469ad03a30245de6b) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - Refine the database generator flow and prompts, tightening prisma-flow
+  build approval and datasource env() handling.
+
+- [#6](https://github.com/dxgjs/dxg/pull/6) [`651d894`](https://github.com/dxgjs/dxg/commit/651d894e421f843f339874740e59a25c66814ae5) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - Route all `outro` rendering in the `dxg add` flow through `TerminalRenderer`/`OutroRenderer` (failure, dry-run and success) instead of raw `outro()` calls, so every outro is formatted consistently. Unknown generators now display a neutral "DXG Setup" intro and a generic "setup failed" outro instead of being mislabeled as "Auth".
+- Updated dependencies [[`d67c8f9`](https://github.com/dxgjs/dxg/commit/d67c8f96e84f5e965778f0901feeca6c49ead20f), [`832fcc1`](https://github.com/dxgjs/dxg/commit/832fcc12dec9b5f10f76ab290ad03def33b8f63a), [`9333f4e`](https://github.com/dxgjs/dxg/commit/9333f4e18c61c06df3d4ff689016b4272a4daa5c)]:
+  - @dxgjs/errors@0.2.2
+  - @dxgjs/prompts@0.2.0
+  - @dxgjs/workspace@0.2.0
+  - @dxgjs/database-meta@0.1.3
+  - @dxgjs/terminal@0.2.1
+
 ## 0.3.0
 
 ### Minor Changes

@@ -1,5 +1,12 @@
 # @dxgjs/database-meta
 
+## 0.1.3
+
+### Patch Changes
+
+- Updated dependencies [[`d67c8f9`](https://github.com/dxgjs/dxg/commit/d67c8f96e84f5e965778f0901feeca6c49ead20f)]:
+  - @dxgjs/errors@0.2.2
+
 ## 0.1.2
 
 ### Patch Changes

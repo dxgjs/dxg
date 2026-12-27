@@ -1,5 +1,20 @@
 # @dxgjs/cli
 
+## 0.3.1
+
+### Patch Changes
+
+- [#6](https://github.com/dxgjs/dxg/pull/6) [`d3ebb86`](https://github.com/dxgjs/dxg/commit/d3ebb86c96939d807fc7e7597b498b9572e0d260) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - Require a Next.js App Router directory (`app/` or `src/app/`) when the Next.js framework is detected, so a bare Next.js dependency without an App Router cannot slip through `dxg add`. Also drop the `--social-providers` and `--plugins` flags from the `dxg add auth` help output, which were not wired into the generator.
+
+- [#6](https://github.com/dxgjs/dxg/pull/6) [`651d894`](https://github.com/dxgjs/dxg/commit/651d894e421f843f339874740e59a25c66814ae5) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - Route all `outro` rendering in the `dxg add` flow through `TerminalRenderer`/`OutroRenderer` (failure, dry-run and success) instead of raw `outro()` calls, so every outro is formatted consistently. Unknown generators now display a neutral "DXG Setup" intro and a generic "setup failed" outro instead of being mislabeled as "Auth".
+- Updated dependencies [[`d67c8f9`](https://github.com/dxgjs/dxg/commit/d67c8f96e84f5e965778f0901feeca6c49ead20f), [`c769f56`](https://github.com/dxgjs/dxg/commit/c769f56a90a527293ebc98e77095f0d3a692c2ab), [`c72e815`](https://github.com/dxgjs/dxg/commit/c72e8151783a7682ab46793f265151787b5fa281), [`ebf49d8`](https://github.com/dxgjs/dxg/commit/ebf49d8821c8c3a6aa477e2469ad03a30245de6b), [`651d894`](https://github.com/dxgjs/dxg/commit/651d894e421f843f339874740e59a25c66814ae5), [`832fcc1`](https://github.com/dxgjs/dxg/commit/832fcc12dec9b5f10f76ab290ad03def33b8f63a), [`9333f4e`](https://github.com/dxgjs/dxg/commit/9333f4e18c61c06df3d4ff689016b4272a4daa5c)]:
+  - @dxgjs/errors@0.2.2
+  - @dxgjs/generators@0.3.1
+  - @dxgjs/prompts@0.2.0
+  - @dxgjs/workspace@0.2.0
+  - @dxgjs/doctor@0.2.2
+  - @dxgjs/terminal@0.2.1
+
 ## 0.3.0
 
 ### Minor Changes

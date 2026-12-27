@@ -1,5 +1,11 @@
 # @dxgjs/workspace
 
+## 0.2.0
+
+### Minor Changes
+
+- [#6](https://github.com/dxgjs/dxg/pull/6) [`9333f4e`](https://github.com/dxgjs/dxg/commit/9333f4e18c61c06df3d4ff689016b4272a4daa5c) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - Remove unused language, styling, and capabilities detection from project awareness. The DXG CLI targets TypeScript Next.js App Router projects only, so `detectLanguage`, `detectStyling`, `detectCapabilities` and the corresponding `LanguageInfo`, `StylingInfo`, `CapabilityInfo` types have been removed from `@dxgjs/workspace`. Project awareness now reports `framework`, `packageManager`, and `packageJson` only. No migration needed — these detectors were not consumed by any generator or the CLI.
+
 ## 0.1.2
 
 ### Patch Changes

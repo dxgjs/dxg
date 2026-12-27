@@ -1,5 +1,16 @@
 # @dxgjs/doctor
 
+## 0.2.2
+
+### Patch Changes
+
+- Updated dependencies [[`d67c8f9`](https://github.com/dxgjs/dxg/commit/d67c8f96e84f5e965778f0901feeca6c49ead20f), [`832fcc1`](https://github.com/dxgjs/dxg/commit/832fcc12dec9b5f10f76ab290ad03def33b8f63a), [`9333f4e`](https://github.com/dxgjs/dxg/commit/9333f4e18c61c06df3d4ff689016b4272a4daa5c)]:
+  - @dxgjs/errors@0.2.2
+  - @dxgjs/prompts@0.2.0
+  - @dxgjs/workspace@0.2.0
+  - @dxgjs/ast@0.1.2
+  - @dxgjs/database-meta@0.1.3
+
 ## 0.2.1
 
 ### Patch Changes

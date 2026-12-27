@@ -1,5 +1,12 @@
 # @dxgjs/prompts
 
+## 0.2.0
+
+### Minor Changes
+
+- [#6](https://github.com/dxgjs/dxg/pull/6) [`832fcc1`](https://github.com/dxgjs/dxg/commit/832fcc12dec9b5f10f76ab290ad03def33b8f63a) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - Add a `note` helper to `@dxgjs/prompts` that trims trailing newlines so each
+  note ends with exactly one line break (clack's own), never two.
+
 ## 0.1.1
 
 ### Patch Changes

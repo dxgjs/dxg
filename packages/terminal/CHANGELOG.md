@@ -1,5 +1,13 @@
 # @dxgjs/terminal
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [[`d67c8f9`](https://github.com/dxgjs/dxg/commit/d67c8f96e84f5e965778f0901feeca6c49ead20f), [`832fcc1`](https://github.com/dxgjs/dxg/commit/832fcc12dec9b5f10f76ab290ad03def33b8f63a)]:
+  - @dxgjs/errors@0.2.2
+  - @dxgjs/prompts@0.2.0
+
 ## 0.2.0
 
 ### Minor Changes
