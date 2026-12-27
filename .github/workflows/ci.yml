@@ -23,12 +23,12 @@ jobs:
           node-version: 22
           cache: pnpm
 
-      # TLS bypass: use npmmirror.com registry for npm (pnpm uses npm registry)
+      # Use npmjs.org registry (default for pnpm on GitHub Actions)
       - name: Configure npm registry (TLS bypass)
-        run: npm config set registry https://registry.npmmirror.com
+        run: npm config set registry https://registry.npmjs.org
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Build
         run: pnpm build
@@ -51,12 +51,12 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
 
-      # TLS bypass: use npmmirror.com registry for npm (pnpm uses npm registry)
+      # Use npmjs.org registry (default for pnpm on GitHub Actions)
       - name: Configure npm registry (TLS bypass)
-        run: npm config set registry https://registry.npmmirror.com
+        run: npm config set registry https://registry.npmjs.org
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Lint
         run: turbo run lint
@@ -79,12 +79,12 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
 
-      # TLS bypass: use npmmirror.com registry for npm (pnpm uses npm registry)
+      # Use npmjs.org registry (default for pnpm on GitHub Actions)
       - name: Configure npm registry (TLS bypass)
-        run: npm config set registry https://registry.npmmirror.com
+        run: npm config set registry https://registry.npmjs.org
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Typecheck
         run: turbo run typecheck
@@ -109,15 +109,15 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
 
-      # TLS bypass: use npmmirror.com registry for npm (pnpm uses npm registry)
+      # Use npmjs.org registry (default for pnpm on GitHub Actions)
       - name: Configure npm registry (TLS bypass)
-        run: npm config set registry https://registry.npmmirror.com
+        run: npm config set registry https://registry.npmjs.org
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Test
-        run: turbo run test
+        run: turbo run test --concurrency=2
 
   verify-node-22-18:
     name: Node 22.18.0 exact (engines floor)
@@ -134,18 +134,18 @@ jobs:
           node-version: 22.18.0
           cache: pnpm
 
-      # TLS bypass: use npmmirror.com registry for npm (pnpm uses npm registry)
+      # Use npmjs.org registry (default for pnpm on GitHub Actions)
       - name: Configure npm registry (TLS bypass)
-        run: npm config set registry https://registry.npmmirror.com
+        run: npm config set registry https://registry.npmjs.org
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Typecheck
         run: turbo run typecheck
 
       - name: Test
-        run: turbo run test
+        run: turbo run test --concurrency=2
 
   docs-sync:
     name: Documentation Sync Check
@@ -162,12 +162,12 @@ jobs:
           node-version: 26
           cache: pnpm
 
-      # TLS bypass: use npmmirror.com registry for npm (pnpm uses npm registry)
+      # Use npmjs.org registry (default for pnpm on GitHub Actions)
       - name: Configure npm registry (TLS bypass)
-        run: npm config set registry https://registry.npmmirror.com
+        run: npm config set registry https://registry.npmjs.org
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Check docs sync
         run: pnpm docs:sync:check
