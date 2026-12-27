@@ -86,6 +86,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
 
+      - name: Build dependencies
+        run: pnpm build
+
       - name: Typecheck
         run: pnpm exec turbo run typecheck
 
@@ -116,6 +119,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
 
+      - name: Build dependencies
+        run: pnpm build
+
       - name: Test
         run: pnpm exec turbo run test --concurrency=2
 
@@ -140,6 +146,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
+
+      - name: Build dependencies
+        run: pnpm build
 
       - name: Typecheck
         run: pnpm exec turbo run typecheck
