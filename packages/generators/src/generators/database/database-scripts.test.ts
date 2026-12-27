@@ -500,21 +500,7 @@ function makeContext(
       projectRoot: ".",
       workspaceRoot: ".",
       framework: { name: "next-app" as const, detected: true },
-      language: { name: "typescript" as const, detected: true },
       packageManager: "pnpm",
-      styling: {
-        name: "tailwindcss",
-        detected: true,
-        version: "v4",
-        configFile: null,
-      },
-      capabilities: {
-        hasTests: false,
-        hasLinting: true,
-        hasFormatter: false,
-        hasCI: false,
-        hasDocker: false,
-      },
       packageJson: JSON.parse(JSON.stringify(MY_APP_PACKAGE_JSON)),
     },
     // The real installer bound to the mocked fs + npm agent (matching the
