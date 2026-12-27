@@ -1,4 +1,4 @@
-import { describe, test, expect, vi, beforeEach } from "vitest";
+import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
 
 // The generators package is mocked: these tests exercise prepareContext's
 // package-manager reconciliation — the ONE detection that feeds BOTH the
@@ -15,7 +15,7 @@ vi.mock("@dxgjs/generators", () => ({
   detectPackageManagerAgent: mocks.detectPackageManagerAgent,
 }));
 
-import { prepareContext, validateFrameworkSupport } from "../src/generator-run";
+import { prepareContext, validateFrameworkSupport, runInTargetDirectory } from "../src/generator-run";
 import type { FrameworkInfo, ProjectAwareness } from "@dxgjs/workspace";
 import type { CommanderOptions } from "../src/generator-run";
 import { ValidationError } from "@dxgjs/errors";
@@ -219,5 +219,59 @@ describe("validateFrameworkSupport — Next.js App Router only", () => {
     // This ensures no automatic bug report link is shown
     const { isExpectedError } = await import("@dxgjs/errors");
     expect(isExpectedError(caughtError)).toBe(true);
+  });
+});
+
+describe("runInTargetDirectory — cwd isolation (garantie de production)", () => {
+  const originalDir = process.cwd();
+
+  afterEach(() => {
+    // Sécurité : ne jamais quitter le repo avec un cwd modifié.
+    expect(process.cwd()).toBe(originalDir);
+  });
+
+  test("définit process.cwd() sur le répertoire cible pendant l'exécution, puis le restaure, même si le callback échoue", async () => {
+    const { mkdtemp } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { rmSync } = await import("node:fs");
+    const targetDir = await mkdtemp(`${tmpdir()}/dxg-target-`);
+    const norm = (p: string) => p.replace(/\\/g, "/");
+    let cwdDuring: string | null = null;
+    let threw = false;
+    try {
+      await runInTargetDirectory(targetDir, async () => {
+        cwdDuring = process.cwd();
+        throw new Error("boom");
+      });
+    } catch {
+      threw = true;
+    }
+    expect(threw).toBe(true);
+    expect(norm(cwdDuring ?? "")).toBe(norm(targetDir));
+    expect(process.cwd()).toBe(originalDir);
+    rmSync(targetDir, { recursive: true, force: true });
+  });
+
+  test("un fichier écrit en relatif pendant l'exécution atterrit dans le répertoire cible (projectRoot), pas dans le cwd d'origine", async () => {
+    const { mkdtemp } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { writeFileSync, existsSync, rmSync } = await import("node:fs");
+    const { join } = await import("node:path");
+
+    // cwd d'origine ≠ répertoire cible (simule dxg add db lancé depuis une autre racine)
+    const targetDir = await mkdtemp(`${tmpdir()}/dxg-project-`);
+    const norm = (p: string) => p.replace(/\\/g, "/");
+    let cwdDuring: string | null = null;
+    await runInTargetDirectory(targetDir, async () => {
+      cwdDuring = process.cwd();
+      // Écriture relative, comme le fait le générateur auth (prisma/schema.prisma, .env, …)
+      writeFileSync("relative-file.txt", "hello");
+    });
+    expect(norm(cwdDuring ?? "")).toBe(norm(targetDir));
+    expect(norm(cwdDuring ?? "")).not.toBe(norm(originalDir));
+    expect(existsSync(join(targetDir, "relative-file.txt"))).toBe(true);
+    expect(existsSync(join(originalDir, "relative-file.txt"))).toBe(false);
+    expect(process.cwd()).toBe(originalDir);
+    rmSync(targetDir, { recursive: true, force: true });
   });
 });
