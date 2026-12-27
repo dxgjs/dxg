@@ -50,7 +50,7 @@
   },
   "dependencies": {
     "json5": "^2.2.3",
-    "magicast": "^0.5.5"
+    "magicast": "^0.6.0"
   },
   "devDependencies": {
     "@dxgjs/errors": "workspace:*",
@@ -60,7 +60,7 @@
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
     "execa": "10.2.1",
-    "rimraf": "^6.1.4",
+    "rimraf": "^6.1.6",
     "tsup": "8.5.1",
     "typescript": "^6.0.3",
     "vitest": "5.1.2"
