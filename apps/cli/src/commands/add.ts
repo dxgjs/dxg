@@ -120,14 +120,6 @@ Run "dxg add <generator> --help" for generator-specific options and examples.
       "--install-auth-skills",
       `${getHelpDescription(authPrompts.find((p) => p.name === "installAuthSkills")!)} (default: false)`,
     )
-    .option(
-      "--plugins <plugins>",
-      `${getHelpDescription(authPrompts.find((p) => p.name === "plugins")!)}`,
-    )
-    .option(
-      "--social-providers <providers>",
-      `${getHelpDescription(authPrompts.find((p) => p.name === "socialProviders")!)}`,
-    )
     .addHelpText(
       "after",
       `
@@ -135,11 +127,8 @@ Examples:
   # Interactive setup
   $ dxg add auth
 
-  # Setup with social providers and plugins
-  $ dxg add auth --social-providers github,google --plugins twoFactor,organization
-
   # Full non-interactive setup (CI / scripts)
-  $ dxg add auth --non-interactive --email-provider resend --social-providers github --no-add-middleware
+  $ dxg add auth --non-interactive --email-provider resend --no-add-middleware
 
   # Preview changes without writing files
   $ dxg add auth --dry-run
