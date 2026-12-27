@@ -30,8 +30,11 @@ import { createDependencyInstaller } from "../../install/installer";
 import * as path from "path";
 import * as os from "os";
 import { mergeAuthSchema, generateFullAuthSchema } from "./merge-schema";
+import { emptyAuthInspection } from "./auth-meta";
+import { planAuth, executeAuth, type AuthAnswers } from "./index";
 import type { FSInterface, Generator } from "../../types";
 import type { ProjectAwareness } from "@dxgjs/workspace";
+import { ValidationError } from "@dxgjs/errors";
 
 /**
  * PackageJson via the public awareness surface.
@@ -1700,5 +1703,93 @@ describe("schema merge — Prisma 7 datasource (no url)", () => {
     expect(block).not.toContain("url = env(");
     expect(block).not.toContain('url = ""');
     expect(result.schema).toContain("model User");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Guard: database prerequisite
+// ---------------------------------------------------------------------------
+
+describe("guard — database prerequisite", () => {
+  test("auth run throws ValidationError 'No database found' when prisma/schema.prisma is absent, before any install or write", async () => {
+    // Minimal project: manifest + app dirs, deliberately NO prisma/schema.prisma.
+    await fs.writeFile("package.json", JSON.stringify(MY_APP_PACKAGE_JSON, null, 2), "utf8");
+    fsMockStore._directories.add("app");
+    fsMockStore._directories.add("emails");
+    fsMockStore._directories.add("lib/email");
+    fsMockStore._directories.add("data");
+    fsMockStore._directories.add("scripts");
+
+    const context = makeContext();
+    context.dryRun = false;
+    context.force = false;
+    context.nonInteractive = true;
+
+    await expect(
+      authGenerator.run(
+        {
+          "social-providers": "github,google",
+          plugins: "twoFactor,lastLoginMethod",
+          "enable-email-password": true,
+          "enable-email-verification": true,
+          "email-provider": "resend",
+          "add-middleware": true,
+          "auth-helper-path": "lib/auth.ts",
+          "auth-client-path": "lib/auth-client.ts",
+          "email-dir": "emails",
+          "auth-scripts": "recommended",
+          "install-auth-skills": false,
+          dryRun: false,
+          force: false,
+        },
+        context,
+      ),
+    ).rejects.toThrow(ValidationError);
+
+    // Fail-fast: nothing installed, nothing written before the guard threw.
+    expect(installCalls()).toHaveLength(0);
+    expect(fsMockStore._files.has("lib/auth.ts")).toBe(false);
+    expect(fsMockStore._files.has(".env")).toBe(false);
+    expect(fsMockStore._files.has("prisma/schema.prisma")).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Execute phase: command ordering
+// ---------------------------------------------------------------------------
+
+describe("execute phase — command ordering", () => {
+  test("commandsRun is ordered: prisma generate, then routes:generate, then update:blocklist", async () => {
+    await seedProject(MY_APP_PACKAGE_JSON);
+    fsMockStore._directories.add("prisma");
+
+    const answers = {
+      enableEmailPassword: true,
+      enableEmailVerification: true,
+      socialProviders: ["github", "google"],
+      plugins: ["twoFactor", "lastLoginMethod"],
+      emailProvider: "resend",
+      addMiddleware: true,
+      authHelperPath: "lib/auth.ts",
+      authClientPath: "lib/auth-client.ts",
+      emailDir: "emails",
+      authScripts: "recommended",
+      installAuthSkills: false,
+    } as AuthAnswers;
+
+    const context = makeContext(MY_APP_PACKAGE_JSON);
+    context.dryRun = false;
+    context.force = true;
+    context.nonInteractive = true;
+
+    const inspection = emptyAuthInspection();
+    const plan = await planAuth(answers, context, inspection);
+    const execResult = await executeAuth(answers, context, plan, inspection);
+
+    expect(execResult.commandsRun).toEqual([
+      "prisma generate",
+      "routes:generate",
+      "update:blocklist",
+    ]);
   });
 });
