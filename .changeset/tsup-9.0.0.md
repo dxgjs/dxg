@@ -4,14 +4,12 @@
 "@dxgjs/database-meta": patch
 "@dxgjs/doctor": patch
 "@dxgjs/errors": patch
-"@dxgjs/eslint-config": patch
 "@dxgjs/fs": patch
 "@dxgjs/generators": patch
 "@dxgjs/prompts": patch
 "@dxgjs/scripts": patch
 "@dxgjs/templates": patch
 "@dxgjs/terminal": patch
-"@dxgjs/typescript-config": patch
 "@dxgjs/workspace": patch
 "create-dxg-app": patch
 ---
