@@ -166,7 +166,7 @@ export async function summarizeAuth(data: AuthSummaryData): Promise<void> {
       command: "pnpm routes:generate",
     },
     {
-      number: stepNumber++,
+      number: stepNumber,
       title: "Start dev server and test:",
       command: "pnpm dev",
       instruction: `Then visit ${pc.underline("http://localhost:3000/sign-in")}`,
@@ -194,13 +194,7 @@ export async function summarizeAuth(data: AuthSummaryData): Promise<void> {
   const emailPreset = emailProviderPresets.find((p) => p.key === emailProviderValue);
   const emailProviderDisplay = emailPreset?.displayName ?? emailProviderValue;
 
-  let outroMessage = pc.green("✓ Auth setup complete!") + "\n";
-  outroMessage += `Social providers: ${socialProvidersList.length > 0 ? pc.cyan(socialProvidersList.join(", ")) : pc.dim("none")}`;
-  outroMessage += ` | Plugins: ${pluginsList.length > 0 ? pc.cyan(pluginsList.join(", ")) : pc.dim("none")}`;
-  outroMessage += ` | Email: ${pc.cyan(emailProviderDisplay)}`;
-  outroMessage += ` | Middleware: ${hasMiddleware ? pc.green("yes") : pc.dim("no")}`;
-  outroMessage += ` | Email/Password: ${hasEmailPassword ? pc.green("yes") : pc.dim("no")}`;
-  outroMessage += ` | Email verification: ${hasEmailVerification ? pc.green("yes") : pc.dim("no")}`;
+  const outroMessage = pc.green("Auth setup complete!");
 
   const outroData: OutroData = {
     success: execResult.errors.length === 0,

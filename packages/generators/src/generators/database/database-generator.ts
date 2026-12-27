@@ -1,7 +1,4 @@
-
 import type { GeneratorContext, Generator } from "../../types";
-import { intro } from "@dxgjs/prompts";
-import pc from "picocolors";
 import { ValidationError } from "@dxgjs/errors";
 import { setupPrismaFlow } from "./prisma-flow";
 import { setupDrizzleFlow } from "./drizzle-flow";
@@ -19,10 +16,6 @@ export const databaseGenerator: Generator = {
 
     // Collect inputs - use CLI/provided answers
     const answers = { ...cliAnswers };
-
-    // Show generator intro (right after logo, before prompts)
-    // Always show - flows are wrapped with @clack/prompts
-    intro(pc.bgCyan(pc.black(" DXG Database Setup ")));
 
     // ============================================================
     // STEP 0: ORM Selection (MUST BE FIRST - before provider validation)
@@ -59,14 +52,9 @@ export const databaseGenerator: Generator = {
       if (shouldPrompt && !hasPrismaAnswers) {
         // Prompt for ORM selection using UnifiedPrompts (static method)
         const ormPrompt = databasePrompts[0]; // ORM prompt is now first in array
-        try {
-          const { UnifiedPrompts } = await import("@dxgjs/terminal");
-          const ormAnswer = await UnifiedPrompts.ask([ormPrompt], ctx);
-          orm = ormAnswer.orm as "prisma" | "drizzle";
-        } catch (error) {
-          // UnifiedPrompts throws on cancel - propagate to CLI
-          throw error;
-        }
+        const { UnifiedPrompts } = await import("@dxgjs/terminal");
+        const ormAnswer = await UnifiedPrompts.ask([ormPrompt], ctx);
+        orm = ormAnswer.orm as "prisma" | "drizzle";
       } else {
         // Non-interactive mode OR all Prisma answers pre-provided: default to prisma
         orm = "prisma";

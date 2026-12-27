@@ -107,7 +107,7 @@ describe("ProviderMismatchError", () => {
 
     // Check for clean format with providers in parentheses (strip ANSI codes for comparison)
     expect(stripAnsi(formatted)).toContain(
-      'Error [DXG_ERR_PROVIDER_MISMATCH]: Prisma is already configured with "postgresql" (requested: "mysql")',
+      '[DXG_ERR_PROVIDER_MISMATCH]: Prisma is already configured with "postgresql" (requested: "mysql")',
     );
 
     // Check for hints section

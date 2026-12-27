@@ -63,7 +63,8 @@ describe("TerminalRenderer - snapshot tests", () => {
       {
         number: 1,
         title: "Configure your connection in .env",
-        instruction: "Edit .env and replace the placeholder:\n   DATABASE_URL=\"postgresql://USER:PASSWORD@HOST:5432/DATABASE\"",
+        instruction:
+          'Edit .env and replace the placeholder:\n   DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE"',
       },
       {
         number: 2,
@@ -94,7 +95,8 @@ describe("TerminalRenderer - snapshot tests", () => {
     databaseProvider: "PostgreSQL",
     schemaStatus: "created",
     clientPath: "lib/prisma.ts",
-    customMessage: "Database setup complete! Provider: PostgreSQL | Adapter: @prisma/adapter-pg | Client: lib/prisma.ts",
+    customMessage:
+      "Database setup complete! Provider: PostgreSQL | Adapter: @prisma/adapter-pg | Client: lib/prisma.ts",
   };
 
   describe("formatOperationSummary", () => {
@@ -106,9 +108,12 @@ describe("TerminalRenderer - snapshot tests", () => {
     it("renders summary with warnings", () => {
       const summaryWithWarnings = {
         ...baseSummary,
-        warnings: ["Existing Prisma provider not detected, verification impossible."],
+        warnings: [
+          "Existing Prisma provider not detected, verification impossible.",
+        ],
       };
-      const lines = TerminalRenderer.formatOperationSummary(summaryWithWarnings);
+      const lines =
+        TerminalRenderer.formatOperationSummary(summaryWithWarnings);
       expect(lines).toMatchSnapshot();
     });
 
@@ -198,14 +203,20 @@ describe("UnifiedPrompts - snapshot tests", () => {
     const nonTtyCtx = { ...mockContext };
     // Simulate non-TTY by mocking process.stdout.isTTY
     const originalIsTTY = process.stdout.isTTY;
-    Object.defineProperty(process.stdout, "isTTY", { value: false, configurable: true });
+    Object.defineProperty(process.stdout, "isTTY", {
+      value: false,
+      configurable: true,
+    });
 
     const result = await UnifiedPrompts.ask(
       [{ type: "text", name: "test", message: "Test?" }],
       nonTtyCtx,
     );
 
-    Object.defineProperty(process.stdout, "isTTY", { value: originalIsTTY, configurable: true });
+    Object.defineProperty(process.stdout, "isTTY", {
+      value: originalIsTTY,
+      configurable: true,
+    });
     expect(result).toEqual({});
     expect(prompts.prompt).not.toHaveBeenCalled();
   });
@@ -214,7 +225,10 @@ describe("UnifiedPrompts - snapshot tests", () => {
     // Ensure we're in interactive mode
     const originalIsTTY = process.stdout.isTTY;
     const originalCI = process.env.CI;
-    Object.defineProperty(process.stdout, "isTTY", { value: true, configurable: true });
+    Object.defineProperty(process.stdout, "isTTY", {
+      value: true,
+      configurable: true,
+    });
     delete process.env.CI;
 
     (prompts.prompt as vi.Mock).mockRejectedValue(mockCancelSymbol);
@@ -226,7 +240,10 @@ describe("UnifiedPrompts - snapshot tests", () => {
       ),
     ).rejects.toBe(mockCancelSymbol);
 
-    Object.defineProperty(process.stdout, "isTTY", { value: originalIsTTY, configurable: true });
+    Object.defineProperty(process.stdout, "isTTY", {
+      value: originalIsTTY,
+      configurable: true,
+    });
     if (originalCI) process.env.CI = originalCI;
   });
 
@@ -242,7 +259,9 @@ describe("UnifiedPrompts - snapshot tests", () => {
 
   it("confirm throws on cancel", async () => {
     (prompts.confirm as vi.Mock).mockResolvedValue(mockCancelSymbol);
-    await expect(UnifiedPrompts.confirm("Enable feature?")).rejects.toBe(mockCancelSymbol);
+    await expect(UnifiedPrompts.confirm("Enable feature?")).rejects.toBe(
+      mockCancelSymbol,
+    );
   });
 
   it("select calls prompts.select with correct args", async () => {
@@ -265,7 +284,9 @@ describe("UnifiedPrompts - snapshot tests", () => {
   it("select throws on cancel", async () => {
     (prompts.select as vi.Mock).mockResolvedValue(mockCancelSymbol);
     await expect(
-      UnifiedPrompts.select("Choose:", [{ label: "Option 1", value: "option1" }]),
+      UnifiedPrompts.select("Choose:", [
+        { label: "Option 1", value: "option1" },
+      ]),
     ).rejects.toBe(mockCancelSymbol);
   });
 
@@ -291,13 +312,19 @@ describe("UnifiedPrompts - snapshot tests", () => {
   it("multiselect throws on cancel", async () => {
     (prompts.multiselect as vi.Mock).mockResolvedValue(mockCancelSymbol);
     await expect(
-      UnifiedPrompts.multiselect("Choose:", [{ label: "Option 1", value: "option1" }]),
+      UnifiedPrompts.multiselect("Choose:", [
+        { label: "Option 1", value: "option1" },
+      ]),
     ).rejects.toBe(mockCancelSymbol);
   });
 
   it("text calls prompts.text with correct args", async () => {
     (prompts.text as vi.Mock).mockResolvedValue("input value");
-    const result = await UnifiedPrompts.text("Enter value:", "placeholder", "default");
+    const result = await UnifiedPrompts.text(
+      "Enter value:",
+      "placeholder",
+      "default",
+    );
     expect(result).toBe("input value");
     expect(prompts.text).toHaveBeenCalledWith({
       message: "Enter value:",
@@ -309,7 +336,9 @@ describe("UnifiedPrompts - snapshot tests", () => {
 
   it("text throws on cancel", async () => {
     (prompts.text as vi.Mock).mockResolvedValue(mockCancelSymbol);
-    await expect(UnifiedPrompts.text("Enter value:")).rejects.toBe(mockCancelSymbol);
+    await expect(UnifiedPrompts.text("Enter value:")).rejects.toBe(
+      mockCancelSymbol,
+    );
   });
 });
 
@@ -317,13 +346,19 @@ describe("promptOptionalMultiselect - optional multiselect with gate", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Ensure TTY mode for interactive tests
-    Object.defineProperty(process.stdout, "isTTY", { value: true, configurable: true });
+    Object.defineProperty(process.stdout, "isTTY", {
+      value: true,
+      configurable: true,
+    });
     delete process.env.CI;
   });
 
   afterEach(() => {
     // Restore original values
-    Object.defineProperty(process.stdout, "isTTY", { value: false, configurable: true });
+    Object.defineProperty(process.stdout, "isTTY", {
+      value: false,
+      configurable: true,
+    });
   });
 
   const mockContext: GeneratorContext = {
@@ -422,7 +457,7 @@ describe("promptOptionalMultiselect - optional multiselect with gate", () => {
       initialValue: false,
     });
     expect(prompts.multiselect).toHaveBeenCalledWith({
-      message: "Select options: (Space to select, Enter to confirm)",
+      message: "Select options:",
       options: testOptions,
       initialValues: ["option1"],
       required: true,

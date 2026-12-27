@@ -4,7 +4,7 @@
  */
 
 import type { RuntimeCheckContext, RuntimeCheckResult } from "../types";
-import { existsSync, readFileSync, writeFileSync } from "fs";
+import { existsSync, readFileSync, unlinkSync, writeFileSync } from "fs";
 import { join, dirname } from "path";
 import { executeCommand, resolvePackageManagerCommand } from "@dxgjs/fs";
 
@@ -134,9 +134,8 @@ export async function checkQueryRoundtrip(
     } finally {
       // Clean up test file
       try {
-        const fs = require("fs");
-        if (fs.existsSync(testFile)) {
-          fs.unlinkSync(testFile);
+        if (existsSync(testFile)) {
+          unlinkSync(testFile);
         }
       } catch {
         // ignore cleanup errors
@@ -249,7 +248,7 @@ main()
     process.exit(1);
   })
   .finally(async () => {
-    await prisma.\$disconnect();
+    await prisma.$disconnect();
   });
 `;
 }

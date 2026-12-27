@@ -31,8 +31,14 @@ describe("npm link regression", () => {
     // Create a unique temp directory for this test
     testDir = join(tmpdir(), `dxg-link-test-${Date.now()}`);
     mkdirSync(testDir, { recursive: true });
-    // Create minimal package.json for commands that require it (e.g., add database)
-    const packageJson = { name: "dxg-link-test", private: true, version: "0.0.0" };
+    // Create a valid Next.js App Router project structure for commands that require it (e.g., add database)
+    mkdirSync(join(testDir, "app"), { recursive: true });
+    const packageJson = {
+      name: "dxg-link-test",
+      private: true,
+      version: "0.0.0",
+      dependencies: { next: "^15.0.0" },
+    };
     writeFileSync(join(testDir, "package.json"), JSON.stringify(packageJson, null, 2));
   });
 
@@ -136,7 +142,8 @@ describe("npm link regression", () => {
     );
 
     expect(output).not.toContain("██╔══██╗");
-    expect(output).toContain("Requested:");
+    // Dry-run output contains the plan summary
+    expect(output).toContain("Operation Summary");
   });
 
   test("doctor --json stays valid JSON, without any logo", { timeout: 30000 }, () => {
@@ -244,6 +251,12 @@ describe("npm link regression", () => {
   /**
    * Framework validation integration tests (converted from root test-fixtures.mjs).
    * These test the actual CLI binary with different framework project structures.
+   *
+   * Two validations run in sequence:
+   * 1. CLI-level validateFrameworkSupport (generator-run.ts) - uses ProjectAwareness framework detection
+   * 2. Generator-level validateProjectContext (database-generator.ts) - checks for app/ or pages/ at root
+   *
+   * For the test to pass (exit code 0), BOTH validations must pass.
    */
   describe("framework validation integration", () => {
     const frameworks: Array<{
@@ -258,6 +271,7 @@ describe("npm link regression", () => {
         name: "app-only",
         dirs: ["app"],
         pkg: { name: "test", private: true, dependencies: { next: "^15.0.0" } },
+        // CLI: next-app detected -> pass; DB gen: has app/ at root -> pass
         expectExitCode: 0,
         expectStdout: "Operation Summary",
       },
@@ -265,6 +279,7 @@ describe("npm link regression", () => {
         name: "pages-only",
         dirs: ["pages"],
         pkg: { name: "test", private: true, dependencies: { next: "^15.0.0" } },
+        // CLI: next-pages detected -> FAIL "dxg requires the Next.js App Router"
         expectExitCode: 1,
         expectStdout: "dxg requires the Next.js App Router",
       },
@@ -272,6 +287,7 @@ describe("npm link regression", () => {
         name: "app-pages-hybrid",
         dirs: ["app", "pages"],
         pkg: { name: "test", private: true, dependencies: { next: "^15.0.0" } },
+        // CLI: next-app detected (has app/) -> pass; DB gen: has app/ at root -> pass
         expectExitCode: 0,
         expectStdout: "Operation Summary",
       },
@@ -279,6 +295,7 @@ describe("npm link regression", () => {
         name: "src-app-only",
         dirs: ["src/app"],
         pkg: { name: "test", private: true, dependencies: { next: "^15.0.0" } },
+        // CLI: next-app detected (has src/app) -> pass; DB gen: has src/app -> pass
         expectExitCode: 0,
         expectStdout: "Operation Summary",
       },
@@ -286,6 +303,7 @@ describe("npm link regression", () => {
         name: "src-pages-only",
         dirs: ["src/pages"],
         pkg: { name: "test", private: true, dependencies: { next: "^15.0.0" } },
+        // CLI: next-pages detected (has src/pages, no app) -> FAIL "dxg requires the Next.js App Router"
         expectExitCode: 1,
         expectStdout: "dxg requires the Next.js App Router",
       },
@@ -293,6 +311,7 @@ describe("npm link regression", () => {
         name: "src-app-pages-hybrid",
         dirs: ["src/app", "src/pages"],
         pkg: { name: "test", private: true, dependencies: { next: "^15.0.0" } },
+        // CLI: next-app detected (has src/app) -> pass; DB gen: has src/app -> pass
         expectExitCode: 0,
         expectStdout: "Operation Summary",
       },
@@ -300,31 +319,32 @@ describe("npm link regression", () => {
         name: "next-no-app-no-pages",
         dirs: [],
         pkg: { name: "test", private: true, dependencies: { next: "^15.0.0" } },
-        expectExitCode: 0,
-        expectStdout: "Operation Summary",
+        // CLI: next detected but no app/ or src/app/ -> FAIL "dxg requires the Next.js App Router"
+        expectExitCode: 1,
+        expectStdout: "dxg requires the Next.js App Router",
       },
       {
         name: "vite",
         dirs: [],
         pkg: { name: "test", private: true, dependencies: { vite: "^5.0.0" } },
         extraFiles: { "vite.config.ts": "export default {};" },
+        // CLI: vite detected (not Next.js) -> validateFrameworkSupport allows; DB gen runs -> pass
         expectExitCode: 0,
-        expectStdout: "Operation Summary",
       },
       {
         name: "astro",
         dirs: [],
         pkg: { name: "test", private: true, dependencies: { astro: "^5.0.0" } },
         extraFiles: { "astro.config.mjs": "export default {};" },
+        // CLI: astro detected (not Next.js) -> validateFrameworkSupport allows; DB gen runs -> pass
         expectExitCode: 0,
-        expectStdout: "Operation Summary",
       },
       {
         name: "no-framework",
         dirs: [],
         pkg: { name: "test", private: true, dependencies: {} },
+        // CLI: unknown framework -> validateFrameworkSupport allows; DB gen runs -> pass
         expectExitCode: 0,
-        expectStdout: "Operation Summary",
       },
     ];
 

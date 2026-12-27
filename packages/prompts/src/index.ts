@@ -8,8 +8,19 @@ import {
   isCancel,
   cancel,
   spinner as clackSpinner,
-  note,
+  note as clackNote,
 } from "@clack/prompts";
+
+function note(message: string, title?: string) {
+  // @clack/prompts' note appends a trailing blank line. Trim trailing newlines
+  // so each note ends with exactly one line break (clack's own), never two.
+  const trimmed = message.replace(/\n+$/, "");
+  if (title) {
+    return clackNote(trimmed, title);
+  }
+  return clackNote(trimmed);
+}
+
 import { styleText } from "node:util";
 
 export interface PromptQuestion {

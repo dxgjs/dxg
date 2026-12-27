@@ -468,6 +468,8 @@ const MY_APP_PACKAGE_JSON = {
 
 async function seedProject(manifest: unknown = MY_APP_PACKAGE_JSON) {
   await fs.writeFile("package.json", JSON.stringify(manifest, null, 2), "utf8");
+  // Ensure Next.js App Router structure exists for validateProjectContext
+  fsMockStore._directories.add("app");
 }
 
 function readManifestFromDisk(): PackageJson {
@@ -498,21 +500,7 @@ function makeContext(
       projectRoot: ".",
       workspaceRoot: ".",
       framework: { name: "next-app" as const, detected: true },
-      language: { name: "typescript" as const, detected: true },
       packageManager: "pnpm",
-      styling: {
-        name: "tailwindcss",
-        detected: true,
-        version: "v4",
-        configFile: null,
-      },
-      capabilities: {
-        hasTests: false,
-        hasLinting: true,
-        hasFormatter: false,
-        hasCI: false,
-        hasDocker: false,
-      },
       packageJson: JSON.parse(JSON.stringify(MY_APP_PACKAGE_JSON)),
     },
     // The real installer bound to the mocked fs + npm agent (matching the
@@ -530,11 +518,10 @@ function notes(): string[] {
   return (noteMock as Mock).mock.calls.map((call) => String(call[0]));
 }
 
-function operationSummary(runs = 1, dryRun = false): string {
+function operationSummary(runs = 1): string {
   const summaryNotes = notes();
-  // In dry-run mode, only Operation Summary is produced (Next Steps skipped).
-  // In non-dry-run mode, both Operation Summary and Next Steps are produced.
-  const expectedNotesPerRun = dryRun ? 1 : 2;
+  // Both Operation Summary and Next Steps are produced (matching auth generator).
+  const expectedNotesPerRun = 2;
   expect(summaryNotes.length).toBe(runs * expectedNotesPerRun);
   // The Operation Summary is the first note of each pair (index 0, 2, 4...)
   return summaryNotes[(runs - 1) * expectedNotesPerRun];
@@ -918,7 +905,7 @@ describe("interactive database scripts phase", () => {
     // In dry-run mode, executeCommand should NOT be called (no prisma init/generate)
     expect(fs.executeCommand).not.toHaveBeenCalled();
     // The plan is shown in the Operation Summary (1 note in dry-run mode)
-    const summary = operationSummary(1, true);
+    const summary = operationSummary(1);
     expect(summary.toLowerCase()).toContain("db:generate");
     // The mock filesystem may be mutated during planning (for display), but no
     // actual commands are executed. The real filesystem would be untouched.
@@ -1197,7 +1184,7 @@ describe("interactive database scripts phase", () => {
     // In dry-run mode, executeCommand should NOT be called
     expect(fs.executeCommand).not.toHaveBeenCalled();
     // The plan is shown in the Operation Summary (1 note in dry-run mode)
-    const summary = operationSummary(1, true);
+    const summary = operationSummary(1);
     expect(summary).toContain("db:seed");
     // The dry-run plan names the Prisma 7 config file correctly.
     expect(summary).toContain("prisma7.config.ts");

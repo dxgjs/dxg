@@ -526,6 +526,8 @@ const SATISFIED_PACKAGE_JSON = {
 
 async function seedProject(manifest: unknown = MY_APP_PACKAGE_JSON) {
   await fs.writeFile("package.json", JSON.stringify(manifest, null, 2), "utf8");
+  // Ensure Next.js App Router structure exists for validateProjectContext
+  fsMockStore._directories.add("app");
 }
 
 function readManifestFromDisk(): PackageJson {

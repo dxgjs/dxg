@@ -28,6 +28,10 @@ export interface OperationSummaryData {
   hasMiddleware?: boolean;
   hasEmailPassword?: boolean;
   hasEmailVerification?: boolean;
+  // Database-specific fields for detailed summary
+  installPrismaSkills?: boolean;
+  databaseScripts?: string;
+  hasDatabaseUrl?: boolean;
 }
 
 export interface NextStep {

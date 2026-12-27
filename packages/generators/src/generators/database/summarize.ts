@@ -1,6 +1,7 @@
 
 import { TerminalRenderer, type OperationSummaryData, type NextStepsData, type OutroData } from "@dxgjs/terminal";
 import pc from "picocolors";
+import { providerPlaceholders } from "@dxgjs/database-meta";
 
 export interface SummarizeDatabaseOptions {
   /** Files created during execution */
@@ -43,6 +44,12 @@ export interface SummarizeDatabaseOptions {
   envDatabaseUrlLine?: string;
   /** Whether the user provided a databaseUrl (vs DXG generating a placeholder) */
   userProvidedDatabaseUrl?: boolean;
+  /** Whether the user chose to install Prisma agent skills */
+  installPrismaSkills?: boolean;
+  /** Database scripts selection (recommended, customize, skip) */
+  databaseScripts?: string;
+  /** Whether user provided a database URL */
+  hasDatabaseUrl?: boolean;
 }
 
 /**
@@ -123,48 +130,80 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
   };
 
   // Build NextStepsData - conditional based on what was written to .env
+  // Show Next Steps in both dry-run and real runs (matching auth generator behavior)
   const steps: NextStepsData["steps"] = [];
   let stepNumber = 1;
 
-  if (!dryRun) {
-    steps.push(
-      { number: stepNumber++, title: "Review generated Prisma schema:", command: "cat prisma/schema.prisma" },
-    );
+  // Get provider-specific placeholder
+  const placeholder = providerPlaceholders[requestedProvider ?? ""] ?? "";
 
-    // SQLite: db push creates dev.db file
-    if (isSqlite) {
-      steps.push(
-        { number: stepNumber++, title: "Push schema to database (creates dev.db)", command: "pnpm run db:push" },
-      );
+  // Determine if we should show placeholder instruction
+  // In dry-run, we show the placeholder instruction because that's what would be written
+  const showPlaceholderInstruction = dryRun ? true : envWrotePlaceholder === true;
+  const configureStepTitle = showPlaceholderInstruction
+    ? "Configure your connection"
+    : "Configure your connection string";
+
+  // SQLite doesn't need .env configuration (uses file: URL)
+  if (!isSqlite) {
+    // Provider-specific configuration steps
+    if (requestedProvider === "mysql") {
+      // MySQL uses individual params pattern: writes DATABASE_URL + individual vars
+      steps.push({
+        number: stepNumber++,
+        title: `${configureStepTitle}`,
+        envLines: [
+          `DATABASE_HOST="HOST"`,
+          `DATABASE_USER="USER"`,
+          `DATABASE_PASSWORD="PASSWORD"`,
+          `DATABASE_NAME="DATABASE"`,
+          `DATABASE_PORT="3306"`,
+          `DATABASE_URL="${placeholder}"`,
+        ],
+      });
+    } else if (requestedProvider === "sqlserver") {
+      // SQL Server uses individual params pattern
+      steps.push({
+        number: stepNumber++,
+        title: `${configureStepTitle}`,
+        envLines: [
+          `HOST="HOST"`,
+          `DB_USER="USER"`,
+          `DB_PASSWORD="PASSWORD"`,
+          `DB_NAME="DATABASE"`,
+          `DATABASE_URL="${placeholder}"`,
+        ],
+      });
     } else {
-      steps.push(
-        { number: stepNumber++, title: "Push schema to database:", command: "pnpm run db:push" },
-      );
-    }
-
-    steps.push(
-      { number: stepNumber++, title: "Generate Prisma Client:", command: "pnpm run db:generate" },
-    );
-
-    // Open Prisma Studio step
-    steps.push(
-      { number: stepNumber++, title: "Open Prisma Studio:", command: "pnpm run db:studio" },
-    );
-
-    // Conditional step for placeholder DATABASE_URL
-    // SQLite never shows placeholder instruction (always gets file: URL)
-    if (envWrotePlaceholder && !isSqlite) {
-      steps.push(
-        { number: stepNumber++, title: "replace the placeholder DATABASE_URL in .env with your actual connection string", command: "edit .env" },
-      );
-    } else if (userProvidedDatabaseUrl && envDatabaseUrlLine && !isSqlite) {
-      // User provided a real URL for non-SQLite providers - show verification step
-      steps.push(
-        { number: stepNumber++, title: "Verify your connection in .env", command: `cat .env | grep DATABASE_URL` },
-      );
-      // Add tip with the actual URL - will be shown in tips below
+      // Other server providers (postgresql, planetscale, cockroachdb, prismapostgres)
+      // use DATABASE_URL only
+      steps.push({
+        number: stepNumber++,
+        title: `${configureStepTitle}`,
+        envLines: [`DATABASE_URL="${placeholder}"`],
+      });
     }
   }
+
+  // SQLite: db push creates dev.db file
+  if (isSqlite) {
+    steps.push(
+      { number: stepNumber++, title: "Push schema to database (creates dev.db)", command: "pnpm run db:push" },
+    );
+  } else {
+    steps.push(
+      { number: stepNumber++, title: "Push schema to database:", command: "pnpm run db:push" },
+    );
+  }
+
+  steps.push(
+    { number: stepNumber++, title: "Generate Prisma Client:", command: "pnpm run db:generate" },
+  );
+
+  // Open Prisma Studio step
+  steps.push(
+    { number: stepNumber, title: "Open Prisma Studio:", command: "pnpm run db:studio" },
+  );
 
   const tips: string[] = dryRun
     ? ["Run without --dry-run to apply changes"]
@@ -177,6 +216,31 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
           : []),
       ];
 
+  // Add provider-specific tips (matching old behavior)
+  if (requestedProvider === "postgresql") {
+    tips.push(
+      "Tip: For Neon/Supabase: use pooled URL (port 6543) for runtime via DATABASE_URL, direct URL (port 5432) for CLI via DIRECT_URL",
+    );
+  } else if (requestedProvider === "planetscale") {
+    tips.push(
+      'Warning: PlanetScale requires `relationMode = "prisma"` in schema.prisma (MySQL protocol).',
+    );
+    tips.push(
+      "   Schema changes use PlanetScale's deploy request workflow, not prisma migrate.",
+    );
+  } else if (requestedProvider === "prismapostgres") {
+    tips.push(
+      "Tip: Prisma Postgres uses pooled connection: pooled.db.prisma.io (PgBouncer).",
+    );
+    tips.push("   Migrations use direct host: db.prisma.io.");
+  } else if (requestedProvider === "cockroachdb") {
+    tips.push("Tip: CockroachDB uses port 26257 with sslmode=require.");
+  } else if (requestedProvider === "mysql") {
+    tips.push("Tip: For SSL: add ?sslcert=./cert.pem&sslaccept=strict to the URL.");
+  } else if (requestedProvider === "sqlserver") {
+    tips.push("Tip: SQL Server uses semicolon syntax: sqlserver://host:1433;database=db;user=user;password=pass;encrypt=true");
+  }
+
   const nextStepsData: NextStepsData = {
     steps,
     tips,
@@ -184,11 +248,8 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
   };
 
   // Build OutroData - match AVANT format
-  let outroMessage = pc.green("✓ Database setup complete!") + "\n";
-  outroMessage += `Database provider: ${pc.cyan(providerDisplay)}`;
   const schemaStatus = schemaAction === "created" ? "created" : "preserved";
-  outroMessage += ` | Schema: ${schemaStatus === "created" ? pc.green("created") : pc.yellow("preserved")}`;
-  outroMessage += ` | Client: ${pc.cyan(helperPath ?? "lib/prisma.ts")}`;
+  const outroMessage = pc.green("Database setup complete!");
 
   const outroData: OutroData = {
     success: errors.length === 0,

@@ -18,6 +18,7 @@
 import { describe, test, expect, vi, beforeEach } from "vitest";
 import { fileURLToPath } from "node:url";
 import type { GeneratorContext } from "../types";
+import type { ProjectAwareness } from "@dxgjs/workspace";
 import { planDatabase } from "./database";
 import type { AuthAnswers, AuthExecResult, AuthSummaryData } from "./auth";
 import type { AuthInspection } from "./auth/auth-meta";
@@ -66,7 +67,16 @@ function createMockContext(overrides: Partial<GeneratorContext> = {}): Generator
     templates: {
       render: vi.fn(async () => ""),
     },
-    awareness: { framework: "nextjs", packageManager: "pnpm", root: "/tmp" } as any,
+    awareness: {
+      projectRoot: "/tmp",
+      workspaceRoot: "/tmp",
+      framework: "nextjs",
+      language: "typescript",
+      packageManager: "pnpm",
+      styling: "css",
+      capabilities: [],
+      packageJson: {},
+    } as unknown as ProjectAwareness,
     ...overrides,
   };
 }
@@ -162,6 +172,7 @@ function normalizeSnapshot(output: string): string {
 
   return output
     // Remove ANSI escape codes
+    // eslint-disable-next-line no-control-regex -- ANSI stripping for snapshot normalization only
     .replace(/\u001b\[[0-9;]*m/g, "")
     // Normalize temp directories
     .replace(/[A-Za-z]:\\(?:[^\\]+\\)*AppData\\Local\\Temp\\[^\\]+/g, "<TEMP_DIR>")

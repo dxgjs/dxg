@@ -43,7 +43,7 @@ export async function checkSeedExecutable(
   }
 
   let hasSeedScript = false;
-  let seedCommand = "db:seed";
+  const seedCommand = "db:seed";
   try {
     const pkg = JSON.parse(readFileSync(pkgPath, "utf-8"));
     hasSeedScript = !!pkg.scripts?.[seedCommand];

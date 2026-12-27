@@ -48,6 +48,11 @@ export async function validateFrameworkSupport(awareness: ProjectAwareness): Pro
   const { name, detected } = awareness.framework;
   const projectRoot = awareness.projectRoot;
 
+  // Helper: does the project actually have an App Router directory?
+  const hasAppRouter =
+    (await pathExistsSync(join(projectRoot, "app"))) ||
+    (await pathExistsSync(join(projectRoot, "src", "app")));
+
   if (!detected) {
     // Unknown framework - allow without warning (existing behavior)
     return;
@@ -80,9 +85,18 @@ export async function validateFrameworkSupport(awareness: ProjectAwareness): Pro
     );
   }
 
-  if (name === "next-app") {
-    // Next.js App Router detected - verify app/ or src/app/ exists
-    // This is already checked in detectFramework, but double-check for safety
+  if (name === "next-app" || name === "next") {
+    // Next.js detected - verify app/ or src/app/ actually exists.
+    // detectFramework may report next-app/next based on dependencies alone;
+    // double-check here for safety so a bare Next.js dependency without an
+    // App Router directory cannot slip through.
+    if (!hasAppRouter) {
+      throw new ValidationError(
+        "dxg requires the Next.js App Router (app/ or src/app/ directory). " +
+          "No app/ or src/app/ directory found in the project. " +
+          "Create or migrate to the App Router to use dxg."
+      );
+    }
     return;
   }
 
@@ -115,10 +129,7 @@ export async function detectProjectAwarenessSilently(targetDir: string): Promise
       projectRoot: targetDir,
       workspaceRoot: targetDir,
       framework: { name: "unknown", detected: false },
-      language: { name: "typescript", detected: false },
       packageManager: "unknown",
-      styling: { name: "", detected: false, version: null, configFile: null },
-      capabilities: { hasTests: false, hasLinting: false, hasFormatter: false, hasCI: false, hasDocker: false },
       packageJson: {
         name: "",
         version: undefined,
@@ -206,7 +217,7 @@ export async function prepareContext(options: CommanderOptions, awareness: Proje
   // agent like yarn@berry) but do NOT create the installer. We only update the
   // awareness if an agent is actually detected (not null), preserving "unknown"
   // from lockfile-based detection when no lockfile exists.
-  let agent: PackageManagerAgent | null = null;
+  let agent: PackageManagerAgent | null;
   let installer;
   if (options.dryRun) {
     // Dry-run: detect agent for display consistency, but don't create installer

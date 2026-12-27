@@ -37,11 +37,10 @@ const BETTER_AUTH_MODEL_DEFINITIONS: Record<string, BetterAuthModelDef> = {
       // Better Auth relations
       { name: "accounts", type: "Account[]", attributes: [] },
       { name: "sessions", type: "Session[]", attributes: [] },
-      { name: "verifications", type: "Verification[]", attributes: [] },
       { name: "twoFactor", type: "TwoFactor?", attributes: [] },
     ],
     blockAttributes: [
-      { name: "map", args: ["user"] },
+      { name: "map", args: "user" },
     ],
   },
 
@@ -59,7 +58,7 @@ const BETTER_AUTH_MODEL_DEFINITIONS: Record<string, BetterAuthModelDef> = {
       { name: "impersonatedBy", type: "String?", attributes: [] },
     ],
     blockAttributes: [
-      { name: "map", args: ["session"] },
+      { name: "map", args: "session" },
     ],
   },
 
@@ -82,7 +81,7 @@ const BETTER_AUTH_MODEL_DEFINITIONS: Record<string, BetterAuthModelDef> = {
     ],
     blockAttributes: [
       { name: "unique", args: ["providerId", "accountId"] },
-      { name: "map", args: ["account"] },
+      { name: "map", args: "account" },
     ],
   },
 
@@ -97,7 +96,7 @@ const BETTER_AUTH_MODEL_DEFINITIONS: Record<string, BetterAuthModelDef> = {
     ],
     blockAttributes: [
       { name: "unique", args: ["identifier", "value"] },
-      { name: "map", args: ["verification"] },
+      { name: "map", args: "verification" },
     ],
   },
 
@@ -110,7 +109,7 @@ const BETTER_AUTH_MODEL_DEFINITIONS: Record<string, BetterAuthModelDef> = {
       { name: "user", type: "User", attributes: ['@relation(fields: [userId], references: [id], onDelete: Cascade)'] },
     ],
     blockAttributes: [
-      { name: "map", args: ["two_factor"] },
+      { name: "map", args: "two_factor" },
     ],
   },
 
@@ -125,7 +124,7 @@ const BETTER_AUTH_MODEL_DEFINITIONS: Record<string, BetterAuthModelDef> = {
     ],
     blockAttributes: [
       { name: "unique", args: ["userId", "context"] },
-      { name: "map", args: ["verification_context"] },
+      { name: "map", args: "verification_context" },
     ],
   },
 
@@ -145,7 +144,7 @@ const BETTER_AUTH_MODEL_DEFINITIONS: Record<string, BetterAuthModelDef> = {
       { name: "owner", type: "User", attributes: ['@relation("OrganizationOwner", fields: [ownerId], references: [id])'] },
     ],
     blockAttributes: [
-      { name: "map", args: ["organization"] },
+      { name: "map", args: "organization" },
     ],
   },
 
@@ -162,7 +161,7 @@ const BETTER_AUTH_MODEL_DEFINITIONS: Record<string, BetterAuthModelDef> = {
     ],
     blockAttributes: [
       { name: "unique", args: ["organizationId", "userId"] },
-      { name: "map", args: ["member"] },
+      { name: "map", args: "member" },
     ],
   },
 
@@ -181,7 +180,7 @@ const BETTER_AUTH_MODEL_DEFINITIONS: Record<string, BetterAuthModelDef> = {
     ],
     blockAttributes: [
       { name: "unique", args: ["email", "organizationId"] },
-      { name: "map", args: ["invitation"] },
+      { name: "map", args: "invitation" },
     ],
   },
 };
@@ -194,7 +193,10 @@ interface ModelField {
 
 interface ModelBlockAttribute {
   name: string;
-  args: string[];
+  // `args` is a string for single-argument block attributes like @@map("user")
+  // (Prisma 7 requires the string form; the array form @@map([user]) is P1012).
+  // It is an array for multi-argument block attributes like @@unique([a, b]).
+  args: string | string[];
 }
 
 interface BetterAuthModelDef {
@@ -243,8 +245,8 @@ export async function mergeAuthSchema(
     // Ensure generator block exists with correct output
     ensureGeneratorBlock(builder);
 
-    // Ensure datasource uses postgresql
-    ensureDatasourcePostgresql(builder);
+    // Ensure datasource block exists
+    ensureDatasourceBlock(builder);
 
     // Process each Better Auth model
     for (const modelName of modelsToMerge) {
@@ -284,7 +286,7 @@ export async function mergeAuthSchema(
     updatedModels,
     preservedModels,
     warnings,
-    schema: mergedSchema,
+    schema: stripDatasourceEmptyUrl(mergedSchema),
   };
 }
 
@@ -309,25 +311,30 @@ function ensureGeneratorBlock(builder: ReturnType<typeof createPrismaSchemaBuild
 }
 
 /**
- * Ensure datasource uses postgresql provider.
+ * Ensure datasource block exists.
  */
-function ensureDatasourcePostgresql(builder: ReturnType<typeof createPrismaSchemaBuilder>): void {
+function ensureDatasourceBlock(builder: ReturnType<typeof createPrismaSchemaBuilder>): void {
   const datasource = builder.findByType("datasource", {});
   if (datasource) {
-    // Check if provider is postgresql
-    const providerAssignment = datasource.assignments?.find(
-      (a): a is import("@mrleebo/prisma-ast/dist/getSchema").Assignment => a.type === "assignment" && a.key === "provider"
-    );
-    const value = providerAssignment?.value;
-    const isPostgresql = value && typeof value === "object" && "type" in value && value.type === "function" && "name" in value && value.name === "postgresql";
-    if (!isPostgresql) {
-      // Replace provider
-      builder.datasource("postgresql", { env: "DATABASE_URL" });
-    }
-  } else {
-    // Add datasource block
-    builder.datasource("postgresql", { env: "DATABASE_URL" });
+    // Existing datasource is user-owned: never rewrite it (provider, url, or
+    // any other attribute). Only add a datasource when none exists.
+    return;
   }
+  // No datasource: add one for postgresql without a url (Prisma 7 rejects
+  // `url` in schema files; the connection URL lives in prisma.config.ts/.env).
+  builder.datasource("postgresql", "");
+}
+
+/**
+ * Remove a `url = ""` assignment from a rendered Prisma schema.
+ *
+ * Only matches an empty-string `url` value, which is what this generator
+ * emits when it adds a datasource block itself. User-owned datasources use
+ * `url = env("DATABASE_URL")` or a literal connection string and are left
+ * completely untouched — this regex never matches those.
+ */
+function stripDatasourceEmptyUrl(schema: string): string {
+  return schema.replace(/\r?\n[ \t]*url[ \t]*=[ \t]*""[ \t]*/g, "");
 }
 
 /**
@@ -456,12 +463,12 @@ export function generateFullAuthSchema(options: {
     models.push(...BETTER_AUTH_ORG_MODELS);
   }
 
-  return produceSchema("", (builder) => {
+  return stripDatasourceEmptyUrl(produceSchema("", (builder) => {
     // Add generator
     builder.generator("client", "prisma-client-js").assignment("output", "../node_modules/.prisma/client");
 
     // Add datasource
-    builder.datasource("postgresql", { env: "DATABASE_URL" });
+    builder.datasource("postgresql", "");
 
     // Add models
     for (const modelName of models) {
@@ -470,7 +477,7 @@ export function generateFullAuthSchema(options: {
         addModel(builder, modelName, modelDef);
       }
     }
-  });
+  }));
 }
 
 /**

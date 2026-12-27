@@ -3,75 +3,22 @@ import type { OutroData } from "../types";
 
 export class OutroRenderer {
   static format(data: OutroData): string {
-    // Error case
-    if (!data.success && data.customMessage) {
-      return pc.red(data.customMessage);
+    // Error case first: failure always surfaces, even with a custom message.
+    if (!data.success) {
+      return pc.red(data.customMessage ?? "Setup failed");
     }
 
-    // Helper to format a list or return "none"
-    const formatList = (items?: string[]): string => {
-      if (!items || items.length === 0) return pc.dim("none");
-      return pc.cyan(items.join(", "));
-    };
+    // Use customMessage when provided (contains detailed summary from generators)
+    if (data.customMessage) {
+      return data.customMessage;
+    }
 
-    const formatBool = (value: boolean): string =>
-      value ? pc.green("yes") : pc.dim("no");
-
-    // Dry-run case
+    // Dry-run: nothing to surface here, everything is in the Operation Summary
     if (data.dryRun) {
-      let message = pc.green("✓ Dry run complete!");
-      message += "\n";
-
-      if (data.generatorType === "database") {
-        message += `Database provider: ${pc.cyan(data.databaseProvider ?? "unknown")}`;
-        if (data.schemaStatus) {
-          message += ` | Schema: ${data.schemaStatus === "created" ? pc.green("created") : pc.yellow("preserved")}`;
-        }
-        if (data.clientPath) {
-          message += ` | Client: ${pc.cyan(data.clientPath)}`;
-        }
-      } else if (data.generatorType === "auth") {
-        message += `Social providers: ${formatList(data.socialProviders)}`;
-        message += ` | Plugins: ${formatList(data.plugins)}`;
-        message += ` | Email: ${pc.cyan(data.emailProvider ?? "none")}`;
-        message += ` | Middleware: ${formatBool(data.hasMiddleware ?? false)}`;
-        message += ` | Email/Password: ${formatBool(data.hasEmailPassword ?? false)}`;
-        if (data.hasEmailVerification !== undefined) {
-          message += ` | Email verification: ${formatBool(data.hasEmailVerification)}`;
-        }
-      }
-      return message;
+      return "";
     }
 
-    // Success case
-    if (data.generatorType === "database") {
-      let message = pc.green("✓ Database setup complete!");
-      message += "\n";
-      message += `Provider: ${pc.cyan(data.databaseProvider ?? "unknown")}`;
-      if (data.schemaStatus) {
-        message += ` | Schema: ${data.schemaStatus === "created" ? pc.green("created") : pc.yellow("preserved")}`;
-      }
-      if (data.clientPath) {
-        message += ` | Client: ${pc.cyan(data.clientPath)}`;
-      }
-      return message;
-    } else if (data.generatorType === "auth") {
-      let message = pc.green("✓ Auth setup complete!");
-      message += "\n";
-      message += `Social providers: ${formatList(data.socialProviders)}`;
-      message += ` | Plugins: ${formatList(data.plugins)}`;
-      message += ` | Email: ${pc.cyan(data.emailProvider ?? "none")}`;
-      message += ` | Middleware: ${formatBool(data.hasMiddleware ?? false)}`;
-      message += ` | Email/Password: ${formatBool(data.hasEmailPassword ?? false)}`;
-      if (data.hasEmailVerification !== undefined) {
-        message += ` | Email verification: ${formatBool(data.hasEmailVerification)}`;
-      }
-      return message;
-    }
-
-    // Fallback (should not happen)
-    let message = pc.green("✓ Setup complete!");
-    message += "\n";
-    return message;
+    // Fallback success - detailed config is in Operation Summary
+    return pc.green("Setup complete!");
   }
 }

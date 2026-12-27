@@ -1,1735 +1,1922 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Characterization: Already configured — noop reconciliation > dry-run with fully configured project > dryrun-configured-noop 1`] = `
-"Detected:
-  Package manager: pnpm
-  Existing Prisma setup: Prisma sqlite
-  Existing auth setup: Prisma sqlite
-
-  Requested: sqlite
-
-Created:
-  + lib/prisma.ts
-
-Environment:
-  Action: preserved
-
-Scripts Added:
-  + db:generate
-  + db:push
-  + db:studio
-  + db:pull
-
-Commands Run:
-  $ pnpm install @prisma/adapter-better-sqlite3 better-sqlite3@^<VERSION> dotenv
-  $ pnpm install @types/node @types/better-sqlite3
-  $ pnpm prisma db push
-  $ pnpm prisma generate --no-hints
-
-Skipped:
-  - Prisma initialization (schema.prisma already exists)
-"
-`;
-
-exports[`Characterization: Already configured — noop reconciliation > full run reconciliation (second run = noop) > run-reconciliation-noop 1`] = `
-"Detected:
-  Package manager: pnpm
-  Existing Prisma setup: Prisma sqlite
-  Existing auth setup: Prisma sqlite
-
-  Requested: sqlite
-
-Created:
-  + Prisma Client generated
-
-Updated:
-  ~ .env (replaced placeholder DATABASE_URL)
-
-Environment:
-  Action: preserved
-
-Scripts Added:
-  + db:generate
-  + db:push
-  + db:studio
-  + db:pull
-
-Commands Run:
-  $ pnpm prisma db push
-  $ pnpm prisma generate --no-hints
-
-Skipped:
-  - prisma and @prisma/client reinstall (already declared at the verified pin)
-  - @types/better-sqlite3, @types/node, dotenv, better-sqlite3, @prisma/adapter-better-sqlite3 reinstall (already declared)
-  - Prisma initialization (schema.prisma already exists)
-  - .gitignore (already covers .env)
-  - package.json script db:generate (already exists)
-  - package.json script db:push (already exists)
-  - package.json script db:studio (already exists)
-  - package.json script db:pull (already exists)
-  - lib/prisma.ts
-
-1. Review generated Prisma schema:
-   cat prisma/schema.prisma
-
-2. Push schema to database (creates dev.db)
-   pnpm run db:push
-
-3. Generate Prisma Client:
-   pnpm run db:generate
-
-4. Open Prisma Studio:
-   pnpm run db:studio
-
-
-
-Check the generated Prisma schema and .env file"
-`;
-
-exports[`Characterization: Already configured — noop reconciliation > planDatabase with satisfied declarations > plan-configured-noop 1`] = `
+exports[`Database Generator - Dry-run Characterization > db-postgres-existing-env-dryrun 1`] = `
 {
-  "adapterClass": "PrismaBetterSqlite3",
-  "adapterImport": "PrismaBetterSqlite3",
-  "adapterPackage": "@prisma/adapter-better-sqlite3",
-  "buildApprovalNames": [
-    "prisma",
-    "@prisma/engines",
-    "better-sqlite3",
+  "commandsRun": [],
+  "conflicts": [],
+  "created": [
+    "lib/prisma.ts",
   ],
-  "declaredProviderDepsDropped": [
-    "@types/better-sqlite3",
-    "@types/node",
-    "dotenv",
-    "better-sqlite3",
-    "@prisma/adapter-better-sqlite3",
-  ],
-  "dependencies": [
-    "@prisma/client@^7.10.1",
-    "@prisma/adapter-better-sqlite3",
-    "better-sqlite3@^12.6.0",
-    "dotenv",
-  ],
-  "dependencyPlan": {
-    "dependencies": [
-      {
-        "requiresBuild": false,
-        "spec": "@prisma/client@^7.10.1",
-      },
-      {
-        "approvalOnly": true,
-        "requiresBuild": true,
-        "spec": "@prisma/engines",
-      },
+  "envFile": {
+    "action": "appended",
+    "content": "# Existing env
+OTHER_VAR=value
+",
+  },
+  "fileContents": {
+    ".env": "# Existing env
+OTHER_VAR=value
+",
+    "package.json": "{
+  "devDependencies": {},
+  "dependencies": {},
+  "scripts": {}
+}",
+    "prisma/schema.prisma": "",
+  },
+  "generatorResult": {
+    "conflicts": [],
+    "created": [
+      "lib/prisma.ts",
     ],
-    "devDependencies": [
-      {
-        "requiresBuild": true,
-        "spec": "prisma@^7.10.1",
-      },
+    "skipped": [],
+    "updated": [],
+    "warnings": [],
+    "wouldRun": [
+      "$ npm install @prisma/client@^7.10.1",
+      "$ npm install prisma@^7.10.1",
+      "pre-approve build scripts (prisma, @prisma/engines)",
+      "append + DATABASE_URL to .env",
+      "prisma init --datasource-provider postgresql --no-skills --output ../lib/generated/prisma",
+      "create prisma/schema.prisma, prisma7.config.ts, .env (Prisma-owned)",
+      "prisma generate --no-hints",
+      "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
     ],
   },
-  "devDependencies": [
-    "prisma@^7.10.1",
-    "@types/node",
-    "@types/better-sqlite3",
+  "metadata": {
+    "fixtureId": "db-postgres-existing-env-dryrun",
+    "generator": "database",
+  },
+  "packageJson": {
+    "allowScripts": undefined,
+    "dependencies": {},
+    "devDependencies": {},
+    "scripts": {},
+  },
+  "prismaSchema": {
+    "action": "skipped",
+    "content": "",
+    "generatorOutput": "lib/generated/prisma",
+  },
+  "skipped": [],
+  "updated": [],
+  "verification": {
+    "failures": [],
+    "passed": true,
+  },
+  "warnings": [],
+  "wouldRun": [
+    "$ npm install @prisma/client@^7.10.1",
+    "$ npm install prisma@^7.10.1",
+    "pre-approve build scripts (prisma, @prisma/engines)",
+    "append + DATABASE_URL to .env",
+    "prisma init --datasource-provider postgresql --no-skills --output ../lib/generated/prisma",
+    "create prisma/schema.prisma, prisma7.config.ts, .env (Prisma-owned)",
+    "prisma generate --no-hints",
+    "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
   ],
-  "devPackages": [
-    "prisma@^7.10.1",
-  ],
-  "displayName": "SQLite",
-  "driverPackage": "better-sqlite3",
-  "envContent": undefined,
-  "envDatabaseUrlLine": null,
-  "envExists": true,
-  "envHasDatabaseUrl": true,
-  "envIndividualLines": null,
-  "envNeedsDatabaseUrl": false,
-  "envWrotePlaceholder": false,
-  "filesToCreate": [
-    {
-      "data": {
-        "adapterClass": "PrismaBetterSqlite3",
-        "adapterImport": "PrismaBetterSqlite3",
-        "adapterPackage": "@prisma/adapter-better-sqlite3",
-        "dependencies": [
-          "@prisma/client@^7.10.1",
-          "@prisma/adapter-better-sqlite3",
-          "better-sqlite3@^12.6.0",
-          "dotenv",
-        ],
-        "devDependencies": [
-          "prisma@^7.10.1",
-          "@types/node",
-          "@types/better-sqlite3",
-        ],
-        "displayName": "SQLite",
-        "driverPackage": "better-sqlite3",
-        "generatedClientImport": "./generated/prisma/client",
-        "helperImportFromSeed": "../lib/prisma",
-        "instantiationPattern": "connectionString",
-        "key": "sqlite",
-        "name": "SQLite",
-        "notes": "SQLite is a file-based database suited for development and prototyping.",
-        "prismaProvider": "sqlite",
-        "provider": "sqlite",
-        "providerName": "SQLite",
-        "recommendedScripts": [
-          "db:generate",
-          "db:push",
-          "db:studio",
-          "db:pull",
-        ],
-        "templateOutputPath": "lib/prisma.ts",
-        "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib-sqlite.tmpl",
-        "year": 2026,
-      },
-      "path": "lib/prisma.ts",
-      "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib-sqlite.tmpl",
-    },
-  ],
-  "generatedClientImport": "./generated/prisma/client",
-  "generatorOutput": "lib/generated/prisma",
-  "helperImportFromSeed": "../lib/prisma",
-  "helperPath": "lib/prisma.ts",
-  "initRequired": false,
-  "installPrismaSkills": false,
-  "instantiationPattern": "connectionString",
-  "key": "sqlite",
-  "name": "SQLite",
-  "notes": "SQLite is a file-based database suited for development and prototyping.",
-  "prismaDeclarationsSatisfied": false,
-  "prismaInitOutput": "../lib/generated/prisma",
-  "prismaProvider": "sqlite",
-  "provider": "sqlite",
-  "providerName": "SQLite",
-  "recommendedScripts": [
-    "db:generate",
-    "db:push",
-    "db:studio",
-    "db:pull",
-  ],
-  "regularPackages": [
-    "@prisma/client@^7.10.1",
-  ],
-  "seedSelected": false,
-  "templateOutputPath": "lib/prisma.ts",
-  "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib-sqlite.tmpl",
-  "year": 2026,
 }
 `;
 
-exports[`Characterization: Dry-run flag behavior > dry-run with custom helper path reports correct output > dryrun-custom-helper-path 1`] = `
-"Detected:
-  Package manager: pnpm
-  Existing Prisma setup: none
-
-  Requested: sqlite
-
-Created:
-  + src/db/prisma.ts
-  + prisma/schema.prisma
-  + prisma7.config.ts
-
-Schema:
-  Action: created
-
-Environment:
-  Action: created
-
-Scripts Added:
-  + db:generate
-  + db:push
-  + db:studio
-  + db:pull
-
-Commands Run:
-  $ pnpm install @prisma/client@^<VERSION> @prisma/adapter-better-sqlite3 better-sqlite3@^<VERSION> dotenv
-  $ pnpm install prisma@^<VERSION> @types/node @types/better-sqlite3
-  $ pnpm prisma init --datasource-provider sqlite --no-skills
-  $ pnpm prisma db push
-  $ pnpm prisma generate --no-hints
-"
-`;
-
-exports[`Characterization: Dry-run flag behavior > dry-run with databaseScripts: skip reports no scripts > dryrun-scripts-skip 1`] = `
-"Detected:
-  Package manager: pnpm
-  Existing Prisma setup: none
-
-  Requested: sqlite
-
-Created:
-  + lib/prisma.ts
-  + prisma/schema.prisma
-  + prisma7.config.ts
-
-Schema:
-  Action: created
-
-Environment:
-  Action: created
-
-Commands Run:
-  $ pnpm install @prisma/client@^<VERSION> @prisma/adapter-better-sqlite3 better-sqlite3@^<VERSION> dotenv
-  $ pnpm install prisma@^<VERSION> @types/node @types/better-sqlite3
-  $ pnpm prisma init --datasource-provider sqlite --no-skills
-  $ pnpm prisma db push
-  $ pnpm prisma generate --no-hints
-
-Skipped:
-  - database scripts (skipped)
-"
-`;
-
-exports[`Characterization: Dry-run flag behavior > dry-run with installPrismaSkills: true reports skills flag > dryrun-skills-true 1`] = `
-"Detected:
-  Package manager: pnpm
-  Existing Prisma setup: none
-
-  Requested: sqlite
-
-Created:
-  + lib/prisma.ts
-  + prisma/schema.prisma
-  + prisma7.config.ts
-
-Schema:
-  Action: created
-
-Environment:
-  Action: created
-
-Scripts Added:
-  + db:generate
-  + db:push
-  + db:studio
-  + db:pull
-
-Commands Run:
-  $ pnpm install @prisma/client@^<VERSION> @prisma/adapter-better-sqlite3 better-sqlite3@^<VERSION> dotenv
-  $ pnpm install prisma@^<VERSION> @types/node @types/better-sqlite3
-  $ pnpm prisma init --datasource-provider sqlite
-  $ pnpm prisma db push
-  $ pnpm prisma generate --no-hints
-"
-`;
-
-exports[`Characterization: Fresh project — plan output > planDatabase output for cockroachdb > plan-fresh-cockroachdb 1`] = `
+exports[`Database Generator - Dry-run Characterization > db-postgres-existing-schema-dryrun 1`] = `
 {
-  "adapterClass": "PrismaPg",
-  "adapterImport": "PrismaPg",
-  "adapterPackage": "@prisma/adapter-pg",
-  "buildApprovalNames": [
-    "prisma",
-    "@prisma/engines",
+  "commandsRun": [],
+  "conflicts": [],
+  "created": [
+    "lib/prisma.ts",
   ],
-  "declaredProviderDepsDropped": [],
-  "dependencies": [
-    "@prisma/client@^7.10.1",
-    "@prisma/adapter-pg",
-    "pg",
-    "dotenv",
-  ],
-  "dependencyPlan": {
-    "dependencies": [
-      {
-        "requiresBuild": false,
-        "spec": "@prisma/client@^7.10.1",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "@prisma/adapter-pg",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "pg",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "dotenv",
-      },
-      {
-        "approvalOnly": true,
-        "requiresBuild": true,
-        "spec": "@prisma/engines",
-      },
+  "envFile": {
+    "action": "appended",
+    "content": "DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"
+",
+  },
+  "fileContents": {
+    ".env": "DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"
+",
+    "package.json": "{
+  "devDependencies": {},
+  "dependencies": {},
+  "scripts": {}
+}",
+    "prisma/schema.prisma": "generator client { provider = "prisma-client" output = "../lib/generated/prisma" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }",
+    "prisma7.config.ts": "import { defineConfig } from "prisma/config";
+export default defineConfig({ migrations: { path: "prisma/migrations" } });",
+  },
+  "generatorResult": {
+    "conflicts": [],
+    "created": [
+      "lib/prisma.ts",
     ],
-    "devDependencies": [
-      {
-        "requiresBuild": true,
-        "spec": "prisma@^7.10.1",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "@types/node",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "@types/pg",
-      },
+    "skipped": [
+      "Prisma initialization (schema.prisma already exists)",
+    ],
+    "updated": [],
+    "warnings": [],
+    "wouldRun": [
+      "$ npm install @prisma/client@^7.10.1",
+      "$ npm install prisma@^7.10.1",
+      "pre-approve build scripts (prisma, @prisma/engines)",
+      "skip .env (already has DATABASE_URL)",
+      "prisma generate --no-hints",
+      "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
     ],
   },
-  "devDependencies": [
-    "prisma@^7.10.1",
-    "@types/node",
-    "@types/pg",
+  "metadata": {
+    "fixtureId": "db-postgres-existing-schema-dryrun",
+    "generator": "database",
+  },
+  "packageJson": {
+    "allowScripts": undefined,
+    "dependencies": {},
+    "devDependencies": {},
+    "scripts": {},
+  },
+  "prismaSchema": {
+    "action": "merged",
+    "content": "generator client { provider = "prisma-client" output = "../lib/generated/prisma" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }",
+    "generatorOutput": "lib/generated/prisma",
+  },
+  "skipped": [
+    "Prisma initialization (schema.prisma already exists)",
   ],
-  "devPackages": [
-    "prisma@^7.10.1",
-    "@types/node",
-    "@types/pg",
+  "updated": [],
+  "verification": {
+    "failures": [],
+    "passed": true,
+  },
+  "warnings": [],
+  "wouldRun": [
+    "$ npm install @prisma/client@^7.10.1",
+    "$ npm install prisma@^7.10.1",
+    "pre-approve build scripts (prisma, @prisma/engines)",
+    "skip .env (already has DATABASE_URL)",
+    "prisma generate --no-hints",
+    "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
   ],
-  "displayName": "CockroachDB",
-  "driverPackage": "pg",
-  "envContent": undefined,
-  "envDatabaseUrlLine": "DATABASE_URL="postgresql://USER:PASSWORD@HOST:26257/DATABASE?sslmode=require"",
-  "envExists": false,
-  "envHasDatabaseUrl": false,
-  "envIndividualLines": null,
-  "envNeedsDatabaseUrl": true,
-  "envWrotePlaceholder": true,
-  "filesToCreate": [
-    {
-      "data": {
-        "adapterClass": "PrismaPg",
-        "adapterImport": "PrismaPg",
-        "adapterPackage": "@prisma/adapter-pg",
-        "dependencies": [
-          "@prisma/client@^7.10.1",
-          "@prisma/adapter-pg",
-          "pg",
-          "dotenv",
-        ],
-        "devDependencies": [
-          "prisma@^7.10.1",
-          "@types/node",
-          "@types/pg",
-        ],
-        "displayName": "CockroachDB",
-        "driverPackage": "pg",
-        "generatedClientImport": "./generated/prisma/client",
-        "helperImportFromSeed": "../lib/prisma",
-        "instantiationPattern": "connectionString",
-        "key": "cockroachdb",
-        "name": "CockroachDB",
-        "notes": "CockroachDB is a distributed SQL database built on a transactional and strongly-consistent key-value store.",
-        "prismaProvider": "cockroachdb",
-        "provider": "cockroachdb",
-        "providerName": "CockroachDB",
-        "recommendedScripts": [
-          "db:generate",
-          "db:push",
-          "db:studio",
-          "db:pull",
-        ],
-        "templateOutputPath": "lib/prisma.ts",
-        "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib.tmpl",
-        "year": 2026,
-      },
-      "path": "lib/prisma.ts",
-      "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib.tmpl",
-    },
-  ],
-  "generatedClientImport": "./generated/prisma/client",
-  "generatorOutput": "lib/generated/prisma",
-  "helperImportFromSeed": "../lib/prisma",
-  "helperPath": "lib/prisma.ts",
-  "initRequired": true,
-  "installPrismaSkills": false,
-  "instantiationPattern": "connectionString",
-  "key": "cockroachdb",
-  "name": "CockroachDB",
-  "notes": "CockroachDB is a distributed SQL database built on a transactional and strongly-consistent key-value store.",
-  "prismaDeclarationsSatisfied": false,
-  "prismaInitOutput": "../lib/generated/prisma",
-  "prismaProvider": "cockroachdb",
-  "provider": "cockroachdb",
-  "providerName": "CockroachDB",
-  "recommendedScripts": [
-    "db:generate",
-    "db:push",
-    "db:studio",
-    "db:pull",
-  ],
-  "regularPackages": [
-    "@prisma/client@^7.10.1",
-    "@prisma/adapter-pg",
-    "pg",
-    "dotenv",
-  ],
-  "seedSelected": false,
-  "templateOutputPath": "lib/prisma.ts",
-  "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib.tmpl",
-  "year": 2026,
 }
 `;
 
-exports[`Characterization: Fresh project — plan output > planDatabase output for mysql > plan-fresh-mysql 1`] = `
+exports[`Database Generator - Dry-run Characterization > db-postgres-fresh-dryrun 1`] = `
 {
-  "adapterClass": "PrismaMariaDb",
-  "adapterImport": "PrismaMariaDb",
-  "adapterPackage": "@prisma/adapter-mariadb",
-  "buildApprovalNames": [
-    "prisma",
-    "@prisma/engines",
+  "commandsRun": [],
+  "conflicts": [],
+  "created": [
+    "lib/prisma.ts",
   ],
-  "declaredProviderDepsDropped": [],
-  "dependencies": [
-    "@prisma/client@^7.10.1",
-    "@prisma/adapter-mariadb",
-    "dotenv",
-  ],
-  "dependencyPlan": {
-    "dependencies": [
-      {
-        "requiresBuild": false,
-        "spec": "@prisma/client@^7.10.1",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "@prisma/adapter-mariadb",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "dotenv",
-      },
-      {
-        "approvalOnly": true,
-        "requiresBuild": true,
-        "spec": "@prisma/engines",
-      },
+  "envFile": {
+    "action": "skipped",
+    "content": "",
+  },
+  "fileContents": {
+    ".env": "",
+    "package.json": "{
+  "devDependencies": {},
+  "dependencies": {},
+  "scripts": {}
+}",
+    "prisma/schema.prisma": "",
+  },
+  "generatorResult": {
+    "conflicts": [],
+    "created": [
+      "lib/prisma.ts",
     ],
-    "devDependencies": [
-      {
-        "requiresBuild": true,
-        "spec": "prisma@^7.10.1",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "@types/node",
-      },
+    "skipped": [],
+    "updated": [],
+    "warnings": [],
+    "wouldRun": [
+      "$ npm install @prisma/client@^7.10.1",
+      "$ npm install prisma@^7.10.1",
+      "pre-approve build scripts (prisma, @prisma/engines)",
+      "create minimal .env (header only + DATABASE_URL)",
+      "prisma init --datasource-provider postgresql --no-skills --output ../lib/generated/prisma",
+      "create prisma/schema.prisma, prisma7.config.ts, .env (Prisma-owned)",
+      "prisma generate --no-hints",
+      "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
     ],
   },
-  "devDependencies": [
-    "prisma@^7.10.1",
-    "@types/node",
+  "metadata": {
+    "fixtureId": "db-postgres-fresh-dryrun",
+    "generator": "database",
+  },
+  "packageJson": {
+    "allowScripts": undefined,
+    "dependencies": {},
+    "devDependencies": {},
+    "scripts": {},
+  },
+  "prismaSchema": {
+    "action": "skipped",
+    "content": "",
+    "generatorOutput": "lib/generated/prisma",
+  },
+  "skipped": [],
+  "updated": [],
+  "verification": {
+    "failures": [],
+    "passed": true,
+  },
+  "warnings": [],
+  "wouldRun": [
+    "$ npm install @prisma/client@^7.10.1",
+    "$ npm install prisma@^7.10.1",
+    "pre-approve build scripts (prisma, @prisma/engines)",
+    "create minimal .env (header only + DATABASE_URL)",
+    "prisma init --datasource-provider postgresql --no-skills --output ../lib/generated/prisma",
+    "create prisma/schema.prisma, prisma7.config.ts, .env (Prisma-owned)",
+    "prisma generate --no-hints",
+    "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
   ],
-  "devPackages": [
-    "prisma@^7.10.1",
-    "@types/node",
-  ],
-  "displayName": "MySQL",
-  "driverPackage": "",
-  "envContent": undefined,
-  "envDatabaseUrlLine": "DATABASE_URL="mysql://USER:PASSWORD@HOST:3306/DATABASE"",
-  "envExists": false,
-  "envHasDatabaseUrl": false,
-  "envIndividualLines": "DATABASE_HOST="HOST"
-DATABASE_USER="USER"
-DATABASE_PASSWORD="PASSWORD"
-DATABASE_NAME="DATABASE"
-DATABASE_PORT="3306"",
-  "envNeedsDatabaseUrl": true,
-  "envWrotePlaceholder": true,
-  "filesToCreate": [
-    {
-      "data": {
-        "adapterClass": "PrismaMariaDb",
-        "adapterImport": "PrismaMariaDb",
-        "adapterPackage": "@prisma/adapter-mariadb",
-        "dependencies": [
-          "@prisma/client@^7.10.1",
-          "@prisma/adapter-mariadb",
-          "dotenv",
-        ],
-        "devDependencies": [
-          "prisma@^7.10.1",
-          "@types/node",
-        ],
-        "displayName": "MySQL",
-        "driverPackage": "",
-        "generatedClientImport": "./generated/prisma/client",
-        "helperImportFromSeed": "../lib/prisma",
-        "instantiationPattern": "individualParams",
-        "key": "mysql",
-        "name": "MySQL",
-        "notes": "MySQL is a widely-used open source relational database management system.",
-        "prismaProvider": "mysql",
-        "provider": "mysql",
-        "providerName": "MySQL",
-        "recommendedScripts": [
-          "db:generate",
-          "db:push",
-          "db:studio",
-          "db:pull",
-        ],
-        "templateOutputPath": "lib/prisma.ts",
-        "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib-mysql.tmpl",
-        "year": 2026,
-      },
-      "path": "lib/prisma.ts",
-      "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib-mysql.tmpl",
-    },
-  ],
-  "generatedClientImport": "./generated/prisma/client",
-  "generatorOutput": "lib/generated/prisma",
-  "helperImportFromSeed": "../lib/prisma",
-  "helperPath": "lib/prisma.ts",
-  "initRequired": true,
-  "installPrismaSkills": false,
-  "instantiationPattern": "individualParams",
-  "key": "mysql",
-  "name": "MySQL",
-  "notes": "MySQL is a widely-used open source relational database management system.",
-  "prismaDeclarationsSatisfied": false,
-  "prismaInitOutput": "../lib/generated/prisma",
-  "prismaProvider": "mysql",
-  "provider": "mysql",
-  "providerName": "MySQL",
-  "recommendedScripts": [
-    "db:generate",
-    "db:push",
-    "db:studio",
-    "db:pull",
-  ],
-  "regularPackages": [
-    "@prisma/client@^7.10.1",
-    "@prisma/adapter-mariadb",
-    "dotenv",
-  ],
-  "seedSelected": false,
-  "templateOutputPath": "lib/prisma.ts",
-  "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib-mysql.tmpl",
-  "year": 2026,
 }
 `;
 
-exports[`Characterization: Fresh project — plan output > planDatabase output for planetscale > plan-fresh-planetscale 1`] = `
+exports[`Database Generator - Dry-run Characterization > db-sqlite-existing-env-dryrun 1`] = `
 {
-  "adapterClass": "PrismaPlanetScale",
-  "adapterImport": "PrismaPlanetScale",
-  "adapterPackage": "@prisma/adapter-planetscale",
-  "buildApprovalNames": [
-    "prisma",
-    "@prisma/engines",
+  "commandsRun": [],
+  "conflicts": [],
+  "created": [
+    "lib/prisma.ts",
   ],
-  "declaredProviderDepsDropped": [],
-  "dependencies": [
-    "@prisma/client@^7.10.1",
-    "@prisma/adapter-planetscale",
-    "undici",
-    "dotenv",
-  ],
-  "dependencyPlan": {
-    "dependencies": [
-      {
-        "requiresBuild": false,
-        "spec": "@prisma/client@^7.10.1",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "@prisma/adapter-planetscale",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "undici",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "dotenv",
-      },
-      {
-        "approvalOnly": true,
-        "requiresBuild": true,
-        "spec": "@prisma/engines",
-      },
+  "envFile": {
+    "action": "appended",
+    "content": "# Existing env
+DATABASE_URL="file:./dev.db"
+",
+  },
+  "fileContents": {
+    ".env": "# Existing env
+DATABASE_URL="file:./dev.db"
+",
+    "package.json": "{
+  "devDependencies": {},
+  "dependencies": {},
+  "scripts": {}
+}",
+    "prisma/schema.prisma": "",
+  },
+  "generatorResult": {
+    "conflicts": [],
+    "created": [
+      "lib/prisma.ts",
     ],
-    "devDependencies": [
-      {
-        "requiresBuild": true,
-        "spec": "prisma@^7.10.1",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "@types/node",
-      },
+    "skipped": [],
+    "updated": [],
+    "warnings": [],
+    "wouldRun": [
+      "$ npm install @prisma/client@^7.10.1",
+      "$ npm install prisma@^7.10.1",
+      "pre-approve build scripts (prisma, @prisma/engines, better-sqlite3)",
+      "skip .env (already has DATABASE_URL)",
+      "prisma init --datasource-provider sqlite --no-skills --output ../lib/generated/prisma",
+      "create prisma/schema.prisma, prisma7.config.ts, .env (Prisma-owned)",
+      "prisma db push",
+      "prisma generate --no-hints",
+      "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
     ],
   },
-  "devDependencies": [
-    "prisma@^7.10.1",
-    "@types/node",
+  "metadata": {
+    "fixtureId": "db-sqlite-existing-env-dryrun",
+    "generator": "database",
+  },
+  "packageJson": {
+    "allowScripts": undefined,
+    "dependencies": {},
+    "devDependencies": {},
+    "scripts": {},
+  },
+  "prismaSchema": {
+    "action": "skipped",
+    "content": "",
+    "generatorOutput": "lib/generated/prisma",
+  },
+  "skipped": [],
+  "updated": [],
+  "verification": {
+    "failures": [],
+    "passed": true,
+  },
+  "warnings": [],
+  "wouldRun": [
+    "$ npm install @prisma/client@^7.10.1",
+    "$ npm install prisma@^7.10.1",
+    "pre-approve build scripts (prisma, @prisma/engines, better-sqlite3)",
+    "skip .env (already has DATABASE_URL)",
+    "prisma init --datasource-provider sqlite --no-skills --output ../lib/generated/prisma",
+    "create prisma/schema.prisma, prisma7.config.ts, .env (Prisma-owned)",
+    "prisma db push",
+    "prisma generate --no-hints",
+    "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
   ],
-  "devPackages": [
-    "prisma@^7.10.1",
-    "@types/node",
-  ],
-  "displayName": "PlanetScale (MySQL)",
-  "driverPackage": "undici",
-  "envContent": undefined,
-  "envDatabaseUrlLine": "DATABASE_URL="mysql://USER:PASSWORD@HOST:3306/DATABASE?sslaccept=strict"",
-  "envExists": false,
-  "envHasDatabaseUrl": false,
-  "envIndividualLines": null,
-  "envNeedsDatabaseUrl": true,
-  "envWrotePlaceholder": true,
-  "filesToCreate": [
-    {
-      "data": {
-        "adapterClass": "PrismaPlanetScale",
-        "adapterImport": "PrismaPlanetScale",
-        "adapterPackage": "@prisma/adapter-planetscale",
-        "dependencies": [
-          "@prisma/client@^7.10.1",
-          "@prisma/adapter-planetscale",
-          "undici",
-          "dotenv",
-        ],
-        "devDependencies": [
-          "prisma@^7.10.1",
-          "@types/node",
-        ],
-        "displayName": "PlanetScale (MySQL)",
-        "driverPackage": "undici",
-        "generatedClientImport": "./generated/prisma/client",
-        "helperImportFromSeed": "../lib/prisma",
-        "instantiationPattern": "connectionString",
-        "key": "planetscale",
-        "name": "PlanetScale",
-        "notes": "PlanetScale is a serverless database platform built on Vitess. Requires relationMode = 'prisma' in schema.prisma for MySQL variant.",
-        "prismaProvider": "mysql",
-        "provider": "planetscale",
-        "providerName": "PlanetScale (MySQL)",
-        "recommendedScripts": [
-          "db:generate",
-          "db:push",
-          "db:studio",
-          "db:pull",
-        ],
-        "supportsMigrations": false,
-        "templateOutputPath": "lib/prisma.ts",
-        "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib-planetscale.tmpl",
-        "year": 2026,
-      },
-      "path": "lib/prisma.ts",
-      "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib-planetscale.tmpl",
-    },
-  ],
-  "generatedClientImport": "./generated/prisma/client",
-  "generatorOutput": "lib/generated/prisma",
-  "helperImportFromSeed": "../lib/prisma",
-  "helperPath": "lib/prisma.ts",
-  "initRequired": true,
-  "installPrismaSkills": false,
-  "instantiationPattern": "connectionString",
-  "key": "planetscale",
-  "name": "PlanetScale",
-  "notes": "PlanetScale is a serverless database platform built on Vitess. Requires relationMode = 'prisma' in schema.prisma for MySQL variant.",
-  "prismaDeclarationsSatisfied": false,
-  "prismaInitOutput": "../lib/generated/prisma",
-  "prismaProvider": "mysql",
-  "provider": "planetscale",
-  "providerName": "PlanetScale (MySQL)",
-  "recommendedScripts": [
-    "db:generate",
-    "db:push",
-    "db:studio",
-    "db:pull",
-  ],
-  "regularPackages": [
-    "@prisma/client@^7.10.1",
-    "@prisma/adapter-planetscale",
-    "undici",
-    "dotenv",
-  ],
-  "seedSelected": false,
-  "supportsMigrations": false,
-  "templateOutputPath": "lib/prisma.ts",
-  "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib-planetscale.tmpl",
-  "year": 2026,
 }
 `;
 
-exports[`Characterization: Fresh project — plan output > planDatabase output for postgresql > plan-fresh-postgresql 1`] = `
+exports[`Database Generator - Dry-run Characterization > db-sqlite-existing-schema-dryrun 1`] = `
 {
-  "adapterClass": "PrismaPg",
-  "adapterImport": "PrismaPg",
-  "adapterPackage": "@prisma/adapter-pg",
-  "buildApprovalNames": [
-    "prisma",
-    "@prisma/engines",
+  "commandsRun": [],
+  "conflicts": [],
+  "created": [
+    "lib/prisma.ts",
   ],
-  "declaredProviderDepsDropped": [],
-  "dependencies": [
-    "@prisma/client@^7.10.1",
-    "@prisma/adapter-pg",
-    "pg",
-    "dotenv",
-  ],
-  "dependencyPlan": {
-    "dependencies": [
-      {
-        "requiresBuild": false,
-        "spec": "@prisma/client@^7.10.1",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "@prisma/adapter-pg",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "pg",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "dotenv",
-      },
-      {
-        "approvalOnly": true,
-        "requiresBuild": true,
-        "spec": "@prisma/engines",
-      },
+  "envFile": {
+    "action": "skipped",
+    "content": "",
+  },
+  "fileContents": {
+    ".env": "",
+    "package.json": "{
+  "devDependencies": {},
+  "dependencies": {},
+  "scripts": {}
+}",
+    "prisma/schema.prisma": "generator client { provider = "prisma-client" output = "../lib/generated/prisma" }
+datasource db { provider = "sqlite" url = "file:./dev.db" }",
+    "prisma7.config.ts": "import { defineConfig } from "prisma/config";
+export default defineConfig({ migrations: { path: "prisma/migrations" } });",
+  },
+  "generatorResult": {
+    "conflicts": [],
+    "created": [
+      "lib/prisma.ts",
     ],
-    "devDependencies": [
-      {
-        "requiresBuild": true,
-        "spec": "prisma@^7.10.1",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "@types/node",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "@types/pg",
-      },
+    "skipped": [
+      "Prisma initialization (schema.prisma already exists)",
+    ],
+    "updated": [],
+    "warnings": [],
+    "wouldRun": [
+      "$ npm install @prisma/client@^7.10.1",
+      "$ npm install prisma@^7.10.1",
+      "pre-approve build scripts (prisma, @prisma/engines, better-sqlite3)",
+      "skip .env (already has DATABASE_URL)",
+      "prisma db push",
+      "prisma generate --no-hints",
+      "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
     ],
   },
-  "devDependencies": [
-    "prisma@^7.10.1",
-    "@types/node",
-    "@types/pg",
+  "metadata": {
+    "fixtureId": "db-sqlite-existing-schema-dryrun",
+    "generator": "database",
+  },
+  "packageJson": {
+    "allowScripts": undefined,
+    "dependencies": {},
+    "devDependencies": {},
+    "scripts": {},
+  },
+  "prismaSchema": {
+    "action": "merged",
+    "content": "generator client { provider = "prisma-client" output = "../lib/generated/prisma" }
+datasource db { provider = "sqlite" url = "file:./dev.db" }",
+    "generatorOutput": "lib/generated/prisma",
+  },
+  "skipped": [
+    "Prisma initialization (schema.prisma already exists)",
   ],
-  "devPackages": [
-    "prisma@^7.10.1",
-    "@types/node",
-    "@types/pg",
+  "updated": [],
+  "verification": {
+    "failures": [],
+    "passed": true,
+  },
+  "warnings": [],
+  "wouldRun": [
+    "$ npm install @prisma/client@^7.10.1",
+    "$ npm install prisma@^7.10.1",
+    "pre-approve build scripts (prisma, @prisma/engines, better-sqlite3)",
+    "skip .env (already has DATABASE_URL)",
+    "prisma db push",
+    "prisma generate --no-hints",
+    "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
   ],
-  "displayName": "PostgreSQL",
-  "driverPackage": "pg",
-  "envContent": undefined,
-  "envDatabaseUrlLine": "DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"",
-  "envExists": false,
-  "envHasDatabaseUrl": false,
-  "envIndividualLines": null,
-  "envNeedsDatabaseUrl": true,
-  "envWrotePlaceholder": true,
-  "filesToCreate": [
-    {
-      "data": {
-        "adapterClass": "PrismaPg",
-        "adapterImport": "PrismaPg",
-        "adapterPackage": "@prisma/adapter-pg",
-        "dependencies": [
-          "@prisma/client@^7.10.1",
-          "@prisma/adapter-pg",
-          "pg",
-          "dotenv",
-        ],
-        "devDependencies": [
-          "prisma@^7.10.1",
-          "@types/node",
-          "@types/pg",
-        ],
-        "displayName": "PostgreSQL",
-        "driverPackage": "pg",
-        "generatedClientImport": "./generated/prisma/client",
-        "helperImportFromSeed": "../lib/prisma",
-        "instantiationPattern": "connectionString",
-        "key": "postgresql",
-        "name": "PostgreSQL",
-        "notes": "PostgreSQL is a powerful, open source object-relational database system.",
-        "prismaProvider": "postgresql",
-        "provider": "postgresql",
-        "providerName": "PostgreSQL",
-        "recommendedScripts": [
-          "db:generate",
-          "db:push",
-          "db:studio",
-          "db:pull",
-        ],
-        "templateOutputPath": "lib/prisma.ts",
-        "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib.tmpl",
-        "year": 2026,
-      },
-      "path": "lib/prisma.ts",
-      "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib.tmpl",
-    },
-  ],
-  "generatedClientImport": "./generated/prisma/client",
-  "generatorOutput": "lib/generated/prisma",
-  "helperImportFromSeed": "../lib/prisma",
-  "helperPath": "lib/prisma.ts",
-  "initRequired": true,
-  "installPrismaSkills": false,
-  "instantiationPattern": "connectionString",
-  "key": "postgresql",
-  "name": "PostgreSQL",
-  "notes": "PostgreSQL is a powerful, open source object-relational database system.",
-  "prismaDeclarationsSatisfied": false,
-  "prismaInitOutput": "../lib/generated/prisma",
-  "prismaProvider": "postgresql",
-  "provider": "postgresql",
-  "providerName": "PostgreSQL",
-  "recommendedScripts": [
-    "db:generate",
-    "db:push",
-    "db:studio",
-    "db:pull",
-  ],
-  "regularPackages": [
-    "@prisma/client@^7.10.1",
-    "@prisma/adapter-pg",
-    "pg",
-    "dotenv",
-  ],
-  "seedSelected": false,
-  "templateOutputPath": "lib/prisma.ts",
-  "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib.tmpl",
-  "year": 2026,
 }
 `;
 
-exports[`Characterization: Fresh project — plan output > planDatabase output for prismapostgres > plan-fresh-prismapostgres 1`] = `
+exports[`Database Generator - Dry-run Characterization > db-sqlite-fresh-dryrun 1`] = `
 {
-  "adapterClass": "PrismaPg",
-  "adapterImport": "PrismaPg",
-  "adapterPackage": "@prisma/adapter-pg",
-  "buildApprovalNames": [
-    "prisma",
-    "@prisma/engines",
+  "commandsRun": [],
+  "conflicts": [],
+  "created": [
+    "lib/prisma.ts",
   ],
-  "declaredProviderDepsDropped": [],
-  "dependencies": [
-    "@prisma/client@^7.10.1",
-    "@prisma/adapter-pg",
-    "pg",
-    "dotenv",
-  ],
-  "dependencyPlan": {
-    "dependencies": [
-      {
-        "requiresBuild": false,
-        "spec": "@prisma/client@^7.10.1",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "@prisma/adapter-pg",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "pg",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "dotenv",
-      },
-      {
-        "approvalOnly": true,
-        "requiresBuild": true,
-        "spec": "@prisma/engines",
-      },
+  "envFile": {
+    "action": "skipped",
+    "content": "",
+  },
+  "fileContents": {
+    ".env": "",
+    "package.json": "{
+  "devDependencies": {},
+  "dependencies": {},
+  "scripts": {}
+}",
+    "prisma/schema.prisma": "",
+  },
+  "generatorResult": {
+    "conflicts": [],
+    "created": [
+      "lib/prisma.ts",
     ],
-    "devDependencies": [
-      {
-        "requiresBuild": true,
-        "spec": "prisma@^7.10.1",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "@types/node",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "@types/pg",
-      },
+    "skipped": [],
+    "updated": [],
+    "warnings": [],
+    "wouldRun": [
+      "$ npm install @prisma/client@^7.10.1",
+      "$ npm install prisma@^7.10.1",
+      "pre-approve build scripts (prisma, @prisma/engines, better-sqlite3)",
+      "create minimal .env (header only + DATABASE_URL)",
+      "prisma init --datasource-provider sqlite --no-skills --output ../lib/generated/prisma",
+      "create prisma/schema.prisma, prisma7.config.ts, .env (Prisma-owned)",
+      "prisma db push",
+      "prisma generate --no-hints",
+      "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
     ],
   },
-  "devDependencies": [
-    "prisma@^7.10.1",
-    "@types/node",
-    "@types/pg",
+  "metadata": {
+    "fixtureId": "db-sqlite-fresh-dryrun",
+    "generator": "database",
+  },
+  "packageJson": {
+    "allowScripts": undefined,
+    "dependencies": {},
+    "devDependencies": {},
+    "scripts": {},
+  },
+  "prismaSchema": {
+    "action": "skipped",
+    "content": "",
+    "generatorOutput": "lib/generated/prisma",
+  },
+  "skipped": [],
+  "updated": [],
+  "verification": {
+    "failures": [],
+    "passed": true,
+  },
+  "warnings": [],
+  "wouldRun": [
+    "$ npm install @prisma/client@^7.10.1",
+    "$ npm install prisma@^7.10.1",
+    "pre-approve build scripts (prisma, @prisma/engines, better-sqlite3)",
+    "create minimal .env (header only + DATABASE_URL)",
+    "prisma init --datasource-provider sqlite --no-skills --output ../lib/generated/prisma",
+    "create prisma/schema.prisma, prisma7.config.ts, .env (Prisma-owned)",
+    "prisma db push",
+    "prisma generate --no-hints",
+    "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
   ],
-  "devPackages": [
-    "prisma@^7.10.1",
-    "@types/node",
-    "@types/pg",
-  ],
-  "displayName": "Prisma Postgres",
-  "driverPackage": "pg",
-  "envContent": undefined,
-  "envDatabaseUrlLine": "DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require"",
-  "envExists": false,
-  "envHasDatabaseUrl": false,
-  "envIndividualLines": null,
-  "envNeedsDatabaseUrl": true,
-  "envWrotePlaceholder": true,
-  "filesToCreate": [
-    {
-      "data": {
-        "adapterClass": "PrismaPg",
-        "adapterImport": "PrismaPg",
-        "adapterPackage": "@prisma/adapter-pg",
-        "dependencies": [
-          "@prisma/client@^7.10.1",
-          "@prisma/adapter-pg",
-          "pg",
-          "dotenv",
-        ],
-        "devDependencies": [
-          "prisma@^7.10.1",
-          "@types/node",
-          "@types/pg",
-        ],
-        "displayName": "Prisma Postgres",
-        "driverPackage": "pg",
-        "generatedClientImport": "./generated/prisma/client",
-        "helperImportFromSeed": "../lib/prisma",
-        "instantiationPattern": "connectionString",
-        "key": "prismapostgres",
-        "name": "Prisma Postgres",
-        "notes": "Prisma Postgres is a fully managed PostgreSQL-compatible database service.",
-        "prismaProvider": "postgresql",
-        "provider": "prismapostgres",
-        "providerName": "Prisma Postgres",
-        "recommendedScripts": [
-          "db:generate",
-          "db:push",
-          "db:studio",
-          "db:pull",
-        ],
-        "templateOutputPath": "lib/prisma.ts",
-        "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib.tmpl",
-        "year": 2026,
-      },
-      "path": "lib/prisma.ts",
-      "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib.tmpl",
-    },
-  ],
-  "generatedClientImport": "./generated/prisma/client",
-  "generatorOutput": "lib/generated/prisma",
-  "helperImportFromSeed": "../lib/prisma",
-  "helperPath": "lib/prisma.ts",
-  "initRequired": true,
-  "installPrismaSkills": false,
-  "instantiationPattern": "connectionString",
-  "key": "prismapostgres",
-  "name": "Prisma Postgres",
-  "notes": "Prisma Postgres is a fully managed PostgreSQL-compatible database service.",
-  "prismaDeclarationsSatisfied": false,
-  "prismaInitOutput": "../lib/generated/prisma",
-  "prismaProvider": "postgresql",
-  "provider": "prismapostgres",
-  "providerName": "Prisma Postgres",
-  "recommendedScripts": [
-    "db:generate",
-    "db:push",
-    "db:studio",
-    "db:pull",
-  ],
-  "regularPackages": [
-    "@prisma/client@^7.10.1",
-    "@prisma/adapter-pg",
-    "pg",
-    "dotenv",
-  ],
-  "seedSelected": false,
-  "templateOutputPath": "lib/prisma.ts",
-  "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib.tmpl",
-  "year": 2026,
 }
 `;
 
-exports[`Characterization: Fresh project — plan output > planDatabase output for sqlite > plan-fresh-sqlite 1`] = `
+exports[`Database Generator - Dry-run Characterization > db-sqlite-rerun-noop-dryrun 1`] = `
 {
-  "adapterClass": "PrismaBetterSqlite3",
-  "adapterImport": "PrismaBetterSqlite3",
-  "adapterPackage": "@prisma/adapter-better-sqlite3",
-  "buildApprovalNames": [
-    "prisma",
-    "@prisma/engines",
-    "better-sqlite3",
-  ],
-  "declaredProviderDepsDropped": [],
-  "dependencies": [
-    "@prisma/client@^7.10.1",
-    "@prisma/adapter-better-sqlite3",
-    "better-sqlite3@^12.6.0",
-    "dotenv",
-  ],
-  "dependencyPlan": {
-    "dependencies": [
-      {
-        "requiresBuild": false,
-        "spec": "@prisma/client@^7.10.1",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "@prisma/adapter-better-sqlite3",
-      },
-      {
-        "requiresBuild": true,
-        "spec": "better-sqlite3@^12.6.0",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "dotenv",
-      },
-      {
-        "approvalOnly": true,
-        "requiresBuild": true,
-        "spec": "@prisma/engines",
-      },
-    ],
-    "devDependencies": [
-      {
-        "requiresBuild": true,
-        "spec": "prisma@^7.10.1",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "@types/node",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "@types/better-sqlite3",
-      },
-    ],
-  },
-  "devDependencies": [
-    "prisma@^7.10.1",
-    "@types/node",
-    "@types/better-sqlite3",
-  ],
-  "devPackages": [
-    "prisma@^7.10.1",
-    "@types/node",
-    "@types/better-sqlite3",
-  ],
-  "displayName": "SQLite",
-  "driverPackage": "better-sqlite3",
-  "envContent": undefined,
-  "envDatabaseUrlLine": "DATABASE_URL="file:./dev.db"",
-  "envExists": false,
-  "envHasDatabaseUrl": false,
-  "envIndividualLines": null,
-  "envNeedsDatabaseUrl": true,
-  "envWrotePlaceholder": true,
-  "filesToCreate": [
+  "commandsRun": [],
+  "conflicts": [
     {
-      "data": {
-        "adapterClass": "PrismaBetterSqlite3",
-        "adapterImport": "PrismaBetterSqlite3",
-        "adapterPackage": "@prisma/adapter-better-sqlite3",
-        "dependencies": [
-          "@prisma/client@^7.10.1",
-          "@prisma/adapter-better-sqlite3",
-          "better-sqlite3@^12.6.0",
-          "dotenv",
-        ],
-        "devDependencies": [
-          "prisma@^7.10.1",
-          "@types/node",
-          "@types/better-sqlite3",
-        ],
-        "displayName": "SQLite",
-        "driverPackage": "better-sqlite3",
-        "generatedClientImport": "./generated/prisma/client",
-        "helperImportFromSeed": "../lib/prisma",
-        "instantiationPattern": "connectionString",
-        "key": "sqlite",
-        "name": "SQLite",
-        "notes": "SQLite is a file-based database suited for development and prototyping.",
-        "prismaProvider": "sqlite",
-        "provider": "sqlite",
-        "providerName": "SQLite",
-        "recommendedScripts": [
-          "db:generate",
-          "db:push",
-          "db:studio",
-          "db:pull",
-        ],
-        "templateOutputPath": "lib/prisma.ts",
-        "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib-sqlite.tmpl",
-        "year": 2026,
-      },
+      "existsAs": "file",
       "path": "lib/prisma.ts",
-      "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib-sqlite.tmpl",
     },
   ],
-  "generatedClientImport": "./generated/prisma/client",
-  "generatorOutput": "lib/generated/prisma",
-  "helperImportFromSeed": "../lib/prisma",
-  "helperPath": "lib/prisma.ts",
-  "initRequired": true,
-  "installPrismaSkills": false,
-  "instantiationPattern": "connectionString",
-  "key": "sqlite",
-  "name": "SQLite",
-  "notes": "SQLite is a file-based database suited for development and prototyping.",
-  "prismaDeclarationsSatisfied": false,
-  "prismaInitOutput": "../lib/generated/prisma",
-  "prismaProvider": "sqlite",
-  "provider": "sqlite",
-  "providerName": "SQLite",
-  "recommendedScripts": [
-    "db:generate",
-    "db:push",
-    "db:studio",
-    "db:pull",
+  "created": [],
+  "envFile": {
+    "action": "appended",
+    "content": "DATABASE_URL="file:./dev.db"
+",
+  },
+  "fileContents": {
+    ".env": "DATABASE_URL="file:./dev.db"
+",
+    ".gitignore": ".env
+",
+    "lib/generated/prisma/client.ts": "// generated client",
+    "lib/prisma.ts": "// Prisma client helper",
+    "package.json": "{
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.0",
+    "@types/node": "^20.0.0",
+    "prisma": "^7.10.1",
+    "tsx": "^4.0.0"
+  },
+  "dependencies": {
+    "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^16.0.0"
+  },
+  "scripts": {
+    "db:generate": "prisma generate --no-hints",
+    "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:studio": "prisma studio"
+  },
+  "allowScripts": {
+    "@prisma/engines": true,
+    "better-sqlite3": true,
+    "prisma": true
+  }
+}",
+    "prisma/schema.prisma": "generator client { provider = "prisma-client" output = "../lib/generated/prisma" }
+datasource db { provider = "sqlite" url = "file:./dev.db" }",
+    "prisma/seed.ts": "// seed",
+    "prisma7.config.ts": "import { defineConfig } from "prisma/config";
+export default defineConfig({ migrations: { path: "prisma/migrations", seed: "tsx prisma/seed.ts" } });",
+  },
+  "generatorResult": {
+    "conflicts": [
+      {
+        "existsAs": "file",
+        "path": "lib/prisma.ts",
+      },
+    ],
+    "created": [],
+    "skipped": [
+      ".gitignore (already covers .env)",
+      "Prisma initialization (schema.prisma already exists)",
+    ],
+    "updated": [],
+    "warnings": [],
+    "wouldRun": [
+      "pre-approve build scripts (prisma, @prisma/engines, better-sqlite3)",
+      "skip .env (already has DATABASE_URL)",
+      "prisma db push",
+      "prisma generate --no-hints",
+      "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
+    ],
+  },
+  "metadata": {
+    "fixtureId": "db-sqlite-rerun-noop-dryrun",
+    "generator": "database",
+  },
+  "packageJson": {
+    "allowScripts": {
+      "@prisma/engines": true,
+      "better-sqlite3": true,
+      "prisma": true,
+    },
+    "dependencies": {
+      "@prisma/adapter-better-sqlite3": "^7.10.1",
+      "@prisma/client": "^7.10.1",
+      "dotenv": "^16.0.0",
+    },
+    "devDependencies": {
+      "@types/better-sqlite3": "^7.6.0",
+      "@types/node": "^20.0.0",
+      "prisma": "^7.10.1",
+      "tsx": "^4.0.0",
+    },
+    "scripts": {
+      "db:generate": "prisma generate --no-hints",
+      "db:push": "prisma db push",
+      "db:seed": "tsx prisma/seed.ts",
+      "db:studio": "prisma studio",
+    },
+  },
+  "prismaSchema": {
+    "action": "merged",
+    "content": "generator client { provider = "prisma-client" output = "../lib/generated/prisma" }
+datasource db { provider = "sqlite" url = "file:./dev.db" }",
+    "generatorOutput": "lib/generated/prisma",
+  },
+  "skipped": [
+    ".gitignore (already covers .env)",
+    "Prisma initialization (schema.prisma already exists)",
   ],
-  "regularPackages": [
-    "@prisma/client@^7.10.1",
-    "@prisma/adapter-better-sqlite3",
-    "better-sqlite3@^12.6.0",
-    "dotenv",
+  "updated": [],
+  "verification": {
+    "failures": [],
+    "passed": true,
+  },
+  "warnings": [],
+  "wouldRun": [
+    "pre-approve build scripts (prisma, @prisma/engines, better-sqlite3)",
+    "skip .env (already has DATABASE_URL)",
+    "prisma db push",
+    "prisma generate --no-hints",
+    "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
   ],
-  "seedSelected": false,
-  "templateOutputPath": "lib/prisma.ts",
-  "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib-sqlite.tmpl",
-  "year": 2026,
 }
 `;
 
-exports[`Characterization: Fresh project — plan output > planDatabase output for sqlserver > plan-fresh-sqlserver 1`] = `
+exports[`Database Generator - Execute Phase Characterization > db-postgres-existing-env 1`] = `
 {
-  "adapterClass": "PrismaMssql",
-  "adapterImport": "PrismaMssql",
-  "adapterPackage": "@prisma/adapter-mssql",
-  "buildApprovalNames": [
-    "prisma",
-    "@prisma/engines",
-  ],
-  "declaredProviderDepsDropped": [],
-  "dependencies": [
-    "@prisma/client@^7.10.1",
-    "@prisma/adapter-mssql",
-    "dotenv",
-  ],
-  "dependencyPlan": {
-    "dependencies": [
-      {
-        "requiresBuild": false,
-        "spec": "@prisma/client@^7.10.1",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "@prisma/adapter-mssql",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "dotenv",
-      },
-      {
-        "approvalOnly": true,
-        "requiresBuild": true,
-        "spec": "@prisma/engines",
-      },
-    ],
-    "devDependencies": [
-      {
-        "requiresBuild": true,
-        "spec": "prisma@^7.10.1",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "@types/node",
-      },
-      {
-        "requiresBuild": false,
-        "spec": "@types/mssql",
-      },
-    ],
-  },
-  "devDependencies": [
-    "prisma@^7.10.1",
-    "@types/node",
-    "@types/mssql",
-  ],
-  "devPackages": [
-    "prisma@^7.10.1",
-    "@types/node",
-    "@types/mssql",
-  ],
-  "displayName": "SQL Server",
-  "driverPackage": "",
-  "envContent": undefined,
-  "envDatabaseUrlLine": "DATABASE_URL="sqlserver://HOST:1433;database=DATABASE;user=USER;password=PASSWORD;encrypt=true"",
-  "envExists": false,
-  "envHasDatabaseUrl": false,
-  "envIndividualLines": "HOST="HOST"
-DB_USER="USER"
-DB_PASSWORD="PASSWORD"
-DB_NAME="DATABASE"",
-  "envNeedsDatabaseUrl": true,
-  "envWrotePlaceholder": true,
-  "filesToCreate": [
+  "commandsRun": [
     {
-      "data": {
-        "adapterClass": "PrismaMssql",
-        "adapterImport": "PrismaMssql",
-        "adapterPackage": "@prisma/adapter-mssql",
-        "dependencies": [
-          "@prisma/client@^7.10.1",
-          "@prisma/adapter-mssql",
-          "dotenv",
-        ],
-        "devDependencies": [
-          "prisma@^7.10.1",
-          "@types/node",
-          "@types/mssql",
-        ],
-        "displayName": "SQL Server",
-        "driverPackage": "",
-        "generatedClientImport": "./generated/prisma/client",
-        "helperImportFromSeed": "../lib/prisma",
-        "instantiationPattern": "individualParams",
-        "key": "sqlserver",
-        "name": "SQL Server",
-        "notes": "Microsoft SQL Server is a relational database management system developed by Microsoft.",
-        "prismaProvider": "sqlserver",
-        "provider": "sqlserver",
-        "providerName": "SQL Server",
-        "recommendedScripts": [
-          "db:generate",
-          "db:push",
-          "db:studio",
-          "db:pull",
-        ],
-        "templateOutputPath": "lib/prisma.ts",
-        "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib-sqlserver.tmpl",
-        "year": 2026,
-      },
-      "path": "lib/prisma.ts",
-      "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib-sqlserver.tmpl",
+      "args": [
+        "install",
+        "-D",
+        "prisma@^7.10.1",
+      ],
+      "command": "npm-mock",
+      "type": "install",
+    },
+    {
+      "args": [
+        "install",
+        "@prisma/client@^7.10.1",
+      ],
+      "command": "npm-mock",
+      "type": "install",
+    },
+    {
+      "args": [
+        "prisma@7",
+        "init",
+        "--datasource-provider",
+        "postgresql",
+        "--no-skills",
+        "--output",
+        "../lib/generated/prisma",
+      ],
+      "command": "npx",
+      "type": "prisma-init",
+    },
+    {
+      "args": [
+        "prisma",
+        "generate",
+        "--no-hints",
+      ],
+      "command": "npx",
+      "type": "prisma-generate",
     },
   ],
-  "generatedClientImport": "./generated/prisma/client",
-  "generatorOutput": "lib/generated/prisma",
-  "helperImportFromSeed": "../lib/prisma",
-  "helperPath": "lib/prisma.ts",
-  "initRequired": true,
-  "installPrismaSkills": false,
-  "instantiationPattern": "individualParams",
-  "key": "sqlserver",
-  "name": "SQL Server",
-  "notes": "Microsoft SQL Server is a relational database management system developed by Microsoft.",
-  "prismaDeclarationsSatisfied": false,
-  "prismaInitOutput": "../lib/generated/prisma",
-  "prismaProvider": "sqlserver",
-  "provider": "sqlserver",
-  "providerName": "SQL Server",
-  "recommendedScripts": [
-    "db:generate",
-    "db:push",
-    "db:studio",
-    "db:pull",
+  "conflicts": [],
+  "created": [
+    ".gitignore (covers .env)",
+    "Prisma Client generated",
+    "lib/prisma.ts",
   ],
-  "regularPackages": [
-    "@prisma/client@^7.10.1",
-    "@prisma/adapter-mssql",
-    "dotenv",
+  "envFile": {
+    "action": "created",
+    "content": "DATABASE_URL=
+",
+  },
+  "fileContents": {
+    ".env": "DATABASE_URL=
+",
+    ".gitignore": ".env
+",
+    "lib/generated/prisma/client.ts": "// generated prisma client
+",
+    "lib/prisma.ts": "import "dotenv/config";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "./generated/prisma/client";
+
+// Fail loudly at import time: a missing DATABASE_URL must never silently
+// DXG writes an empty placeholder for
+// server providers and adapters are lazy, so the empty string must be
+// accepted to allow out-of-the-box db:seed (live-proven 2026-10-11).
+const connectionString = process.env.DATABASE_URL;
+
+if (connectionString === undefined) {
+  throw new Error(
+    "DATABASE_URL is not set. Add it to your .env file or export it in your environment.",
+  );
+}
+
+const adapter = new PrismaPg({ connectionString });
+const prisma = new PrismaClient({ adapter });
+
+export { prisma };
+",
+    "package.json": "{
+  "devDependencies": {
+    "prisma@^7.10.1": "latest"
+  },
+  "dependencies": {
+    "@prisma/client@^7.10.1": "latest"
+  },
+  "allowScripts": {
+    "@prisma/engines": true,
+    "prisma": true
+  },
+  "scripts": {
+    "db:generate": "prisma generate",
+    "db:pull": "prisma db pull",
+    "db:push": "prisma db push",
+    "db:studio": "prisma studio"
+  }
+}",
+    "prisma/schema.prisma": "generator client {
+  provider = "prisma-client"
+  output = "../lib/generated/prisma"
+}
+datasource db {
+  provider = "postgresql"
+}",
+    "prisma7.config.ts": "import { defineConfig } from "prisma/config";
+export default defineConfig({
+  migrations: {
+    path: "prisma/migrations",
+  },
+});
+",
+  },
+  "generatorResult": {
+    "conflicts": [],
+    "created": [
+      ".gitignore (covers .env)",
+      "Prisma Client generated",
+      "lib/prisma.ts",
+    ],
+    "skipped": [
+      "@types/pg, @types/node, dotenv, pg, @prisma/adapter-pg reinstall (already declared)",
+    ],
+    "updated": [
+      "pre-approved build scripts for prisma, @prisma/engines",
+      ".env (appended DATABASE_URL)",
+      "package.json",
+      "package.json scripts (db:generate)",
+      "package.json scripts (db:push)",
+      "package.json scripts (db:studio)",
+      "package.json scripts (db:pull)",
+    ],
+    "warnings": [
+      "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
+    ],
+    "wouldRun": [],
+  },
+  "metadata": {
+    "fixtureId": "db-postgres-existing-env",
+    "generator": "database",
+  },
+  "packageJson": {
+    "allowScripts": {
+      "@prisma/engines": true,
+      "prisma": true,
+    },
+    "dependencies": {
+      "@prisma/client@^7.10.1": "latest",
+    },
+    "devDependencies": {
+      "prisma@^7.10.1": "latest",
+    },
+    "scripts": {
+      "db:generate": "prisma generate",
+      "db:pull": "prisma db pull",
+      "db:push": "prisma db push",
+      "db:studio": "prisma studio",
+    },
+  },
+  "prismaSchema": {
+    "action": "merged",
+    "content": "generator client {
+  provider = "prisma-client"
+  output = "../lib/generated/prisma"
+}
+datasource db {
+  provider = "postgresql"
+}",
+    "generatorOutput": "lib/generated/prisma",
+  },
+  "skipped": [
+    "@types/pg, @types/node, dotenv, pg, @prisma/adapter-pg reinstall (already declared)",
   ],
-  "seedSelected": false,
-  "templateOutputPath": "lib/prisma.ts",
-  "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib-sqlserver.tmpl",
-  "year": 2026,
+  "updated": [
+    ".env (appended DATABASE_URL)",
+    "package.json",
+    "package.json scripts (db:generate)",
+    "package.json scripts (db:pull)",
+    "package.json scripts (db:push)",
+    "package.json scripts (db:studio)",
+    "pre-approved build scripts for prisma, @prisma/engines",
+  ],
+  "verification": {
+    "failures": [],
+    "passed": true,
+  },
+  "warnings": [
+    "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
+  ],
+  "wouldRun": [],
 }
 `;
 
-exports[`Characterization: Fresh project — summarize output (dry-run) > dry-run output for cockroachdb > dryrun-fresh-cockroachdb 1`] = `
-"Detected:
-  Package manager: pnpm
-  Existing Prisma setup: none
-
-  Requested: cockroachdb
-
-Created:
-  + lib/prisma.ts
-  + prisma/schema.prisma
-  + prisma7.config.ts
-
-Schema:
-  Action: created
-
-Environment:
-  Action: created
-
-Scripts Added:
-  + db:generate
-  + db:push
-  + db:studio
-  + db:pull
-
-Commands Run:
-  $ pnpm install @prisma/client@^<VERSION> @prisma/adapter-pg pg dotenv
-  $ pnpm install prisma@^<VERSION> @types/node @types/pg
-  $ pnpm prisma init --datasource-provider cockroachdb --no-skills
-  $ pnpm prisma generate --no-hints
-"
-`;
-
-exports[`Characterization: Fresh project — summarize output (dry-run) > dry-run output for mysql > dryrun-fresh-mysql 1`] = `
-"Detected:
-  Package manager: pnpm
-  Existing Prisma setup: none
-
-  Requested: mysql
-
-Created:
-  + lib/prisma.ts
-  + prisma/schema.prisma
-  + prisma7.config.ts
-
-Schema:
-  Action: created
-
-Environment:
-  Action: created
-
-Scripts Added:
-  + db:generate
-  + db:push
-  + db:studio
-  + db:pull
-
-Commands Run:
-  $ pnpm install @prisma/client@^<VERSION> @prisma/adapter-mariadb dotenv
-  $ pnpm install prisma@^<VERSION> @types/node
-  $ pnpm prisma init --datasource-provider mysql --no-skills
-  $ pnpm prisma generate --no-hints
-"
-`;
-
-exports[`Characterization: Fresh project — summarize output (dry-run) > dry-run output for planetscale > dryrun-fresh-planetscale 1`] = `
-"Detected:
-  Package manager: pnpm
-  Existing Prisma setup: none
-
-  Requested: planetscale
-
-Created:
-  + lib/prisma.ts
-  + prisma/schema.prisma
-  + prisma7.config.ts
-
-Schema:
-  Action: created
-
-Environment:
-  Action: created
-
-Scripts Added:
-  + db:generate
-  + db:push
-  + db:studio
-  + db:pull
-
-Commands Run:
-  $ pnpm install @prisma/client@^<VERSION> @prisma/adapter-planetscale undici dotenv
-  $ pnpm install prisma@^<VERSION> @types/node
-  $ pnpm prisma init --datasource-provider planetscale --no-skills
-  $ pnpm prisma generate --no-hints
-"
-`;
-
-exports[`Characterization: Fresh project — summarize output (dry-run) > dry-run output for postgresql > dryrun-fresh-postgresql 1`] = `
-"Detected:
-  Package manager: pnpm
-  Existing Prisma setup: none
-
-  Requested: postgresql
-
-Created:
-  + lib/prisma.ts
-  + prisma/schema.prisma
-  + prisma7.config.ts
-
-Schema:
-  Action: created
-
-Environment:
-  Action: created
-
-Scripts Added:
-  + db:generate
-  + db:push
-  + db:studio
-  + db:pull
-
-Commands Run:
-  $ pnpm install @prisma/client@^<VERSION> @prisma/adapter-pg pg dotenv
-  $ pnpm install prisma@^<VERSION> @types/node @types/pg
-  $ pnpm prisma init --datasource-provider postgresql --no-skills
-  $ pnpm prisma generate --no-hints
-"
-`;
-
-exports[`Characterization: Fresh project — summarize output (dry-run) > dry-run output for prismapostgres > dryrun-fresh-prismapostgres 1`] = `
-"Detected:
-  Package manager: pnpm
-  Existing Prisma setup: none
-
-  Requested: prismapostgres
-
-Created:
-  + lib/prisma.ts
-  + prisma/schema.prisma
-  + prisma7.config.ts
-
-Schema:
-  Action: created
-
-Environment:
-  Action: created
-
-Scripts Added:
-  + db:generate
-  + db:push
-  + db:studio
-  + db:pull
-
-Commands Run:
-  $ pnpm install @prisma/client@^<VERSION> @prisma/adapter-pg pg dotenv
-  $ pnpm install prisma@^<VERSION> @types/node @types/pg
-  $ pnpm prisma init --datasource-provider prismapostgres --no-skills
-  $ pnpm prisma generate --no-hints
-"
-`;
-
-exports[`Characterization: Fresh project — summarize output (dry-run) > dry-run output for sqlite > dryrun-fresh-sqlite 1`] = `
-"Detected:
-  Package manager: pnpm
-  Existing Prisma setup: none
-
-  Requested: sqlite
-
-Created:
-  + lib/prisma.ts
-  + prisma/schema.prisma
-  + prisma7.config.ts
-
-Schema:
-  Action: created
-
-Environment:
-  Action: created
-
-Scripts Added:
-  + db:generate
-  + db:push
-  + db:studio
-  + db:pull
-
-Commands Run:
-  $ pnpm install @prisma/client@^<VERSION> @prisma/adapter-better-sqlite3 better-sqlite3@^<VERSION> dotenv
-  $ pnpm install prisma@^<VERSION> @types/node @types/better-sqlite3
-  $ pnpm prisma init --datasource-provider sqlite --no-skills
-  $ pnpm prisma db push
-  $ pnpm prisma generate --no-hints
-"
-`;
-
-exports[`Characterization: Fresh project — summarize output (dry-run) > dry-run output for sqlserver > dryrun-fresh-sqlserver 1`] = `
-"Detected:
-  Package manager: pnpm
-  Existing Prisma setup: none
-
-  Requested: sqlserver
-
-Created:
-  + lib/prisma.ts
-  + prisma/schema.prisma
-  + prisma7.config.ts
-
-Schema:
-  Action: created
-
-Environment:
-  Action: created
-
-Scripts Added:
-  + db:generate
-  + db:push
-  + db:studio
-  + db:pull
-
-Commands Run:
-  $ pnpm install @prisma/client@^<VERSION> @prisma/adapter-mssql dotenv
-  $ pnpm install prisma@^<VERSION> @types/node @types/mssql
-  $ pnpm prisma init --datasource-provider sqlserver --no-skills
-  $ pnpm prisma generate --no-hints
-"
-`;
-
-exports[`Characterization: Partially configured — schema only > dry-run with existing schema (no config) > dryrun-partial-schema-only 1`] = `
-"Detected:
-  Package manager: pnpm
-  Existing Prisma setup: Prisma sqlite
-  Existing auth setup: Prisma sqlite
-
-  Requested: sqlite
-
-Created:
-  + lib/prisma.ts
-
-Environment:
-  Action: created
-
-Scripts Added:
-  + db:generate
-  + db:push
-  + db:studio
-  + db:pull
-
-Commands Run:
-  $ pnpm install @prisma/client@^<VERSION> @prisma/adapter-better-sqlite3 better-sqlite3@^<VERSION> dotenv
-  $ pnpm install prisma@^<VERSION> @types/node @types/better-sqlite3
-  $ pnpm prisma db push
-  $ pnpm prisma generate --no-hints
-
-Skipped:
-  - Prisma initialization (schema.prisma already exists)
-"
-`;
-
-exports[`Characterization: Partially configured — schema only > planDatabase with existing schema (no config) > plan-partial-schema-only 1`] = `
+exports[`Database Generator - Execute Phase Characterization > db-postgres-existing-schema 1`] = `
 {
-  "adapterClass": "PrismaBetterSqlite3",
-  "adapterImport": "PrismaBetterSqlite3",
-  "adapterPackage": "@prisma/adapter-better-sqlite3",
-  "buildApprovalNames": [
-    "prisma",
-    "@prisma/engines",
-    "better-sqlite3",
-  ],
-  "declaredProviderDepsDropped": [
-    "@types/better-sqlite3",
-    "@types/node",
-    "dotenv",
-    "better-sqlite3",
-    "@prisma/adapter-better-sqlite3",
-  ],
-  "dependencies": [
-    "@prisma/client@^7.10.1",
-    "@prisma/adapter-better-sqlite3",
-    "better-sqlite3@^12.6.0",
-    "dotenv",
-  ],
-  "dependencyPlan": {
-    "dependencies": [
-      {
-        "requiresBuild": false,
-        "spec": "@prisma/client@^7.10.1",
-      },
-      {
-        "approvalOnly": true,
-        "requiresBuild": true,
-        "spec": "@prisma/engines",
-      },
-    ],
-    "devDependencies": [
-      {
-        "requiresBuild": true,
-        "spec": "prisma@^7.10.1",
-      },
-    ],
-  },
-  "devDependencies": [
-    "prisma@^7.10.1",
-    "@types/node",
-    "@types/better-sqlite3",
-  ],
-  "devPackages": [
-    "prisma@^7.10.1",
-  ],
-  "displayName": "SQLite",
-  "driverPackage": "better-sqlite3",
-  "envContent": undefined,
-  "envDatabaseUrlLine": "DATABASE_URL="file:./dev.db"",
-  "envExists": false,
-  "envHasDatabaseUrl": false,
-  "envIndividualLines": null,
-  "envNeedsDatabaseUrl": true,
-  "envWrotePlaceholder": true,
-  "filesToCreate": [
+  "commandsRun": [
     {
-      "data": {
-        "adapterClass": "PrismaBetterSqlite3",
-        "adapterImport": "PrismaBetterSqlite3",
-        "adapterPackage": "@prisma/adapter-better-sqlite3",
-        "dependencies": [
-          "@prisma/client@^7.10.1",
-          "@prisma/adapter-better-sqlite3",
-          "better-sqlite3@^12.6.0",
-          "dotenv",
-        ],
-        "devDependencies": [
-          "prisma@^7.10.1",
-          "@types/node",
-          "@types/better-sqlite3",
-        ],
-        "displayName": "SQLite",
-        "driverPackage": "better-sqlite3",
-        "generatedClientImport": "./generated/prisma/client",
-        "helperImportFromSeed": "../lib/prisma",
-        "instantiationPattern": "connectionString",
-        "key": "sqlite",
-        "name": "SQLite",
-        "notes": "SQLite is a file-based database suited for development and prototyping.",
-        "prismaProvider": "sqlite",
-        "provider": "sqlite",
-        "providerName": "SQLite",
-        "recommendedScripts": [
-          "db:generate",
-          "db:push",
-          "db:studio",
-          "db:pull",
-        ],
-        "templateOutputPath": "lib/prisma.ts",
-        "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib-sqlite.tmpl",
-        "year": 2026,
-      },
-      "path": "lib/prisma.ts",
-      "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib-sqlite.tmpl",
+      "args": [
+        "install",
+        "-D",
+        "prisma@^7.10.1",
+      ],
+      "command": "npm-mock",
+      "type": "install",
+    },
+    {
+      "args": [
+        "install",
+        "@prisma/client@^7.10.1",
+      ],
+      "command": "npm-mock",
+      "type": "install",
+    },
+    {
+      "args": [
+        "prisma",
+        "generate",
+        "--no-hints",
+      ],
+      "command": "npx",
+      "type": "prisma-generate",
     },
   ],
-  "generatedClientImport": "./generated/prisma/client",
-  "generatorOutput": "lib/generated/prisma",
-  "helperImportFromSeed": "../lib/prisma",
-  "helperPath": "lib/prisma.ts",
-  "initRequired": false,
-  "installPrismaSkills": false,
-  "instantiationPattern": "connectionString",
-  "key": "sqlite",
-  "name": "SQLite",
-  "notes": "SQLite is a file-based database suited for development and prototyping.",
-  "prismaDeclarationsSatisfied": false,
-  "prismaInitOutput": "../lib/generated/prisma",
-  "prismaProvider": "sqlite",
-  "provider": "sqlite",
-  "providerName": "SQLite",
-  "recommendedScripts": [
-    "db:generate",
-    "db:push",
-    "db:studio",
-    "db:pull",
+  "conflicts": [],
+  "created": [
+    ".gitignore (covers .env)",
+    "Prisma Client generated",
+    "lib/prisma.ts",
   ],
-  "regularPackages": [
-    "@prisma/client@^7.10.1",
+  "envFile": {
+    "action": "created",
+    "content": "DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"
+",
+  },
+  "fileContents": {
+    ".env": "DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"
+",
+    ".gitignore": ".env
+",
+    "lib/generated/prisma/client.ts": "// generated prisma client
+",
+    "lib/prisma.ts": "import "dotenv/config";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "./generated/prisma/client";
+
+// Fail loudly at import time: a missing DATABASE_URL must never silently
+// DXG writes an empty placeholder for
+// server providers and adapters are lazy, so the empty string must be
+// accepted to allow out-of-the-box db:seed (live-proven 2026-10-11).
+const connectionString = process.env.DATABASE_URL;
+
+if (connectionString === undefined) {
+  throw new Error(
+    "DATABASE_URL is not set. Add it to your .env file or export it in your environment.",
+  );
+}
+
+const adapter = new PrismaPg({ connectionString });
+const prisma = new PrismaClient({ adapter });
+
+export { prisma };
+",
+    "package.json": "{
+  "devDependencies": {
+    "prisma@^7.10.1": "latest"
+  },
+  "dependencies": {
+    "@prisma/client@^7.10.1": "latest"
+  },
+  "allowScripts": {
+    "@prisma/engines": true,
+    "prisma": true
+  },
+  "scripts": {
+    "db:generate": "prisma generate",
+    "db:pull": "prisma db pull",
+    "db:push": "prisma db push",
+    "db:studio": "prisma studio"
+  }
+}",
+    "prisma/schema.prisma": "generator client { provider = "prisma-client" output = "../lib/generated/prisma" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }",
+    "prisma7.config.ts": "import { defineConfig } from "prisma/config";
+export default defineConfig({ migrations: { path: "prisma/migrations" } });",
+  },
+  "generatorResult": {
+    "conflicts": [],
+    "created": [
+      ".gitignore (covers .env)",
+      "Prisma Client generated",
+      "lib/prisma.ts",
+    ],
+    "skipped": [
+      "@types/pg, @types/node, dotenv, pg, @prisma/adapter-pg reinstall (already declared)",
+      "Prisma initialization (schema.prisma already exists)",
+    ],
+    "updated": [
+      "pre-approved build scripts for prisma, @prisma/engines",
+      ".env (replaced placeholder DATABASE_URL)",
+      "package.json",
+      "package.json scripts (db:generate)",
+      "package.json scripts (db:push)",
+      "package.json scripts (db:studio)",
+      "package.json scripts (db:pull)",
+    ],
+    "warnings": [
+      "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
+    ],
+    "wouldRun": [],
+  },
+  "metadata": {
+    "fixtureId": "db-postgres-existing-schema",
+    "generator": "database",
+  },
+  "packageJson": {
+    "allowScripts": {
+      "@prisma/engines": true,
+      "prisma": true,
+    },
+    "dependencies": {
+      "@prisma/client@^7.10.1": "latest",
+    },
+    "devDependencies": {
+      "prisma@^7.10.1": "latest",
+    },
+    "scripts": {
+      "db:generate": "prisma generate",
+      "db:pull": "prisma db pull",
+      "db:push": "prisma db push",
+      "db:studio": "prisma studio",
+    },
+  },
+  "prismaSchema": {
+    "action": "merged",
+    "content": "generator client { provider = "prisma-client" output = "../lib/generated/prisma" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }",
+    "generatorOutput": "lib/generated/prisma",
+  },
+  "skipped": [
+    "@types/pg, @types/node, dotenv, pg, @prisma/adapter-pg reinstall (already declared)",
+    "Prisma initialization (schema.prisma already exists)",
   ],
-  "seedSelected": false,
-  "templateOutputPath": "lib/prisma.ts",
-  "templatePath": "D:\\Programmation\\NEXT JS 2026\\dxg\\packages\\generators\\src\\generators\\database\\templates\\prisma-client-lib-sqlite.tmpl",
-  "year": 2026,
+  "updated": [
+    ".env (replaced placeholder DATABASE_URL)",
+    "package.json",
+    "package.json scripts (db:generate)",
+    "package.json scripts (db:pull)",
+    "package.json scripts (db:push)",
+    "package.json scripts (db:studio)",
+    "pre-approved build scripts for prisma, @prisma/engines",
+  ],
+  "verification": {
+    "failures": [],
+    "passed": true,
+  },
+  "warnings": [
+    "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
+  ],
+  "wouldRun": [],
+}
+`;
+
+exports[`Database Generator - Execute Phase Characterization > db-postgres-fresh 1`] = `
+{
+  "commandsRun": [
+    {
+      "args": [
+        "install",
+        "-D",
+        "prisma@^7.10.1",
+      ],
+      "command": "npm-mock",
+      "type": "install",
+    },
+    {
+      "args": [
+        "install",
+        "@prisma/client@^7.10.1",
+      ],
+      "command": "npm-mock",
+      "type": "install",
+    },
+    {
+      "args": [
+        "prisma@7",
+        "init",
+        "--datasource-provider",
+        "postgresql",
+        "--no-skills",
+        "--output",
+        "../lib/generated/prisma",
+      ],
+      "command": "npx",
+      "type": "prisma-init",
+    },
+    {
+      "args": [
+        "prisma",
+        "generate",
+        "--no-hints",
+      ],
+      "command": "npx",
+      "type": "prisma-generate",
+    },
+  ],
+  "conflicts": [],
+  "created": [
+    ".env (minimal, DATABASE_URL)",
+    ".gitignore (covers .env)",
+    "Prisma Client generated",
+    "lib/prisma.ts",
+  ],
+  "envFile": {
+    "action": "created",
+    "content": "DATABASE_URL=
+",
+  },
+  "fileContents": {
+    ".env": "DATABASE_URL=
+",
+    ".gitignore": ".env
+",
+    "lib/generated/prisma/client.ts": "// generated prisma client
+",
+    "lib/prisma.ts": "import "dotenv/config";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "./generated/prisma/client";
+
+// Fail loudly at import time: a missing DATABASE_URL must never silently
+// DXG writes an empty placeholder for
+// server providers and adapters are lazy, so the empty string must be
+// accepted to allow out-of-the-box db:seed (live-proven 2026-10-11).
+const connectionString = process.env.DATABASE_URL;
+
+if (connectionString === undefined) {
+  throw new Error(
+    "DATABASE_URL is not set. Add it to your .env file or export it in your environment.",
+  );
+}
+
+const adapter = new PrismaPg({ connectionString });
+const prisma = new PrismaClient({ adapter });
+
+export { prisma };
+",
+    "package.json": "{
+  "devDependencies": {
+    "prisma@^7.10.1": "latest"
+  },
+  "dependencies": {
+    "@prisma/client@^7.10.1": "latest"
+  },
+  "allowScripts": {
+    "@prisma/engines": true,
+    "prisma": true
+  },
+  "scripts": {
+    "db:generate": "prisma generate",
+    "db:pull": "prisma db pull",
+    "db:push": "prisma db push",
+    "db:studio": "prisma studio"
+  }
+}",
+    "prisma/schema.prisma": "generator client {
+  provider = "prisma-client"
+  output = "../lib/generated/prisma"
+}
+datasource db {
+  provider = "postgresql"
+}",
+    "prisma7.config.ts": "import { defineConfig } from "prisma/config";
+export default defineConfig({
+  migrations: {
+    path: "prisma/migrations",
+  },
+});
+",
+  },
+  "generatorResult": {
+    "conflicts": [],
+    "created": [
+      ".env (minimal, DATABASE_URL)",
+      ".gitignore (covers .env)",
+      "Prisma Client generated",
+      "lib/prisma.ts",
+    ],
+    "skipped": [
+      "@types/pg, @types/node, dotenv, pg, @prisma/adapter-pg reinstall (already declared)",
+    ],
+    "updated": [
+      "pre-approved build scripts for prisma, @prisma/engines",
+      "package.json",
+      "package.json scripts (db:generate)",
+      "package.json scripts (db:push)",
+      "package.json scripts (db:studio)",
+      "package.json scripts (db:pull)",
+    ],
+    "warnings": [
+      "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
+    ],
+    "wouldRun": [],
+  },
+  "metadata": {
+    "fixtureId": "db-postgres-fresh",
+    "generator": "database",
+  },
+  "packageJson": {
+    "allowScripts": {
+      "@prisma/engines": true,
+      "prisma": true,
+    },
+    "dependencies": {
+      "@prisma/client@^7.10.1": "latest",
+    },
+    "devDependencies": {
+      "prisma@^7.10.1": "latest",
+    },
+    "scripts": {
+      "db:generate": "prisma generate",
+      "db:pull": "prisma db pull",
+      "db:push": "prisma db push",
+      "db:studio": "prisma studio",
+    },
+  },
+  "prismaSchema": {
+    "action": "merged",
+    "content": "generator client {
+  provider = "prisma-client"
+  output = "../lib/generated/prisma"
+}
+datasource db {
+  provider = "postgresql"
+}",
+    "generatorOutput": "lib/generated/prisma",
+  },
+  "skipped": [
+    "@types/pg, @types/node, dotenv, pg, @prisma/adapter-pg reinstall (already declared)",
+  ],
+  "updated": [
+    "package.json",
+    "package.json scripts (db:generate)",
+    "package.json scripts (db:pull)",
+    "package.json scripts (db:push)",
+    "package.json scripts (db:studio)",
+    "pre-approved build scripts for prisma, @prisma/engines",
+  ],
+  "verification": {
+    "failures": [],
+    "passed": true,
+  },
+  "warnings": [
+    "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
+  ],
+  "wouldRun": [],
+}
+`;
+
+exports[`Database Generator - Execute Phase Characterization > db-sqlite-existing-env 1`] = `
+{
+  "commandsRun": [
+    {
+      "args": [
+        "install",
+        "-D",
+        "prisma@^7.10.1",
+      ],
+      "command": "npm-mock",
+      "type": "install",
+    },
+    {
+      "args": [
+        "install",
+        "@prisma/client@^7.10.1",
+      ],
+      "command": "npm-mock",
+      "type": "install",
+    },
+    {
+      "args": [
+        "prisma@7",
+        "init",
+        "--datasource-provider",
+        "sqlite",
+        "--no-skills",
+        "--output",
+        "../lib/generated/prisma",
+      ],
+      "command": "npx",
+      "type": "prisma-init",
+    },
+    {
+      "args": [
+        "prisma",
+        "db",
+        "push",
+      ],
+      "command": "npx",
+      "type": "prisma-db-push",
+    },
+    {
+      "args": [
+        "prisma",
+        "generate",
+        "--no-hints",
+      ],
+      "command": "npx",
+      "type": "prisma-generate",
+    },
+  ],
+  "conflicts": [],
+  "created": [
+    ".gitignore (covers .env)",
+    "Prisma Client generated",
+    "lib/prisma.ts",
+  ],
+  "envFile": {
+    "action": "created",
+    "content": "DATABASE_URL="file:./dev.db"
+",
+  },
+  "fileContents": {
+    ".env": "DATABASE_URL="file:./dev.db"
+",
+    ".gitignore": ".env
+",
+    "lib/generated/prisma/client.ts": "// generated prisma client
+",
+    "lib/prisma.ts": "import "dotenv/config";
+import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaClient } from "./generated/prisma/client";
+
+// Fail loudly at import time: a missing DATABASE_URL must never silently
+// DXG writes an empty placeholder for
+// server providers and adapters are lazy, so the empty string must be
+// accepted to allow out-of-the-box db:seed (live-proven 2026-10-11).
+const connectionString = process.env.DATABASE_URL;
+
+if (connectionString === undefined) {
+  throw new Error(
+    "DATABASE_URL is not set. Add it to your .env file or export it in your environment.",
+  );
+}
+
+const adapter = new PrismaBetterSqlite3({ url: connectionString });
+const prisma = new PrismaClient({ adapter });
+
+export { prisma };
+",
+    "package.json": "{
+  "devDependencies": {
+    "prisma@^7.10.1": "latest"
+  },
+  "dependencies": {
+    "@prisma/client@^7.10.1": "latest"
+  },
+  "allowScripts": {
+    "@prisma/engines": true,
+    "prisma": true
+  },
+  "scripts": {
+    "db:generate": "prisma generate",
+    "db:pull": "prisma db pull",
+    "db:push": "prisma db push",
+    "db:studio": "prisma studio"
+  }
+}",
+    "prisma/schema.prisma": "generator client {
+  provider = "prisma-client"
+  output = "../lib/generated/prisma"
+}
+datasource db {
+  provider = "sqlite"
+}",
+    "prisma7.config.ts": "import { defineConfig } from "prisma/config";
+export default defineConfig({
+  migrations: {
+    path: "prisma/migrations",
+  },
+});
+",
+  },
+  "generatorResult": {
+    "conflicts": [],
+    "created": [
+      ".gitignore (covers .env)",
+      "Prisma Client generated",
+      "lib/prisma.ts",
+    ],
+    "skipped": [
+      "@types/better-sqlite3, @types/node, dotenv, better-sqlite3, @prisma/adapter-better-sqlite3 reinstall (already declared)",
+    ],
+    "updated": [
+      "pre-approved build scripts for prisma, @prisma/engines",
+      ".env (replaced placeholder DATABASE_URL)",
+      "package.json",
+      "package.json scripts (db:generate)",
+      "package.json scripts (db:push)",
+      "package.json scripts (db:studio)",
+      "package.json scripts (db:pull)",
+    ],
+    "warnings": [
+      "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
+    ],
+    "wouldRun": [],
+  },
+  "metadata": {
+    "fixtureId": "db-sqlite-existing-env",
+    "generator": "database",
+  },
+  "packageJson": {
+    "allowScripts": {
+      "@prisma/engines": true,
+      "prisma": true,
+    },
+    "dependencies": {
+      "@prisma/client@^7.10.1": "latest",
+    },
+    "devDependencies": {
+      "prisma@^7.10.1": "latest",
+    },
+    "scripts": {
+      "db:generate": "prisma generate",
+      "db:pull": "prisma db pull",
+      "db:push": "prisma db push",
+      "db:studio": "prisma studio",
+    },
+  },
+  "prismaSchema": {
+    "action": "merged",
+    "content": "generator client {
+  provider = "prisma-client"
+  output = "../lib/generated/prisma"
+}
+datasource db {
+  provider = "sqlite"
+}",
+    "generatorOutput": "lib/generated/prisma",
+  },
+  "skipped": [
+    "@types/better-sqlite3, @types/node, dotenv, better-sqlite3, @prisma/adapter-better-sqlite3 reinstall (already declared)",
+  ],
+  "updated": [
+    ".env (replaced placeholder DATABASE_URL)",
+    "package.json",
+    "package.json scripts (db:generate)",
+    "package.json scripts (db:pull)",
+    "package.json scripts (db:push)",
+    "package.json scripts (db:studio)",
+    "pre-approved build scripts for prisma, @prisma/engines",
+  ],
+  "verification": {
+    "failures": [
+      "Build scripts blocked for: better-sqlite3",
+    ],
+    "passed": false,
+  },
+  "warnings": [
+    "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
+  ],
+  "wouldRun": [],
+}
+`;
+
+exports[`Database Generator - Execute Phase Characterization > db-sqlite-existing-schema 1`] = `
+{
+  "commandsRun": [
+    {
+      "args": [
+        "install",
+        "-D",
+        "prisma@^7.10.1",
+      ],
+      "command": "npm-mock",
+      "type": "install",
+    },
+    {
+      "args": [
+        "install",
+        "@prisma/client@^7.10.1",
+      ],
+      "command": "npm-mock",
+      "type": "install",
+    },
+    {
+      "args": [
+        "prisma",
+        "db",
+        "push",
+      ],
+      "command": "npx",
+      "type": "prisma-db-push",
+    },
+    {
+      "args": [
+        "prisma",
+        "generate",
+        "--no-hints",
+      ],
+      "command": "npx",
+      "type": "prisma-generate",
+    },
+  ],
+  "conflicts": [],
+  "created": [
+    ".gitignore (covers .env)",
+    "Prisma Client generated",
+    "lib/prisma.ts",
+  ],
+  "envFile": {
+    "action": "created",
+    "content": "DATABASE_URL="file:./dev.db"
+",
+  },
+  "fileContents": {
+    ".env": "DATABASE_URL="file:./dev.db"
+",
+    ".gitignore": ".env
+",
+    "lib/generated/prisma/client.ts": "// generated prisma client
+",
+    "lib/prisma.ts": "import "dotenv/config";
+import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaClient } from "./generated/prisma/client";
+
+// Fail loudly at import time: a missing DATABASE_URL must never silently
+// DXG writes an empty placeholder for
+// server providers and adapters are lazy, so the empty string must be
+// accepted to allow out-of-the-box db:seed (live-proven 2026-10-11).
+const connectionString = process.env.DATABASE_URL;
+
+if (connectionString === undefined) {
+  throw new Error(
+    "DATABASE_URL is not set. Add it to your .env file or export it in your environment.",
+  );
+}
+
+const adapter = new PrismaBetterSqlite3({ url: connectionString });
+const prisma = new PrismaClient({ adapter });
+
+export { prisma };
+",
+    "package.json": "{
+  "devDependencies": {
+    "prisma@^7.10.1": "latest"
+  },
+  "dependencies": {
+    "@prisma/client@^7.10.1": "latest"
+  },
+  "allowScripts": {
+    "@prisma/engines": true,
+    "prisma": true
+  },
+  "scripts": {
+    "db:generate": "prisma generate",
+    "db:pull": "prisma db pull",
+    "db:push": "prisma db push",
+    "db:studio": "prisma studio"
+  }
+}",
+    "prisma/schema.prisma": "generator client { provider = "prisma-client" output = "../lib/generated/prisma" }
+datasource db { provider = "sqlite" url = "file:./dev.db" }",
+    "prisma7.config.ts": "import { defineConfig } from "prisma/config";
+export default defineConfig({ migrations: { path: "prisma/migrations" } });",
+  },
+  "generatorResult": {
+    "conflicts": [],
+    "created": [
+      ".gitignore (covers .env)",
+      "Prisma Client generated",
+      "lib/prisma.ts",
+    ],
+    "skipped": [
+      "@types/better-sqlite3, @types/node, dotenv, better-sqlite3, @prisma/adapter-better-sqlite3 reinstall (already declared)",
+      "Prisma initialization (schema.prisma already exists)",
+    ],
+    "updated": [
+      "pre-approved build scripts for prisma, @prisma/engines",
+      ".env (replaced placeholder DATABASE_URL)",
+      "package.json",
+      "package.json scripts (db:generate)",
+      "package.json scripts (db:push)",
+      "package.json scripts (db:studio)",
+      "package.json scripts (db:pull)",
+    ],
+    "warnings": [
+      "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
+    ],
+    "wouldRun": [],
+  },
+  "metadata": {
+    "fixtureId": "db-sqlite-existing-schema",
+    "generator": "database",
+  },
+  "packageJson": {
+    "allowScripts": {
+      "@prisma/engines": true,
+      "prisma": true,
+    },
+    "dependencies": {
+      "@prisma/client@^7.10.1": "latest",
+    },
+    "devDependencies": {
+      "prisma@^7.10.1": "latest",
+    },
+    "scripts": {
+      "db:generate": "prisma generate",
+      "db:pull": "prisma db pull",
+      "db:push": "prisma db push",
+      "db:studio": "prisma studio",
+    },
+  },
+  "prismaSchema": {
+    "action": "merged",
+    "content": "generator client { provider = "prisma-client" output = "../lib/generated/prisma" }
+datasource db { provider = "sqlite" url = "file:./dev.db" }",
+    "generatorOutput": "lib/generated/prisma",
+  },
+  "skipped": [
+    "@types/better-sqlite3, @types/node, dotenv, better-sqlite3, @prisma/adapter-better-sqlite3 reinstall (already declared)",
+    "Prisma initialization (schema.prisma already exists)",
+  ],
+  "updated": [
+    ".env (replaced placeholder DATABASE_URL)",
+    "package.json",
+    "package.json scripts (db:generate)",
+    "package.json scripts (db:pull)",
+    "package.json scripts (db:push)",
+    "package.json scripts (db:studio)",
+    "pre-approved build scripts for prisma, @prisma/engines",
+  ],
+  "verification": {
+    "failures": [
+      "Build scripts blocked for: better-sqlite3",
+    ],
+    "passed": false,
+  },
+  "warnings": [
+    "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
+  ],
+  "wouldRun": [],
+}
+`;
+
+exports[`Database Generator - Execute Phase Characterization > db-sqlite-fresh 1`] = `
+{
+  "commandsRun": [
+    {
+      "args": [
+        "install",
+        "-D",
+        "prisma@^7.10.1",
+      ],
+      "command": "npm-mock",
+      "type": "install",
+    },
+    {
+      "args": [
+        "install",
+        "@prisma/client@^7.10.1",
+      ],
+      "command": "npm-mock",
+      "type": "install",
+    },
+    {
+      "args": [
+        "prisma@7",
+        "init",
+        "--datasource-provider",
+        "sqlite",
+        "--no-skills",
+        "--output",
+        "../lib/generated/prisma",
+      ],
+      "command": "npx",
+      "type": "prisma-init",
+    },
+    {
+      "args": [
+        "prisma",
+        "db",
+        "push",
+      ],
+      "command": "npx",
+      "type": "prisma-db-push",
+    },
+    {
+      "args": [
+        "prisma",
+        "generate",
+        "--no-hints",
+      ],
+      "command": "npx",
+      "type": "prisma-generate",
+    },
+  ],
+  "conflicts": [],
+  "created": [
+    ".env (minimal, DATABASE_URL)",
+    ".gitignore (covers .env)",
+    "Prisma Client generated",
+    "lib/prisma.ts",
+  ],
+  "envFile": {
+    "action": "created",
+    "content": "DATABASE_URL="file:./dev.db"
+",
+  },
+  "fileContents": {
+    ".env": "DATABASE_URL="file:./dev.db"
+",
+    ".gitignore": ".env
+",
+    "lib/generated/prisma/client.ts": "// generated prisma client
+",
+    "lib/prisma.ts": "import "dotenv/config";
+import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaClient } from "./generated/prisma/client";
+
+// Fail loudly at import time: a missing DATABASE_URL must never silently
+// DXG writes an empty placeholder for
+// server providers and adapters are lazy, so the empty string must be
+// accepted to allow out-of-the-box db:seed (live-proven 2026-10-11).
+const connectionString = process.env.DATABASE_URL;
+
+if (connectionString === undefined) {
+  throw new Error(
+    "DATABASE_URL is not set. Add it to your .env file or export it in your environment.",
+  );
+}
+
+const adapter = new PrismaBetterSqlite3({ url: connectionString });
+const prisma = new PrismaClient({ adapter });
+
+export { prisma };
+",
+    "package.json": "{
+  "devDependencies": {
+    "prisma@^7.10.1": "latest"
+  },
+  "dependencies": {
+    "@prisma/client@^7.10.1": "latest"
+  },
+  "allowScripts": {
+    "@prisma/engines": true,
+    "prisma": true
+  },
+  "scripts": {
+    "db:generate": "prisma generate",
+    "db:pull": "prisma db pull",
+    "db:push": "prisma db push",
+    "db:studio": "prisma studio"
+  }
+}",
+    "prisma/schema.prisma": "generator client {
+  provider = "prisma-client"
+  output = "../lib/generated/prisma"
+}
+datasource db {
+  provider = "sqlite"
+}",
+    "prisma7.config.ts": "import { defineConfig } from "prisma/config";
+export default defineConfig({
+  migrations: {
+    path: "prisma/migrations",
+  },
+});
+",
+  },
+  "generatorResult": {
+    "conflicts": [],
+    "created": [
+      ".env (minimal, DATABASE_URL)",
+      ".gitignore (covers .env)",
+      "Prisma Client generated",
+      "lib/prisma.ts",
+    ],
+    "skipped": [
+      "@types/better-sqlite3, @types/node, dotenv, better-sqlite3, @prisma/adapter-better-sqlite3 reinstall (already declared)",
+    ],
+    "updated": [
+      "pre-approved build scripts for prisma, @prisma/engines",
+      "package.json",
+      "package.json scripts (db:generate)",
+      "package.json scripts (db:push)",
+      "package.json scripts (db:studio)",
+      "package.json scripts (db:pull)",
+    ],
+    "warnings": [
+      "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
+    ],
+    "wouldRun": [],
+  },
+  "metadata": {
+    "fixtureId": "db-sqlite-fresh",
+    "generator": "database",
+  },
+  "packageJson": {
+    "allowScripts": {
+      "@prisma/engines": true,
+      "prisma": true,
+    },
+    "dependencies": {
+      "@prisma/client@^7.10.1": "latest",
+    },
+    "devDependencies": {
+      "prisma@^7.10.1": "latest",
+    },
+    "scripts": {
+      "db:generate": "prisma generate",
+      "db:pull": "prisma db pull",
+      "db:push": "prisma db push",
+      "db:studio": "prisma studio",
+    },
+  },
+  "prismaSchema": {
+    "action": "merged",
+    "content": "generator client {
+  provider = "prisma-client"
+  output = "../lib/generated/prisma"
+}
+datasource db {
+  provider = "sqlite"
+}",
+    "generatorOutput": "lib/generated/prisma",
+  },
+  "skipped": [
+    "@types/better-sqlite3, @types/node, dotenv, better-sqlite3, @prisma/adapter-better-sqlite3 reinstall (already declared)",
+  ],
+  "updated": [
+    "package.json",
+    "package.json scripts (db:generate)",
+    "package.json scripts (db:pull)",
+    "package.json scripts (db:push)",
+    "package.json scripts (db:studio)",
+    "pre-approved build scripts for prisma, @prisma/engines",
+  ],
+  "verification": {
+    "failures": [
+      "Build scripts blocked for: better-sqlite3",
+    ],
+    "passed": false,
+  },
+  "warnings": [
+    "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
+  ],
+  "wouldRun": [],
+}
+`;
+
+exports[`Database Generator - Execute Phase Characterization > db-sqlite-rerun-noop 1`] = `
+{
+  "commandsRun": [
+    {
+      "args": [
+        "prisma",
+        "db",
+        "push",
+      ],
+      "command": "npx",
+      "type": "prisma-db-push",
+    },
+    {
+      "args": [
+        "prisma",
+        "generate",
+        "--no-hints",
+      ],
+      "command": "npx",
+      "type": "prisma-generate",
+    },
+  ],
+  "conflicts": [],
+  "created": [
+    "Prisma Client generated",
+  ],
+  "envFile": {
+    "action": "appended",
+    "content": "DATABASE_URL="file:./dev.db"
+",
+  },
+  "fileContents": {
+    ".env": "DATABASE_URL="file:./dev.db"
+",
+    ".gitignore": ".env
+",
+    "lib/generated/prisma/client.ts": "// generated prisma client
+",
+    "lib/prisma.ts": "import "dotenv/config";
+import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaClient } from "./generated/prisma/client";
+
+// Fail loudly at import time: a missing DATABASE_URL must never silently
+// DXG writes an empty placeholder for
+// server providers and adapters are lazy, so the empty string must be
+// accepted to allow out-of-the-box db:seed (live-proven 2026-10-11).
+const connectionString = process.env.DATABASE_URL;
+
+if (connectionString === undefined) {
+  throw new Error(
+    "DATABASE_URL is not set. Add it to your .env file or export it in your environment.",
+  );
+}
+
+const adapter = new PrismaBetterSqlite3({ url: connectionString });
+const prisma = new PrismaClient({ adapter });
+
+export { prisma };
+",
+    "package.json": "{
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.0",
+    "@types/node": "^20.0.0",
+    "prisma": "^7.10.1",
+    "tsx": "^4.0.0"
+  },
+  "dependencies": {
+    "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^16.0.0"
+  },
+  "scripts": {
+    "db:generate": "prisma generate",
+    "db:pull": "prisma db pull",
+    "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:studio": "prisma studio"
+  },
+  "allowScripts": {
+    "@prisma/engines": true,
+    "better-sqlite3": true,
+    "prisma": true
+  }
+}",
+    "prisma/schema.prisma": "generator client { provider = "prisma-client" output = "../lib/generated/prisma" }
+datasource db { provider = "sqlite" url = "file:./dev.db" }",
+    "prisma/seed.ts": "// seed",
+    "prisma7.config.ts": "import { defineConfig } from "prisma/config";
+export default defineConfig({ migrations: { path: "prisma/migrations", seed: "tsx prisma/seed.ts" } });",
+  },
+  "generatorResult": {
+    "conflicts": [],
+    "created": [
+      "Prisma Client generated",
+    ],
+    "skipped": [
+      "prisma and @prisma/client reinstall (already declared at the verified pin)",
+      "@types/better-sqlite3, @types/node, dotenv, better-sqlite3, @prisma/adapter-better-sqlite3 reinstall (already declared)",
+      "Prisma initialization (schema.prisma already exists)",
+      ".gitignore (already covers .env)",
+      "package.json script db:push (already exists)",
+      "package.json script db:studio (already exists)",
+    ],
+    "updated": [
+      ".env (replaced placeholder DATABASE_URL)",
+      "package.json",
+      "package.json scripts (db:generate)",
+      "package.json scripts (db:pull)",
+      "lib/prisma.ts",
+    ],
+    "warnings": [],
+    "wouldRun": [],
+  },
+  "metadata": {
+    "fixtureId": "db-sqlite-rerun-noop",
+    "generator": "database",
+  },
+  "packageJson": {
+    "allowScripts": {
+      "@prisma/engines": true,
+      "better-sqlite3": true,
+      "prisma": true,
+    },
+    "dependencies": {
+      "@prisma/adapter-better-sqlite3": "^7.10.1",
+      "@prisma/client": "^7.10.1",
+      "dotenv": "^16.0.0",
+    },
+    "devDependencies": {
+      "@types/better-sqlite3": "^7.6.0",
+      "@types/node": "^20.0.0",
+      "prisma": "^7.10.1",
+      "tsx": "^4.0.0",
+    },
+    "scripts": {
+      "db:generate": "prisma generate",
+      "db:pull": "prisma db pull",
+      "db:push": "prisma db push",
+      "db:seed": "tsx prisma/seed.ts",
+      "db:studio": "prisma studio",
+    },
+  },
+  "prismaSchema": {
+    "action": "merged",
+    "content": "generator client { provider = "prisma-client" output = "../lib/generated/prisma" }
+datasource db { provider = "sqlite" url = "file:./dev.db" }",
+    "generatorOutput": "lib/generated/prisma",
+  },
+  "skipped": [
+    ".gitignore (already covers .env)",
+    "@types/better-sqlite3, @types/node, dotenv, better-sqlite3, @prisma/adapter-better-sqlite3 reinstall (already declared)",
+    "Prisma initialization (schema.prisma already exists)",
+    "package.json script db:push (already exists)",
+    "package.json script db:studio (already exists)",
+    "prisma and @prisma/client reinstall (already declared at the verified pin)",
+  ],
+  "updated": [
+    ".env (replaced placeholder DATABASE_URL)",
+    "lib/prisma.ts",
+    "package.json",
+    "package.json scripts (db:generate)",
+    "package.json scripts (db:pull)",
+  ],
+  "verification": {
+    "failures": [
+      "Build scripts blocked for: better-sqlite3",
+    ],
+    "passed": false,
+  },
+  "warnings": [],
+  "wouldRun": [],
 }
 `;

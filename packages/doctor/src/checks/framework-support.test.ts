@@ -19,16 +19,7 @@ function makeContext(
       projectRoot: cwd,
       workspaceRoot: cwd,
       framework,
-      language: { name: "typescript", detected: false },
       packageManager: "npm",
-      styling: { name: "", detected: false, version: null, configFile: null },
-      capabilities: {
-        hasTests: false,
-        hasLinting: false,
-        hasFormatter: false,
-        hasCI: false,
-        hasDocker: false,
-      },
       packageJson: { name: "test", private: true },
     },
     fs: {

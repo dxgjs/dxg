@@ -16,7 +16,7 @@ vi.mock("@dxgjs/generators", () => ({
 }));
 
 import { prepareContext, validateFrameworkSupport } from "../src/generator-run";
-import type { ProjectAwareness } from "@dxgjs/workspace";
+import type { FrameworkInfo, ProjectAwareness } from "@dxgjs/workspace";
 import type { CommanderOptions } from "../src/generator-run";
 import { ValidationError } from "@dxgjs/errors";
 
@@ -117,7 +117,7 @@ describe("prepareContext — package-manager single source of truth", () => {
 });
 
 describe("validateFrameworkSupport — Next.js App Router only", () => {
-  function makeFrameworkAwareness(frameworkName: string, detected: boolean, projectRoot = process.cwd()): ProjectAwareness {
+  function makeFrameworkAwareness(frameworkName: FrameworkInfo["name"], detected: boolean, projectRoot = process.cwd()): ProjectAwareness {
     return {
       projectRoot,
       workspaceRoot: projectRoot,
@@ -145,13 +145,23 @@ describe("validateFrameworkSupport — Next.js App Router only", () => {
     return tmpDir;
   }
 
+  async function createTempAppDir(): Promise<string> {
+    const { mkdtemp } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const tmpDir = await mkdtemp(`${tmpdir()}/dxg-test-`);
+    const { mkdir } = await import("node:fs/promises");
+    await mkdir(`${tmpDir}/app`, { recursive: true });
+    return tmpDir;
+  }
+
   test("allows unknown framework (detected: false)", async () => {
     const awareness = makeFrameworkAwareness("unknown", false);
     await expect(validateFrameworkSupport(awareness)).resolves.not.toThrow();
   });
 
   test("allows Next.js App Router (next-app)", async () => {
-    const awareness = makeFrameworkAwareness("next-app", true);
+    const tmpDir = await createTempAppDir();
+    const awareness = makeFrameworkAwareness("next-app", true, tmpDir);
     await expect(validateFrameworkSupport(awareness)).resolves.not.toThrow();
   });
 
@@ -180,7 +190,8 @@ describe("validateFrameworkSupport — Next.js App Router only", () => {
 
   test("no warning for Next.js App Router", async () => {
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const awareness = makeFrameworkAwareness("next-app", true);
+    const tmpDir = await createTempAppDir();
+    const awareness = makeFrameworkAwareness("next-app", true, tmpDir);
     await expect(validateFrameworkSupport(awareness)).resolves.not.toThrow();
     expect(warnSpy).not.toHaveBeenCalled();
     warnSpy.mockRestore();

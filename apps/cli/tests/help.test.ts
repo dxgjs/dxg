@@ -1,4 +1,4 @@
-import { describe, test, expect, vi, beforeEach } from "vitest";
+import { describe, test, expect, vi } from "vitest";
 import type { Command } from "commander";
 
 /** Strip ANSI escape codes from a string for snapshot testing. */

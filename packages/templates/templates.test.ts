@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach } from "vitest";
+import { describe, test, expect } from "vitest";
 import { render, renderSync, compile, compileFile } from "./src/index.js";
 
 describe("Templates Engine — AST-based Handlebars-inspired", () => {

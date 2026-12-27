@@ -37,7 +37,12 @@ exports[`TerminalRenderer - snapshot tests > formatOperationSummary > renders a 
   "  Package manager: [36mpnpm[39m",
   "  Existing Prisma setup: [36mnone[39m",
   "",
-  "  Requested: [36mpostgresql[39m",
+  "[1mRequested:[22m",
+  "  Database provider: [36mpostgresql[39m",
+  "  Prisma agent skills: [2mno[22m",
+  "  Database scripts: [36mrecommended[39m",
+  "  Database URL: [2mnot configured[22m",
+  "  Client helper: [36mlib/prisma.ts[39m",
   "",
   "[1mCreated:[22m",
   "  [32m+[39m [36mprisma/schema.prisma[39m",
@@ -73,7 +78,12 @@ exports[`TerminalRenderer - snapshot tests > formatOperationSummary > renders su
   "  Package manager: [36mpnpm[39m",
   "  Existing Prisma setup: [36mnone[39m",
   "",
-  "  Requested: [36mpostgresql[39m",
+  "[1mRequested:[22m",
+  "  Database provider: [36mpostgresql[39m",
+  "  Prisma agent skills: [2mno[22m",
+  "  Database scripts: [36mrecommended[39m",
+  "  Database URL: [2mnot configured[22m",
+  "  Client helper: [36mlib/prisma.ts[39m",
   "",
   "[1mCreated:[22m",
   "  [32m+[39m [36mprisma/schema.prisma[39m",
@@ -109,7 +119,12 @@ exports[`TerminalRenderer - snapshot tests > formatOperationSummary > renders su
   "  Package manager: [36mpnpm[39m",
   "  Existing Prisma setup: [36mnone[39m",
   "",
-  "  Requested: [36mpostgresql[39m",
+  "[1mRequested:[22m",
+  "  Database provider: [36mpostgresql[39m",
+  "  Prisma agent skills: [2mno[22m",
+  "  Database scripts: [36mrecommended[39m",
+  "  Database URL: [2mnot configured[22m",
+  "  Client helper: [36mlib/prisma.ts[39m",
   "",
   "[1mCreated:[22m",
   "  [32m+[39m [36mprisma/schema.prisma[39m",
@@ -151,7 +166,12 @@ exports[`TerminalRenderer - snapshot tests > formatOperationSummary > renders su
   "  Package manager: [36mpnpm[39m",
   "  Existing Prisma setup: [36mnone[39m",
   "",
-  "  Requested: [36mpostgresql[39m",
+  "[1mRequested:[22m",
+  "  Database provider: [36mpostgresql[39m",
+  "  Prisma agent skills: [2mno[22m",
+  "  Database scripts: [36mrecommended[39m",
+  "  Database URL: [2mnot configured[22m",
+  "  Client helper: [36mlib/prisma.ts[39m",
   "",
   "[1mCreated:[22m",
   "  [32m+[39m [36mprisma/schema.prisma[39m",
@@ -184,14 +204,8 @@ exports[`TerminalRenderer - snapshot tests > formatOperationSummary > renders su
 ]
 `;
 
-exports[`TerminalRenderer - snapshot tests > formatOutro > renders dry-run outro correctly 1`] = `
-"[32m✓ Dry run complete![39m
-Database provider: [36mPostgreSQL[39m | Schema: [32mcreated[39m | Client: [36mlib/prisma.ts[39m"
-`;
+exports[`TerminalRenderer - snapshot tests > formatOutro > renders dry-run outro correctly 1`] = `"Database setup complete! Provider: PostgreSQL | Adapter: @prisma/adapter-pg | Client: lib/prisma.ts"`;
 
 exports[`TerminalRenderer - snapshot tests > formatOutro > renders failure outro correctly 1`] = `"[31mDatabase setup complete! Provider: PostgreSQL | Adapter: @prisma/adapter-pg | Client: lib/prisma.ts[39m"`;
 
-exports[`TerminalRenderer - snapshot tests > formatOutro > renders success outro correctly 1`] = `
-"[32m✓ Database setup complete![39m
-Provider: [36mPostgreSQL[39m | Schema: [32mcreated[39m | Client: [36mlib/prisma.ts[39m"
-`;
+exports[`TerminalRenderer - snapshot tests > formatOutro > renders success outro correctly 1`] = `"Database setup complete! Provider: PostgreSQL | Adapter: @prisma/adapter-pg | Client: lib/prisma.ts"`;

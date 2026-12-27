@@ -11,6 +11,7 @@ export default {
     "@dxgjs/fs",
     "@dxgjs/generators",
     "@dxgjs/prompts",
+    "@dxgjs/terminal",
     "@dxgjs/templates",
     "@dxgjs/workspace",
     "commander",

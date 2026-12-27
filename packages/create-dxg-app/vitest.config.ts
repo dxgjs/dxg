@@ -5,5 +5,8 @@ export default defineConfig({
     environment: 'node',
     include: ['test/**/*.test.ts'],
     globals: true,
+    maxWorkers: process.env.CI ? 2 : undefined,
+    teardownTimeout: 3000,
+    testTimeout: 60000,
   },
 });

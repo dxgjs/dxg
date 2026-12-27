@@ -6,42 +6,50 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
-      time: "04:00"
+      time: "08:00"
       timezone: "UTC"
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 3
+    labels:
+      - "dependencies"
     commit-message:
       prefix: "chore(ci)"
-
-  # npm/pnpm updates (Dependabot reads pnpm-lock.yaml with npm ecosystem)
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "04:00"
-      timezone: "UTC"
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: "chore(deps)"
     groups:
-      # Group development dependencies together
-      dev-dependencies:
-        dependency-type: "development"
+      actions-minor-and-patch:
+        patterns:
+          - "*"
         update-types:
           - "minor"
           - "patch"
-      # Group production dependencies together
-      production-dependencies:
-        dependency-type: "production"
+
+  # npm/pnpm updates (Dependabot reads pnpm-lock.yaml with npm ecosystem)
+  - package-ecosystem: "npm"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 10
+    cooldown:
+      default-days: 3
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      minor-and-patch:
+        patterns:
+          - "*"
         update-types:
           - "minor"
           - "patch"
     ignore:
       # Stay on Prisma ORM v7 until v8 is supported by dxg
       - dependency-name: "prisma"
-        update-type: "version-update:semver-major"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "@prisma/*"
-        update-type: "version-update:semver-major"
+        update-types: ["version-update:semver-major"]
     directories:
       # Root package.json
       - "/"

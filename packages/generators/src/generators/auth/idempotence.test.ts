@@ -29,8 +29,12 @@ import { note as noteMock } from "@dxgjs/prompts";
 import { createDependencyInstaller } from "../../install/installer";
 import * as path from "path";
 import * as os from "os";
+import { mergeAuthSchema, generateFullAuthSchema } from "./merge-schema";
+import { emptyAuthInspection } from "./auth-meta";
+import { planAuth, executeAuth, type AuthAnswers } from "./index";
 import type { FSInterface, Generator } from "../../types";
 import type { ProjectAwareness } from "@dxgjs/workspace";
+import { ValidationError } from "@dxgjs/errors";
 
 /**
  * PackageJson via the public awareness surface.
@@ -285,7 +289,7 @@ vi.mock("@dxgjs/templates", async () => {
     await vi.importActual<typeof import("@dxgjs/templates")>("@dxgjs/templates");
   return {
     ...actual,
-    render: vi.fn().mockImplementation(async (templateName: string, _data: unknown) => {
+    render: vi.fn().mockImplementation(async (templateName: string) => {
       // Return mock content based on template name
       if (templateName.includes("lib-auth.ts")) {
         return "// betterAuth config\nimport { betterAuth } from 'better-auth';\nexport const auth = betterAuth({ emailAndPassword: { enabled: true } });";
@@ -525,11 +529,16 @@ const FULLY_CONFIGURED_AUTH_PROJECT = {
 
 async function seedProject(manifest: unknown = MY_APP_PACKAGE_JSON) {
   await fs.writeFile("package.json", JSON.stringify(manifest, null, 2), "utf8");
+  // Ensure Next.js App Router structure exists for validateProjectContext
+  fsMockStore._directories.add("app");
   // Ensure email directory exists for inspectEmailModule
   fsMockStore._directories.add("emails");
   fsMockStore._directories.add("lib/email");
   fsMockStore._directories.add("data");
   fsMockStore._directories.add("scripts");
+  // Prisma schema required by the auth database-existence guard
+  fsMockStore._directories.add("prisma");
+  fsMockStore._files.set("prisma/schema.prisma", PRISMA_SCHEMA_WITH_AUTH_MODELS);
 }
 
 function readManifestFromDisk(): PackageJson {
@@ -590,6 +599,10 @@ function seedReconciledProject(): void {
   fsMockStore._files.set("lib/generated-routes.ts", "// generated routes");
   fsMockStore._files.set("lib/auth-schemas.ts", "// auth schemas");
   fsMockStore._files.set("app/api/auth/[...all]/route.ts", "// auth route");
+  fsMockStore._directories.add("app");
+  fsMockStore._directories.add("app/api");
+  fsMockStore._directories.add("app/api/auth");
+  fsMockStore._directories.add("app/api/auth/[...all]");
   fsMockStore._directories.add("emails");
   fsMockStore._files.set("emails/verification-email.tsx", "// verification email");
   fsMockStore._files.set("emails/reset-password-email.tsx", "// reset email");
@@ -1327,8 +1340,8 @@ describe("mode contracts", () => {
 
     // Nothing executed: no install, no prisma command, no routes generate
     expect((fs.executeCommand as Mock).mock.calls).toHaveLength(0);
-    // Nothing written to disk
-    expect(fsMockStore._files.has("prisma/schema.prisma")).toBe(false);
+    // Nothing written to disk during the dry-run (prisma/schema.prisma is
+    // pre-seeded to satisfy the database-existence guard, not written by the run)
     expect(fsMockStore._files.has("lib/auth.ts")).toBe(false);
     expect(fsMockStore._files.has(".env")).toBe(false);
   });
@@ -1607,5 +1620,176 @@ describe("blocklist idempotence", () => {
     // Blocklist updated
     const blocklist = fsMockStore._files.get("data/disposable-domains.json")!;
     expect(blocklist).toBe('["example.com"]'); // mock value
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Schema merge — Prisma 7 datasource (no url)
+// ---------------------------------------------------------------------------
+
+describe("schema merge — Prisma 7 datasource (no url)", () => {
+  const ctx = makeContext();
+
+  function datasourceBlock(schema: string): string | undefined {
+    const m = schema.match(/datasource\s+\w+\s*\{[^}]*\}/s);
+    if (!m) return undefined;
+    // Normalize CRLF and Prisma's alignment whitespace for stable comparisons
+    return m[0].replace(/\r\n/g, "\n").replace(/\s+/g, " ");
+  }
+
+  test("(a) generateFullAuthSchema emits postgresql datasource without url", () => {
+    const schema = generateFullAuthSchema({});
+    expect(schema).toContain('provider = "postgresql"');
+    expect(schema).not.toContain("url = env(");
+    expect(schema).not.toContain('url = ""');
+  });
+
+  test("(b) existing postgresql datasource with url → preserved (not rewritten)", async () => {
+    const existing = 'datasource db {\n  provider = "postgresql"\n  url = env("DATABASE_URL")\n}';
+    const result = await mergeAuthSchema(ctx, existing);
+    const block = datasourceBlock(result.schema)!;
+    // User-owned datasource is never rewritten (provider, url, or any attribute)
+    expect(block).toContain('provider = "postgresql"');
+    expect(block).toContain('url = env("DATABASE_URL")');
+    expect(result.schema).toContain("model User");
+    expect(result.schema).not.toContain('url = ""');
+  });
+
+  test("(c) existing postgresql datasource with url and models → preserved", async () => {
+    const existing = [
+      "datasource db {",
+      '  provider = "postgresql"',
+      '  url = env("DATABASE_URL")',
+      "}",
+      "",
+      'model Post {',
+      "  id String @id",
+      "}",
+    ].join("\n");
+    const result = await mergeAuthSchema(ctx, existing);
+    const block = datasourceBlock(result.schema)!;
+    expect(block).toContain('provider = "postgresql"');
+    expect(block).toContain('url = env("DATABASE_URL")');
+    expect(result.schema).toContain("model Post");
+    expect(result.schema).toContain("model User");
+  });
+
+  test("(d) existing mysql datasource with url → preserved (not replaced by postgresql)", async () => {
+    const existing = 'datasource db {\n  provider = "mysql"\n  url = env("DATABASE_URL")\n}';
+    const result = await mergeAuthSchema(ctx, existing);
+    const block = datasourceBlock(result.schema)!;
+    expect(block).toContain('provider = "mysql"');
+    expect(block).toContain('url = env("DATABASE_URL")');
+    expect(result.schema).not.toContain('provider = "postgresql"');
+  });
+
+  test("(e) schema with models but no datasource → postgresql added without url", async () => {
+    const existing = 'model Post {\n  id String @id\n}';
+    const result = await mergeAuthSchema(ctx, existing);
+    const block = datasourceBlock(result.schema)!;
+    expect(block).toContain('datasource db {');
+    expect(block).toContain('provider = "postgresql"');
+    expect(block).not.toContain("url = env(");
+    expect(block).not.toContain('url = ""');
+    expect(result.schema).toContain("model Post");
+    expect(result.schema).toContain("model User");
+  });
+
+  test("(f) existing postgresql datasource without url → preserved", async () => {
+    const existing = 'datasource db {\n  provider = "postgresql"\n}';
+    const result = await mergeAuthSchema(ctx, existing);
+    const block = datasourceBlock(result.schema)!;
+    expect(block).toContain('provider = "postgresql"');
+    expect(block).not.toContain("url = env(");
+    expect(block).not.toContain('url = ""');
+    expect(result.schema).toContain("model User");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Guard: database prerequisite
+// ---------------------------------------------------------------------------
+
+describe("guard — database prerequisite", () => {
+  test("auth run throws ValidationError 'No database found' when prisma/schema.prisma is absent, before any install or write", async () => {
+    // Minimal project: manifest + app dirs, deliberately NO prisma/schema.prisma.
+    await fs.writeFile("package.json", JSON.stringify(MY_APP_PACKAGE_JSON, null, 2), "utf8");
+    fsMockStore._directories.add("app");
+    fsMockStore._directories.add("emails");
+    fsMockStore._directories.add("lib/email");
+    fsMockStore._directories.add("data");
+    fsMockStore._directories.add("scripts");
+
+    const context = makeContext();
+    context.dryRun = false;
+    context.force = false;
+    context.nonInteractive = true;
+
+    await expect(
+      authGenerator.run(
+        {
+          "social-providers": "github,google",
+          plugins: "twoFactor,lastLoginMethod",
+          "enable-email-password": true,
+          "enable-email-verification": true,
+          "email-provider": "resend",
+          "add-middleware": true,
+          "auth-helper-path": "lib/auth.ts",
+          "auth-client-path": "lib/auth-client.ts",
+          "email-dir": "emails",
+          "auth-scripts": "recommended",
+          "install-auth-skills": false,
+          dryRun: false,
+          force: false,
+        },
+        context,
+      ),
+    ).rejects.toThrow(ValidationError);
+
+    // Fail-fast: nothing installed, nothing written before the guard threw.
+    expect(installCalls()).toHaveLength(0);
+    expect(fsMockStore._files.has("lib/auth.ts")).toBe(false);
+    expect(fsMockStore._files.has(".env")).toBe(false);
+    expect(fsMockStore._files.has("prisma/schema.prisma")).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Execute phase: command ordering
+// ---------------------------------------------------------------------------
+
+describe("execute phase — command ordering", () => {
+  test("commandsRun is ordered: prisma generate, then routes:generate, then update:blocklist", async () => {
+    await seedProject(MY_APP_PACKAGE_JSON);
+    fsMockStore._directories.add("prisma");
+
+    const answers = {
+      enableEmailPassword: true,
+      enableEmailVerification: true,
+      socialProviders: ["github", "google"],
+      plugins: ["twoFactor", "lastLoginMethod"],
+      emailProvider: "resend",
+      addMiddleware: true,
+      authHelperPath: "lib/auth.ts",
+      authClientPath: "lib/auth-client.ts",
+      emailDir: "emails",
+      authScripts: "recommended",
+      installAuthSkills: false,
+    } as AuthAnswers;
+
+    const context = makeContext(MY_APP_PACKAGE_JSON);
+    context.dryRun = false;
+    context.force = true;
+    context.nonInteractive = true;
+
+    const inspection = emptyAuthInspection();
+    const plan = await planAuth(answers, context, inspection);
+    const execResult = await executeAuth(answers, context, plan, inspection);
+
+    expect(execResult.commandsRun).toEqual([
+      "prisma generate",
+      "routes:generate",
+      "update:blocklist",
+    ]);
   });
 });

@@ -53,6 +53,7 @@ export async function inspectAuth(
   ctx: GeneratorContext,
   _options: { includeDevDeps?: boolean } = {},
 ): Promise<AuthInspection> {
+  void _options;
   const inspection = emptyAuthInspection();
 
   // 1. package.json inspection
