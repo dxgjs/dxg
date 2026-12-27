@@ -59,7 +59,7 @@ jobs:
         run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Lint
-        run: turbo run lint
+        run: pnpm exec turbo run lint
 
   typecheck:
     name: Typecheck
@@ -87,7 +87,7 @@ jobs:
         run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Typecheck
-        run: turbo run typecheck
+        run: pnpm exec turbo run typecheck
 
   test:
     name: Test
@@ -117,7 +117,7 @@ jobs:
         run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Test
-        run: turbo run test --concurrency=2
+        run: pnpm exec turbo run test --concurrency=2
 
   verify-node-22-18:
     name: Node 22.18.0 exact (engines floor)
@@ -142,10 +142,10 @@ jobs:
         run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Typecheck
-        run: turbo run typecheck
+        run: pnpm exec turbo run typecheck
 
       - name: Test
-        run: turbo run test --concurrency=2
+        run: pnpm exec turbo run test --concurrency=2
 
   docs-sync:
     name: Documentation Sync Check
