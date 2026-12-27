@@ -56,7 +56,7 @@
     "package-manager-detector": "1.10.0",
     "rimraf": "^6.1.4",
     "tsup": "8.5.1",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "vitest": "5.1.2"
   }
 }
