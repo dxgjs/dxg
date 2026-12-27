@@ -58,6 +58,7 @@ OTHER_VAR=value
     "content": "",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [],
   "skipped": [],
   "updated": [],
   "verification": {
@@ -138,6 +139,7 @@ export default defineConfig({ migrations: { path: "prisma/migrations" } });",
 datasource db { provider = "postgresql" url = env("DATABASE_URL") }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [],
   "skipped": [
     "Prisma initialization (schema.prisma already exists)",
   ],
@@ -212,6 +214,7 @@ exports[`Database Generator - Dry-run Characterization > db-postgres-fresh-dryru
     "content": "",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [],
   "skipped": [],
   "updated": [],
   "verification": {
@@ -291,6 +294,7 @@ DATABASE_URL="file:./dev.db"
     "content": "",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [],
   "skipped": [],
   "updated": [],
   "verification": {
@@ -371,6 +375,7 @@ export default defineConfig({ migrations: { path: "prisma/migrations" } });",
 datasource db { provider = "sqlite" url = "file:./dev.db" }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [],
   "skipped": [
     "Prisma initialization (schema.prisma already exists)",
   ],
@@ -447,6 +452,7 @@ exports[`Database Generator - Dry-run Characterization > db-sqlite-fresh-dryrun 
     "content": "",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [],
   "skipped": [],
   "updated": [],
   "verification": {
@@ -576,6 +582,7 @@ export default defineConfig({ migrations: { path: "prisma/migrations", seed: "ts
 datasource db { provider = "sqlite" url = "file:./dev.db" }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [],
   "skipped": [
     ".gitignore (already covers .env)",
     "Prisma initialization (schema.prisma already exists)",
@@ -768,6 +775,77 @@ datasource db {
 }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "@prisma/client@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "@prisma/client@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma@7",
+          "init",
+          "--datasource-provider",
+          "postgresql",
+          "--no-skills",
+          "--output",
+          "../lib/generated/prisma",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": {
+        "args": [
+          "prisma@7",
+          "init",
+          "--datasource-provider",
+          "postgresql",
+          "--no-skills",
+          "--output",
+          "../lib/generated/prisma",
+        ],
+        "parseFn": "parseNlx",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skipped": [
     "@types/pg, @types/node, dotenv, pg, @prisma/adapter-pg reinstall (already declared)",
   ],
@@ -936,6 +1014,51 @@ export default defineConfig({ migrations: { path: "prisma/migrations" } });",
 datasource db { provider = "postgresql" url = env("DATABASE_URL") }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "@prisma/client@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "@prisma/client@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skipped": [
     "@types/pg, @types/node, dotenv, pg, @prisma/adapter-pg reinstall (already declared)",
     "Prisma initialization (schema.prisma already exists)",
@@ -1133,6 +1256,77 @@ datasource db {
 }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "@prisma/client@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "@prisma/client@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma@7",
+          "init",
+          "--datasource-provider",
+          "postgresql",
+          "--no-skills",
+          "--output",
+          "../lib/generated/prisma",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": {
+        "args": [
+          "prisma@7",
+          "init",
+          "--datasource-provider",
+          "postgresql",
+          "--no-skills",
+          "--output",
+          "../lib/generated/prisma",
+        ],
+        "parseFn": "parseNlx",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skipped": [
     "@types/pg, @types/node, dotenv, pg, @prisma/adapter-pg reinstall (already declared)",
   ],
@@ -1336,6 +1530,88 @@ datasource db {
 }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "@prisma/client@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "@prisma/client@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma@7",
+          "init",
+          "--datasource-provider",
+          "sqlite",
+          "--no-skills",
+          "--output",
+          "../lib/generated/prisma",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": {
+        "args": [
+          "prisma@7",
+          "init",
+          "--datasource-provider",
+          "sqlite",
+          "--no-skills",
+          "--output",
+          "../lib/generated/prisma",
+        ],
+        "parseFn": "parseNlx",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "db",
+          "push",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skipped": [
     "@types/better-sqlite3, @types/node, dotenv, better-sqlite3, @prisma/adapter-better-sqlite3 reinstall (already declared)",
   ],
@@ -1515,6 +1791,62 @@ export default defineConfig({ migrations: { path: "prisma/migrations" } });",
 datasource db { provider = "sqlite" url = "file:./dev.db" }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "@prisma/client@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "@prisma/client@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "db",
+          "push",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skipped": [
     "@types/better-sqlite3, @types/node, dotenv, better-sqlite3, @prisma/adapter-better-sqlite3 reinstall (already declared)",
     "Prisma initialization (schema.prisma already exists)",
@@ -1723,6 +2055,88 @@ datasource db {
 }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "@prisma/client@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "@prisma/client@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma@7",
+          "init",
+          "--datasource-provider",
+          "sqlite",
+          "--no-skills",
+          "--output",
+          "../lib/generated/prisma",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": {
+        "args": [
+          "prisma@7",
+          "init",
+          "--datasource-provider",
+          "sqlite",
+          "--no-skills",
+          "--output",
+          "../lib/generated/prisma",
+        ],
+        "parseFn": "parseNlx",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "db",
+          "push",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skipped": [
     "@types/better-sqlite3, @types/node, dotenv, better-sqlite3, @prisma/adapter-better-sqlite3 reinstall (already declared)",
   ],
@@ -1895,6 +2309,30 @@ export default defineConfig({ migrations: { path: "prisma/migrations", seed: "ts
 datasource db { provider = "sqlite" url = "file:./dev.db" }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "db",
+          "push",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skipped": [
     ".gitignore (already covers .env)",
     "@types/better-sqlite3, @types/node, dotenv, better-sqlite3, @prisma/adapter-better-sqlite3 reinstall (already declared)",

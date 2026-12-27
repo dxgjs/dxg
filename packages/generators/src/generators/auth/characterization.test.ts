@@ -37,8 +37,11 @@ const fsMockStore = vi.hoisted(() => {
   };
 });
 
+const execCommandCalls = vi.hoisted(() => [] as Array<{ command: string; args: string[] }>);
+
 const defaultExecuteFake = vi.hoisted(() => {
   return async (command: string, args: string[]): Promise<{ all: string; stdout: string; stderr: string }> => {
+    execCommandCalls.push({ command, args: args ?? [] });
     const specs = args.filter(
       (a: string) => !["install", "add", "-D"].includes(a) && !a.startsWith("-"),
     );
@@ -210,8 +213,16 @@ vi.mock("@dxgjs/terminal", async () => {
   };
 });
 
+const parseNlxMock = vi.hoisted(() => vi.fn());
+const parseNiMock = vi.hoisted(() => vi.fn());
+
+const getCliCommandCalls = vi.hoisted(() => [] as Array<{ parseFn: string; args: string[] }>);
+
 const sharedGetCliCommandMock = vi.hoisted(() => {
   return vi.fn().mockImplementation((_parseFn: unknown, args: string[]) => {
+    const parseFnName =
+      _parseFn === parseNiMock ? "parseNi" : _parseFn === parseNlxMock ? "parseNlx" : "unknown";
+    getCliCommandCalls.push({ parseFn: parseFnName, args: args ?? [] });
     if (!args || args.length === 0) return { command: "npm-mock", args: [] };
     if (args[0] === "prisma" && args[1] === "generate") return { command: "npx", args: [...args] };
     if (args.includes("-D") && !args.includes("add")) return { command: "npm-mock", args: ["install", "-D", ...args.slice(1)] };
@@ -221,10 +232,13 @@ const sharedGetCliCommandMock = vi.hoisted(() => {
 });
 
 vi.mock("@antfu/ni", () => ({
-  parseNlx: vi.fn().mockReturnValue({ command: "npx", args: [] }),
-  parseNi: vi.fn().mockReturnValue({ command: "npm-mock", args: [] }),
+  parseNlx: parseNlxMock.mockReturnValue({ command: "npx", args: [] }),
+  parseNi: parseNiMock.mockReturnValue({ command: "npm-mock", args: [] }),
   getCliCommand: sharedGetCliCommandMock,
-  executeCommand: vi.fn().mockResolvedValue(undefined),
+  executeCommand: vi.fn().mockImplementation(async (_cmd: string, _args: string[]) => {
+    execCommandCalls.push({ command: _cmd, args: _args ?? [] });
+    return undefined;
+  }),
 }));
 
 // ============================================================================
@@ -255,6 +269,10 @@ interface CharacterizationSnapshot {
   generatorResult: AuthExecResult;
   verification: { passed: boolean; failures: string[] };
   metadata: { fixtureId: string; generator: "auth" };
+  resolvedCommands: Array<{
+    getCliCommand: { parseFn: string; args: string[] } | null;
+    executeCommand: { command: string; args: string[] } | null;
+  }>;
 }
 
 function normalizeContent(content: string): string {
@@ -363,6 +381,20 @@ function captureSnapshot(
     generatorResult: normalizedExecResult,
     verification,
     metadata: { fixtureId, generator: "auth" },
+    resolvedCommands: (() => {
+      const max = Math.max(getCliCommandCalls.length, execCommandCalls.length);
+      const out: Array<{
+        getCliCommand: { parseFn: string; args: string[] } | null;
+        executeCommand: { command: string; args: string[] } | null;
+      }> = [];
+      for (let i = 0; i < max; i++) {
+        out.push({
+          getCliCommand: getCliCommandCalls[i] ?? null,
+          executeCommand: execCommandCalls[i] ?? null,
+        });
+      }
+      return out;
+    })(),
   };
 }
 
@@ -467,6 +499,8 @@ beforeEach(async () => {
   (fs.readJson as Mock).mockClear();
   (fs.writeJson as Mock).mockClear();
   (sharedGetCliCommandMock as Mock).mockClear();
+  getCliCommandCalls.length = 0;
+  execCommandCalls.length = 0;
   unifiedPromptsAskMock.mockReset();
   unifiedPromptsConfirmMock.mockReset();
 });

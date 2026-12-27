@@ -440,6 +440,37 @@ model VerificationContext {
 ",
     "generatorOutput": "node_modules/.prisma/client",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "lib/generate-routes.ts",
+        ],
+        "command": "tsx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "scripts/update-blocklist.mjs",
+        ],
+        "command": "node",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skippedFiles": [],
   "updatedFiles": [
     "prisma/schema.prisma",
@@ -883,6 +914,37 @@ model VerificationContext {
 ",
     "generatorOutput": "node_modules/.prisma/client",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "lib/generate-routes.ts",
+        ],
+        "command": "tsx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "scripts/update-blocklist.mjs",
+        ],
+        "command": "node",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skippedFiles": [],
   "updatedFiles": [
     "prisma/schema.prisma",
@@ -1351,6 +1413,37 @@ model VerificationContext {
 ",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "lib/generate-routes.ts",
+        ],
+        "command": "tsx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "scripts/update-blocklist.mjs",
+        ],
+        "command": "node",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skippedFiles": [],
   "updatedFiles": [
     "prisma/schema.prisma",
@@ -1802,6 +1895,37 @@ model VerificationContext {
 ",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "lib/generate-routes.ts",
+        ],
+        "command": "tsx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "scripts/update-blocklist.mjs",
+        ],
+        "command": "node",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skippedFiles": [],
   "updatedFiles": [
     "prisma/schema.prisma",
@@ -2314,6 +2438,37 @@ model VerificationContext {
 ",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "lib/generate-routes.ts",
+        ],
+        "command": "tsx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "scripts/update-blocklist.mjs",
+        ],
+        "command": "node",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skippedFiles": [],
   "updatedFiles": [
     "lib/auth-client.ts",
@@ -2894,6 +3049,37 @@ model Invitation {
 ",
     "generatorOutput": "node_modules/.prisma/client",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "lib/generate-routes.ts",
+        ],
+        "command": "tsx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "scripts/update-blocklist.mjs",
+        ],
+        "command": "node",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skippedFiles": [],
   "updatedFiles": [
     "prisma/schema.prisma",
@@ -3447,6 +3633,37 @@ model Invitation {
 ",
     "generatorOutput": "node_modules/.prisma/client",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "lib/generate-routes.ts",
+        ],
+        "command": "tsx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "scripts/update-blocklist.mjs",
+        ],
+        "command": "node",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skippedFiles": [],
   "updatedFiles": [
     "prisma/schema.prisma",
@@ -3914,6 +4131,37 @@ model VerificationContext {
 ",
     "generatorOutput": "node_modules/.prisma/client",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "lib/generate-routes.ts",
+        ],
+        "command": "tsx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "scripts/update-blocklist.mjs",
+        ],
+        "command": "node",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skippedFiles": [],
   "updatedFiles": [
     "prisma/schema.prisma",
@@ -4373,6 +4621,37 @@ model VerificationContext {
 ",
     "generatorOutput": "node_modules/.prisma/client",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "lib/generate-routes.ts",
+        ],
+        "command": "tsx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "scripts/update-blocklist.mjs",
+        ],
+        "command": "node",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skippedFiles": [],
   "updatedFiles": [
     "prisma/schema.prisma",
@@ -4849,6 +5128,37 @@ model VerificationContext {
 ",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "lib/generate-routes.ts",
+        ],
+        "command": "tsx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "scripts/update-blocklist.mjs",
+        ],
+        "command": "node",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skippedFiles": [],
   "updatedFiles": [
     "prisma/schema.prisma",
@@ -5316,6 +5626,37 @@ model VerificationContext {
 ",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "lib/generate-routes.ts",
+        ],
+        "command": "tsx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "scripts/update-blocklist.mjs",
+        ],
+        "command": "node",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skippedFiles": [],
   "updatedFiles": [
     "prisma/schema.prisma",
@@ -5828,6 +6169,37 @@ model VerificationContext {
 ",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "lib/generate-routes.ts",
+        ],
+        "command": "tsx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "scripts/update-blocklist.mjs",
+        ],
+        "command": "node",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skippedFiles": [],
   "updatedFiles": [
     "lib/auth-client.ts",
@@ -6424,6 +6796,37 @@ model Invitation {
 ",
     "generatorOutput": "node_modules/.prisma/client",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "lib/generate-routes.ts",
+        ],
+        "command": "tsx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "scripts/update-blocklist.mjs",
+        ],
+        "command": "node",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skippedFiles": [],
   "updatedFiles": [
     "prisma/schema.prisma",
@@ -6993,6 +7396,37 @@ model Invitation {
 ",
     "generatorOutput": "node_modules/.prisma/client",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "lib/generate-routes.ts",
+        ],
+        "command": "tsx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "scripts/update-blocklist.mjs",
+        ],
+        "command": "node",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skippedFiles": [],
   "updatedFiles": [
     "prisma/schema.prisma",
