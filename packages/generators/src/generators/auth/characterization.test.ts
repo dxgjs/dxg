@@ -12,6 +12,7 @@ import type { ReadFileOptions, WriteFileOptions, MkdirOptions } from "@dxgjs/fs"
 import { render as realRender } from "@dxgjs/templates";
 import * as path from "path";
 import * as os from "os";
+import { createHash } from "node:crypto";
 import { createDependencyInstaller } from "../../install";
 import type { FSInterface } from "../../types";
 import type { AuthInspection } from "./auth-meta";
@@ -392,6 +393,18 @@ function captureSnapshot(
           getCliCommand: getCliCommandCalls[i] ?? null,
           executeCommand: execCommandCalls[i] ?? null,
         });
+      }
+      return out;
+    })(),
+    writtenFiles: (() => {
+      const out: Record<string, { bytes: number; sha256: string }> = {};
+      for (const [filePath, content] of [...fsMockStore._files].sort((a, b) => a[0].localeCompare(b[0]))) {
+        if (filePath.startsWith("node_modules/")) continue;
+        const normalized = normalizeContent(content);
+        out[filePath] = {
+          bytes: Buffer.byteLength(normalized, "utf8"),
+          sha256: createHash("sha256").update(normalized, "utf8").digest("hex"),
+        };
       }
       return out;
     })(),
