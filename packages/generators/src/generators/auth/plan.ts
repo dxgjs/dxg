@@ -1,3 +1,4 @@
+import { join } from "node:path";
 
 import type { GeneratorContext } from "../../types";
 import {
@@ -386,7 +387,7 @@ async function computeEnvPlan(
   const allVars = { ...coreVars, ...oauthVars, ...emailVars };
 
   if (inspection.envExists) {
-    const envContentRaw = await fs.readFile(".env");
+    const envContentRaw = await fs.readFile(join(ctx.awareness.projectRoot, ".env"));
     const envContent = readFileAsString(envContentRaw);
     for (const [key, value] of Object.entries(allVars)) {
       const hasKey = envContent.includes(`${key}=`);
@@ -405,9 +406,9 @@ async function computeEnvPlan(
     Object.keys(varsToAdd).length > 0 ||
     Object.keys(varsToUpdate).length > 0
   ) {
-    const gitignoreExists = await fs.pathExists(".gitignore");
+    const gitignoreExists = await fs.pathExists(join(ctx.awareness.projectRoot, ".gitignore"));
     if (gitignoreExists) {
-      const gitignoreContentRaw = await fs.readFile(".gitignore");
+      const gitignoreContentRaw = await fs.readFile(join(ctx.awareness.projectRoot, ".gitignore"));
       const gitignore = readFileAsString(gitignoreContentRaw);
       if (!gitignore.includes(".env")) {
         warnings.push(".env not in .gitignore — secrets may be committed!");
