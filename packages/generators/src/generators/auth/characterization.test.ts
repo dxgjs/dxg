@@ -8,6 +8,7 @@ import {
   type Mock,
 } from "vitest";
 import * as fs from "@dxgjs/fs";
+import { ValidationError } from "@dxgjs/errors";
 import type { ReadFileOptions, WriteFileOptions, MkdirOptions } from "@dxgjs/fs";
 import { render as realRender } from "@dxgjs/templates";
 import * as path from "path";
@@ -861,4 +862,49 @@ describe("Auth Generator - Dry-run Characterization", () => {
       expect(snapshot).toMatchSnapshot();
     });
   }
+});
+
+// ============================================================================
+// HOLE-FILLING TESTS — target lines not reached by characterization fixtures
+// ============================================================================
+
+describe("Auth Generator - Guard & Schema Assertions", () => {
+  test("assertDatabaseExists throws ValidationError when prisma/schema.prisma is missing (M11)", async () => {
+    // Ne pas créer prisma/schema.prisma : le guard doit lever avant toute écriture.
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+
+    const context = makeContext();
+    const plan = await planAuth(defaultAuthAnswers, context, makeInspection());
+
+    await expect(
+      executeAuth(defaultAuthAnswers, context, plan, makeInspection()),
+    ).rejects.toThrow(ValidationError);
+  });
+
+  test("mergeAuthSchema emits @@map(\"user\") string form, not array form (M12)", async () => {
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+    await fs.mkdir("prisma", { recursive: true });
+    await fs.writeFile("prisma/schema.prisma", existingSchemaWithUser, "utf8");
+
+    const context = makeContext();
+    const plan = await planAuth(defaultAuthAnswers, context, makeInspection());
+
+    expect(plan.schemaPlan.mergedSchema).toContain('@@map("user")');
+    expect(plan.schemaPlan.mergedSchema).not.toContain('@@map(["user"])');
+  });
+
+  test("writeEnvFile writes .env via writeSecureFile (M4)", async () => {
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+    await fs.mkdir("prisma", { recursive: true });
+    await fs.writeFile("prisma/schema.prisma", existingSchemaWithUser, "utf8");
+
+    const context = makeContext();
+    const plan = await planAuth(defaultAuthAnswers, context, makeInspection());
+    await executeAuth(defaultAuthAnswers, context, plan, makeInspection());
+
+    // Le .env doit avoir été écrit dans le mock store (writeSecureFile atteint)
+    expect(fsMockStore._files.has(".env")).toBe(true);
+    const envContent = fsMockStore._files.get(".env");
+    expect(envContent).toContain("# DXG Auth Environment Variables");
+  });
 });

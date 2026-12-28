@@ -706,3 +706,113 @@ describe("Database Generator - Dry-run Characterization", () => {
     });
   }
 });
+
+// ============================================================================
+// HOLE-FILLING TESTS — target lines not reached by characterization fixtures
+// ============================================================================
+
+describe("Database Generator - Hole-Filling Tests", () => {
+  test("writes .env when no existing .env (M5: writeSecureFile initial create)", async () => {
+    // Aucun .env créé dans le setup
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+
+    const context = makeContext();
+    const answers = {
+      provider: "postgresql",
+      orm: "prisma",
+      installPrismaSkills: false,
+      databaseScripts: "recommended",
+      helperPath: "lib/prisma.ts",
+      databaseUrl: "postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public",
+    };
+    const plan = planDatabase(answers, makeInspection());
+    const execResult = await executeDatabase(answers, context, plan);
+
+    expect(fsMockStore._files.has(".env")).toBe(true);
+  });
+
+  test("writes lib/prisma.ts helper (M18: fs.writeFile for lib/prisma.ts)", async () => {
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+
+    const context = makeContext();
+    const answers = {
+      provider: "sqlite",
+      orm: "prisma",
+      installPrismaSkills: false,
+      databaseScripts: "recommended",
+      helperPath: "lib/prisma.ts",
+      databaseUrl: "file:./dev.db",
+    };
+    const plan = planDatabase(answers, makeInspection());
+    const execResult = await executeDatabase(answers, context, plan);
+
+    expect(fsMockStore._files.has("lib/prisma.ts")).toBe(true);
+  });
+
+  test("uses prisma@7 for init (M17)", async () => {
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+
+    const context = makeContext();
+    const answers = {
+      provider: "sqlite",
+      orm: "prisma",
+      installPrismaSkills: false,
+      databaseScripts: "recommended",
+      helperPath: "lib/prisma.ts",
+      databaseUrl: "file:./dev.db",
+    };
+    const plan = planDatabase(answers, makeInspection());
+    const execResult = await executeDatabase(answers, context, plan);
+
+    // prisma@7 doit apparaître dans les commandes exécutées
+    const prismaInitCmd = execCommandCalls.find((c) => c.command === "npx" && c.args.includes("prisma@7"));
+    expect(prismaInitCmd).toBeDefined();
+  });
+
+  test("writes .env replacing placeholder DATABASE_URL (M8: writeSecureFile placeholder replace)", async () => {
+    // .env existant avec un placeholder DATABASE_URL à remplacer
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+    await fs.writeFile(".env", "# Existing\nDATABASE_URL=\"placeholder\"\n", "utf8");
+
+    const context = makeContext();
+    const answers = {
+      provider: "postgresql",
+      orm: "prisma",
+      installPrismaSkills: false,
+      databaseScripts: "recommended",
+      helperPath: "lib/prisma.ts",
+      databaseUrl: "postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public",
+    };
+    const inspection = makeInspection({ envExists: true, envHasDatabaseUrl: true, envContent: '# Existing\nDATABASE_URL="placeholder"\n' });
+    const plan = planDatabase(answers, inspection);
+    const execResult = await executeDatabase(answers, context, plan);
+
+    expect(fsMockStore._files.has(".env")).toBe(true);
+    const envContent = fsMockStore._files.get(".env");
+    expect(envContent).not.toContain("placeholder");
+  });
+
+  test("appends DATABASE_URL to .env without it (M6: linesToAppend.join branch)", async () => {
+    // .env existant mais sans DATABASE_URL, provider sqlite qui a une DATABASE_URL line
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+    await fs.writeFile(".env", "# Existing\nOTHER_VAR=value\n", "utf8");
+
+    const context = makeContext();
+    const answers = {
+      provider: "sqlite",
+      orm: "prisma",
+      installPrismaSkills: false,
+      databaseScripts: "recommended",
+      helperPath: "lib/prisma.ts",
+      databaseUrl: "file:./dev.db",
+    };
+    const inspection = makeInspection({ envExists: true, envHasDatabaseUrl: false, envContent: "# Existing\nOTHER_VAR=value\n" });
+    const plan = planDatabase(answers, inspection);
+    const execResult = await executeDatabase(answers, context, plan);
+
+    expect(fsMockStore._files.has(".env")).toBe(true);
+    const envContent = fsMockStore._files.get(".env");
+    expect(envContent).toContain("DATABASE_URL");
+    expect(envContent).toContain("file:./dev.db");
+  });
+});
