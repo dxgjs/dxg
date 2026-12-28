@@ -274,6 +274,7 @@ interface CharacterizationSnapshot {
     getCliCommand: { parseFn: string; args: string[] } | null;
     executeCommand: { command: string; args: string[] } | null;
   }>;
+  writtenFiles: Record<string, { bytes: number; sha256: string }>;
 }
 
 function normalizeContent(content: string): string {
