@@ -17,6 +17,7 @@
 
 import { describe, test, expect, vi, beforeEach } from "vitest";
 import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import type { GeneratorContext } from "../types";
 import type { ProjectAwareness } from "@dxgjs/workspace";
 import { planDatabase } from "./database";
@@ -236,7 +237,7 @@ function createConfiguredFixture() {
     }, null, 2),
     "prisma/schema.prisma": "generator client {\n  provider = \"prisma-client-js\"\n}\n",
     "lib/prisma.ts": "import { PrismaClient } from '@prisma/client';\nexport const prisma = new PrismaClient();\n",
-    ".env": "DATABASE_URL=postgresql://user:pass@localhost:5432/db\nBETTER_AUTH_SECRET=secret\n",
+    [join("/tmp", ".env")]: "DATABASE_URL=postgresql://user:pass@localhost:5432/db\nBETTER_AUTH_SECRET=secret\n",
   });
 }
 
