@@ -302,7 +302,7 @@ async function writeEnvFile(
   envPlan: AuthPlan["envPlan"],
 ): Promise<void> {
   const fs = ctx.fs;
-  const envPath = ".env";
+  const envPath = join(ctx.awareness.projectRoot, ".env");
 
   let content: string;
   if (envPlan.action === "appended" && (await fs.pathExists(envPath))) {
