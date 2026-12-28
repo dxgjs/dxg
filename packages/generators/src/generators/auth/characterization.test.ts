@@ -869,7 +869,7 @@ describe("Auth Generator - Dry-run Characterization", () => {
 // ============================================================================
 
 describe("Auth Generator - Guard & Schema Assertions", () => {
-  test("assertDatabaseExists throws ValidationError when prisma/schema.prisma is missing (M11)", async () => {
+  test("assertDatabaseExists throws ValidationError when prisma/schema.prisma is missing", async () => {
     // Ne pas créer prisma/schema.prisma : le guard doit lever avant toute écriture.
     await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
 
@@ -881,7 +881,7 @@ describe("Auth Generator - Guard & Schema Assertions", () => {
     ).rejects.toThrow(ValidationError);
   });
 
-  test("mergeAuthSchema emits @@map(\"user\") string form, not array form (M12)", async () => {
+  test("mergeAuthSchema emits @@map(\"user\") string form, not array form", async () => {
     await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
     await fs.mkdir("prisma", { recursive: true });
     await fs.writeFile("prisma/schema.prisma", existingSchemaWithUser, "utf8");
@@ -893,7 +893,7 @@ describe("Auth Generator - Guard & Schema Assertions", () => {
     expect(plan.schemaPlan.mergedSchema).not.toContain('@@map(["user"])');
   });
 
-  test("writeEnvFile writes .env via writeSecureFile (M4)", async () => {
+  test("writeEnvFile writes .env via writeSecureFile", async () => {
     await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
     await fs.mkdir("prisma", { recursive: true });
     await fs.writeFile("prisma/schema.prisma", existingSchemaWithUser, "utf8");
@@ -906,5 +906,24 @@ describe("Auth Generator - Guard & Schema Assertions", () => {
     expect(fsMockStore._files.has(".env")).toBe(true);
     const envContent = fsMockStore._files.get(".env");
     expect(envContent).toContain("# DXG Auth Environment Variables");
+  });
+
+  test("lib-auth.ts.tmpl first line is the betterAuth import", () => {
+    const template = String(fs.readFileSync(
+      path.join(__dirname, "templates/lib-auth.ts.tmpl"),
+      "utf8"
+    ));
+    const firstLine = template.split(/\r?\n/)[0].replace(/\r$/, "");
+    expect(firstLine).toBe('import { betterAuth } from "better-auth"');
+  });
+
+  test("prisma-schema-auth.prisma.tmpl is not the executed schema source", () => {
+    // Le schema exécuté est construit par merge-schema.ts, pas lu depuis ce template.
+    // Muter @@map dans ce template ne doit PAS changer le comportement.
+    const template = fs.readFileSync(
+      path.join(__dirname, "templates/prisma-schema-auth.prisma.tmpl"),
+      "utf8"
+    );
+    expect(template).toContain('@@map("user")');
   });
 });

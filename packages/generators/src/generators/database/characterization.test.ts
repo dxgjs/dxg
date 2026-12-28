@@ -712,7 +712,7 @@ describe("Database Generator - Dry-run Characterization", () => {
 // ============================================================================
 
 describe("Database Generator - Hole-Filling Tests", () => {
-  test("writes .env when no existing .env (M5: writeSecureFile initial create)", async () => {
+  test("writes .env when no existing .env", async () => {
     // Aucun .env créé dans le setup
     await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
 
@@ -726,12 +726,12 @@ describe("Database Generator - Hole-Filling Tests", () => {
       databaseUrl: "postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public",
     };
     const plan = planDatabase(answers, makeInspection());
-    const execResult = await executeDatabase(answers, context, plan);
+    await executeDatabase(answers, context, plan);
 
     expect(fsMockStore._files.has(".env")).toBe(true);
   });
 
-  test("writes lib/prisma.ts helper (M18: fs.writeFile for lib/prisma.ts)", async () => {
+  test("writes lib/prisma.ts helper", async () => {
     await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
 
     const context = makeContext();
@@ -744,12 +744,12 @@ describe("Database Generator - Hole-Filling Tests", () => {
       databaseUrl: "file:./dev.db",
     };
     const plan = planDatabase(answers, makeInspection());
-    const execResult = await executeDatabase(answers, context, plan);
+    await executeDatabase(answers, context, plan);
 
     expect(fsMockStore._files.has("lib/prisma.ts")).toBe(true);
   });
 
-  test("uses prisma@7 for init (M17)", async () => {
+  test("uses prisma@7 for init", async () => {
     await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
 
     const context = makeContext();
@@ -762,14 +762,14 @@ describe("Database Generator - Hole-Filling Tests", () => {
       databaseUrl: "file:./dev.db",
     };
     const plan = planDatabase(answers, makeInspection());
-    const execResult = await executeDatabase(answers, context, plan);
+    await executeDatabase(answers, context, plan);
 
     // prisma@7 doit apparaître dans les commandes exécutées
     const prismaInitCmd = execCommandCalls.find((c) => c.command === "npx" && c.args.includes("prisma@7"));
     expect(prismaInitCmd).toBeDefined();
   });
 
-  test("writes .env replacing placeholder DATABASE_URL (M8: writeSecureFile placeholder replace)", async () => {
+  test("writes .env replacing placeholder DATABASE_URL", async () => {
     // .env existant avec un placeholder DATABASE_URL à remplacer
     await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
     await fs.writeFile(".env", "# Existing\nDATABASE_URL=\"placeholder\"\n", "utf8");
@@ -785,14 +785,14 @@ describe("Database Generator - Hole-Filling Tests", () => {
     };
     const inspection = makeInspection({ envExists: true, envHasDatabaseUrl: true, envContent: '# Existing\nDATABASE_URL="placeholder"\n' });
     const plan = planDatabase(answers, inspection);
-    const execResult = await executeDatabase(answers, context, plan);
+    await executeDatabase(answers, context, plan);
 
     expect(fsMockStore._files.has(".env")).toBe(true);
     const envContent = fsMockStore._files.get(".env");
     expect(envContent).not.toContain("placeholder");
   });
 
-  test("appends DATABASE_URL to .env without it (M6: linesToAppend.join branch)", async () => {
+  test("appends DATABASE_URL to .env without it", async () => {
     // .env existant mais sans DATABASE_URL, provider sqlite qui a une DATABASE_URL line
     await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
     await fs.writeFile(".env", "# Existing\nOTHER_VAR=value\n", "utf8");
@@ -808,11 +808,79 @@ describe("Database Generator - Hole-Filling Tests", () => {
     };
     const inspection = makeInspection({ envExists: true, envHasDatabaseUrl: false, envContent: "# Existing\nOTHER_VAR=value\n" });
     const plan = planDatabase(answers, inspection);
-    const execResult = await executeDatabase(answers, context, plan);
+    await executeDatabase(answers, context, plan);
 
     expect(fsMockStore._files.has(".env")).toBe(true);
     const envContent = fsMockStore._files.get(".env");
     expect(envContent).toContain("DATABASE_URL");
     expect(envContent).toContain("file:./dev.db");
+  });
+
+  test("prisma-seed.tmpl third line is the prisma import", () => {
+    const template = String(fs.readFileSync(
+      path.join(__dirname, "templates/prisma-seed.tmpl"),
+      "utf8"
+    ));
+    const thirdLine = template.split(/\r?\n/)[2].replace(/\r$/, "");
+    expect(thirdLine).toBe('import { prisma } from "{{helperImportFromSeed}}";');
+  });
+
+  test("appends missing individual lines to .env when placeholder replaced", async () => {
+    // Provider mysql avec placeholder DATABASE_URL + user URL : placeholder remplacé,
+    // puis individual lines manquantes ajoutées (branche missingLines.join).
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+    await fs.writeFile(".env", "# Existing\nDATABASE_URL=\"mysql://USER:PASSWORD@HOST:3306/DATABASE\"\n", "utf8");
+
+    const context = makeContext();
+    const answers = {
+      provider: "mysql",
+      orm: "prisma",
+      installPrismaSkills: false,
+      databaseScripts: "recommended",
+      helperPath: "lib/prisma.ts",
+      databaseUrl: "mysql://user:pass@host:3306/db",
+    };
+    // mysql a des individual lines, placeholder présent → remplacement + individual lines
+    const inspection = makeInspection({
+      schemaExists: true,
+      envExists: true,
+      envHasDatabaseUrl: true,
+      envContent: "# Existing\nDATABASE_URL=\"mysql://USER:PASSWORD@HOST:3306/DATABASE\"\n",
+    });
+    const plan = planDatabase(answers, inspection);
+    await executeDatabase(answers, context, plan);
+
+    expect(fsMockStore._files.has(".env")).toBe(true);
+    const envContent = fsMockStore._files.get(".env");
+    // Le placeholder DATABASE_URL a été remplacé par l'URL user
+    expect(envContent).toContain('DATABASE_URL="mysql://user:pass@host:3306/db"');
+    // Les individual lines ont été ajoutées (branche missingLines.join), chacune sur sa ligne
+    expect(envContent).toContain('DATABASE_HOST="host"\n');
+    expect(envContent).toContain('DATABASE_USER="user"\n');
+    expect(envContent).toContain('DATABASE_PASSWORD="pass"\n');
+    expect(envContent).toContain('DATABASE_NAME="db"\n');
+    expect(envContent).toContain('DATABASE_PORT="3306"\n');
+  });
+
+  test("creates .env with trailing empty line when none exists", async () => {
+    // Aucun .env existant, provider sqlite
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+
+    const context = makeContext();
+    const answers = {
+      provider: "sqlite",
+      orm: "prisma",
+      installPrismaSkills: false,
+      databaseScripts: "recommended",
+      helperPath: "lib/prisma.ts",
+      databaseUrl: "file:./dev.db",
+    };
+    const plan = planDatabase(answers, makeInspection());
+    await executeDatabase(answers, context, plan);
+
+    expect(fsMockStore._files.has(".env")).toBe(true);
+    const envContent = fsMockStore._files.get(".env")!;
+    // Le .env créé doit se terminer par une ligne vide (lines.push(""))
+    expect(envContent.endsWith("\n")).toBe(true);
   });
 });
