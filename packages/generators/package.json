@@ -1,6 +1,6 @@
 {
   "name": "@dxgjs/generators",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Generator system for DXG",
   "homepage": "https://github.com/dxgjs/dxg/tree/main/packages/generators#readme",
   "bugs": {
