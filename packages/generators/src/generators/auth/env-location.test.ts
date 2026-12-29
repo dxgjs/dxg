@@ -17,6 +17,7 @@ import {
   executeAuth,
   inspectAuth,
   planAuth,
+  verifyAuth,
   type AuthAnswers,
   type AuthPlan,
 } from "./index";
@@ -250,5 +251,31 @@ describe("auth .env location", () => {
     expect(inspection.envHasAuthSecrets).toContain("BETTER_AUTH_SECRET");
     expect(inspection.envMissingAuthSecrets).not.toContain("BETTER_AUTH_SECRET");
     // Nothing was observed relative to the current working directory.
+  });
+
+  test("verifyAuth checks .env at the project root, not process.cwd()", async () => {
+    const projectRoot = path.join(os.tmpdir(), `dxg-env-verify-${Date.now()}`);
+    const ctx = makeContext(projectRoot);
+    expect(projectRoot).not.toBe(process.cwd());
+
+    // Every other check verifyAuth performs is satisfied in-memory; only the
+    // .env placeholder check should remain, and it must read from the project root.
+    store._files.set("prisma/schema.prisma", 'datasource db { provider = "postgresql" }\n');
+    store._files.set("node_modules/@prisma/client/index.js", "");
+    store._files.set("lib/generated-routes.ts", "");
+    store._files.set("data/disposable-domains.json", "[]");
+    // .env with a placeholder secret exists ONLY at the project root.
+    store._files.set(
+      path.join(projectRoot, ".env"),
+      "BETTER_AUTH_SECRET=generate-with-auth-secret-command\n",
+    );
+
+    const result = await verifyAuth(answers, ctx, basePlan());
+    expect(result.passed).toBe(false);
+    expect(result.failures).toContain(
+      ".env variable BETTER_AUTH_SECRET still has placeholder value",
+    );
+    // Nothing was observed relative to the current working directory.
+    expect(store._files.has(".env")).toBe(false);
   });
 });
