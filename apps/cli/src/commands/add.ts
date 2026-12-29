@@ -30,9 +30,12 @@ import pkg from "../../package.json" with { type: "json" };
 /**
  * Builds imperative CLI help description from GeneratorPrompt.
  * Falls back to prompt.message if helpDescription is not provided.
+ * Defensive: if the prompt definition is missing (e.g. stale build or renamed
+ * prompt), returns a neutral label instead of crashing the whole CLI at load
+ * time (which would break even `dxg --version`).
  */
-function getHelpDescription(prompt: typeof authPrompts[number]): string {
-  return prompt.helpDescription ?? prompt.message;
+function getHelpDescription(prompt: typeof authPrompts[number] | undefined): string {
+  return prompt?.helpDescription ?? prompt?.message ?? "Configure this option";
 }
 
 /**
