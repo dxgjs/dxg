@@ -1,4 +1,5 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
+import { realpathSync } from "node:fs";
 
 // The generators package is mocked: these tests exercise prepareContext's
 // package-manager reconciliation — the ONE detection that feeds BOTH the
@@ -230,12 +231,19 @@ describe("runInTargetDirectory — cwd isolation (garantie de production)", () =
     expect(process.cwd()).toBe(originalDir);
   });
 
+  // Sur macOS, /var est un symlink vers /private/var. process.chdir résout le
+  // symlink, donc process.cwd() retourne le chemin résolu (/private/var/...)
+  // alors que targetDir porte le chemin non résolu (/var/folders/...). On
+  // normalise avec realpathSync.native avant toute comparaison de chemins.
+  function norm(p: string): string {
+    return realpathSync.native(p);
+  }
+
   test("définit process.cwd() sur le répertoire cible pendant l'exécution, puis le restaure, même si le callback échoue", async () => {
     const { mkdtemp } = await import("node:fs/promises");
     const { tmpdir } = await import("node:os");
     const { rmSync } = await import("node:fs");
     const targetDir = await mkdtemp(`${tmpdir()}/dxg-target-`);
-    const norm = (p: string) => p.replace(/\\/g, "/");
     let cwdDuring: string | null = null;
     let threw = false;
     try {
@@ -246,8 +254,10 @@ describe("runInTargetDirectory — cwd isolation (garantie de production)", () =
     } catch {
       threw = true;
     }
+
     expect(threw).toBe(true);
     expect(norm(cwdDuring ?? "")).toBe(norm(targetDir));
+    expect(norm(cwdDuring ?? "")).not.toBe(norm(originalDir));
     expect(process.cwd()).toBe(originalDir);
     rmSync(targetDir, { recursive: true, force: true });
   });
@@ -260,7 +270,6 @@ describe("runInTargetDirectory — cwd isolation (garantie de production)", () =
 
     // cwd d'origine ≠ répertoire cible (simule dxg add db lancé depuis une autre racine)
     const targetDir = await mkdtemp(`${tmpdir()}/dxg-project-`);
-    const norm = (p: string) => p.replace(/\\/g, "/");
     let cwdDuring: string | null = null;
     await runInTargetDirectory(targetDir, async () => {
       cwdDuring = process.cwd();
