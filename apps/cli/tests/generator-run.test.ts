@@ -1,4 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from "vitest";
+import { realpathSync } from "node:fs";
 
 // The generators package is mocked: these tests exercise prepareContext's
 // package-manager reconciliation — the ONE detection that feeds BOTH the
@@ -15,7 +16,7 @@ vi.mock("@dxgjs/generators", () => ({
   detectPackageManagerAgent: mocks.detectPackageManagerAgent,
 }));
 
-import { prepareContext, validateFrameworkSupport } from "../src/generator-run";
+import { prepareContext, runInTargetDirectory, validateFrameworkSupport } from "../src/generator-run";
 import type { FrameworkInfo, ProjectAwareness } from "@dxgjs/workspace";
 import type { CommanderOptions } from "../src/generator-run";
 import { ValidationError } from "@dxgjs/errors";
@@ -219,5 +220,65 @@ describe("validateFrameworkSupport — Next.js App Router only", () => {
     // This ensures no automatic bug report link is shown
     const { isExpectedError } = await import("@dxgjs/errors");
     expect(isExpectedError(caughtError)).toBe(true);
+  });
+});
+
+describe("runInTargetDirectory — cwd isolation (garantie de production)", () => {
+  // Sur macOS, /var est un symlink vers /private/var. process.chdir résout le
+  // symlink, donc process.cwd() retourne le chemin résolu (/private/var/...)
+  // alors que targetDir porte le chemin non résolu (/var/folders/...). On
+  // normalise avec realpathSync.native avant toute comparaison de chemins.
+  function norm(p: string): string {
+    return realpathSync.native(p);
+  }
+
+  async function makeTargetDir(): Promise<string> {
+    const { mkdtemp } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    return mkdtemp(`${tmpdir()}/dxg-target-`);
+  }
+
+  test("définit process.cwd() sur le répertoire cible pendant l'exécution, puis le restaure, même si le callback échoue", async () => {
+    const { rm } = await import("node:fs/promises");
+    const originalDir = process.cwd();
+    const targetDir = await makeTargetDir();
+
+    let cwdDuring: string | undefined;
+    let threw = false;
+    try {
+      await runInTargetDirectory(targetDir, async () => {
+        cwdDuring = process.cwd();
+        throw new Error("boom");
+      });
+    } catch {
+      threw = true;
+    }
+
+    expect(threw).toBe(true);
+    // cwd pendant l'exécution == targetDir (résolu), et différent de l'original
+    expect(norm(cwdDuring ?? "")).toBe(norm(targetDir));
+    expect(norm(cwdDuring ?? "")).not.toBe(norm(originalDir));
+    // restauration effective après l'exécution (même en cas d'erreur)
+    expect(process.cwd()).toBe(originalDir);
+
+    await rm(targetDir, { recursive: true, force: true });
+  });
+
+  test("un fichier écrit en relatif pendant l'exécution atterrit dans le répertoire cible (projectRoot), pas dans le cwd d'origine", async () => {
+    const { rm, writeFile } = await import("node:fs/promises");
+    const { existsSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const originalDir = process.cwd();
+    const targetDir = await makeTargetDir();
+
+    await runInTargetDirectory(targetDir, async () => {
+      await writeFile("relative-file.txt", "hello", "utf8");
+    });
+
+    const resolvedTarget = norm(targetDir);
+    expect(existsSync(join(resolvedTarget, "relative-file.txt"))).toBe(true);
+    expect(existsSync(join(originalDir, "relative-file.txt"))).toBe(false);
+
+    await rm(targetDir, { recursive: true, force: true });
   });
 });
