@@ -1,4 +1,6 @@
 
+import { join } from "node:path";
+
 import type { GeneratorContext } from "../../types";
 import type { AuthPlan } from "./types";
 import type { AuthAnswers } from "./types";
@@ -60,8 +62,9 @@ export async function verifyAuth(
     failures.push("Disposable domains blocklist not found");
   }
 
-  if (await fs.pathExists(".env")) {
-    const fileContent = await fs.readFile(".env");
+  const envPath = join(ctx.awareness.projectRoot, ".env");
+  if (await fs.pathExists(envPath)) {
+    const fileContent = await fs.readFile(envPath);
     const envContent =
       typeof fileContent === "string" ? fileContent : fileContent.toString();
     for (const key of Object.keys(placeholderSecrets)) {

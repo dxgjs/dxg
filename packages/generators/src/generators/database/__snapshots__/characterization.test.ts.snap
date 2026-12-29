@@ -58,6 +58,7 @@ OTHER_VAR=value
     "content": "",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [],
   "skipped": [],
   "updated": [],
   "verification": {
@@ -75,6 +76,16 @@ OTHER_VAR=value
     "prisma generate --no-hints",
     "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
   ],
+  "writtenFiles": {
+    ".env": {
+      "bytes": 31,
+      "sha256": "34f6e9df6128d31fd35c8f2bc76355bbdeef0f15c62a6e9984119de48da7e57c",
+    },
+    "package.json": {
+      "bytes": 49,
+      "sha256": "36850db339f0015ca39435513e695d4d27ff31bcd7e0595548810efc87b6ea7d",
+    },
+  },
 }
 `;
 
@@ -138,6 +149,7 @@ export default defineConfig({ migrations: { path: "prisma/migrations" } });",
 datasource db { provider = "postgresql" url = env("DATABASE_URL") }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [],
   "skipped": [
     "Prisma initialization (schema.prisma already exists)",
   ],
@@ -155,6 +167,24 @@ datasource db { provider = "postgresql" url = env("DATABASE_URL") }",
     "prisma generate --no-hints",
     "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
   ],
+  "writtenFiles": {
+    ".env": {
+      "bytes": 75,
+      "sha256": "d4bf3201e6bf2022b15b2086d59b54708721c4dc823f266f45cbf369c8aa1722",
+    },
+    "package.json": {
+      "bytes": 49,
+      "sha256": "36850db339f0015ca39435513e695d4d27ff31bcd7e0595548810efc87b6ea7d",
+    },
+    "prisma/schema.prisma": {
+      "bytes": 150,
+      "sha256": "a555c9859987809411753fb429c4b28e1b21ee97c94da87f71717677f510c904",
+    },
+    "prisma7.config.ts": {
+      "bytes": 121,
+      "sha256": "27e990df6b5cf222c4a8e12fe7ea18f7073134d5044800c1c18d9de48e0d89d1",
+    },
+  },
 }
 `;
 
@@ -212,6 +242,7 @@ exports[`Database Generator - Dry-run Characterization > db-postgres-fresh-dryru
     "content": "",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [],
   "skipped": [],
   "updated": [],
   "verification": {
@@ -229,6 +260,12 @@ exports[`Database Generator - Dry-run Characterization > db-postgres-fresh-dryru
     "prisma generate --no-hints",
     "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
   ],
+  "writtenFiles": {
+    "package.json": {
+      "bytes": 49,
+      "sha256": "36850db339f0015ca39435513e695d4d27ff31bcd7e0595548810efc87b6ea7d",
+    },
+  },
 }
 `;
 
@@ -291,6 +328,7 @@ DATABASE_URL="file:./dev.db"
     "content": "",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [],
   "skipped": [],
   "updated": [],
   "verification": {
@@ -309,6 +347,16 @@ DATABASE_URL="file:./dev.db"
     "prisma generate --no-hints",
     "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
   ],
+  "writtenFiles": {
+    ".env": {
+      "bytes": 44,
+      "sha256": "7b8fc136c48820b31f3720e2839df52e2982093fc48366632b8d947cedd91130",
+    },
+    "package.json": {
+      "bytes": 49,
+      "sha256": "36850db339f0015ca39435513e695d4d27ff31bcd7e0595548810efc87b6ea7d",
+    },
+  },
 }
 `;
 
@@ -371,6 +419,7 @@ export default defineConfig({ migrations: { path: "prisma/migrations" } });",
 datasource db { provider = "sqlite" url = "file:./dev.db" }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [],
   "skipped": [
     "Prisma initialization (schema.prisma already exists)",
   ],
@@ -389,6 +438,20 @@ datasource db { provider = "sqlite" url = "file:./dev.db" }",
     "prisma generate --no-hints",
     "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
   ],
+  "writtenFiles": {
+    "package.json": {
+      "bytes": 49,
+      "sha256": "36850db339f0015ca39435513e695d4d27ff31bcd7e0595548810efc87b6ea7d",
+    },
+    "prisma/schema.prisma": {
+      "bytes": 142,
+      "sha256": "4eaaf1d454192d338eed38566a9263940eb8603c04ddcec38de98e2694829b36",
+    },
+    "prisma7.config.ts": {
+      "bytes": 121,
+      "sha256": "27e990df6b5cf222c4a8e12fe7ea18f7073134d5044800c1c18d9de48e0d89d1",
+    },
+  },
 }
 `;
 
@@ -447,6 +510,7 @@ exports[`Database Generator - Dry-run Characterization > db-sqlite-fresh-dryrun 
     "content": "",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [],
   "skipped": [],
   "updated": [],
   "verification": {
@@ -465,6 +529,12 @@ exports[`Database Generator - Dry-run Characterization > db-sqlite-fresh-dryrun 
     "prisma generate --no-hints",
     "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
   ],
+  "writtenFiles": {
+    "package.json": {
+      "bytes": 49,
+      "sha256": "36850db339f0015ca39435513e695d4d27ff31bcd7e0595548810efc87b6ea7d",
+    },
+  },
 }
 `;
 
@@ -576,6 +646,7 @@ export default defineConfig({ migrations: { path: "prisma/migrations", seed: "ts
 datasource db { provider = "sqlite" url = "file:./dev.db" }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [],
   "skipped": [
     ".gitignore (already covers .env)",
     "Prisma initialization (schema.prisma already exists)",
@@ -593,6 +664,40 @@ datasource db { provider = "sqlite" url = "file:./dev.db" }",
     "prisma generate --no-hints",
     "add database scripts to package.json (db:generate, db:push, db:studio, db:pull)",
   ],
+  "writtenFiles": {
+    ".env": {
+      "bytes": 29,
+      "sha256": "d943c03809cf83a835ac406d778e381b48bfd8d5ed8c44ff214f21738f7f51fa",
+    },
+    ".gitignore": {
+      "bytes": 5,
+      "sha256": "69aa73cf5bc3377a7d97f2e8d2bb773195815efe225af7f1be6f5b9306bbe14f",
+    },
+    "lib/generated/prisma/client.ts": {
+      "bytes": 19,
+      "sha256": "1a55a9900b9bd46a53e9add8d4131f29b007161a476eb15d40ba56143271a100",
+    },
+    "lib/prisma.ts": {
+      "bytes": 23,
+      "sha256": "1e1dc3d293048bcf65dcdcb66beb36b554c83320f4bfcfed653aee52fd5247ec",
+    },
+    "package.json": {
+      "bytes": 548,
+      "sha256": "be3b89b00f6db148552343eff152a1515e71a3b5aed1f7998837485c78e7f902",
+    },
+    "prisma/schema.prisma": {
+      "bytes": 142,
+      "sha256": "4eaaf1d454192d338eed38566a9263940eb8603c04ddcec38de98e2694829b36",
+    },
+    "prisma/seed.ts": {
+      "bytes": 7,
+      "sha256": "a918d374b178973e54126dd6d2dc2fcc09cbb26f6eff27717692a289929f443d",
+    },
+    "prisma7.config.ts": {
+      "bytes": 149,
+      "sha256": "92801ba7a6a090dfa96a147b8d86687fd4a57e986fb1b3875ece7800420aec26",
+    },
+  },
 }
 `;
 
@@ -768,6 +873,77 @@ datasource db {
 }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "@prisma/client@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "@prisma/client@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma@7",
+          "init",
+          "--datasource-provider",
+          "postgresql",
+          "--no-skills",
+          "--output",
+          "../lib/generated/prisma",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": {
+        "args": [
+          "prisma@7",
+          "init",
+          "--datasource-provider",
+          "postgresql",
+          "--no-skills",
+          "--output",
+          "../lib/generated/prisma",
+        ],
+        "parseFn": "parseNlx",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skipped": [
     "@types/pg, @types/node, dotenv, pg, @prisma/adapter-pg reinstall (already declared)",
   ],
@@ -788,6 +964,36 @@ datasource db {
     "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
   ],
   "wouldRun": [],
+  "writtenFiles": {
+    ".env": {
+      "bytes": 14,
+      "sha256": "f2c7a12f3d7a26de910138d64ad392e5e4d9a0bbcaa9ccfce159a2582ecfc50f",
+    },
+    ".gitignore": {
+      "bytes": 5,
+      "sha256": "69aa73cf5bc3377a7d97f2e8d2bb773195815efe225af7f1be6f5b9306bbe14f",
+    },
+    "lib/generated/prisma/client.ts": {
+      "bytes": 27,
+      "sha256": "95b7aeedb7c828f79e289b034b8fd404b43a420e08e26dbeb2200c4b04c0d43a",
+    },
+    "lib/prisma.ts": {
+      "bytes": 710,
+      "sha256": "eb5154ca80a446ea7932163019c4d47ff802af0ca4e3f03fe4312b3708c6dce1",
+    },
+    "package.json": {
+      "bytes": 355,
+      "sha256": "dee3758ceff0234bdac4b299b5ec2fe40be01b96e9b884584364778946d91ddc",
+    },
+    "prisma/schema.prisma": {
+      "bytes": 130,
+      "sha256": "af35b622f3fa9cbc4099429d71505faba01415dc17059c0db3d149db058f577f",
+    },
+    "prisma7.config.ts": {
+      "bytes": 132,
+      "sha256": "34898afc5d5bf983f9e966c31d361fc39aebc1d7117a466005042f3037e81efd",
+    },
+  },
 }
 `;
 
@@ -936,6 +1142,51 @@ export default defineConfig({ migrations: { path: "prisma/migrations" } });",
 datasource db { provider = "postgresql" url = env("DATABASE_URL") }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "@prisma/client@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "@prisma/client@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skipped": [
     "@types/pg, @types/node, dotenv, pg, @prisma/adapter-pg reinstall (already declared)",
     "Prisma initialization (schema.prisma already exists)",
@@ -957,6 +1208,36 @@ datasource db { provider = "postgresql" url = env("DATABASE_URL") }",
     "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
   ],
   "wouldRun": [],
+  "writtenFiles": {
+    ".env": {
+      "bytes": 75,
+      "sha256": "d4bf3201e6bf2022b15b2086d59b54708721c4dc823f266f45cbf369c8aa1722",
+    },
+    ".gitignore": {
+      "bytes": 5,
+      "sha256": "69aa73cf5bc3377a7d97f2e8d2bb773195815efe225af7f1be6f5b9306bbe14f",
+    },
+    "lib/generated/prisma/client.ts": {
+      "bytes": 27,
+      "sha256": "95b7aeedb7c828f79e289b034b8fd404b43a420e08e26dbeb2200c4b04c0d43a",
+    },
+    "lib/prisma.ts": {
+      "bytes": 710,
+      "sha256": "eb5154ca80a446ea7932163019c4d47ff802af0ca4e3f03fe4312b3708c6dce1",
+    },
+    "package.json": {
+      "bytes": 355,
+      "sha256": "dee3758ceff0234bdac4b299b5ec2fe40be01b96e9b884584364778946d91ddc",
+    },
+    "prisma/schema.prisma": {
+      "bytes": 150,
+      "sha256": "a555c9859987809411753fb429c4b28e1b21ee97c94da87f71717677f510c904",
+    },
+    "prisma7.config.ts": {
+      "bytes": 121,
+      "sha256": "27e990df6b5cf222c4a8e12fe7ea18f7073134d5044800c1c18d9de48e0d89d1",
+    },
+  },
 }
 `;
 
@@ -1133,6 +1414,77 @@ datasource db {
 }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "@prisma/client@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "@prisma/client@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma@7",
+          "init",
+          "--datasource-provider",
+          "postgresql",
+          "--no-skills",
+          "--output",
+          "../lib/generated/prisma",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": {
+        "args": [
+          "prisma@7",
+          "init",
+          "--datasource-provider",
+          "postgresql",
+          "--no-skills",
+          "--output",
+          "../lib/generated/prisma",
+        ],
+        "parseFn": "parseNlx",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skipped": [
     "@types/pg, @types/node, dotenv, pg, @prisma/adapter-pg reinstall (already declared)",
   ],
@@ -1152,6 +1504,36 @@ datasource db {
     "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
   ],
   "wouldRun": [],
+  "writtenFiles": {
+    ".env": {
+      "bytes": 14,
+      "sha256": "f2c7a12f3d7a26de910138d64ad392e5e4d9a0bbcaa9ccfce159a2582ecfc50f",
+    },
+    ".gitignore": {
+      "bytes": 5,
+      "sha256": "69aa73cf5bc3377a7d97f2e8d2bb773195815efe225af7f1be6f5b9306bbe14f",
+    },
+    "lib/generated/prisma/client.ts": {
+      "bytes": 27,
+      "sha256": "95b7aeedb7c828f79e289b034b8fd404b43a420e08e26dbeb2200c4b04c0d43a",
+    },
+    "lib/prisma.ts": {
+      "bytes": 710,
+      "sha256": "eb5154ca80a446ea7932163019c4d47ff802af0ca4e3f03fe4312b3708c6dce1",
+    },
+    "package.json": {
+      "bytes": 355,
+      "sha256": "dee3758ceff0234bdac4b299b5ec2fe40be01b96e9b884584364778946d91ddc",
+    },
+    "prisma/schema.prisma": {
+      "bytes": 130,
+      "sha256": "af35b622f3fa9cbc4099429d71505faba01415dc17059c0db3d149db058f577f",
+    },
+    "prisma7.config.ts": {
+      "bytes": 132,
+      "sha256": "34898afc5d5bf983f9e966c31d361fc39aebc1d7117a466005042f3037e81efd",
+    },
+  },
 }
 `;
 
@@ -1336,6 +1718,88 @@ datasource db {
 }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "@prisma/client@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "@prisma/client@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma@7",
+          "init",
+          "--datasource-provider",
+          "sqlite",
+          "--no-skills",
+          "--output",
+          "../lib/generated/prisma",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": {
+        "args": [
+          "prisma@7",
+          "init",
+          "--datasource-provider",
+          "sqlite",
+          "--no-skills",
+          "--output",
+          "../lib/generated/prisma",
+        ],
+        "parseFn": "parseNlx",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "db",
+          "push",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skipped": [
     "@types/better-sqlite3, @types/node, dotenv, better-sqlite3, @prisma/adapter-better-sqlite3 reinstall (already declared)",
   ],
@@ -1358,6 +1822,36 @@ datasource db {
     "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
   ],
   "wouldRun": [],
+  "writtenFiles": {
+    ".env": {
+      "bytes": 29,
+      "sha256": "d943c03809cf83a835ac406d778e381b48bfd8d5ed8c44ff214f21738f7f51fa",
+    },
+    ".gitignore": {
+      "bytes": 5,
+      "sha256": "69aa73cf5bc3377a7d97f2e8d2bb773195815efe225af7f1be6f5b9306bbe14f",
+    },
+    "lib/generated/prisma/client.ts": {
+      "bytes": 27,
+      "sha256": "95b7aeedb7c828f79e289b034b8fd404b43a420e08e26dbeb2200c4b04c0d43a",
+    },
+    "lib/prisma.ts": {
+      "bytes": 749,
+      "sha256": "93dd1f8501df1c6b39298f3a183c708fb52c195c4d5a2399245fd952d882f263",
+    },
+    "package.json": {
+      "bytes": 355,
+      "sha256": "dee3758ceff0234bdac4b299b5ec2fe40be01b96e9b884584364778946d91ddc",
+    },
+    "prisma/schema.prisma": {
+      "bytes": 126,
+      "sha256": "c7242a682b6aecf3185b4ad2ba0990611a441d68922166da20adc225418fcbae",
+    },
+    "prisma7.config.ts": {
+      "bytes": 132,
+      "sha256": "34898afc5d5bf983f9e966c31d361fc39aebc1d7117a466005042f3037e81efd",
+    },
+  },
 }
 `;
 
@@ -1515,6 +2009,62 @@ export default defineConfig({ migrations: { path: "prisma/migrations" } });",
 datasource db { provider = "sqlite" url = "file:./dev.db" }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "@prisma/client@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "@prisma/client@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "db",
+          "push",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skipped": [
     "@types/better-sqlite3, @types/node, dotenv, better-sqlite3, @prisma/adapter-better-sqlite3 reinstall (already declared)",
     "Prisma initialization (schema.prisma already exists)",
@@ -1538,6 +2088,36 @@ datasource db { provider = "sqlite" url = "file:./dev.db" }",
     "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
   ],
   "wouldRun": [],
+  "writtenFiles": {
+    ".env": {
+      "bytes": 29,
+      "sha256": "d943c03809cf83a835ac406d778e381b48bfd8d5ed8c44ff214f21738f7f51fa",
+    },
+    ".gitignore": {
+      "bytes": 5,
+      "sha256": "69aa73cf5bc3377a7d97f2e8d2bb773195815efe225af7f1be6f5b9306bbe14f",
+    },
+    "lib/generated/prisma/client.ts": {
+      "bytes": 27,
+      "sha256": "95b7aeedb7c828f79e289b034b8fd404b43a420e08e26dbeb2200c4b04c0d43a",
+    },
+    "lib/prisma.ts": {
+      "bytes": 749,
+      "sha256": "93dd1f8501df1c6b39298f3a183c708fb52c195c4d5a2399245fd952d882f263",
+    },
+    "package.json": {
+      "bytes": 355,
+      "sha256": "dee3758ceff0234bdac4b299b5ec2fe40be01b96e9b884584364778946d91ddc",
+    },
+    "prisma/schema.prisma": {
+      "bytes": 142,
+      "sha256": "4eaaf1d454192d338eed38566a9263940eb8603c04ddcec38de98e2694829b36",
+    },
+    "prisma7.config.ts": {
+      "bytes": 121,
+      "sha256": "27e990df6b5cf222c4a8e12fe7ea18f7073134d5044800c1c18d9de48e0d89d1",
+    },
+  },
 }
 `;
 
@@ -1723,6 +2303,88 @@ datasource db {
 }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "-D",
+          "prisma@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "install",
+          "@prisma/client@^7.10.1",
+        ],
+        "command": "npm-mock",
+      },
+      "getCliCommand": {
+        "args": [
+          "@prisma/client@^7.10.1",
+        ],
+        "parseFn": "parseNi",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma@7",
+          "init",
+          "--datasource-provider",
+          "sqlite",
+          "--no-skills",
+          "--output",
+          "../lib/generated/prisma",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": {
+        "args": [
+          "prisma@7",
+          "init",
+          "--datasource-provider",
+          "sqlite",
+          "--no-skills",
+          "--output",
+          "../lib/generated/prisma",
+        ],
+        "parseFn": "parseNlx",
+      },
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "db",
+          "push",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skipped": [
     "@types/better-sqlite3, @types/node, dotenv, better-sqlite3, @prisma/adapter-better-sqlite3 reinstall (already declared)",
   ],
@@ -1744,6 +2406,36 @@ datasource db {
     "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
   ],
   "wouldRun": [],
+  "writtenFiles": {
+    ".env": {
+      "bytes": 29,
+      "sha256": "d943c03809cf83a835ac406d778e381b48bfd8d5ed8c44ff214f21738f7f51fa",
+    },
+    ".gitignore": {
+      "bytes": 5,
+      "sha256": "69aa73cf5bc3377a7d97f2e8d2bb773195815efe225af7f1be6f5b9306bbe14f",
+    },
+    "lib/generated/prisma/client.ts": {
+      "bytes": 27,
+      "sha256": "95b7aeedb7c828f79e289b034b8fd404b43a420e08e26dbeb2200c4b04c0d43a",
+    },
+    "lib/prisma.ts": {
+      "bytes": 749,
+      "sha256": "93dd1f8501df1c6b39298f3a183c708fb52c195c4d5a2399245fd952d882f263",
+    },
+    "package.json": {
+      "bytes": 355,
+      "sha256": "dee3758ceff0234bdac4b299b5ec2fe40be01b96e9b884584364778946d91ddc",
+    },
+    "prisma/schema.prisma": {
+      "bytes": 126,
+      "sha256": "c7242a682b6aecf3185b4ad2ba0990611a441d68922166da20adc225418fcbae",
+    },
+    "prisma7.config.ts": {
+      "bytes": 132,
+      "sha256": "34898afc5d5bf983f9e966c31d361fc39aebc1d7117a466005042f3037e81efd",
+    },
+  },
 }
 `;
 
@@ -1895,6 +2587,30 @@ export default defineConfig({ migrations: { path: "prisma/migrations", seed: "ts
 datasource db { provider = "sqlite" url = "file:./dev.db" }",
     "generatorOutput": "lib/generated/prisma",
   },
+  "resolvedCommands": [
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "db",
+          "push",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+    {
+      "executeCommand": {
+        "args": [
+          "prisma",
+          "generate",
+          "--no-hints",
+        ],
+        "command": "npx",
+      },
+      "getCliCommand": null,
+    },
+  ],
   "skipped": [
     ".gitignore (already covers .env)",
     "@types/better-sqlite3, @types/node, dotenv, better-sqlite3, @prisma/adapter-better-sqlite3 reinstall (already declared)",
@@ -1918,5 +2634,39 @@ datasource db { provider = "sqlite" url = "file:./dev.db" }",
   },
   "warnings": [],
   "wouldRun": [],
+  "writtenFiles": {
+    ".env": {
+      "bytes": 29,
+      "sha256": "d943c03809cf83a835ac406d778e381b48bfd8d5ed8c44ff214f21738f7f51fa",
+    },
+    ".gitignore": {
+      "bytes": 5,
+      "sha256": "69aa73cf5bc3377a7d97f2e8d2bb773195815efe225af7f1be6f5b9306bbe14f",
+    },
+    "lib/generated/prisma/client.ts": {
+      "bytes": 27,
+      "sha256": "95b7aeedb7c828f79e289b034b8fd404b43a420e08e26dbeb2200c4b04c0d43a",
+    },
+    "lib/prisma.ts": {
+      "bytes": 749,
+      "sha256": "93dd1f8501df1c6b39298f3a183c708fb52c195c4d5a2399245fd952d882f263",
+    },
+    "package.json": {
+      "bytes": 570,
+      "sha256": "cd223029e7fc6ab359cde2e96572100bb2ea646dce7de3aa6fdbeb3f7cb98ad7",
+    },
+    "prisma/schema.prisma": {
+      "bytes": 142,
+      "sha256": "4eaaf1d454192d338eed38566a9263940eb8603c04ddcec38de98e2694829b36",
+    },
+    "prisma/seed.ts": {
+      "bytes": 7,
+      "sha256": "a918d374b178973e54126dd6d2dc2fcc09cbb26f6eff27717692a289929f443d",
+    },
+    "prisma7.config.ts": {
+      "bytes": 149,
+      "sha256": "92801ba7a6a090dfa96a147b8d86687fd4a57e986fb1b3875ece7800420aec26",
+    },
+  },
 }
 `;

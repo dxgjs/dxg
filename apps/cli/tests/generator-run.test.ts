@@ -1,4 +1,4 @@
-import { describe, test, expect, vi, beforeEach } from "vitest";
+import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
 import { realpathSync } from "node:fs";
 
 // The generators package is mocked: these tests exercise prepareContext's
@@ -224,6 +224,13 @@ describe("validateFrameworkSupport — Next.js App Router only", () => {
 });
 
 describe("runInTargetDirectory — cwd isolation (garantie de production)", () => {
+  const originalDir = process.cwd();
+
+  afterEach(() => {
+    // Sécurité : ne jamais quitter le repo avec un cwd modifié.
+    expect(process.cwd()).toBe(originalDir);
+  });
+
   // Sur macOS, /var est un symlink vers /private/var. process.chdir résout le
   // symlink, donc process.cwd() retourne le chemin résolu (/private/var/...)
   // alors que targetDir porte le chemin non résolu (/var/folders/...). On
@@ -240,10 +247,9 @@ describe("runInTargetDirectory — cwd isolation (garantie de production)", () =
 
   test("définit process.cwd() sur le répertoire cible pendant l'exécution, puis le restaure, même si le callback échoue", async () => {
     const { rm } = await import("node:fs/promises");
-    const originalDir = process.cwd();
     const targetDir = await makeTargetDir();
 
-    let cwdDuring: string | undefined;
+    let cwdDuring: string | null = null;
     let threw = false;
     try {
       await runInTargetDirectory(targetDir, async () => {
@@ -255,11 +261,8 @@ describe("runInTargetDirectory — cwd isolation (garantie de production)", () =
     }
 
     expect(threw).toBe(true);
-    // cwd pendant l'exécution == targetDir (résolu), et différent de l'original
     expect(norm(cwdDuring ?? "")).toBe(norm(targetDir));
     expect(norm(cwdDuring ?? "")).not.toBe(norm(originalDir));
-    // restauration effective après l'exécution (même en cas d'erreur)
-    expect(process.cwd()).toBe(originalDir);
 
     await rm(targetDir, { recursive: true, force: true });
   });
@@ -268,15 +271,18 @@ describe("runInTargetDirectory — cwd isolation (garantie de production)", () =
     const { rm, writeFile } = await import("node:fs/promises");
     const { existsSync } = await import("node:fs");
     const { join } = await import("node:path");
-    const originalDir = process.cwd();
-    const targetDir = await makeTargetDir();
 
+    // cwd d'origine ≠ répertoire cible (simule dxg add db lancé depuis une autre racine)
+    const targetDir = await makeTargetDir();
+    let cwdDuring: string | null = null;
     await runInTargetDirectory(targetDir, async () => {
+      cwdDuring = process.cwd();
+      // Écriture relative, comme le fait le générateur auth (prisma/schema.prisma, .env, …)
       await writeFile("relative-file.txt", "hello", "utf8");
     });
-
-    const resolvedTarget = norm(targetDir);
-    expect(existsSync(join(resolvedTarget, "relative-file.txt"))).toBe(true);
+    expect(norm(cwdDuring ?? "")).toBe(norm(targetDir));
+    expect(norm(cwdDuring ?? "")).not.toBe(norm(originalDir));
+    expect(existsSync(join(targetDir, "relative-file.txt"))).toBe(true);
     expect(existsSync(join(originalDir, "relative-file.txt"))).toBe(false);
 
     await rm(targetDir, { recursive: true, force: true });

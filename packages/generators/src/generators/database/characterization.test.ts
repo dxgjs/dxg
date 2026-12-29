@@ -13,6 +13,7 @@ import { render as realRender } from "@dxgjs/templates";
 import * as path from "path";
 import * as os from "os";
 import { getCliCommand } from "@antfu/ni";
+import { createHash } from "node:crypto";
 import { createDependencyInstaller } from "../../install";
 import type { FSInterface } from "../../types";
 import type { DatabaseInspection } from "./inspect";
@@ -38,8 +39,11 @@ const fsMockStore = vi.hoisted(() => {
 
 let lastPrismaInitOutput: string | null = null;
 
+const execCommandCalls = vi.hoisted(() => [] as Array<{ command: string; args: string[] }>);
+
 const defaultExecuteFake = vi.hoisted(() => {
   return async (command: string, args: string[]): Promise<{ all: string; stdout: string; stderr: string }> => {
+    execCommandCalls.push({ command, args: args ?? [] });
     const specs = args.filter(
       (a: string) => !["install", "add", "-D"].includes(a) && !a.startsWith("-"),
     );
@@ -233,10 +237,18 @@ vi.mock("@dxgjs/terminal", async () => {
   };
 });
 
+const parseNlxMock = vi.hoisted(() => vi.fn());
+const parseNiMock = vi.hoisted(() => vi.fn());
+
+const getCliCommandCalls = vi.hoisted(() => [] as Array<{ parseFn: string; args: string[] }>);
+
 const { workaroundFlags, sharedGetCliCommandMock } = vi.hoisted(() => {
   const workaroundFlags = { triggerPrismaInitWorkaround: false, triggerPrismaGenerateWorkaround: false };
   function makeGetCliCommandMock() {
     return vi.fn().mockImplementation((_parseFn: unknown, args: string[]) => {
+      const parseFnName =
+        _parseFn === parseNiMock ? "parseNi" : _parseFn === parseNlxMock ? "parseNlx" : "unknown";
+      getCliCommandCalls.push({ parseFn: parseFnName, args: args ?? [] });
       if (!args || args.length === 0) return { command: "npm-mock", args: [] };
       if (args[0] === "prisma@7" && args[1] === "init") {
         if (workaroundFlags.triggerPrismaInitWorkaround) {
@@ -258,10 +270,13 @@ const { workaroundFlags, sharedGetCliCommandMock } = vi.hoisted(() => {
 });
 
 vi.mock("@antfu/ni", () => ({
-  parseNlx: vi.fn().mockReturnValue({ command: "npx", args: [] }),
-  parseNi: vi.fn().mockReturnValue({ command: "npm-mock", args: [] }),
+  parseNlx: parseNlxMock.mockReturnValue({ command: "npx", args: [] }),
+  parseNi: parseNiMock.mockReturnValue({ command: "npm-mock", args: [] }),
   getCliCommand: sharedGetCliCommandMock,
-  executeCommand: vi.fn().mockResolvedValue(undefined),
+  executeCommand: vi.fn().mockImplementation(async (_cmd: string, _args: string[]) => {
+    execCommandCalls.push({ command: _cmd, args: _args ?? [] });
+    return undefined;
+  }),
 }));
 
 // ============================================================================
@@ -301,6 +316,11 @@ interface CharacterizationSnapshot {
   generatorResult: DatabaseExecResultShape;
   verification: { passed: boolean; failures: string[] };
   metadata: { fixtureId: string; generator: "database" };
+  resolvedCommands: Array<{
+    getCliCommand: { parseFn: string; args: string[] } | null;
+    executeCommand: { command: string; args: string[] } | null;
+  }>;
+  writtenFiles: Record<string, { bytes: number; sha256: string }>;
 }
 
 function classifyCommand(command: string, args: string[]): CharacterizationSnapshot["commandsRun"][number]["type"] {
@@ -392,6 +412,32 @@ function captureSnapshot(
     generatorResult: execResult,
     verification,
     metadata: { fixtureId, generator: "database" },
+    resolvedCommands: (() => {
+      const max = Math.max(getCliCommandCalls.length, execCommandCalls.length);
+      const out: Array<{
+        getCliCommand: { parseFn: string; args: string[] } | null;
+        executeCommand: { command: string; args: string[] } | null;
+      }> = [];
+      for (let i = 0; i < max; i++) {
+        out.push({
+          getCliCommand: getCliCommandCalls[i] ?? null,
+          executeCommand: execCommandCalls[i] ?? null,
+        });
+      }
+      return out;
+    })(),
+    writtenFiles: (() => {
+      const out: Record<string, { bytes: number; sha256: string }> = {};
+      for (const [filePath, content] of [...fsMockStore._files].sort((a, b) => a[0].localeCompare(b[0]))) {
+        if (filePath.startsWith("node_modules/")) continue;
+        const normalized = normalizeContent(content);
+        out[filePath] = {
+          bytes: Buffer.byteLength(normalized, "utf8"),
+          sha256: createHash("sha256").update(normalized, "utf8").digest("hex"),
+        };
+      }
+      return out;
+    })(),
   };
 }
 
@@ -481,6 +527,8 @@ beforeEach(async () => {
   (fs.readJson as Mock).mockClear();
   (fs.writeJson as Mock).mockClear();
   (getCliCommand as Mock).mockClear();
+  getCliCommandCalls.length = 0;
+  execCommandCalls.length = 0;
   unifiedPromptsAskMock.mockReset();
   unifiedPromptsConfirmMock.mockReset();
 });
@@ -657,4 +705,182 @@ describe("Database Generator - Dry-run Characterization", () => {
       expect(snapshot).toMatchSnapshot();
     });
   }
+});
+
+// ============================================================================
+// HOLE-FILLING TESTS — target lines not reached by characterization fixtures
+// ============================================================================
+
+describe("Database Generator - Hole-Filling Tests", () => {
+  test("writes .env when no existing .env", async () => {
+    // Aucun .env créé dans le setup
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+
+    const context = makeContext();
+    const answers = {
+      provider: "postgresql",
+      orm: "prisma",
+      installPrismaSkills: false,
+      databaseScripts: "recommended",
+      helperPath: "lib/prisma.ts",
+      databaseUrl: "postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public",
+    };
+    const plan = planDatabase(answers, makeInspection());
+    await executeDatabase(answers, context, plan);
+
+    expect(fsMockStore._files.has(".env")).toBe(true);
+  });
+
+  test("writes lib/prisma.ts helper", async () => {
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+
+    const context = makeContext();
+    const answers = {
+      provider: "sqlite",
+      orm: "prisma",
+      installPrismaSkills: false,
+      databaseScripts: "recommended",
+      helperPath: "lib/prisma.ts",
+      databaseUrl: "file:./dev.db",
+    };
+    const plan = planDatabase(answers, makeInspection());
+    await executeDatabase(answers, context, plan);
+
+    expect(fsMockStore._files.has("lib/prisma.ts")).toBe(true);
+  });
+
+  test("uses prisma@7 for init", async () => {
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+
+    const context = makeContext();
+    const answers = {
+      provider: "sqlite",
+      orm: "prisma",
+      installPrismaSkills: false,
+      databaseScripts: "recommended",
+      helperPath: "lib/prisma.ts",
+      databaseUrl: "file:./dev.db",
+    };
+    const plan = planDatabase(answers, makeInspection());
+    await executeDatabase(answers, context, plan);
+
+    // prisma@7 doit apparaître dans les commandes exécutées
+    const prismaInitCmd = execCommandCalls.find((c) => c.command === "npx" && c.args.includes("prisma@7"));
+    expect(prismaInitCmd).toBeDefined();
+  });
+
+  test("writes .env replacing placeholder DATABASE_URL", async () => {
+    // .env existant avec un placeholder DATABASE_URL à remplacer
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+    await fs.writeFile(".env", "# Existing\nDATABASE_URL=\"placeholder\"\n", "utf8");
+
+    const context = makeContext();
+    const answers = {
+      provider: "postgresql",
+      orm: "prisma",
+      installPrismaSkills: false,
+      databaseScripts: "recommended",
+      helperPath: "lib/prisma.ts",
+      databaseUrl: "postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public",
+    };
+    const inspection = makeInspection({ envExists: true, envHasDatabaseUrl: true, envContent: '# Existing\nDATABASE_URL="placeholder"\n' });
+    const plan = planDatabase(answers, inspection);
+    await executeDatabase(answers, context, plan);
+
+    expect(fsMockStore._files.has(".env")).toBe(true);
+    const envContent = fsMockStore._files.get(".env");
+    expect(envContent).not.toContain("placeholder");
+  });
+
+  test("appends DATABASE_URL to .env without it", async () => {
+    // .env existant mais sans DATABASE_URL, provider sqlite qui a une DATABASE_URL line
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+    await fs.writeFile(".env", "# Existing\nOTHER_VAR=value\n", "utf8");
+
+    const context = makeContext();
+    const answers = {
+      provider: "sqlite",
+      orm: "prisma",
+      installPrismaSkills: false,
+      databaseScripts: "recommended",
+      helperPath: "lib/prisma.ts",
+      databaseUrl: "file:./dev.db",
+    };
+    const inspection = makeInspection({ envExists: true, envHasDatabaseUrl: false, envContent: "# Existing\nOTHER_VAR=value\n" });
+    const plan = planDatabase(answers, inspection);
+    await executeDatabase(answers, context, plan);
+
+    expect(fsMockStore._files.has(".env")).toBe(true);
+    const envContent = fsMockStore._files.get(".env");
+    expect(envContent).toContain("DATABASE_URL");
+    expect(envContent).toContain("file:./dev.db");
+  });
+
+  test("prisma-seed.tmpl third line is the prisma import", () => {
+    const template = String(fs.readFileSync(
+      path.join(__dirname, "templates/prisma-seed.tmpl"),
+      "utf8"
+    ));
+    const thirdLine = template.split(/\r?\n/)[2].replace(/\r$/, "");
+    expect(thirdLine).toBe('import { prisma } from "{{helperImportFromSeed}}";');
+  });
+
+  test("appends missing individual lines to .env when placeholder replaced", async () => {
+    // Provider mysql avec placeholder DATABASE_URL + user URL : placeholder remplacé,
+    // puis individual lines manquantes ajoutées (branche missingLines.join).
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+    await fs.writeFile(".env", "# Existing\nDATABASE_URL=\"mysql://USER:PASSWORD@HOST:3306/DATABASE\"\n", "utf8");
+
+    const context = makeContext();
+    const answers = {
+      provider: "mysql",
+      orm: "prisma",
+      installPrismaSkills: false,
+      databaseScripts: "recommended",
+      helperPath: "lib/prisma.ts",
+      databaseUrl: "mysql://user:pass@host:3306/db",
+    };
+    // mysql a des individual lines, placeholder présent → remplacement + individual lines
+    const inspection = makeInspection({
+      schemaExists: true,
+      envExists: true,
+      envHasDatabaseUrl: true,
+      envContent: "# Existing\nDATABASE_URL=\"mysql://USER:PASSWORD@HOST:3306/DATABASE\"\n",
+    });
+    const plan = planDatabase(answers, inspection);
+    await executeDatabase(answers, context, plan);
+
+    expect(fsMockStore._files.has(".env")).toBe(true);
+    const envContent = fsMockStore._files.get(".env");
+    // Le placeholder DATABASE_URL a été remplacé par l'URL user
+    expect(envContent).toContain('DATABASE_URL="mysql://user:pass@host:3306/db"');
+    // Les individual lines ont été ajoutées (branche missingLines.join), chacune sur sa ligne
+    expect(envContent).toContain('DATABASE_HOST="host"\n');
+    expect(envContent).toContain('DATABASE_USER="user"\n');
+    expect(envContent).toContain('DATABASE_PASSWORD="pass"\n');
+    expect(envContent).toContain('DATABASE_NAME="db"\n');
+    expect(envContent).toContain('DATABASE_PORT="3306"\n');
+  });
+
+  test("creates .env with trailing empty line when none exists", async () => {
+    // Aucun .env existant, provider sqlite
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+
+    const context = makeContext();
+    const answers = {
+      provider: "sqlite",
+      orm: "prisma",
+      installPrismaSkills: false,
+      databaseScripts: "recommended",
+      helperPath: "lib/prisma.ts",
+      databaseUrl: "file:./dev.db",
+    };
+    const plan = planDatabase(answers, makeInspection());
+    await executeDatabase(answers, context, plan);
+
+    expect(fsMockStore._files.has(".env")).toBe(true);
+    const envContent = fsMockStore._files.get(".env")!;
+    // Le .env créé doit se terminer par une ligne vide (lines.push(""))
+    expect(envContent.endsWith("\n")).toBe(true);
+  });
 });

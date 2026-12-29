@@ -1991,6 +1991,23 @@ describe("Task 9: Comprehensive env-contract tests (full matrix)", () => {
       expect(envContent).toContain('DATABASE_URL="file:./dev.db"');
     });
 
+    // M1 guard: the fresh .env DXG creates must end with a trailing newline.
+    // The mocked `prisma init` (in this suite's @dxgjs/fs mock) rewrites .env
+    // when prisma/schema.prisma is absent, so pre-create it to assert exactly
+    // what executeDatabase writes.
+    test("fresh .env (sqlite) ends with a trailing newline", async () => {
+      fsMockStore._files.set("prisma/schema.prisma", "# schema\n");
+
+      await databaseGenerator.run(
+        { ...ANSWERS, provider: "sqlite" },
+        makeContext(),
+      );
+
+      const envContent = getEnvContent();
+      expect(envContent).toBeDefined();
+      expect(envContent!.endsWith("\n")).toBe(true);
+    });
+
     // Fresh .env (absent) - with user URL
     test("fresh .env, with user URL → writes user URL", async () => {
       const userUrl = "file:./custom.db";

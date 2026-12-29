@@ -8,10 +8,12 @@ import {
   type Mock,
 } from "vitest";
 import * as fs from "@dxgjs/fs";
+import { ValidationError } from "@dxgjs/errors";
 import type { ReadFileOptions, WriteFileOptions, MkdirOptions } from "@dxgjs/fs";
 import { render as realRender } from "@dxgjs/templates";
 import * as path from "path";
 import * as os from "os";
+import { createHash } from "node:crypto";
 import { createDependencyInstaller } from "../../install";
 import type { FSInterface } from "../../types";
 import type { AuthInspection } from "./auth-meta";
@@ -37,8 +39,11 @@ const fsMockStore = vi.hoisted(() => {
   };
 });
 
+const execCommandCalls = vi.hoisted(() => [] as Array<{ command: string; args: string[] }>);
+
 const defaultExecuteFake = vi.hoisted(() => {
   return async (command: string, args: string[]): Promise<{ all: string; stdout: string; stderr: string }> => {
+    execCommandCalls.push({ command, args: args ?? [] });
     const specs = args.filter(
       (a: string) => !["install", "add", "-D"].includes(a) && !a.startsWith("-"),
     );
@@ -210,8 +215,16 @@ vi.mock("@dxgjs/terminal", async () => {
   };
 });
 
+const parseNlxMock = vi.hoisted(() => vi.fn());
+const parseNiMock = vi.hoisted(() => vi.fn());
+
+const getCliCommandCalls = vi.hoisted(() => [] as Array<{ parseFn: string; args: string[] }>);
+
 const sharedGetCliCommandMock = vi.hoisted(() => {
   return vi.fn().mockImplementation((_parseFn: unknown, args: string[]) => {
+    const parseFnName =
+      _parseFn === parseNiMock ? "parseNi" : _parseFn === parseNlxMock ? "parseNlx" : "unknown";
+    getCliCommandCalls.push({ parseFn: parseFnName, args: args ?? [] });
     if (!args || args.length === 0) return { command: "npm-mock", args: [] };
     if (args[0] === "prisma" && args[1] === "generate") return { command: "npx", args: [...args] };
     if (args.includes("-D") && !args.includes("add")) return { command: "npm-mock", args: ["install", "-D", ...args.slice(1)] };
@@ -221,10 +234,13 @@ const sharedGetCliCommandMock = vi.hoisted(() => {
 });
 
 vi.mock("@antfu/ni", () => ({
-  parseNlx: vi.fn().mockReturnValue({ command: "npx", args: [] }),
-  parseNi: vi.fn().mockReturnValue({ command: "npm-mock", args: [] }),
+  parseNlx: parseNlxMock.mockReturnValue({ command: "npx", args: [] }),
+  parseNi: parseNiMock.mockReturnValue({ command: "npm-mock", args: [] }),
   getCliCommand: sharedGetCliCommandMock,
-  executeCommand: vi.fn().mockResolvedValue(undefined),
+  executeCommand: vi.fn().mockImplementation(async (_cmd: string, _args: string[]) => {
+    execCommandCalls.push({ command: _cmd, args: _args ?? [] });
+    return undefined;
+  }),
 }));
 
 // ============================================================================
@@ -255,6 +271,11 @@ interface CharacterizationSnapshot {
   generatorResult: AuthExecResult;
   verification: { passed: boolean; failures: string[] };
   metadata: { fixtureId: string; generator: "auth" };
+  resolvedCommands: Array<{
+    getCliCommand: { parseFn: string; args: string[] } | null;
+    executeCommand: { command: string; args: string[] } | null;
+  }>;
+  writtenFiles: Record<string, { bytes: number; sha256: string }>;
 }
 
 function normalizeContent(content: string): string {
@@ -363,6 +384,32 @@ function captureSnapshot(
     generatorResult: normalizedExecResult,
     verification,
     metadata: { fixtureId, generator: "auth" },
+    resolvedCommands: (() => {
+      const max = Math.max(getCliCommandCalls.length, execCommandCalls.length);
+      const out: Array<{
+        getCliCommand: { parseFn: string; args: string[] } | null;
+        executeCommand: { command: string; args: string[] } | null;
+      }> = [];
+      for (let i = 0; i < max; i++) {
+        out.push({
+          getCliCommand: getCliCommandCalls[i] ?? null,
+          executeCommand: execCommandCalls[i] ?? null,
+        });
+      }
+      return out;
+    })(),
+    writtenFiles: (() => {
+      const out: Record<string, { bytes: number; sha256: string }> = {};
+      for (const [filePath, content] of [...fsMockStore._files].sort((a, b) => a[0].localeCompare(b[0]))) {
+        if (filePath.startsWith("node_modules/")) continue;
+        const normalized = normalizeContent(content);
+        out[filePath] = {
+          bytes: Buffer.byteLength(normalized, "utf8"),
+          sha256: createHash("sha256").update(normalized, "utf8").digest("hex"),
+        };
+      }
+      return out;
+    })(),
   };
 }
 
@@ -467,6 +514,8 @@ beforeEach(async () => {
   (fs.readJson as Mock).mockClear();
   (fs.writeJson as Mock).mockClear();
   (sharedGetCliCommandMock as Mock).mockClear();
+  getCliCommandCalls.length = 0;
+  execCommandCalls.length = 0;
   unifiedPromptsAskMock.mockReset();
   unifiedPromptsConfirmMock.mockReset();
 });
@@ -813,4 +862,68 @@ describe("Auth Generator - Dry-run Characterization", () => {
       expect(snapshot).toMatchSnapshot();
     });
   }
+});
+
+// ============================================================================
+// HOLE-FILLING TESTS — target lines not reached by characterization fixtures
+// ============================================================================
+
+describe("Auth Generator - Guard & Schema Assertions", () => {
+  test("assertDatabaseExists throws ValidationError when prisma/schema.prisma is missing", async () => {
+    // Ne pas créer prisma/schema.prisma : le guard doit lever avant toute écriture.
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+
+    const context = makeContext();
+    const plan = await planAuth(defaultAuthAnswers, context, makeInspection());
+
+    await expect(
+      executeAuth(defaultAuthAnswers, context, plan, makeInspection()),
+    ).rejects.toThrow(ValidationError);
+  });
+
+  test("mergeAuthSchema emits @@map(\"user\") string form, not array form", async () => {
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+    await fs.mkdir("prisma", { recursive: true });
+    await fs.writeFile("prisma/schema.prisma", existingSchemaWithUser, "utf8");
+
+    const context = makeContext();
+    const plan = await planAuth(defaultAuthAnswers, context, makeInspection());
+
+    expect(plan.schemaPlan.mergedSchema).toContain('@@map("user")');
+    expect(plan.schemaPlan.mergedSchema).not.toContain('@@map(["user"])');
+  });
+
+  test("writeEnvFile writes .env via writeSecureFile", async () => {
+    await fs.writeFile("package.json", JSON.stringify({ devDependencies: {}, dependencies: {} }, null, 2), "utf8");
+    await fs.mkdir("prisma", { recursive: true });
+    await fs.writeFile("prisma/schema.prisma", existingSchemaWithUser, "utf8");
+
+    const context = makeContext();
+    const plan = await planAuth(defaultAuthAnswers, context, makeInspection());
+    await executeAuth(defaultAuthAnswers, context, plan, makeInspection());
+
+    // Le .env doit avoir été écrit dans le mock store (writeSecureFile atteint)
+    expect(fsMockStore._files.has(".env")).toBe(true);
+    const envContent = fsMockStore._files.get(".env");
+    expect(envContent).toContain("# DXG Auth Environment Variables");
+  });
+
+  test("lib-auth.ts.tmpl first line is the betterAuth import", () => {
+    const template = String(fs.readFileSync(
+      path.join(__dirname, "templates/lib-auth.ts.tmpl"),
+      "utf8"
+    ));
+    const firstLine = template.split(/\r?\n/)[0].replace(/\r$/, "");
+    expect(firstLine).toBe('import { betterAuth } from "better-auth"');
+  });
+
+  test("prisma-schema-auth.prisma.tmpl is not the executed schema source", () => {
+    // Le schema exécuté est construit par merge-schema.ts, pas lu depuis ce template.
+    // Muter @@map dans ce template ne doit PAS changer le comportement.
+    const template = fs.readFileSync(
+      path.join(__dirname, "templates/prisma-schema-auth.prisma.tmpl"),
+      "utf8"
+    );
+    expect(template).toContain('@@map("user")');
+  });
 });

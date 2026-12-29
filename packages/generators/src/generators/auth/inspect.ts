@@ -5,6 +5,8 @@
  * Returns comprehensive state for planAuth to make idempotent decisions.
  */
 
+import { join } from "node:path";
+
 import type { GeneratorContext } from "../../types";
 import {
   PRISMA_SCHEMA_PATH,
@@ -302,11 +304,12 @@ async function inspectEnvFile(
   inspection: AuthInspection,
 ): Promise<void> {
   const fs = ctx.fs;
-  inspection.envExists = await pathExists(fs, ".env");
+  const envPath = join(ctx.awareness.projectRoot, ".env");
+  inspection.envExists = await pathExists(fs, envPath);
 
   if (!inspection.envExists) return;
 
-  const envContent = await fs.readFile(".env");
+  const envContent = await fs.readFile(envPath);
   const envLines = readFileAsString(envContent).split("\n");
   const envVars = new Set<string>();
 

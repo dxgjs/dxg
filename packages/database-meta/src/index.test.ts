@@ -17,6 +17,14 @@ describe("@dxgjs/database-meta exports", () => {
     expect(meta.resolveDatabaseScripts).toBeDefined();
   });
 
+  it("databaseScriptCatalog db:generate command is 'prisma generate' (M10)", () => {
+    expect(meta.databaseScriptCatalog["db:generate"].command).toBe("prisma generate");
+  });
+
+  it("DEFAULT_HELPER_PATH is 'lib/prisma.ts' (M13)", () => {
+    expect(meta.DEFAULT_HELPER_PATH).toBe("lib/prisma.ts");
+  });
+
   it("exports path constants", () => {
     expect(meta.PRISMA_CONFIG_PATH).toBe("prisma7.config.ts");
     expect(meta.SCHEMA_PATH).toBe("prisma/schema.prisma");
