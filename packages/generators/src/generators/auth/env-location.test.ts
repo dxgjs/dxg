@@ -15,6 +15,7 @@ import type { FSInterface, GeneratorContext } from "../../types";
 import { emptyAuthInspection, type AuthInspection } from "./auth-meta";
 import {
   executeAuth,
+  inspectAuth,
   planAuth,
   type AuthAnswers,
   type AuthPlan,
@@ -70,7 +71,13 @@ vi.mock("@dxgjs/fs", async () => {
       store._files.set(String(filePath), JSON.stringify(data));
     }),
     pathExists: vi.fn(async (filePath: string) => store._files.has(String(filePath))),
-    stat: vi.fn(),
+    stat: vi.fn(async (filePath: string) => {
+      const key = String(filePath);
+      if (!store._files.has(key)) {
+        throw new Error(`ENOENT: no such file or directory, stat '${key}'`);
+      }
+      return { isDirectory: () => false } as any;
+    }),
     mkdir: vi.fn(),
     open: vi.fn(async (filePath: string) => {
       const key = String(filePath);
@@ -220,5 +227,28 @@ describe("auth .env location", () => {
     // Nothing written relative to cwd.
     expect(store._files.has(".env")).toBe(false);
     expect(result.errors).toEqual([]);
+  });
+
+  test("inspectAuth reads .env from the project root, not process.cwd()", async () => {
+    const projectRoot = path.join(os.tmpdir(), `dxg-env-inspect-${Date.now()}`);
+    const ctx = makeContext(projectRoot);
+    expect(projectRoot).not.toBe(process.cwd());
+
+    store._files.set("prisma/schema.prisma", 'datasource db { provider = "postgresql" }\n');
+    store._files.set(
+      "package.json",
+      JSON.stringify({ name: "test-project", version: "1.0.0", private: true }),
+    );
+    // .env exists ONLY at the project root, never at the current working dir.
+    store._files.set(
+      path.join(projectRoot, ".env"),
+      "BETTER_AUTH_SECRET=real-secret-value\n",
+    );
+
+    const inspection = await inspectAuth(ctx, {});
+    expect(inspection.envExists).toBe(true);
+    expect(inspection.envHasAuthSecrets).toContain("BETTER_AUTH_SECRET");
+    expect(inspection.envMissingAuthSecrets).not.toContain("BETTER_AUTH_SECRET");
+    // Nothing was observed relative to the current working directory.
   });
 });
