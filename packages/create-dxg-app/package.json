@@ -1,6 +1,6 @@
 {
   "name": "create-dxg-app",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Project scaffolding for DXG: Next.js + Database + Auth in one command",
   "license": "MIT",
   "repository": {
@@ -48,7 +48,7 @@
     "tsup": "^9.0.0",
     "typescript": "^5.9.3",
     "vitest": "^4.1.10",
-    "rimraf": "^6.1.4"
+    "rimraf": "^6.1.6"
   },
   "dependencies": {}
 }

@@ -86,7 +86,9 @@ describe("@dxgjs/ast TS injection helpers", () => {
       expect(added).toBe(true);
 
       const result = stringify(ast);
-      expect(result).toContain('import React from "react";');
+      // Magicast ≥ 0.6.0 no longer appends a trailing semicolon to imports via
+      // stringify(); accept both forms so the test stays robust across versions.
+      expect(result).toMatch(/import React from "react";?/);
     });
 
     it("adds default to existing named import", () => {
@@ -107,7 +109,7 @@ describe("@dxgjs/ast TS injection helpers", () => {
       expect(added).toBe(true);
 
       const result = stringify(ast);
-      expect(result).toContain('import * as React from "react";');
+      expect(result).toMatch(/import \* as React from "react";?/);
     });
   });
 

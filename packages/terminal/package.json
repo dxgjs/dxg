@@ -1,6 +1,6 @@
 {
   "name": "@dxgjs/terminal",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Terminal rendering for DXG: Operation Summary, Next Steps, Outro, and Unified Prompts",
   "license": "MIT",
   "repository": {
@@ -45,7 +45,7 @@
     "@dxgjs/typescript-config": "workspace:*",
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
-    "rimraf": "^6.1.4",
+    "rimraf": "^6.1.6",
     "tsup": "9.0.0",
     "typescript": "^6.0.3",
     "vitest": "5.1.2"
