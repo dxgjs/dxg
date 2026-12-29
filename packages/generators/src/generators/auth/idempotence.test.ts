@@ -136,6 +136,25 @@ vi.mock("@dxgjs/fs", async () => {
         return undefined;
       },
     ),
+    // writeEnvFile (lib/env-scripts) écrit via le seam `open` : le mock doit
+    // le capturer dans le store, sinon les écritures `.env` partent sur le
+    // vrai disque et sont invisibles aux assertions sur `_files`.
+    open: vi.fn(async (filePath: string) => {
+      const key = String(filePath);
+      return {
+        writeFile: vi.fn(async (content: string | Buffer) => {
+          _files.set(
+            key,
+            typeof content === "string" ? content : String(content),
+          );
+          const dir = key.split("/").slice(0, -1).join("/");
+          if (dir) {
+            _directories.add(dir);
+          }
+        }),
+        close: vi.fn(async () => undefined),
+      };
+    }),
     stat: vi.fn().mockImplementation(async (filePath: string) => {
       if (_files.has(filePath)) {
         return { isDirectory: () => false, isFile: () => true };

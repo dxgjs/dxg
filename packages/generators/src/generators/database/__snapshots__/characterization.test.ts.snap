@@ -1902,11 +1902,13 @@ exports[`Database Generator - Execute Phase Characterization > db-sqlite-existin
   ],
   "envFile": {
     "action": "created",
-    "content": "DATABASE_URL="file:./dev.db"
+    "content": "# Environment variables — declared by the database layer
+DATABASE_URL="file:./dev.db"
 ",
   },
   "fileContents": {
-    ".env": "DATABASE_URL="file:./dev.db"
+    ".env": "# Environment variables — declared by the database layer
+DATABASE_URL="file:./dev.db"
 ",
     ".gitignore": ".env
 ",
@@ -1969,7 +1971,7 @@ export default defineConfig({ migrations: { path: "prisma/migrations" } });",
     ],
     "updated": [
       "pre-approved build scripts for prisma, @prisma/engines",
-      ".env (replaced placeholder DATABASE_URL)",
+      ".env (DATABASE_URL)",
       "package.json",
       "package.json scripts (db:generate)",
       "package.json scripts (db:push)",
@@ -2070,7 +2072,7 @@ datasource db { provider = "sqlite" url = "file:./dev.db" }",
     "Prisma initialization (schema.prisma already exists)",
   ],
   "updated": [
-    ".env (replaced placeholder DATABASE_URL)",
+    ".env (DATABASE_URL)",
     "package.json",
     "package.json scripts (db:generate)",
     "package.json scripts (db:pull)",
@@ -2090,8 +2092,8 @@ datasource db { provider = "sqlite" url = "file:./dev.db" }",
   "wouldRun": [],
   "writtenFiles": {
     ".env": {
-      "bytes": 29,
-      "sha256": "d943c03809cf83a835ac406d778e381b48bfd8d5ed8c44ff214f21738f7f51fa",
+      "bytes": 88,
+      "sha256": "f83f58ed9f66606599cd5db828c9277c6d4305a42d1b92a192740821437396cf",
     },
     ".gitignore": {
       "bytes": 5,

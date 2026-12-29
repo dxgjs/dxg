@@ -426,17 +426,17 @@ async function computeEnvPlan(
   };
 }
 
-function readFileAsString(content: string | Uint8Array): string {
+export function readFileAsString(content: string | Uint8Array): string {
   return typeof content === "string" ? content : Buffer.from(content).toString();
 }
 
-function getEnvValue(content: string, key: string): string | null {
+export function getEnvValue(content: string, key: string): string | null {
   const regex = new RegExp(`^${key}\\s*=\\s*(.*)$`, "m");
   const match = content.match(regex);
   return match ? match[1].trim() : null;
 }
 
-function isPlaceholderValue(key: string, value: string): boolean {
+export function isPlaceholderValue(key: string, value: string): boolean {
   const placeholder = placeholderSecrets[key];
   if (!placeholder) return false;
   return (
