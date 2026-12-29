@@ -1,5 +1,20 @@
 # @dxgjs/doctor
 
+## 0.2.3
+
+### Patch Changes
+
+- [`062093b`](https://github.com/dxgjs/dxg/commit/062093b34cdcb11941f30b8870ad4239267e9af4) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - chore(deps): upgrade tsup from 8.5.1 to 9.0.0
+  
+  Upgrade tsup across all 15 packages. Note: tsup 9.0.0 works with TypeScript 6.0.3 (current on main) but is incompatible with TypeScript 7.1.2 (useCaseSensitiveFileNames error from rollup-plugin-dts).
+- Updated dependencies [[`062093b`](https://github.com/dxgjs/dxg/commit/062093b34cdcb11941f30b8870ad4239267e9af4)]:
+  - @dxgjs/ast@0.1.3
+  - @dxgjs/database-meta@0.1.4
+  - @dxgjs/errors@0.2.3
+  - @dxgjs/fs@0.1.3
+  - @dxgjs/prompts@0.2.1
+  - @dxgjs/workspace@0.2.1
+
 ## 0.2.2
 
 ### Patch Changes
