@@ -1,6 +1,6 @@
 {
   "name": "@dxgjs/terminal",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Terminal rendering for DXG: Operation Summary, Next Steps, Outro, and Unified Prompts",
   "license": "MIT",
   "repository": {
