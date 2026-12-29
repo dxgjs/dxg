@@ -1,5 +1,26 @@
 # @dxgjs/cli
 
+## 0.3.3
+
+### Patch Changes
+
+- [`68a6a52`](https://github.com/dxgjs/dxg/commit/68a6a5223c065450ba8499b2aa1c9b2dfbbae8f8) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - fix(cli): prevent crash when a generator prompt is missing
+  
+  `getHelpDescription` now tolerates an undefined prompt definition (stale build or renamed prompt) and returns a neutral fallback label instead of throwing, so `dxg --version` and command loading no longer crash.
+
+- [`68a6a52`](https://github.com/dxgjs/dxg/commit/68a6a5223c065450ba8499b2aa1c9b2dfbbae8f8) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - chore(deps): upgrade tsup from 8.5.1 to 9.0.0
+  
+  Upgrade tsup across all 15 packages. Note: tsup 9.0.0 works with TypeScript 6.0.3 (current on main) but is incompatible with TypeScript 7.1.2 (useCaseSensitiveFileNames error from rollup-plugin-dts).
+- Updated dependencies [[`68a6a52`](https://github.com/dxgjs/dxg/commit/68a6a5223c065450ba8499b2aa1c9b2dfbbae8f8)]:
+  - @dxgjs/doctor@0.2.4
+  - @dxgjs/errors@0.2.4
+  - @dxgjs/fs@0.1.4
+  - @dxgjs/generators@0.3.3
+  - @dxgjs/prompts@0.2.2
+  - @dxgjs/templates@0.1.4
+  - @dxgjs/terminal@0.2.3
+  - @dxgjs/workspace@0.2.2
+
 ## 0.3.2
 
 ### Patch Changes

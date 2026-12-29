@@ -1,6 +1,6 @@
 {
   "name": "@dxgjs/ast",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "AST manipulation utilities powered by Magicast for preserving formatting, comments, and structure when modifying config files",
   "license": "MIT",
   "repository": {
