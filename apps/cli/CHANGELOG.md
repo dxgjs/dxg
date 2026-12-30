@@ -1,5 +1,12 @@
 # @dxgjs/cli
 
+## 0.3.4
+
+### Patch Changes
+
+- Updated dependencies [[`f2c3242`](https://github.com/dxgjs/dxg/commit/f2c32429879fd005fa3588f109ecc94a4c1d50aa)]:
+  - @dxgjs/generators@0.3.4
+
 ## 0.3.3
 
 ### Patch Changes
