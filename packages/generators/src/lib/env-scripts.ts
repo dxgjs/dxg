@@ -16,9 +16,6 @@ export interface EnvMutation {
   header: string[];
   /** `clé=valeur` ajouté seulement quand la clé est absente du fichier. */
   addIfMissing: Record<string, string>;
-  /** `clé=valeur` ajouté inconditionnellement, même quand la clé existe
-   * déjà (utilisé par auth pour réémettre les placeholders de secrets). */
-  appendAlways: Record<string, string>;
   /**
    * Ligne existante `clé=...` remplacée sur place par `clé=valeur` ;
    * ajoutée comme nouvelle ligne quand la clé est absente.
@@ -33,8 +30,6 @@ export interface EnvWriteResult {
   added: string[];
   /** Clés dont la ligne existante a été remplacée sur place. */
   replaced: string[];
-  /** Clés ajoutées inconditionnellement (`appendAlways`). */
-  appended: string[];
 }
 
 function lineEndingOf(text: string): "\r\n" | "\n" {
@@ -66,8 +61,7 @@ function keyValueLineRegex(key: string): RegExp {
  * - Fichier absent → créé avec l'en-tête puis les lignes déclarées.
  * - Valeur existante → jamais écrasée : `addIfMissing` ajoute la clé
  *   uniquement si absente ; `replace` substitue la ligne existante sur
- *   place (ou ajoute la clé quand elle est absente) ; `appendAlways`
- *   ajoute la ligne inconditionnellement.
+ *   place (ou ajoute la clé quand elle est absente).
  * - Écriture 0o600 via le seam `open` de @dxgjs/fs seulement quand le
  *   contenu change réellement ; sinon le fichier n'est pas touché.
  *
@@ -78,22 +72,32 @@ function keyValueLineRegex(key: string): RegExp {
 export async function writeEnvFile(
   envPath: string,
   mutation: EnvMutation,
+  existingContent?: string,
 ): Promise<EnvWriteResult> {
-  const { header, addIfMissing, appendAlways, replace } = mutation;
+  const { header, addIfMissing, replace } = mutation;
 
-  const exists = await pathExists(envPath);
+  let exists: boolean;
   let content = "";
   let lineEnding: "\r\n" | "\n" = "\n";
 
-  if (exists) {
-    const raw = await readFile(envPath);
-    content = typeof raw === "string" ? raw : Buffer.from(raw).toString();
+  if (existingContent !== undefined) {
+    // Caller pre-read the content (e.g. from inspection); avoids fs-seam
+    // path mismatches (e.g. Windows `.\env` vs `.env` in the mock store).
+    exists = true;
+    content = existingContent;
     lineEnding = lineEndingOf(content);
+  } else {
+    console.error("DEBUG writeEnvFile: existingContent is undefined, calling pathExists on", envPath);
+    exists = await pathExists(envPath);
+    if (exists) {
+      const raw = await readFile(envPath);
+      content = typeof raw === "string" ? raw : Buffer.from(raw).toString();
+      lineEnding = lineEndingOf(content);
+    }
   }
 
   const added: string[] = [];
   const replaced: string[] = [];
-  const appended: string[] = [];
   const toAppend: string[] = [];
   let changed = false;
 
@@ -121,13 +125,6 @@ export async function writeEnvFile(
       added.push(key);
       changed = true;
     }
-  }
-
-  // 3. Ajouter inconditionnellement (placeholders de secrets, ex. auth).
-  for (const [key, value] of Object.entries(appendAlways)) {
-    toAppend.push(`${key}=${value}`);
-    appended.push(key);
-    changed = true;
   }
 
   if (toAppend.length > 0) {
@@ -158,11 +155,10 @@ export async function writeEnvFile(
       changed: true,
       added,
       replaced,
-      appended,
     };
   }
 
-  return { action: "skipped", changed: false, added: [], replaced: [], appended: [] };
+  return { action: "skipped", changed: false, added: [], replaced: [] };
 }
 
 /**
