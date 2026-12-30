@@ -1206,6 +1206,67 @@ describe(".env additive reconciliation", () => {
     expect(env).toContain("EMAIL_FROM=");
   });
 
+  test("real auth secret stays effective across two runs, no duplicate key and no placeholder appended after it", async () => {
+    await seedProject(SATISFIED_AUTH_PACKAGE_JSON);
+    seedReconciledProject();
+    // .env seeded with real values (not placeholders), plus extra auth keys.
+    const originalEnv = [
+      "# User-owned environment file",
+      "BETTER_AUTH_SECRET=real-production-secret",
+      "BETTER_AUTH_URL=https://myapp.com",
+      "GITHUB_CLIENT_ID=real-github-id",
+      "GITHUB_CLIENT_SECRET=real-github-secret",
+      "OTHER=value",
+      "",
+    ].join("\n");
+    fsMockStore._files.set(".env", originalEnv);
+
+    const answers = {
+      "social-providers": "github,google",
+      plugins: "twoFactor,lastLoginMethod",
+      "enable-email-password": true,
+      "enable-email-verification": true,
+      "email-provider": "resend",
+      "add-middleware": true,
+      "auth-helper-path": "lib/auth.ts",
+      "auth-client-path": "lib/auth-client.ts",
+      "email-dir": "emails",
+      "auth-scripts": "recommended",
+      "install-auth-skills": false,
+      dryRun: false,
+      force: false,
+    };
+
+    // First run.
+    await authGenerator.run(answers, makeContext(SATISFIED_AUTH_PACKAGE_JSON));
+    let env = fsMockStore._files.get(".env")!;
+    expect(env).toContain("BETTER_AUTH_SECRET=real-production-secret");
+    expect(env).toContain("BETTER_AUTH_URL=https://myapp.com");
+    expect(env).toContain("GITHUB_CLIENT_ID=real-github-id");
+    expect(env).toContain("GITHUB_CLIENT_SECRET=real-github-secret");
+    expect(env).toContain("OTHER=value");
+    // The real secret must remain the effective (only) occurrence.
+    const secretOccurrences = env.match(/^BETTER_AUTH_SECRET=/m);
+    expect(secretOccurrences).toHaveLength(1);
+    // No placeholder emitted after the real value.
+    expect(env).not.toContain("BETTER_AUTH_SECRET=generate-secret-");
+    expect(env).not.toContain("BETTER_AUTH_SECRET=your-");
+
+    // Second run (idempotence).
+    await authGenerator.run(answers, makeContext(SATISFIED_AUTH_PACKAGE_JSON));
+    env = fsMockStore._files.get(".env")!;
+    expect(env).toContain("BETTER_AUTH_SECRET=real-production-secret");
+    expect(env).toContain("BETTER_AUTH_URL=https://myapp.com");
+    expect(env).toContain("GITHUB_CLIENT_ID=real-github-id");
+    expect(env).toContain("GITHUB_CLIENT_SECRET=real-github-secret");
+    expect(env).toContain("OTHER=value");
+    // Still exactly one occurrence of the real secret.
+    expect(env.match(/^BETTER_AUTH_SECRET=/m)).toHaveLength(1);
+    // No placeholder added after the real value on the second run either.
+    expect(env).not.toContain("BETTER_AUTH_SECRET=generate-secret-");
+    expect(env).not.toContain("BETTER_AUTH_SECRET=your-");
+  });
+
   test("placeholder values in .env are updated to new placeholder values (generator behavior)", async () => {
     await seedProject(SATISFIED_AUTH_PACKAGE_JSON);
     // Set up reconciled state WITHOUT .env
