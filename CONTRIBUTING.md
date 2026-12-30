@@ -6,8 +6,8 @@ Thank you for your interest in contributing to DXG! This guide will help you get
 
 ## Prerequisites
 
-- **Node.js**: >= 22.13 (see [package.json](package.json) `engines` field)
-- **pnpm**: 11.18.0 (see [package.json](package.json) `packageManager` field)
+- **Node.js**: >= 22.18 (see [package.json](package.json) `engines` field)
+- **pnpm**: 12.29.0 (see [package.json](package.json) `packageManager` field)
 
 These versions match the CI matrix in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 

@@ -3,7 +3,7 @@
  * normalized `DependencyInstallFailureReason`.
  *
  * Every signature below was captured empirically (lab runs against the
- * real pnpm 11.18.0 / npm 12.0.1 / bun 1.3.14 / yarn classic 1.22.22 /
+ * real pnpm 12.29.0 / npm 12.0.1 / bun 1.3.14 / yarn classic 1.22.22 /
  * yarn berry 4.1.1 on this machine). Matching is anchored on stable
  * machine markers (error CODES, manager-owned line prefixes), never on
  * full prose, so a reworded message cannot silently break detection.

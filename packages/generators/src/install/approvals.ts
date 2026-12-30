@@ -11,7 +11,7 @@
  *   - Nothing outside the plan's requiresBuild names is touched.
  *
  * Every mechanic below was validated empirically on this machine (pnpm
- * 11.18.0, npm 12.0.1, bun 1.3.14, yarn classic 1.22.22, yarn berry 4.1.1):
+ * 12.29.0, npm 12.0.1, bun 1.3.14, yarn classic 1.22.22, yarn berry 4.1.1):
  *   - pnpm 11: `allowBuilds` map in pnpm-workspace.yaml, name → true|false.
  *     Pre-writing {pkg: true} BEFORE install = scripts run inline, exit 0.
  *     (Lab e2e-pnpm: full database plan, zero ERR_PNPM_IGNORED_BUILDS.)

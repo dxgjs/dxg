@@ -57,6 +57,6 @@ The end-to-end suite is separate: `pnpm --filter @dxgjs/cli test:e2e`.
 ## Conventions
 
 - Internal dependencies use the `workspace:*` protocol; pnpm replaces it with the real version when publishing.
-- Published packages ship only `dist/` (plus `README.md`, `LICENSE` and `package.json`), declare `engines.node >= 22.13` and rebuild with a `prepack` script.
+- Published packages ship only `dist/` (plus `README.md`, `LICENSE` and `package.json`), declare `engines.node >= 22.18` and rebuild with a `prepack` script.
 - Each package is versioned independently, and all libraries are published as public packages under the `@dxgjs` scope.
 - The two `tooling/*` packages are private and never published.

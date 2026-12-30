@@ -47,8 +47,8 @@ body:
 
         $ dxg doctor
         Checking environment...
-        [✓] Node.js 22.13.0
-        [✓] pnpm 11.18.0
+        [✓] Node.js 22.18.0
+        [✓] pnpm 12.29.0
         ...
     validations:
       required: true
@@ -60,9 +60,9 @@ body:
       description: "@dxgjs/cli version, Node.js, OS, package manager, Next.js version (if applicable)"
       placeholder: |
         @dxgjs/cli: 0.1.0
-        Node.js: v22.13.0
+        Node.js: v22.18.0
         OS: Windows 11 (or Ubuntu 24.04, macOS 15, etc.)
-        Package manager: pnpm 11.18.0 (or npm, yarn, bun)
+        Package manager: pnpm 12.29.0 (or npm, yarn, bun)
         Next.js: 15.2.0 (or N/A if not a Next.js project)
     validations:
       required: true

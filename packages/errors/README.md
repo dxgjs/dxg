@@ -14,7 +14,7 @@ pnpm add @dxgjs/errors
 
 ## Requirements
 
-- Node.js >= 22.13
+- Node.js >= 22.18
 - ESM only
 
 ## Exports

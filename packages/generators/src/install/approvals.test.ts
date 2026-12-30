@@ -4,7 +4,7 @@ import { mergeAllowBuildsBlock } from "./approvals";
 // mergeAllowBuildsBlock is the pure transform behind applyPnpmAllowBuilds.
 // Its contract is BYTE-PRESERVING: pnpm-workspace.yaml is user-owned, so
 // comments, ordering and every other key survive untouched. These tests pin
-// the lab-verified behaviors (pnpm 11.18.0): "@"-prefixed keys MUST be
+// the lab-verified behaviors (pnpm 12.29.0): "@"-prefixed keys MUST be
 // single-quoted or pnpm's YAML parser fails ("bad indentation of a mapping
 // entry" — lab e2e-pnpm first attempt), and existing entries are never
 // duplicated or flipped.

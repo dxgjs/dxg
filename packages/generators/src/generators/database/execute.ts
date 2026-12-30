@@ -36,7 +36,7 @@ import {
   createTemplateResolver,
 } from "@dxgjs/templates";
 
-import { writeSecureFile } from "./helpers";
+import { writeEnvFile } from "../../lib/env-scripts";
 import { applySeedConfigToPrismaFile } from "./seed-config";
 import { addPackageScripts } from "@dxgjs/fs";
 import type { PlanDatabaseResult } from "./plan";
@@ -316,153 +316,117 @@ export async function executeDatabase(
     }
   } else {
     const envPath = join(ctx.awareness.projectRoot, ".env");
-    // Use pre-read envContent from inspection (pre-run truth).
-    // This preserves user content even when prisma init overwrites .env.
-    const envText = planToUse.envContent;
-
-    /**
-     * Detects the line ending style from existing file content.
-     * Returns "\r\n" for CRLF (Windows), "\n" for LF (Unix).
-     * Defaults to "\n" if no line endings detected.
-     */
-    function detectLineEnding(text: string): "\r\n" | "\n" {
-      if (text.includes("\r\n")) {
-        return "\r\n";
+    // decideEnvDatabaseUrl returns the full `DATABASE_URL="..."` line;
+    // writeEnvFile already emits `${key}=${value}`, so pass the value only.
+    const databaseUrlLine = planToUse.envDatabaseUrlLine;
+    const databaseUrlValue = databaseUrlLine
+      ? databaseUrlLine.slice("DATABASE_URL=".length)
+      : undefined;
+    const individualLines = planToUse.envIndividualLines;
+    const individualEntries: [string, string][] = [];
+    if (individualLines) {
+      for (const line of individualLines.split("\n")) {
+        // buildIndividualEnvLines emits `KEY="value"`; writeEnvFile already
+        // emits `${key}=${value}`, so pass the value only (everything after
+        // the first '=', quotes included) to avoid `KEY=KEY="value"`.
+        const [varName, ...valueParts] = line.split("=");
+        if (!varName) continue;
+        individualEntries.push([varName, valueParts.join("=")]);
       }
-      return "\n";
     }
+    const providerPlaceholder = providerPlaceholders[planToUse.provider];
 
-    /**
-     * Checks if text ends with a line ending (either LF or CRLF).
-     */
-    function endsWithLineEnding(text: string): boolean {
-      return text.endsWith("\n") || text.endsWith("\r\n");
-    }
+    try {
+      // Use pre-read envContent from inspection (pre-run truth), mirroring the
+      // original implementation. This avoids fs-seam path mismatches (e.g.
+      // Windows `.\env` vs `.env` in the mock store) that would otherwise make
+      // writeEnvFile treat an existing .env as a new file and add a header.
+      const envText = planToUse.envContent;
+      const envExists = typeof envText === "string";
+      const header: string[] = [];
+      const replace: Record<string, string> = {};
+      const addIfMissing: Record<string, string> = {};
+      let hasDatabaseUrl = false;
 
-    if (typeof envText !== "string") {
-      // No .env at all: create minimal file with header.
-      // For SQLite, include DATABASE_URL; for server providers without
-      // explicit databaseUrl, create header only (user configures later).
-      // For individualParams providers (mysql, sqlserver), also include individual params.
-      // Use LF by default for new files (will be preserved on subsequent appends).
-      const lineEnding = "\n";
-      const lines = [
-        "# Environment variables — declared by the database layer",
-      ];
-      if (planToUse.envDatabaseUrlLine) {
-        lines.push(planToUse.envDatabaseUrlLine);
-      }
-      if (planToUse.envIndividualLines) {
-        lines.push(planToUse.envIndividualLines);
-      }
-      lines.push("");
-      await writeSecureFile(envPath, lines.join(lineEnding));
-      envCreatedOrUpdated = true;
-      const parts = [];
-      if (planToUse.envDatabaseUrlLine) parts.push("DATABASE_URL");
-      if (planToUse.envIndividualLines) parts.push("individual params");
-      result.created.push(
-        parts.length > 0
-          ? `.env (minimal, ${parts.join(" + ")})`
-          : ".env (minimal, header only — server provider, user configures later)",
-      );
-    } else if (!/^\s*(?:export\s+)?DATABASE_URL\s*=/m.test(envText)) {
-      // .env exists but no DATABASE_URL.
-      // SQLite: append DATABASE_URL. Server providers without databaseUrl: do nothing.
-      // For individualParams providers (mysql, sqlserver), also append individual params.
-      const lineEnding = detectLineEnding(envText);
-      const linesToAppend: string[] = [];
-      if (planToUse.envDatabaseUrlLine) {
-        linesToAppend.push(planToUse.envDatabaseUrlLine);
-      }
-      if (planToUse.envIndividualLines) {
-        // Split individual lines and only append those not already present
-        const individualLines = planToUse.envIndividualLines.split("\n");
-        for (const line of individualLines) {
-          const varName = line.split("=")[0];
-          if (
-            !new RegExp(`^\\s*(?:export\\s+)?${varName}\\s*=`).test(envText)
-          ) {
-            linesToAppend.push(line);
-          }
-        }
-      }
-
-      if (linesToAppend.length > 0) {
-        const needsLeadingNewline =
-          envText.length > 0 && !endsWithLineEnding(envText);
-        await writeSecureFile(
-          envPath,
-          `${envText}${needsLeadingNewline ? lineEnding : ""}${linesToAppend.join(lineEnding)}${lineEnding}`,
-        );
-        envCreatedOrUpdated = true;
-        const parts = [];
-        if (planToUse.envDatabaseUrlLine) parts.push("DATABASE_URL");
-        if (planToUse.envIndividualLines) parts.push("individual params");
-        result.updated.push(`.env (appended ${parts.join(" + ")})`);
+      if (!envExists) {
+        // New file: the header is written only on creation.
+        header.push("# Environment variables — declared by the database layer");
+        if (databaseUrlValue) replace.DATABASE_URL = databaseUrlValue;
+        for (const [key, value] of individualEntries) addIfMissing[key] = value;
       } else {
-        result.skipped.push(
-          ".env (no DATABASE_URL added — server provider, user configures later)",
-        );
-      }
-    } else {
-      // .env already has DATABASE_URL — check if it's a placeholder that should be overridden
-      // by a user-provided URL, and check if individual params are missing.
-      const providerPlaceholder = providerPlaceholders[planToUse.provider];
-      let envTextToWrite = envText;
-      let wroteDatabaseUrl = false;
-
-      // If we have a DATABASE_URL line to write (from decideEnvDatabaseUrl) and the existing
-      // .env contains a placeholder, replace the placeholder with the user URL.
-      if (
-        planToUse.envDatabaseUrlLine &&
-        providerPlaceholder &&
-        envText.includes(`DATABASE_URL="${providerPlaceholder}"`)
-      ) {
-        envTextToWrite = envText.replace(
-          `DATABASE_URL="${providerPlaceholder}"`,
-          planToUse.envDatabaseUrlLine,
-        );
-        wroteDatabaseUrl = true;
-      }
-
-      if (planToUse.envIndividualLines) {
-        const lineEnding = detectLineEnding(envTextToWrite);
-        const individualLines = planToUse.envIndividualLines.split("\n");
-        const missingLines: string[] = [];
-        for (const line of individualLines) {
-          const varName = line.split("=")[0];
-          if (
-            !new RegExp(`^\\s*(?:export\\s+)?${varName}\\s*=`).test(envTextToWrite)
-          ) {
-            missingLines.push(line);
-          }
+        hasDatabaseUrl = /^\s*(?:export\s+)?DATABASE_URL\s*=/m.test(envText!);
+        // Replace a DXG placeholder with the user URL; never touch an already
+        // real DATABASE_URL value.
+        if (
+          databaseUrlValue &&
+          providerPlaceholder &&
+          envText!.includes(`DATABASE_URL="${providerPlaceholder}"`)
+        ) {
+          replace.DATABASE_URL = databaseUrlValue;
+        } else if (databaseUrlValue && !hasDatabaseUrl) {
+          addIfMissing.DATABASE_URL = databaseUrlValue;
         }
-        if (missingLines.length > 0 || wroteDatabaseUrl) {
-          const needsLeadingNewline =
-            envTextToWrite.length > 0 && !endsWithLineEnding(envTextToWrite);
-          await writeSecureFile(
-            envPath,
-            `${envTextToWrite}${needsLeadingNewline ? lineEnding : ""}${missingLines.join(lineEnding)}${lineEnding}`,
+        for (const [key, value] of individualEntries) addIfMissing[key] = value;
+      }
+
+      const result2 = await writeEnvFile(envPath, {
+        header,
+        addIfMissing,
+        replace,
+      }, envExists ? envText : undefined);
+      envCreatedOrUpdated = result2.changed;
+
+      if (result2.action === "created") {
+        const parts: string[] = [];
+        if (databaseUrlValue) parts.push("DATABASE_URL");
+        if (individualEntries.length > 0) parts.push("individual params");
+        result.created.push(
+          parts.length > 0
+            ? `.env (minimal, ${parts.join(" + ")})`
+            : ".env (minimal, header only — server provider, user configures later)",
+        );
+      } else if (result2.action === "updated") {
+        const replacedPlaceholder = result2.replaced.includes("DATABASE_URL");
+        const appendedDatabaseUrl = result2.added.includes("DATABASE_URL");
+        const addedIndividual = individualEntries.filter(
+          ([key]) => result2.added.includes(key),
+        );
+        if (replacedPlaceholder && addedIndividual.length > 0) {
+          result.updated.push(
+            ".env (DATABASE_URL (replaced placeholder) + individual params)",
           );
-          envCreatedOrUpdated = true;
-          const parts = [];
-          if (wroteDatabaseUrl) parts.push("DATABASE_URL (replaced placeholder)");
-          if (missingLines.length > 0) parts.push("individual params");
-          result.updated.push(`.env (${parts.join(" + ")})`);
+        } else if (replacedPlaceholder) {
+          result.updated.push(".env (replaced placeholder DATABASE_URL)");
+        } else if (appendedDatabaseUrl && addedIndividual.length > 0) {
+          result.updated.push(".env (appended DATABASE_URL + individual params)");
+        } else if (appendedDatabaseUrl) {
+          result.updated.push(".env (appended DATABASE_URL)");
+        } else if (addedIndividual.length > 0) {
+          result.updated.push(".env (individual params)");
         } else {
+          result.updated.push(".env (already has DATABASE_URL)");
+        }
+      } else {
+        // skipped: nothing changed on disk.
+        if (individualEntries.length > 0) {
           result.skipped.push(
             ".env (already has DATABASE_URL and individual params)",
           );
+        } else if (hasDatabaseUrl) {
+          result.skipped.push(".env (already has DATABASE_URL)");
+        } else {
+          result.skipped.push(
+            ".env (no DATABASE_URL added — server provider, user configures later)",
+          );
         }
-      } else if (wroteDatabaseUrl) {
-        // Only placeholder replacement, no individual params
-        await writeSecureFile(envPath, envTextToWrite);
-        envCreatedOrUpdated = true;
-        result.updated.push(".env (replaced placeholder DATABASE_URL)");
-      } else {
-        result.skipped.push(".env (already has DATABASE_URL)");
       }
+    } catch (writeError) {
+      throw new SpawnError(
+        ".env",
+        ["write"],
+        writeError instanceof Error ? writeError.message : String(writeError),
+        { cause: writeError instanceof Error ? writeError : undefined },
+      );
     }
   }
 

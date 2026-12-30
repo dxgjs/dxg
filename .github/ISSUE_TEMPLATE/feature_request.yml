@@ -55,4 +55,4 @@ body:
         - NextAuth.js v5 migration guide: https://next-auth.js.org/getting-started/migrating-to-v5
         - Prisma adapter docs: https://authjs.dev/getting-started/adapters/prisma
     validations:
-      required: false
+      required: true
