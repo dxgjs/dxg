@@ -13,7 +13,7 @@ import {
   scanBlockedBuilds,
 } from "./classify";
 
-// Raw output captured empirically in the labs (pnpm 11.18.0, npm 12.0.1,
+// Raw output captured empirically in the labs (pnpm 12.29.0, npm 12.0.1,
 // bun 1.3.14 on this machine; yarn signatures are documented berry
 // behavior). Tests pin the STABLE markers (error codes, owned line
 // prefixes), never full prose — a reworded message must not break detection.

@@ -3,7 +3,7 @@
  * the "Choose which packages to build -> @prisma/engines" prompt that
  * appeared INSIDE `dxg add database`'s "Initializing Prisma" spinner.
  *
- * Root cause (verified in pnpm 11.18.0 source + machine state, see
+ * Root cause (verified in pnpm 12.29.0 source + machine state, see
  * dlx.ts docblock): `pnpm dlx` installs the package and its transitive
  * deps into an isolated dlx cache. pnpm pre-approves ONLY the top-level
  * alias (`prisma`); the transitive `@prisma/engines` (whose postinstall
@@ -79,7 +79,7 @@ describe("withDlxBuildApprovals (adapter)", () => {
       ["dlx", "prisma@7", "generate", "--no-hints"],
       postgresPlan,
     );
-    // Position pinned by the empirical A/B on pnpm 11.18.0:
+    // Position pinned by the empirical A/B on pnpm 12.29.0:
     // `pnpm dlx --allow-build=@prisma/engines prisma@7 --version` runs.
     const flagIdx = args.indexOf("--allow-build=@prisma/engines");
     expect(flagIdx).toBeGreaterThan(0);

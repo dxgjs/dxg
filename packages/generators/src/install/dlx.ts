@@ -15,7 +15,7 @@
  *      transitive deps are installed into an isolated
  *      `<pnpm-cache>/dlx/<cacheKey>/pkg` directory the project files
  *      never mention. pnpm 11 pre-approves only the dlx alias itself
- *      (verified in pnpm 11.18.0 source: `allowBuilds = fromEntries(...
+ *      (verified in pnpm 12.29.0 source: `allowBuilds = fromEntries(...
  *      resolvedPkgAliases)`); every TRANSITIVE package with a build
  *      script lands in `ignoredBuilds`. On a TTY, `promptApproveDlxBuilds`
  *      then runs the `approve-builds` handler — the multiselect
@@ -84,7 +84,7 @@ export function withDlxBuildApprovals(
     return args;
   }
 
-  // Flag position, verified empirically against pnpm 11.18.0: after
+  // Flag position, verified empirically against pnpm 12.29.0: after
   // "dlx", before the package spec — the flag belongs to dlx's own
   // option parsing, so it must precede the spec it approves builds for.
   const flags = names.map((name) => `--allow-build=${name}`);

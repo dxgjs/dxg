@@ -87,7 +87,6 @@ export async function writeEnvFile(
     content = existingContent;
     lineEnding = lineEndingOf(content);
   } else {
-    console.error("DEBUG writeEnvFile: existingContent is undefined, calling pathExists on", envPath);
     exists = await pathExists(envPath);
     if (exists) {
       const raw = await readFile(envPath);

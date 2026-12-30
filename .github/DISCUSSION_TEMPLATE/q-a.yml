@@ -29,8 +29,8 @@ body:
       description: "Any relevant details about your setup"
       placeholder: |
         @dxgjs/cli: 0.1.0
-        Node.js: v22.13.0
+        Node.js: v22.18.0
         OS: Windows 11
-        Package manager: pnpm 11.18.0
+        Package manager: pnpm 12.29.0
     validations:
       required: false

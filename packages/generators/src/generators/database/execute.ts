@@ -36,8 +36,9 @@ import {
   createTemplateResolver,
 } from "@dxgjs/templates";
 
+import { writeEnvFile } from "../../lib/env-scripts";
 import { applySeedConfigToPrismaFile } from "./seed-config";
-import { addProjectScripts, writeEnvFile, type EnvMutation } from "../../lib/env-scripts";
+import { addPackageScripts } from "@dxgjs/fs";
 import type { PlanDatabaseResult } from "./plan";
 import { spinner, note } from "@dxgjs/prompts";
 
@@ -315,122 +316,117 @@ export async function executeDatabase(
     }
   } else {
     const envPath = join(ctx.awareness.projectRoot, ".env");
-    // Use pre-read envContent from inspection (pre-run truth).
-    // This preserves user content even when prisma init overwrites .env.
-    const envText = planToUse.envContent ?? "";
-
-    const mutation: EnvMutation = {
-      header: ["# Environment variables — declared by the database layer"],
-      addIfMissing: {},
-      appendAlways: {},
-      replace: {},
-    };
-
-    const individualLines = planToUse.envIndividualLines
-      ? planToUse.envIndividualLines.split("\n")
-      : [];
-    const individualVarNames = individualLines.map((line) =>
-      line.split("=")[0],
-    );
-    // envDatabaseUrlLine est la ligne complète `DATABASE_URL="..."` ; le
-    // writer ajoute lui-même le préfixe `DATABASE_URL=`, on ne lui passe
-    // que la valeur (guillemets inclus pour conserver le format d'origine).
-    const databaseUrlValue = planToUse.envDatabaseUrlLine
-      ? planToUse.envDatabaseUrlLine.slice("DATABASE_URL=".length)
+    // decideEnvDatabaseUrl returns the full `DATABASE_URL="..."` line;
+    // writeEnvFile already emits `${key}=${value}`, so pass the value only.
+    const databaseUrlLine = planToUse.envDatabaseUrlLine;
+    const databaseUrlValue = databaseUrlLine
+      ? databaseUrlLine.slice("DATABASE_URL=".length)
       : undefined;
-
-    const declareIndividual = () => {
-      for (const line of individualLines) {
-        mutation.addIfMissing[line.split("=")[0]] = line;
+    const individualLines = planToUse.envIndividualLines;
+    const individualEntries: [string, string][] = [];
+    if (individualLines) {
+      for (const line of individualLines.split("\n")) {
+        // buildIndividualEnvLines emits `KEY="value"`; writeEnvFile already
+        // emits `${key}=${value}`, so pass the value only (everything after
+        // the first '=', quotes included) to avoid `KEY=KEY="value"`.
+        const [varName, ...valueParts] = line.split("=");
+        if (!varName) continue;
+        individualEntries.push([varName, valueParts.join("=")]);
       }
-    };
-
-    if (!planToUse.envExists) {
-      // No .env at all: create minimal file with header.
-      // For SQLite, include DATABASE_URL; for server providers without
-      // explicit databaseUrl, create header only (user configures later).
-      // For individualParams providers (mysql, sqlserver), also include individual params.
-      if (databaseUrlValue) {
-        mutation.addIfMissing["DATABASE_URL"] = databaseUrlValue;
-      }
-      declareIndividual();
-    } else if (!planToUse.envHasDatabaseUrl) {
-      // .env exists but no DATABASE_URL.
-      // SQLite: append DATABASE_URL. Server providers without databaseUrl:
-      // do nothing. Individual params providers: append missing ones.
-      if (databaseUrlValue) {
-        mutation.addIfMissing["DATABASE_URL"] = databaseUrlValue;
-      }
-      declareIndividual();
-    } else {
-      // .env already has DATABASE_URL: override a placeholder with a
-      // user-provided URL, and append missing individual params.
-      const providerPlaceholder = providerPlaceholders[planToUse.provider];
-      if (
-        databaseUrlValue &&
-        providerPlaceholder &&
-        envText.includes(`DATABASE_URL="${providerPlaceholder}"`)
-      ) {
-        mutation.replace["DATABASE_URL"] = databaseUrlValue;
-      }
-      declareIndividual();
     }
+    const providerPlaceholder = providerPlaceholders[planToUse.provider];
 
-    const writeResult = await writeEnvFile(envPath, mutation);
-    envCreatedOrUpdated = envCreatedOrUpdated || writeResult.changed;
+    try {
+      // Use pre-read envContent from inspection (pre-run truth), mirroring the
+      // original implementation. This avoids fs-seam path mismatches (e.g.
+      // Windows `.\env` vs `.env` in the mock store) that would otherwise make
+      // writeEnvFile treat an existing .env as a new file and add a header.
+      const envText = planToUse.envContent;
+      const envExists = typeof envText === "string";
+      const header: string[] = [];
+      const replace: Record<string, string> = {};
+      const addIfMissing: Record<string, string> = {};
+      let hasDatabaseUrl = false;
 
-    if (writeResult.changed) {
-      const parts: string[] = [];
-      if (writeResult.replaced.includes("DATABASE_URL")) {
-        parts.push("DATABASE_URL (replaced placeholder)");
-      } else if (writeResult.added.includes("DATABASE_URL")) {
-        parts.push("DATABASE_URL");
+      if (!envExists) {
+        // New file: the header is written only on creation.
+        header.push("# Environment variables — declared by the database layer");
+        if (databaseUrlValue) replace.DATABASE_URL = databaseUrlValue;
+        for (const [key, value] of individualEntries) addIfMissing[key] = value;
+      } else {
+        hasDatabaseUrl = /^\s*(?:export\s+)?DATABASE_URL\s*=/m.test(envText!);
+        // Replace a DXG placeholder with the user URL; never touch an already
+        // real DATABASE_URL value.
+        if (
+          databaseUrlValue &&
+          providerPlaceholder &&
+          envText!.includes(`DATABASE_URL="${providerPlaceholder}"`)
+        ) {
+          replace.DATABASE_URL = databaseUrlValue;
+        } else if (databaseUrlValue && !hasDatabaseUrl) {
+          addIfMissing.DATABASE_URL = databaseUrlValue;
+        }
+        for (const [key, value] of individualEntries) addIfMissing[key] = value;
       }
-      if (
-        individualVarNames.some((name) => writeResult.added.includes(name))
-      ) {
-        parts.push("individual params");
-      }
 
-      if (!planToUse.envExists) {
+      const result2 = await writeEnvFile(envPath, {
+        header,
+        addIfMissing,
+        replace,
+      }, envExists ? envText : undefined);
+      envCreatedOrUpdated = result2.changed;
+
+      if (result2.action === "created") {
+        const parts: string[] = [];
+        if (databaseUrlValue) parts.push("DATABASE_URL");
+        if (individualEntries.length > 0) parts.push("individual params");
         result.created.push(
           parts.length > 0
             ? `.env (minimal, ${parts.join(" + ")})`
             : ".env (minimal, header only — server provider, user configures later)",
         );
-      } else if (!planToUse.envHasDatabaseUrl) {
-        result.updated.push(
-          parts.length > 0
-            ? `.env (appended ${parts.join(" + ")})`
-            : ".env (updated)",
+      } else if (result2.action === "updated") {
+        const replacedPlaceholder = result2.replaced.includes("DATABASE_URL");
+        const appendedDatabaseUrl = result2.added.includes("DATABASE_URL");
+        const addedIndividual = individualEntries.filter(
+          ([key]) => result2.added.includes(key),
         );
-      } else if (
-        writeResult.replaced.includes("DATABASE_URL") &&
-        writeResult.added.length === 0
-      ) {
-        result.updated.push(".env (replaced placeholder DATABASE_URL)");
+        if (replacedPlaceholder && addedIndividual.length > 0) {
+          result.updated.push(
+            ".env (DATABASE_URL (replaced placeholder) + individual params)",
+          );
+        } else if (replacedPlaceholder) {
+          result.updated.push(".env (replaced placeholder DATABASE_URL)");
+        } else if (appendedDatabaseUrl && addedIndividual.length > 0) {
+          result.updated.push(".env (appended DATABASE_URL + individual params)");
+        } else if (appendedDatabaseUrl) {
+          result.updated.push(".env (appended DATABASE_URL)");
+        } else if (addedIndividual.length > 0) {
+          result.updated.push(".env (individual params)");
+        } else {
+          result.updated.push(".env (already has DATABASE_URL)");
+        }
       } else {
-        result.updated.push(
-          parts.length > 0
-            ? `.env (${parts.join(" + ")})`
-            : ".env (updated)",
-        );
+        // skipped: nothing changed on disk.
+        if (individualEntries.length > 0) {
+          result.skipped.push(
+            ".env (already has DATABASE_URL and individual params)",
+          );
+        } else if (hasDatabaseUrl) {
+          result.skipped.push(".env (already has DATABASE_URL)");
+        } else {
+          result.skipped.push(
+            ".env (no DATABASE_URL added — server provider, user configures later)",
+          );
+        }
       }
-    } else if (!planToUse.envExists) {
-      // Unreachable: a new file always changes.
-      result.created.push(
-        ".env (minimal, header only — server provider, user configures later)",
+    } catch (writeError) {
+      throw new SpawnError(
+        ".env",
+        ["write"],
+        writeError instanceof Error ? writeError.message : String(writeError),
+        { cause: writeError instanceof Error ? writeError : undefined },
       );
-    } else if (!planToUse.envHasDatabaseUrl) {
-      result.skipped.push(
-        ".env (no DATABASE_URL added — server provider, user configures later)",
-      );
-    } else if (planToUse.envIndividualLines) {
-      result.skipped.push(
-        ".env (already has DATABASE_URL and individual params)",
-      );
-    } else {
-      result.skipped.push(".env (already has DATABASE_URL)");
     }
   }
 
@@ -838,7 +834,7 @@ export async function executeDatabase(
     // untouched; the summary makes the skip visible.
     result.skipped.push("database scripts (skipped)");
   } else if (!ctx.dryRun) {
-    // Declared with let (not const) because addProjectScripts is the
+    // Declared with let (not const) because addPackageScripts is the
     // sole assignment; the initial value documents the empty-result shape
     // for the catch path below.
     let scriptResult: {
@@ -852,10 +848,37 @@ export async function executeDatabase(
         scriptsToAdd[name] = databaseScriptCatalog[name].command;
       }
 
-      // Read package.json FRESH from disk (done inside addProjectScripts):
-      // the package manager just persisted installed deps into package.json,
-      // and Awareness holds the pre-install snapshot.
-      scriptResult = await addProjectScripts(ctx, scriptsToAdd);
+      // Read package.json FRESH from disk. Steps 1-2 of this run executed the
+      // package manager, which persists the newly installed dependencies into
+      // package.json on disk. `ctx.awareness.packageJson` is the pre-install
+      // snapshot captured ONCE at CLI bootstrap (detectProjectAwareness) —
+      // handing it to addPackageScripts would write that stale snapshot back
+      // verbatim (full writeJson overwrite), erasing every dependency the
+      // package manager just recorded: node_modules had Prisma, the manifest
+      // no longer declared it, and a later `pnpm prisma ...` pruned the
+      // "extraneous" packages. ProjectAwareness stays read-only knowledge.
+      const packageJsonPath = join(ctx.awareness.projectRoot, "package.json");
+      let currentPackageJson: Record<string, unknown> & { scripts?: Record<string, string> };
+      try {
+        currentPackageJson = await ctx.fs.readJson<
+          Record<string, unknown> & { scripts?: Record<string, string> }
+        >(packageJsonPath);
+      } catch {
+        // package.json doesn't exist (e.g., dry-run in empty dir) - use empty object
+        currentPackageJson = { scripts: {} };
+      }
+
+      scriptResult = await addPackageScripts(
+        currentPackageJson,
+        ctx.awareness.projectRoot,
+        ctx.dryRun ?? false,
+        ctx.force ?? false,
+        {
+          readJson: ctx.fs.readJson,
+          writeJson: ctx.fs.writeJson,
+        },
+        scriptsToAdd,
+      );
 
       // Seed support (Prisma 7 contract): `prisma db seed` resolves its
       // command from `migrations.seed` in prisma7.config.ts — never from
