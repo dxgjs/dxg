@@ -7,7 +7,9 @@ import type { ExecaError } from "execa";
 import type { DependencyInstallResult } from "../../install/types";
 import { installerFailureHint } from "../../install/installer";
 import { withDlxBuildApprovals } from "../../install/dlx";
-import { join, sep } from "path";
+import { join, sep, dirname, resolve } from "path";
+import { fileURLToPath } from "url";
+import { existsSync } from "fs";
 
 // DXG Error types
 import {
@@ -30,12 +32,6 @@ import {
   normalizeContent,
 } from "@dxgjs/database-meta";
 
-// Caller-based template path resolution
-import {
-  getTemplateBasePath,
-  createTemplateResolver,
-} from "@dxgjs/templates";
-
 import { writeEnvFile } from "../../lib/env-scripts";
 import { applySeedConfigToPrismaFile } from "./seed-config";
 import { addPackageScripts } from "@dxgjs/fs";
@@ -52,13 +48,61 @@ export interface DatabaseExecResult {
 }
 import { spinner, note } from "@dxgjs/prompts";
 
-// Caller-based template base path resolution
-// In source: packages/generators/src/generators/database/templates/
-// In dist: packages/generators/dist/generators/database/templates/
-const databaseTemplateBasePath = getTemplateBasePath(import.meta.url);
-const resolveDbTemplate = createTemplateResolver(databaseTemplateBasePath);
+/**
+ * Robust template base path resolution that works in both source and dist contexts,
+ * even when the code is inlined into the main bundle.
+ *
+ * The templates are located at:
+ * - Source: packages/generators/src/generators/database/templates/
+ * - Dist (separate bundle): packages/generators/dist/generators/database/templates/
+ * - Dist (inlined in main bundle): packages/generators/dist/generators/database/templates/
+ *
+ * This function finds the package root by traversing up from the current file's
+ * directory until it finds the @dxgjs/generators package.json, then resolves
+ * the templates directory from there.
+ */
+function resolveDatabaseTemplateBasePath(): string {
+  const currentFileUrl = import.meta.url;
+  let currentDir = dirname(fileURLToPath(currentFileUrl));
 
-// Patch providerData with correct template paths using caller-based resolution
+  // Traverse up to find the package root (where package.json has name @dxgjs/generators)
+  while (currentDir !== resolve(currentDir, "..")) {
+    const packageJsonPath = join(currentDir, "package.json");
+    if (existsSync(packageJsonPath)) {
+      try {
+        const packageJson = JSON.parse(require("fs").readFileSync(packageJsonPath, "utf8"));
+        if (packageJson.name === "@dxgjs/generators") {
+          // Found the generators package root
+          // Templates are at dist/generators/database/templates/ in dist
+          // or src/generators/database/templates/ in source
+          const isDist = currentDir.endsWith("dist") || currentDir.endsWith(`${sep}dist`);
+          const templatesDir = isDist
+            ? join(currentDir, "generators", "database", "templates")
+            : join(currentDir, "src", "generators", "database", "templates");
+          if (existsSync(templatesDir)) {
+            return templatesDir;
+          }
+        }
+      } catch {
+        // Ignore parse errors, continue traversing
+      }
+    }
+    currentDir = resolve(currentDir, "..");
+  }
+
+  // Fallback: use caller-based resolution (works when not inlined)
+  const callerDir = dirname(fileURLToPath(import.meta.url));
+  return join(callerDir, "templates");
+}
+
+const databaseTemplateBasePath = resolveDatabaseTemplateBasePath();
+
+// Simple template resolver without validation (validation happens at use site)
+function resolveDbTemplate(templateName: string): string {
+  return join(databaseTemplateBasePath, templateName);
+}
+
+// Patch providerData with correct template paths
 const patchedProviderData = { ...providerData };
 for (const key of Object.keys(patchedProviderData)) {
   const provider = patchedProviderData[key];
@@ -327,10 +371,10 @@ export async function executeDatabase(
   } else {
     const envPath = join(ctx.awareness.projectRoot, ".env");
     // decideEnvDatabaseUrl returns the full `DATABASE_URL="..."` line;
-    // writeEnvFile already emits `${key}=${value}`, so pass the value only.
+    // writeEnvFile already emits `${key}=${value}`, so extract the value only (with quotes).
     const databaseUrlLine = planToUse.envDatabaseUrlLine;
     const databaseUrlValue = databaseUrlLine
-      ? databaseUrlLine.slice("DATABASE_URL=".length)
+      ? databaseUrlLine.replace(/^DATABASE_URL\s*=/, "")
       : undefined;
     const individualLines = planToUse.envIndividualLines;
     const individualEntries: [string, string][] = [];
