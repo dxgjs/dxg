@@ -40,6 +40,16 @@ import { writeEnvFile } from "../../lib/env-scripts";
 import { applySeedConfigToPrismaFile } from "./seed-config";
 import { addPackageScripts } from "@dxgjs/fs";
 import type { PlanDatabaseResult } from "./plan";
+
+/** Execution result shape for the database generator. */
+export interface DatabaseExecResult {
+  created: string[];
+  updated: string[];
+  skipped: string[];
+  conflicts: { path: string; existsAs: "file" | "directory" }[];
+  wouldRun: string[];
+  warnings: string[];
+}
 import { spinner, note } from "@dxgjs/prompts";
 
 // Caller-based template base path resolution

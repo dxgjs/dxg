@@ -161,6 +161,26 @@ vi.mock("@dxgjs/fs", async () => {
       }
       return undefined;
     }),
+    readdir: vi.fn().mockImplementation(async (filePath: string) => {
+      if (_directories.has(filePath)) {
+        // Return entries in the directory
+        const entries: string[] = [];
+        for (const f of _files.keys()) {
+          const dir = f.split("/").slice(0, -1).join("/");
+          if (dir === filePath) {
+            entries.push(f.split("/").pop()!);
+          }
+        }
+        for (const d of _directories) {
+          const parent = d.split("/").slice(0, -1).join("/");
+          if (parent === filePath) {
+            entries.push(d.split("/").pop()!);
+          }
+        }
+        return entries;
+      }
+      return actual.readdir(filePath);
+    }),
     // Manifest I/O goes through the same in-memory store so readJson sees
     // exactly what the simulated package manager and writeJson persisted.
     readJson: vi.fn().mockImplementation(async (filePath: string) => {

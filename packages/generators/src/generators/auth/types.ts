@@ -2,8 +2,10 @@
 import type { AuthInspection } from "./auth-meta";
 import type { PrismaState } from "@dxgjs/database-meta";
 
+export type { AuthInspection } from "./auth-meta";
+
 // AuthAnswers: User-provided answers from prompts
-export interface AuthAnswers {
+export interface AuthAnswers extends Record<string, unknown> {
   enableEmailPassword: boolean;
   enableEmailVerification: boolean;
   socialProviders: string[];

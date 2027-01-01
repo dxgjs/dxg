@@ -41,3 +41,5 @@ export default _databaseGenerator;
 // Re-export types
 export type { PlanDatabaseResult } from "./plan";
 export type { SummarizeDatabaseOptions } from "./summarize";
+export type { DatabaseAnswers, DatabasePlan, DatabaseExecResult, DatabaseDetectionData } from "./types";
+export type { DatabaseInspection } from "./inspect";

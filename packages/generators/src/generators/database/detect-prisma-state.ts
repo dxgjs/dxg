@@ -15,6 +15,9 @@ import {
   type PrismaState,
 } from "@dxgjs/database-meta";
 
+// Re-export PrismaState for consumers
+export type { PrismaState };
+
 /**
  * Detects the existing Prisma state in the project.
  * Reads schema.prisma first, falls back to prisma7.config.ts.
