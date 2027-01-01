@@ -1,5 +1,20 @@
 # @dxgjs/generators
 
+## 0.3.5
+
+### Patch Changes
+
+- [`5876498`](https://github.com/dxgjs/dxg/commit/587649837cd8cf2965bff340a60dfd44b682a6f3) Thanks [@thewhite2255dev](https://github.com/thewhite2255dev)! - fix(generators): resolve TypeScript errors in database generator tests
+  
+  - Fix imports in test files to use getter functions from test-setup.ts
+  - Remove unused imports (beforeAll, afterAll, makeContext, getUnifiedPromptsAskMock, etc.)
+  - Fix property name: generatorOutputPath -> generatorOutput in planning tests
+  - Add explicit return type annotations to test-setup.ts functions to resolve TS2883 errors
+  - Update vitest.config.ts with isolate: false to prevent worker crashes
+  - Refactor index.test.ts to use shared test-setup.ts utilities
+  
+  Fixes CI typecheck failures.
+
 ## 0.3.4
 
 ### Patch Changes

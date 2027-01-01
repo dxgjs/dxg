@@ -1,5 +1,12 @@
 # @dxgjs/scripts
 
+## 0.1.6
+
+### Patch Changes
+
+- Updated dependencies [[`5876498`](https://github.com/dxgjs/dxg/commit/587649837cd8cf2965bff340a60dfd44b682a6f3)]:
+  - @dxgjs/generators@0.3.5
+
 ## 0.1.5
 
 ### Patch Changes
