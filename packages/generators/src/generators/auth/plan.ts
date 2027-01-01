@@ -10,6 +10,7 @@ import {
   placeholderSecrets,
   authScriptCatalog,
   RECOMMENDED_AUTH_SCRIPTS,
+  generateAuthSecret,
 } from "./auth-meta";
 import { mergeAuthSchema, generateFullAuthSchema } from "./merge-schema";
 import type { AuthInspection } from "./auth-meta";
@@ -347,7 +348,7 @@ async function computeEnvPlan(
   const warnings: string[] = [];
 
   const coreVars = {
-    BETTER_AUTH_SECRET: `generate-secret-${Date.now()}`,
+    BETTER_AUTH_SECRET: generateAuthSecret(),
     BETTER_AUTH_URL: "http://localhost:3000",
     SITE_URL: "http://localhost:3000",
   };
@@ -367,21 +368,22 @@ async function computeEnvPlan(
   const emailVars: Record<string, string> = {};
   if (answers.emailProvider === "resend") {
     emailVars.RESEND_API_KEY = "your-resend-api-key";
-    emailVars.EMAIL_FROM = "";
+    emailVars.EMAIL_FROM = "your-from-email@example.com";
   } else if (answers.emailProvider === "custom") {
-    emailVars.SMTP_HOST = "";
-    emailVars.SMTP_PORT = "";
-    emailVars.SMTP_SECURE = "";
-    emailVars.SMTP_USER = "";
-    emailVars.SMTP_PASSWORD = "";
-    emailVars.EMAIL_FROM = "";
+    // Custom SMTP: all fields are required, user must provide values
+    emailVars.SMTP_HOST = "your-smtp-host";
+    emailVars.SMTP_PORT = "587";
+    emailVars.SMTP_SECURE = "false";
+    emailVars.SMTP_USER = "your-smtp-user";
+    emailVars.SMTP_PASSWORD = "your-smtp-password";
+    emailVars.EMAIL_FROM = "your-from-email";
   } else if (emailPreset) {
     emailVars.SMTP_HOST = emailPreset.host;
     emailVars.SMTP_PORT = emailPreset.port;
     emailVars.SMTP_SECURE = emailPreset.secure;
     emailVars.SMTP_USER = "your-smtp-user";
     emailVars.SMTP_PASSWORD = "your-smtp-password";
-    emailVars.EMAIL_FROM = "";
+    // EMAIL_FROM is optional; only add if user provides it
   }
 
   const allVars = { ...coreVars, ...oauthVars, ...emailVars };
@@ -390,7 +392,8 @@ async function computeEnvPlan(
     const envContentRaw = await fs.readFile(join(ctx.awareness.projectRoot, ".env"));
     const envContent = readFileAsString(envContentRaw);
     for (const [key, value] of Object.entries(allVars)) {
-      const hasKey = envContent.includes(`${key}=`);
+      // Use anchored regex to avoid partial key matches (e.g., MY_DATABASE_URL vs DATABASE_URL)
+      const hasKey = getEnvValue(envContent, key) !== null;
       const currentValue = getEnvValue(envContent, key);
       if (!hasKey || (currentValue && isPlaceholderValue(key, currentValue))) {
         varsToAdd[key] = value;
@@ -439,11 +442,7 @@ export function getEnvValue(content: string, key: string): string | null {
 export function isPlaceholderValue(key: string, value: string): boolean {
   const placeholder = placeholderSecrets[key];
   if (!placeholder) return false;
-  return (
-    value.includes("your-") ||
-    value.includes("generate-") ||
-    value === placeholder
-  );
+  return value.includes("your-") || value === placeholder;
 }
 
 function computeScriptPlan(inspection: AuthInspection): ScriptPlan {
