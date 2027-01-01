@@ -1,6 +1,6 @@
 import { readFile, readFileSync, type ReadFileOptions } from "./readFile";
 import { glob, globSync } from "./glob";
-import { writeFile, writeFileSync, type WriteFileOptions } from "./writeFile";
+import { writeFile, writeFileSync, writeFileAtomic, writeFileAtomicSync, writeSecureFileAtomic, type WriteFileOptions } from "./writeFile";
 import { readdir, readdirSync } from "./readdir";
 import { stat, statSync } from "./stat";
 import { sep, join, dirname, relative, resolve } from "./path";
@@ -46,7 +46,7 @@ export interface ResolvedPackageManagerCommand {
 }
 
 export { readFile, readFileSync, type ReadFileOptions };
-export { writeFile, writeFileSync, type WriteFileOptions };
+export { writeFile, writeFileSync, writeFileAtomic, writeFileAtomicSync, writeSecureFileAtomic, type WriteFileOptions };
 export { readdir, readdirSync };
 export { stat, statSync };
 export { sep, join, dirname, relative, resolve };

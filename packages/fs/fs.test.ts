@@ -21,7 +21,10 @@ import {
   glob,
   globSync,
   readJson,
-  executeCommand
+  executeCommand,
+  writeFileAtomic,
+  writeFileAtomicSync,
+  writeSecureFileAtomic
 } from './src/index';
 import {
   join,
@@ -381,5 +384,78 @@ describe('executeCommand', () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain('opt-out-ok');
+  });
+});
+
+describe('Atomic writes', () => {
+  beforeEach(async () => {
+    if (fs.existsSync(TEST_DIR)) {
+      fs.rmSync(TEST_DIR, { recursive: true, force: true });
+    }
+    fs.mkdirSync(TEST_DIR, { recursive: true });
+  });
+
+  afterEach(() => {
+    if (fs.existsSync(TEST_DIR)) {
+      fs.rmSync(TEST_DIR, { recursive: true, force: true });
+    }
+  });
+
+  test('writeFileAtomic writes file atomically', async () => {
+    const filePath = join(TEST_DIR, 'atomic.txt');
+    const content = 'Atomic write test';
+
+    await writeFileAtomic(filePath, content, { encoding: 'utf8' });
+    const result = await readFile(filePath, { encoding: 'utf8' });
+
+    expect(result).toBe(content);
+  });
+
+  test('writeFileAtomicSync writes file atomically', () => {
+    const filePath = join(TEST_DIR, 'atomic-sync.txt');
+    const content = 'Atomic sync write test';
+
+    writeFileAtomicSync(filePath, content, { encoding: 'utf8' });
+    const result = readFileSync(filePath, { encoding: 'utf8' });
+
+    expect(result).toBe(content);
+  });
+
+  test('writeSecureFileAtomic writes file with 0o600 permissions', async () => {
+    const filePath = join(TEST_DIR, 'secure-atomic.txt');
+    const content = 'Secure atomic write test';
+
+    await writeSecureFileAtomic(filePath, content);
+    const result = await readFile(filePath, { encoding: 'utf8' });
+
+    expect(result).toBe(content);
+
+    // Check permissions on non-Windows
+    if (process.platform !== 'win32') {
+      const stats = await stat(filePath);
+      const mode = stats.mode & 0o777;
+      expect(mode).toBe(0o600);
+    }
+  });
+
+  test('writeFileAtomic does not leave partial file on error', async () => {
+    const filePath = join(TEST_DIR, 'partial.txt');
+    const tempDir = join(TEST_DIR, 'readonly');
+    fs.mkdirSync(tempDir, { recursive: true });
+
+    // Make directory read-only to force write error
+    if (process.platform !== 'win32') {
+      fs.chmodSync(tempDir, 0o444);
+
+      const targetPath = join(tempDir, 'target.txt');
+      await expect(writeFileAtomic(targetPath, 'content', { encoding: 'utf8' })).rejects.toThrow();
+
+      // Clean up read-only dir
+      fs.chmodSync(tempDir, 0o755);
+
+      // Verify no temp file was left behind
+      const files = await readdir(tempDir);
+      expect(files.length).toBe(0);
+    }
   });
 });
