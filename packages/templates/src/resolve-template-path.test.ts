@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { resolve, normalize } from "node:path";
+import { resolve, normalize, join } from "node:path";
 
 import {
   getTemplateBasePath,
@@ -93,19 +93,28 @@ describe("getTemplateBasePath", () => {
 
 describe("createTemplateResolver", () => {
   it("creates a resolver function bound to base path", () => {
-    const basePath = "/fake/path/templates";
+    // Use a real absolute path for cross-platform compatibility
+    const basePath = resolve(repoRoot, "packages", "templates", "test-templates");
     const resolver = createTemplateResolver(basePath);
 
     expect(typeof resolver).toBe("function");
-    expect(norm(resolver("schema.prisma.tmpl"))).toBe(norm("/fake/path/templates/schema.prisma.tmpl"));
-    expect(norm(resolver("nested/template.ts.tmpl"))).toBe(norm("/fake/path/templates/nested/template.ts.tmpl"));
+    expect(norm(resolver("schema.prisma.tmpl"))).toBe(norm(join(basePath, "schema.prisma.tmpl")));
+    expect(norm(resolver("nested/template.ts.tmpl"))).toBe(norm(join(basePath, "nested/template.ts.tmpl")));
   });
 
   it("handles template names with path separators", () => {
-    const basePath = "/fake/path/templates";
+    const basePath = resolve(repoRoot, "packages", "templates", "test-templates");
     const resolver = createTemplateResolver(basePath);
 
-    expect(norm(resolver("subdir/template.ts.tmpl"))).toBe(norm("/fake/path/templates/subdir/template.ts.tmpl"));
+    expect(norm(resolver("subdir/template.ts.tmpl"))).toBe(norm(join(basePath, "subdir/template.ts.tmpl")));
+  });
+
+  it("rejects path traversal attempts", () => {
+    const basePath = resolve(repoRoot, "packages", "templates", "test-templates");
+    const resolver = createTemplateResolver(basePath);
+
+    expect(() => resolver("../../etc/passwd")).toThrow("Template path traversal detected");
+    expect(() => resolver("..\\..\\windows\\system32")).toThrow("Template path traversal detected");
   });
 });
 
