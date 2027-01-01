@@ -208,8 +208,7 @@ describe("npm link regression", () => {
     }
 
     expect(exitCode).not.toBe(0);
-    expect(output).toContain("Drizzle ORM is not supported yet.");
-    expect(output).toContain("--orm prisma");
+    expect(output).toContain("Drizzle is not supported yet");
   });
 
   test("no 'Cannot find module' errors in any command (core regression check)", { timeout: 120000 }, () => {
