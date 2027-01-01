@@ -18,7 +18,7 @@ import { getCliCommand } from "@antfu/ni";
 import { createDependencyInstaller } from "../../install";
 import type { Generator } from "../../types";
 import type { FSInterface } from "../../types";
-import { providerData as providerDataValue, planDatabase as planDatabaseFn, verifyDatabase as verifyDatabaseFn } from "./index";
+import { providerData as providerDataValue, planDatabase as planDatabaseFn, verifyDatabase as verifyDatabaseFn, executeDatabase as executeDatabaseFn } from "./index";
 
 // The vi.mock replaces `fs` with our mock that includes `exists` (alias for `pathExists`).
 // TypeScript doesn't know this, so we create a properly typed reference via unknown.
@@ -423,6 +423,7 @@ let databaseGenerator: Generator;
 let providerData: typeof providerDataValue;
 let planDatabase: typeof planDatabaseFn;
 let verifyDatabase: typeof verifyDatabaseFn;
+let executeDatabase: typeof executeDatabaseFn;
 
 beforeAll(async () => {
   const indexModule = await import("./index");
@@ -430,7 +431,22 @@ beforeAll(async () => {
   providerData = indexModule.providerData;
   planDatabase = indexModule.planDatabase;
   verifyDatabase = indexModule.verifyDatabase;
+  executeDatabase = indexModule.executeDatabase;
 });
+
+// Import getPrompts and databasePrompts for testing
+let getPromptsFn: typeof import("./index").getPrompts;
+let databasePromptsArray: typeof import("./prompts").databasePrompts;
+
+beforeAll(async () => {
+  const indexModule = await import("./index");
+  const promptsModule = await import("./prompts");
+  getPromptsFn = indexModule.getPrompts;
+  databasePromptsArray = promptsModule.databasePrompts;
+});
+
+export function getGetPrompts() { return getPromptsFn; }
+export function getDatabasePrompts() { return databasePromptsArray; }
 
 /**
  * The installer seam as production builds it (prepareContext): a real
@@ -529,6 +545,7 @@ export function getDatabaseGenerator() { return databaseGenerator; }
 export function getProviderData() { return providerData; }
 export function getPlanDatabase() { return planDatabase; }
 export function getVerifyDatabase() { return verifyDatabase; }
+export function getExecuteDatabase() { return executeDatabase; }
 export function getUnifiedPromptsAskMock(): MockInstance { return unifiedPromptsAskMock; }
 export function getUnifiedPromptsConfirmMock(): MockInstance { return unifiedPromptsConfirmMock; }
 export function getWorkaroundFlags() { return workaroundFlags; }

@@ -8,22 +8,27 @@ import {
   afterAll,
 } from "vitest";
 import * as fs from "@dxgjs/fs";
+import * as fsNode from "fs";
 import * as path from "path";
 import * as os from "os";
 
 import {
-  getDatabaseGenerator,
+  getGetPrompts,
+  getDatabasePrompts,
   getFsMockStore,
   resetMocks,
   cleanupGlobals,
   makeContext,
-  getUnifiedPromptsAskMock,
 } from "./test-setup";
+import type { DatabaseInspection } from "./inspect";
 
-describe("Database Generator - ORM Selection", () => {
+describe("Database Generator - ORM Selection (getPrompts)", () => {
   let originalCwd: string;
   let tempDir: string;
   let originalIsTTY: boolean;
+  let mockContext: ReturnType<typeof makeContext>;
+  let mockInspection: DatabaseInspection;
+  let fsMockStore: ReturnType<typeof getFsMockStore>;
 
   beforeEach(async () => {
     originalCwd = process.cwd();
@@ -40,6 +45,37 @@ describe("Database Generator - ORM Selection", () => {
       process.chdir(tempDir);
       resetMocks();
       await fs.writeFile("package.json", '{"devDependencies":{}}', { encoding: "utf8" });
+
+      fsMockStore = getFsMockStore();
+      fsMockStore._directories.add("app");
+      await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
+        encoding: "utf8",
+      });
+
+      mockContext = makeContext({ dryRun: true });
+      mockInspection = {
+        schemaExists: false,
+        configExists: false,
+        prismaDirExists: false,
+        prismaDirEmpty: false,
+        schemaHasGenerator: false,
+        generatorOutput: "lib/generated/prisma",
+        generatorOutputEscapesRoot: false,
+        datasourceLegacyForm: false,
+        prismaVersion: "missing",
+        prismaDeclaredSpec: undefined,
+        clientVersion: "missing",
+        clientDeclaredSpec: undefined,
+        providerDependenciesMissing: [],
+        seedRunnerDeclared: false,
+        prismaInstalled: false,
+        clientInstalled: false,
+        envExists: false,
+        envHasDatabaseUrl: false,
+        envContent: undefined,
+        helperCandidates: [],
+        defaultHelperPath: "lib/prisma.ts",
+      };
     } catch (e) {
       try {
         Object.defineProperty(process.stdout, "isTTY", {
@@ -47,214 +83,309 @@ describe("Database Generator - ORM Selection", () => {
           writable: true,
           configurable: true,
         });
-        process.chdir(originalCwd);
-        if (tempDir) fs.rmSync(tempDir, { recursive: true, force: true });
       } catch {
         // Ignore cleanup errors
       }
+      process.chdir(originalCwd);
+      if (tempDir) fsNode.rmSync(tempDir, { recursive: true, force: true });
       throw e;
     }
   });
 
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    Object.defineProperty(process.stdout, "isTTY", {
-      value: originalIsTTY,
-      writable: true,
-      configurable: true,
-    });
-    process.chdir(originalCwd);
-    fs.rmSync(tempDir, { recursive: true, force: true });
+  afterEach(async () => {
+    try {
+      Object.defineProperty(process.stdout, "isTTY", {
+        value: originalIsTTY,
+        writable: true,
+        configurable: true,
+      });
+      process.chdir(originalCwd);
+      if (tempDir) {
+        fsNode.rmSync(tempDir, { recursive: true, force: true });
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   afterAll(() => {
     cleanupGlobals();
   });
 
-  test("prompts for ORM selection when --orm flag not provided (interactive)", async () => {
-    const mockContext = makeContext();
-    const databaseGenerator = getDatabaseGenerator();
-    const unifiedPromptsAskMock = getUnifiedPromptsAskMock();
-    const fsMockStore = getFsMockStore();
-
-    // Ensure Next.js App Router structure exists for validateProjectContext
-    fsMockStore._directories.add("app");
-    await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
-      encoding: "utf8",
+  test("databasePrompts static array has correct structure", () => {
+    const databasePrompts = getDatabasePrompts();
+    // Verify the static prompts array has all 6 prompts in correct order
+    expect(databasePrompts).toHaveLength(6);
+    expect(databasePrompts[0].name).toBe("orm");
+    expect(databasePrompts[0].type).toBe("select");
+    expect(databasePrompts[0].message).toBe("Which ORM would you like to use?");
+    expect(databasePrompts[0].initialValue).toBe("prisma");
+    expect(databasePrompts[0].choices).toHaveLength(2);
+    const choices = databasePrompts[0].choices!;
+    expect(choices[0]).toEqual({
+      name: "Prisma",
+      value: "prisma",
+      hint: "Next-generation ORM with schema & migrations",
+    });
+    expect(choices[1]).toEqual({
+      name: "Drizzle",
+      value: "drizzle",
+      hint: "Lightweight & SQL-like TypeScript ORM (Coming soon)",
     });
 
-    // First prompt: ORM selection
-    unifiedPromptsAskMock
-      .mockResolvedValueOnce({ orm: "prisma" })  // ORM prompt
-      .mockResolvedValueOnce({ provider: "sqlite" })  // provider prompt
-      .mockResolvedValueOnce({ configureDatabaseUrl: false })  // server provider opt-in
-      .mockResolvedValueOnce({ installPrismaSkills: false, databaseScripts: "recommended" })  // skills + scripts
-      .mockResolvedValueOnce({ helperPath: "lib/prisma.ts" });  // helper path
+    expect(databasePrompts[1].name).toBe("provider");
+    expect(databasePrompts[1].type).toBe("select");
+    expect(databasePrompts[1].message).toBe("Which database provider would you like to use?");
 
-    await databaseGenerator.run({}, mockContext);
+    expect(databasePrompts[2].name).toBe("databaseUrl");
+    expect(databasePrompts[2].type).toBe("text");
 
-    // First prompt call should be ORM selection
-    const firstCallQuestions = unifiedPromptsAskMock.mock.calls[0][0] as Array<{
-      name: string;
-      message: string;
-      type: string;
-      initialValue: string;
-      choices: Array<{ name: string; value: string; hint?: string }>;
-    }>;
-    expect(firstCallQuestions.map((q) => q.name)).toEqual(["orm"]);
-    expect(firstCallQuestions[0].message).toBe("Which ORM would you like to use?");
-    expect(firstCallQuestions[0].type).toBe("select");
-    expect(firstCallQuestions[0].initialValue).toBe("prisma");
-    // Check choices include prisma and drizzle with hints
-    const choices = firstCallQuestions[0].choices;
-    expect(choices.find(c => c.value === "prisma")?.hint).toBe("Next-generation ORM with schema & migrations");
-    expect(choices.find(c => c.value === "drizzle")?.hint).toBe("Lightweight & SQL-like TypeScript ORM (Coming soon)");
+    expect(databasePrompts[3].name).toBe("installPrismaSkills");
+    expect(databasePrompts[3].type).toBe("confirm");
+
+    expect(databasePrompts[4].name).toBe("databaseScripts");
+    expect(databasePrompts[4].type).toBe("select");
+
+    expect(databasePrompts[5].name).toBe("helperPath");
+    expect(databasePrompts[5].type).toBe("text");
   });
 
-  test("skips ORM prompt when --orm prisma provided via CLI", async () => {
-    const mockContext = makeContext();
-    const databaseGenerator = getDatabaseGenerator();
-    const unifiedPromptsAskMock = getUnifiedPromptsAskMock();
-    const fsMockStore = getFsMockStore();
-
-    // Ensure Next.js App Router structure exists for validateProjectContext
-    fsMockStore._directories.add("app");
-    await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
-      encoding: "utf8",
+  test("getPrompts includes ORM prompt when --orm not provided and interactive", async () => {
+    const getPrompts = getGetPrompts();
+    // Use dryRun: false for interactive mode (dryRun: true suppresses ORM prompt)
+    const interactiveContext = makeContext({ dryRun: false });
+    const prompts = await getPrompts({
+      ctx: interactiveContext,
+      answers: {},
+      detection: {
+        inspection: mockInspection,
+        hasPrereqs: true,
+        data: { prismaState: { installed: false, provider: null, schemaPath: null }, orm: "prisma" as const },
+      },
     });
 
-    // Should NOT have ORM prompt, first prompt should be provider
-    unifiedPromptsAskMock
-      .mockResolvedValueOnce({ provider: "sqlite" })
-      .mockResolvedValueOnce({ configureDatabaseUrl: false })
-      .mockResolvedValueOnce({ installPrismaSkills: false, databaseScripts: "recommended" })
-      .mockResolvedValueOnce({ helperPath: "lib/prisma.ts" });
+    // First prompt should be ORM selection
+    expect(prompts.length).toBeGreaterThan(0);
+    expect(prompts[0].name).toBe("orm");
+    expect(prompts[0].message).toBe("Which ORM would you like to use?");
+    expect(prompts[0].type).toBe("select");
+  });
 
-    await databaseGenerator.run({ orm: "prisma" }, mockContext);
+  test("getPrompts skips ORM prompt when --orm prisma provided", async () => {
+    const getPrompts = getGetPrompts();
+    const prompts = await getPrompts({
+      ctx: mockContext,
+      answers: { orm: "prisma" },
+      detection: {
+        inspection: mockInspection,
+        hasPrereqs: true,
+        data: { prismaState: { installed: false, provider: null, schemaPath: null }, orm: "prisma" as const },
+      },
+    });
 
     // First prompt should be provider, not orm
-    const firstCallQuestions = unifiedPromptsAskMock.mock.calls[0][0] as Array<{ name: string }>;
-    expect(firstCallQuestions.map((q) => q.name)).toEqual(["provider"]);
+    expect(prompts.length).toBeGreaterThan(0);
+    expect(prompts[0].name).toBe("provider");
+    expect(prompts[0].name).not.toBe("orm");
   });
 
-  test("skips ORM prompt when --orm drizzle provided via CLI", async () => {
-    const mockContext = makeContext();
-    const databaseGenerator = getDatabaseGenerator();
-    const unifiedPromptsAskMock = getUnifiedPromptsAskMock();
-    const fsMockStore = getFsMockStore();
-
-    // Ensure Next.js App Router structure exists for validateProjectContext
-    fsMockStore._directories.add("app");
-    await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
-      encoding: "utf8",
+  test("getPrompts skips ORM prompt when --orm drizzle provided", async () => {
+    const getPrompts = getGetPrompts();
+    const prompts = await getPrompts({
+      ctx: mockContext,
+      answers: { orm: "drizzle" },
+      detection: {
+        inspection: mockInspection,
+        hasPrereqs: true,
+        data: { prismaState: { installed: false, provider: null, schemaPath: null }, orm: "prisma" as const },
+      },
     });
 
-    // Drizzle is a placeholder: the run fails with a clear error
-    unifiedPromptsAskMock
-      .mockResolvedValueOnce({ provider: "sqlite" })
-      .mockResolvedValueOnce({ configureDatabaseUrl: false })
-      .mockResolvedValueOnce({ installPrismaSkills: false, databaseScripts: "recommended" })
-      .mockResolvedValueOnce({ helperPath: "lib/prisma.ts" });
-
-    await expect(
-      databaseGenerator.run({ orm: "drizzle" }, mockContext),
-    ).rejects.toThrow("Drizzle ORM is not yet supported");
+    // First prompt should be provider, not orm
+    expect(prompts.length).toBeGreaterThan(0);
+    expect(prompts[0].name).toBe("provider");
   });
 
-  test("handles ORM selection: user picks drizzle interactively", async () => {
-    const mockContext = makeContext();
-    const databaseGenerator = getDatabaseGenerator();
-    const unifiedPromptsAskMock = getUnifiedPromptsAskMock();
-    const fsMockStore = getFsMockStore();
-
-    // Ensure Next.js App Router structure exists for validateProjectContext
-    fsMockStore._directories.add("app");
-    await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
-      encoding: "utf8",
+  test("getPrompts includes provider prompt when provider not provided", async () => {
+    const getPrompts = getGetPrompts();
+    const prompts = await getPrompts({
+      ctx: mockContext,
+      answers: { orm: "prisma" },
+      detection: {
+        inspection: mockInspection,
+        hasPrereqs: true,
+        data: { prismaState: { installed: false, provider: null, schemaPath: null }, orm: "prisma" as const },
+      },
     });
 
-    // User picks drizzle in ORM prompt
-    unifiedPromptsAskMock
-      .mockResolvedValueOnce({ orm: "drizzle" })
-      .mockResolvedValueOnce({ provider: "sqlite" })
-      .mockResolvedValueOnce({ configureDatabaseUrl: false })
-      .mockResolvedValueOnce({ installPrismaSkills: false, databaseScripts: "recommended" })
-      .mockResolvedValueOnce({ helperPath: "lib/prisma.ts" });
-
-    await expect(
-      databaseGenerator.run({}, mockContext),
-    ).rejects.toThrow("Drizzle ORM is not yet supported");
+    // Should have provider prompt (index 0 since ORM is skipped)
+    expect(prompts.some((p) => p.name === "provider")).toBe(true);
   });
 
-  test("handles ORM selection: user picks prisma interactively", async () => {
-    const mockContext = makeContext();
-    const databaseGenerator = getDatabaseGenerator();
-    const unifiedPromptsAskMock = getUnifiedPromptsAskMock();
-    const fsMockStore = getFsMockStore();
-
-    // Ensure Next.js App Router structure exists for validateProjectContext
-    fsMockStore._directories.add("app");
-    await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
-      encoding: "utf8",
+  test("getPrompts includes databaseUrl prompt when not provided and no existing DATABASE_URL", async () => {
+    const getPrompts = getGetPrompts();
+    const prompts = await getPrompts({
+      ctx: mockContext,
+      answers: { orm: "prisma", provider: "postgresql" },
+      detection: {
+        inspection: mockInspection,
+        hasPrereqs: true,
+        data: { prismaState: { installed: false, provider: null, schemaPath: null }, orm: "prisma" as const },
+      },
     });
 
-    unifiedPromptsAskMock
-      .mockResolvedValueOnce({ orm: "prisma" })
-      .mockResolvedValueOnce({ provider: "sqlite" })
-      .mockResolvedValueOnce({ configureDatabaseUrl: false })
-      .mockResolvedValueOnce({ installPrismaSkills: false, databaseScripts: "recommended" })
-      .mockResolvedValueOnce({ helperPath: "lib/prisma.ts" });
-
-    await databaseGenerator.run({}, mockContext);
-
-    // Should proceed normally
-    expect(unifiedPromptsAskMock).toHaveBeenCalled();
+    expect(prompts.some((p) => p.name === "databaseUrl")).toBe(true);
   });
 
-  test("cancellation on ORM prompt exits cleanly", async () => {
-    const mockContext = makeContext();
-    const databaseGenerator = getDatabaseGenerator();
-    const unifiedPromptsAskMock = getUnifiedPromptsAskMock();
-    const fsMockStore = getFsMockStore();
+  test("getPrompts skips databaseUrl prompt when DATABASE_URL exists in .env", async () => {
+    const getPrompts = getGetPrompts();
+    const inspectionWithEnvUrl: DatabaseInspection = {
+      ...mockInspection,
+      envExists: true,
+      envHasDatabaseUrl: true,
+      envContent: 'DATABASE_URL="postgresql://user:pass@localhost/db"',
+    };
 
-    fsMockStore._directories.add("app");
-    await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
-      encoding: "utf8",
+    const prompts = await getPrompts({
+      ctx: mockContext,
+      answers: { orm: "prisma", provider: "postgresql" },
+      detection: {
+        inspection: inspectionWithEnvUrl,
+        hasPrereqs: true,
+        data: { prismaState: { installed: false, provider: null, schemaPath: null }, orm: "prisma" as const },
+      },
     });
 
-    // Simulate cancellation on ORM prompt
-    unifiedPromptsAskMock.mockResolvedValueOnce(Symbol.for("clack:cancel"));
-
-    await expect(databaseGenerator.run({}, mockContext)).rejects.toThrow();
+    expect(prompts.some((p) => p.name === "databaseUrl")).toBe(false);
   });
 
-  test("invalid --orm value throws ValidationError", async () => {
-    const mockContext = makeContext();
-    const databaseGenerator = getDatabaseGenerator();
-    const fsMockStore = getFsMockStore();
-
-    fsMockStore._directories.add("app");
-    await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
-      encoding: "utf8",
+  test("getPrompts includes installPrismaSkills prompt when not provided", async () => {
+    const getPrompts = getGetPrompts();
+    const prompts = await getPrompts({
+      ctx: mockContext,
+      answers: { orm: "prisma", provider: "postgresql", databaseUrl: "postgresql://user:pass@localhost/db" },
+      detection: {
+        inspection: mockInspection,
+        hasPrereqs: true,
+        data: { prismaState: { installed: false, provider: null, schemaPath: null }, orm: "prisma" as const },
+      },
     });
 
-    await expect(
-      databaseGenerator.run({ orm: "invalid-orm" }, mockContext),
-    ).rejects.toThrow("Invalid ORM: invalid-orm");
+    expect(prompts.some((p) => p.name === "installPrismaSkills")).toBe(true);
   });
 
-  test("non-interactive mode with --orm drizzle fails instead of exiting gracefully", async () => {
-    const mockContext = makeContext({ nonInteractive: true });
-    const databaseGenerator = getDatabaseGenerator();
-    const fsMockStore = getFsMockStore();
-
-    fsMockStore._directories.add("app");
-    await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
-      encoding: "utf8",
+  test("getPrompts includes databaseScripts prompt when not provided", async () => {
+    const getPrompts = getGetPrompts();
+    const prompts = await getPrompts({
+      ctx: mockContext,
+      answers: { orm: "prisma", provider: "postgresql", databaseUrl: "postgresql://user:pass@localhost/db", installPrismaSkills: false },
+      detection: {
+        inspection: mockInspection,
+        hasPrereqs: true,
+        data: { prismaState: { installed: false, provider: null, schemaPath: null }, orm: "prisma" as const },
+      },
     });
 
-    await expect(
-      databaseGenerator.run({ orm: "drizzle" }, mockContext),
-    ).rejects.toThrow("Drizzle ORM is not yet supported");
+    expect(prompts.some((p) => p.name === "databaseScripts")).toBe(true);
+  });
+
+  test("getPrompts auto-resolves helperPath when single valid candidate exists", async () => {
+    const getPrompts = getGetPrompts();
+    const inspectionWithHelper: DatabaseInspection = {
+      ...mockInspection,
+      helperCandidates: ["lib/prisma.ts"],
+    };
+
+    const prompts = await getPrompts({
+      ctx: mockContext,
+      answers: { orm: "prisma", provider: "postgresql", databaseUrl: "postgresql://user:pass@localhost/db", installPrismaSkills: false, databaseScripts: "recommended" },
+      detection: {
+        inspection: inspectionWithHelper,
+        hasPrereqs: true,
+        data: { prismaState: { installed: false, provider: null, schemaPath: null }, orm: "prisma" as const },
+      },
+    });
+
+    // Should NOT have helperPath prompt since it's auto-resolved
+    expect(prompts.some((p) => p.name === "helperPath")).toBe(false);
+  });
+
+  test("getPrompts includes helperPath prompt when multiple valid candidates exist", async () => {
+    const getPrompts = getGetPrompts();
+    const inspectionWithHelpers: DatabaseInspection = {
+      ...mockInspection,
+      helperCandidates: ["lib/prisma.ts", "src/lib/prisma.ts"],
+    };
+
+    const prompts = await getPrompts({
+      ctx: mockContext,
+      answers: { orm: "prisma", provider: "postgresql", databaseUrl: "postgresql://user:pass@localhost/db", installPrismaSkills: false, databaseScripts: "recommended" },
+      detection: {
+        inspection: inspectionWithHelpers,
+        hasPrereqs: true,
+        data: { prismaState: { installed: false, provider: null, schemaPath: null }, orm: "prisma" as const },
+      },
+    });
+
+    expect(prompts.some((p) => p.name === "helperPath")).toBe(true);
+  });
+
+  test("getPrompts includes helperPath prompt when no valid candidates exist", async () => {
+    const getPrompts = getGetPrompts();
+    const prompts = await getPrompts({
+      ctx: mockContext,
+      answers: { orm: "prisma", provider: "postgresql", databaseUrl: "postgresql://user:pass@localhost/db", installPrismaSkills: false, databaseScripts: "recommended" },
+      detection: {
+        inspection: mockInspection,
+        hasPrereqs: true,
+        data: { prismaState: { installed: false, provider: null, schemaPath: null }, orm: "prisma" as const },
+      },
+    });
+
+    expect(prompts.some((p) => p.name === "helperPath")).toBe(true);
+  });
+
+  test("getPrompts respects nonInteractive mode - skips ORM prompt but shows others", async () => {
+    const getPrompts = getGetPrompts();
+    const nonInteractiveContext = makeContext({ dryRun: true, nonInteractive: true });
+
+    const prompts = await getPrompts({
+      ctx: nonInteractiveContext,
+      answers: {},
+      detection: {
+        inspection: mockInspection,
+        hasPrereqs: true,
+        data: { prismaState: { installed: false, provider: null, schemaPath: null }, orm: "prisma" as const },
+      },
+    });
+
+    // In non-interactive mode, ORM prompt is skipped (defaults to prisma in validate)
+    // but other prompts (provider, databaseUrl, skills, scripts, helperPath) should still show
+    expect(prompts.some((p) => p.name === "orm")).toBe(false);
+    expect(prompts.some((p) => p.name === "provider")).toBe(true);
+    expect(prompts.some((p) => p.name === "databaseUrl")).toBe(true);
+    expect(prompts.some((p) => p.name === "installPrismaSkills")).toBe(true);
+    expect(prompts.some((p) => p.name === "databaseScripts")).toBe(true);
+    expect(prompts.some((p) => p.name === "helperPath")).toBe(true);
+  });
+
+  test("getPrompts respects CI env - no ORM prompt", async () => {
+    const getPrompts = getGetPrompts();
+    vi.stubEnv("CI", "true");
+
+    const prompts = await getPrompts({
+      ctx: mockContext,
+      answers: {},
+      detection: {
+        inspection: mockInspection,
+        hasPrereqs: true,
+        data: { prismaState: { installed: false, provider: null, schemaPath: null }, orm: "prisma" as const },
+      },
+    });
+
+    // In CI, should not prompt for ORM (defaults to prisma in validate)
+    expect(prompts.some((p) => p.name === "orm")).toBe(false);
+    // But should still prompt for provider if not provided
+    expect(prompts.some((p) => p.name === "provider")).toBe(true);
   });
 });

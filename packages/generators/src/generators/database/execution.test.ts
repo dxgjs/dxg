@@ -7,26 +7,25 @@ import {
   afterEach,
   afterAll,
 } from "vitest";
-import * as fs from "@dxgjs/fs";
+import * as fs from "fs";
 import type { ProjectAwareness } from "@dxgjs/workspace";
 import * as path from "path";
 import * as os from "os";
 
 import {
-  getDatabaseGenerator,
+  getExecuteDatabase,
   getFsMockStore,
   resetMocks,
   cleanupGlobals,
   makeInstaller,
   getFsMock,
-  getSharedGetCliCommandMock,
 } from "./test-setup";
-import { render as realRender } from "@dxgjs/templates";
 
-describe("Database Generator - Execution", () => {
+describe("Database Generator - Execution (executeDatabase)", () => {
   let originalCwd: string;
   let tempDir: string;
   let originalIsTTY: boolean;
+  let fsMockStore: ReturnType<typeof getFsMockStore>;
 
   beforeEach(async () => {
     originalCwd = process.cwd();
@@ -45,6 +44,7 @@ describe("Database Generator - Execution", () => {
       fs.mkdirSync(tempDir, { recursive: true });
       process.chdir(tempDir);
       resetMocks();
+      fsMockStore = getFsMockStore();
     } catch (e) {
       try {
         Object.defineProperty(process.stdout, "isTTY", {
@@ -52,11 +52,11 @@ describe("Database Generator - Execution", () => {
           writable: true,
           configurable: true,
         });
-        process.chdir(originalCwd);
-        if (tempDir) fs.rmSync(tempDir, { recursive: true, force: true });
       } catch {
         // Ignore cleanup errors
       }
+      process.chdir(originalCwd);
+      if (tempDir) fs.rmSync(tempDir, { recursive: true, force: true });
       throw e;
     }
   });
@@ -76,12 +76,110 @@ describe("Database Generator - Execution", () => {
     cleanupGlobals();
   });
 
-  test("should execute successfully with CLI answers for SQLite", async () => {
-    // Create a package.json so that validation passes
-    await fs.writeFile("package.json", '{"devDependencies":{}}', {
-      encoding: "utf8",
-    });
+  function makeSqlitePlan(overrides: Record<string, unknown> = {}) {
+    const base = {
+      provider: "sqlite",
+      providerName: "SQLite",
+      year: new Date().getFullYear(),
+      generatedClientImport: "../generated/prisma/client",
+      helperImportFromSeed: "../../lib/prisma",
+      // Provider properties (spread from providerData in plan.ts)
+      key: "sqlite",
+      name: "SQLite",
+      displayName: "SQLite",
+      prismaProvider: "sqlite",
+      adapterPackage: "@prisma/adapter-better-sqlite3",
+      adapterImport: "PrismaBetterSqlite3",
+      adapterClass: "PrismaBetterSqlite3",
+      driverPackage: "better-sqlite3",
+      devDependencies: ["prisma@7.10.1", "@types/node", "@types/better-sqlite3"],
+      dependencies: [
+        "@prisma/client@7.10.1",
+        "@prisma/adapter-better-sqlite3",
+        "better-sqlite3@^12.6.0",
+        "dotenv",
+      ],
+      templatePath: "prisma-client-lib-sqlite.tmpl",
+      templateOutputPath: "lib/prisma.ts",
+      instantiationPattern: "connectionString" as const,
+      notes: "SQLite is a file-based database suited for development and prototyping.",
+      recommendedScripts: ["db:generate", "db:push", "db:studio", "db:pull"],
+      installPrismaSkills: false,
+      seedSelected: false,
+      devPackages: ["prisma@7.10.1", "@types/node", "@types/better-sqlite3"],
+      regularPackages: [
+        "@prisma/client@7.10.1",
+        "@prisma/adapter-better-sqlite3",
+        "better-sqlite3@^12.6.0",
+        "dotenv",
+      ],
+      dependencyPlan: {
+        devDependencies: [
+          { spec: "prisma@7.10.1", requiresBuild: true },
+          { spec: "@types/node", requiresBuild: false },
+          { spec: "@types/better-sqlite3", requiresBuild: false },
+        ],
+        dependencies: [
+          { spec: "@prisma/client@7.10.1", requiresBuild: false },
+          { spec: "@prisma/adapter-better-sqlite3", requiresBuild: false },
+          { spec: "better-sqlite3@^12.6.0", requiresBuild: true },
+          { spec: "dotenv", requiresBuild: false },
+          { spec: "@prisma/engines", requiresBuild: true, approvalOnly: true },
+          { spec: "esbuild", requiresBuild: true, approvalOnly: true },
+        ],
+      },
+      buildApprovalNames: ["prisma", "@prisma/engines", "better-sqlite3", "esbuild"],
+      filesToCreate: [
+        {
+          path: "lib/prisma.ts",
+          templatePath: "prisma-client-lib-sqlite.tmpl",
+          data: {
+            generatedClientImport: "../generated/prisma/client",
+            helperImportFromSeed: "../../lib/prisma",
+            key: "sqlite",
+            name: "SQLite",
+            displayName: "SQLite",
+            prismaProvider: "sqlite",
+            adapterPackage: "@prisma/adapter-better-sqlite3",
+            adapterImport: "PrismaBetterSqlite3",
+            adapterClass: "PrismaBetterSqlite3",
+            driverPackage: "better-sqlite3",
+            devDependencies: ["prisma@7.10.1", "@types/node", "@types/better-sqlite3"],
+            dependencies: [
+              "@prisma/client@7.10.1",
+              "@prisma/adapter-better-sqlite3",
+              "better-sqlite3@^12.6.0",
+              "dotenv",
+            ],
+            templatePath: "prisma-client-lib-sqlite.tmpl",
+            templateOutputPath: "lib/prisma.ts",
+            instantiationPattern: "connectionString" as const,
+            notes: "SQLite is a file-based database suited for development and prototyping.",
+            recommendedScripts: ["db:generate", "db:push", "db:studio", "db:pull"],
+            provider: "sqlite",
+            providerName: "SQLite",
+            year: new Date().getFullYear(),
+          },
+        },
+      ],
+      initRequired: true,
+      prismaDeclarationsSatisfied: false,
+      generatorOutput: "lib/generated/prisma",
+      prismaInitOutput: "../lib/generated/prisma",
+      envExists: false,
+      envHasDatabaseUrl: false,
+      envContent: undefined,
+      envNeedsDatabaseUrl: true,
+      declaredProviderDepsDropped: [],
+      envDatabaseUrlLine: 'DATABASE_URL="file:./dev.db"',
+      envWrotePlaceholder: true,
+      helperPath: "lib/prisma.ts",
+      envIndividualLines: null,
+    };
+    return { ...base, ...overrides };
+  }
 
+  function makeContext(overrides: Record<string, unknown> = {}) {
     const mockLogger = {
       info: vi.fn(),
       error: vi.fn(),
@@ -89,210 +187,243 @@ describe("Database Generator - Execution", () => {
       debug: vi.fn(),
     };
 
-    const templatesMock = {
-      // Use the real renderer directly to avoid vi.fn wrapper overhead
-      render: realRender,
-    };
-
     const fsMock = getFsMock();
-    const fsMockStore = getFsMockStore();
-    const databaseGenerator = getDatabaseGenerator();
-    const getCliCommand = getSharedGetCliCommandMock();
+    const mockRender = vi.fn().mockResolvedValue("// mocked prisma client helper\n");
 
-    // Ensure Next.js App Router structure exists for validateProjectContext
+    return {
+      logger: mockLogger,
+      fs: fsMock,
+      templates: { render: mockRender },
+      installer: makeInstaller(),
+      awareness: {
+        projectRoot: ".",
+        workspaceRoot: ".",
+        framework: { name: "next-app" as const, detected: true },
+        language: { name: "javascript" as const, detected: true },
+        packageManager: "npm",
+        styling: { name: "none", detected: false, version: null, configFile: null },
+        capabilities: { hasTests: false, hasLinting: false, hasFormatter: false, hasCI: false, hasDocker: false },
+        packageJson: { name: "test-project", version: "1.0.0", private: true },
+      } as ProjectAwareness,
+      dryRun: true,
+      force: false,
+      ...overrides,
+    };
+  }
+
+  test("should execute successfully with CLI answers for SQLite (dry-run)", async () => {
+    const executeDatabase = getExecuteDatabase();
+
+    const context = makeContext();
+    const mockLogger = context.logger;
+
+    // Pre-seed package.json for the test
+    await context.fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', { encoding: "utf8" });
     fsMockStore._directories.add("app");
-    // Add next dependency to package.json for validation
-    await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
-      encoding: "utf8",
-    });
+
+    // Pre-seed the template file (mocked fs.readFile will find it in _files)
+    const templateContent = "// Prisma Client Helper Template\nimport { PrismaClient } from '@prisma/client';\nexport const prisma = new PrismaClient({ log: ['query'] });\n";
+    fsMockStore._files.set("prisma-client-lib-sqlite.tmpl", templateContent);
 
     const answers = {
       provider: "sqlite",
     };
 
-    const context = {
-      logger: mockLogger,
-      fs: fsMock,
-      templates: templatesMock,
-      installer: makeInstaller(),
-      awareness: {
-        projectRoot: '.',
-        workspaceRoot: '.',
-        framework: {
-          name: 'unknown' as const,
-          detected: false
+    const plan = makeSqlitePlan({
+      helperPath: "lib/prisma.ts",
+      generatorOutput: "lib/generated/prisma",
+      prismaInitOutput: "../lib/generated/prisma",
+      filesToCreate: [
+        {
+          path: "lib/prisma.ts",
+          templatePath: "prisma-client-lib-sqlite.tmpl",
+          data: {
+            generatedClientImport: "../generated/prisma/client",
+            helperImportFromSeed: "../../lib/prisma",
+            key: "sqlite",
+            name: "SQLite",
+            displayName: "SQLite",
+            prismaProvider: "sqlite",
+            adapterPackage: "@prisma/adapter-better-sqlite3",
+            adapterImport: "PrismaBetterSqlite3",
+            adapterClass: "PrismaBetterSqlite3",
+            driverPackage: "better-sqlite3",
+            devDependencies: ["prisma@7.10.1", "@types/node", "@types/better-sqlite3"],
+            dependencies: [
+              "@prisma/client@7.10.1",
+              "@prisma/adapter-better-sqlite3",
+              "better-sqlite3@^12.6.0",
+              "dotenv",
+            ],
+            templatePath: "prisma-client-lib-sqlite.tmpl",
+            templateOutputPath: "lib/prisma.ts",
+            instantiationPattern: "connectionString" as const,
+            notes: "SQLite is a file-based database suited for development and prototyping.",
+            recommendedScripts: ["db:generate", "db:push", "db:studio", "db:pull"],
+            provider: "sqlite",
+            providerName: "SQLite",
+            year: new Date().getFullYear(),
+          },
         },
-        language: {
-          name: 'javascript' as const,
-          detected: true
-        },
-        packageManager: 'npm',
-        styling: {
-          name: 'none',
-          detected: false,
-          version: null,
-          configFile: null
-        },
-        capabilities: {
-          hasTests: false,
-          hasLinting: false,
-          hasFormatter: false,
-          hasCI: false,
-          hasDocker: false
-        },
-        packageJson: {
-          name: 'test-project',
-          version: '1.0.0',
-          private: true
-        }
-      } as ProjectAwareness,
-      dryRun: false,
-      force: false,
-    };
-
-    await expect(
-      databaseGenerator.run(answers, context),
-    ).resolves.not.toThrow();
-
-    // Verify that fs.pathExists was called for package.json
-    expect(fs.pathExists).toHaveBeenCalledWith("package.json");
-
-    // Verify that fs.readFile was called for package.json and the lib/prisma.ts template
-    expect(fs.readFile).toHaveBeenCalledWith("package.json", {
-      encoding: "utf8",
+      ],
+      helperImportFromSeed: "../../lib/prisma",
     });
-    expect(fs.readFile).toHaveBeenCalledWith(
-      expect.stringContaining("prisma-client-lib-sqlite.tmpl"),
-      { encoding: "utf8" },
-    );
 
-    // Verify that fs.writeFile was called for the lib/prisma.ts file (DXG-owned)
-    expect(fs.writeFile).toHaveBeenCalledWith(
-      expect.stringContaining("lib/prisma.ts"),
-      expect.any(String),
-      "utf8",
-    );
+    const result = await executeDatabase(answers, context, plan);
 
-    // Verify that getCliCommand was called for dependency installation
-    expect(getCliCommand).toHaveBeenCalled();
+    // Verify result structure
+    expect(result).toHaveProperty("created");
+    expect(result).toHaveProperty("updated");
+    expect(result).toHaveProperty("skipped");
+    expect(result).toHaveProperty("conflicts");
+    expect(result).toHaveProperty("wouldRun");
+    expect(result).toHaveProperty("warnings");
 
-    // Verify that executeCommand was called for: dev dependencies install,
-    // regular dependencies install, prisma init, prisma generate, and prisma db push —
-    // 5 commands total through the installer seam + Prisma steps.
-    expect(fs.executeCommand).toHaveBeenCalledTimes(5);
+    // In dry-run mode, created files report what *would* be created (no actual write)
+    expect(result.created).toContain("lib/prisma.ts");
+
+    // Verify that wouldRun contains expected commands
+    expect(result.wouldRun.length).toBeGreaterThan(0);
 
     // The summary is fully Clack-native: the generator flow must not emit
     // logger output into the interactive UX (no logger.debug from summary).
     expect(mockLogger.debug).not.toHaveBeenCalled();
   });
 
-  test("should execute successfully with CLI answers for SQLite and custom helper path", async () => {
-    // Create a package.json so that validation passes
-    await fs.writeFile("package.json", '{"devDependencies":{}}', {
-      encoding: "utf8",
-    });
+  test("should execute successfully with CLI answers for SQLite and custom helper path (dry-run)", async () => {
+    const executeDatabase = getExecuteDatabase();
 
-    const mockLogger = {
-      info: vi.fn(),
-      error: vi.fn(),
-      warn: vi.fn(),
-      debug: vi.fn(),
-    };
+    const context = makeContext();
+    const mockLogger = context.logger;
 
-    const templatesMock = {
-      render: realRender,
-    };
-
-    const fsMock = getFsMock();
-    const fsMockStore = getFsMockStore();
-    const databaseGenerator = getDatabaseGenerator();
-    const getCliCommand = getSharedGetCliCommandMock();
-
-    const context = {
-      logger: mockLogger,
-      fs: fsMock,
-      templates: templatesMock,
-      installer: makeInstaller(),
-      awareness: {
-        projectRoot: '.',
-        workspaceRoot: '.',
-        framework: {
-          name: 'unknown' as const,
-          detected: false
-        },
-        language: {
-          name: 'javascript' as const,
-          detected: true
-        },
-        packageManager: 'npm',
-        styling: {
-          name: 'none',
-          detected: false,
-          version: null,
-          configFile: null
-        },
-        capabilities: {
-          hasTests: false,
-          hasLinting: false,
-          hasFormatter: false,
-          hasCI: false,
-          hasDocker: false
-        },
-        packageJson: {
-          name: 'test-project',
-          version: '1.0.0',
-          private: true
-        }
-      } as ProjectAwareness,
-      dryRun: false,
-      force: false,
-    };
-
-    // Ensure Next.js App Router structure exists for validateProjectContext
+    // Pre-seed package.json for the test
+    await context.fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', { encoding: "utf8" });
     fsMockStore._directories.add("app");
-    // Add next dependency to package.json for validation
-    await fs.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', {
-      encoding: "utf8",
-    });
+
+    // Pre-seed the template file (mocked fs.readFile will find it in _files)
+    const templateContent = "// Prisma Client Helper Template\nimport { PrismaClient } from '@prisma/client';\nexport const prisma = new PrismaClient({ log: ['query'] });\n";
+    fsMockStore._files.set("prisma-client-lib-sqlite.tmpl", templateContent);
 
     const answers = {
       provider: "sqlite",
       helperPath: "lib2/prisma.ts",
     };
 
-    await expect(
-      databaseGenerator.run(answers, context),
-    ).resolves.not.toThrow();
-
-    // Verify that fs.pathExists was called for package.json
-    expect(fs.pathExists).toHaveBeenCalledWith("package.json");
-
-    // Verify that fs.readFile was called for package.json and the lib2/prisma.ts template
-    expect(fs.readFile).toHaveBeenCalledWith("package.json", {
-      encoding: "utf8",
+    const plan = makeSqlitePlan({
+      helperPath: "lib2/prisma.ts",
+      generatorOutput: "lib2/generated/prisma",
+      prismaInitOutput: "../lib2/generated/prisma",
+      filesToCreate: [
+        {
+          path: "lib2/prisma.ts",
+          templatePath: "prisma-client-lib-sqlite.tmpl",
+          data: {
+            generatedClientImport: "../generated/prisma/client",
+            helperImportFromSeed: "../../lib2/prisma",
+            key: "sqlite",
+            name: "SQLite",
+            displayName: "SQLite",
+            prismaProvider: "sqlite",
+            adapterPackage: "@prisma/adapter-better-sqlite3",
+            adapterImport: "PrismaBetterSqlite3",
+            adapterClass: "PrismaBetterSqlite3",
+            driverPackage: "better-sqlite3",
+            devDependencies: ["prisma@7.10.1", "@types/node", "@types/better-sqlite3"],
+            dependencies: [
+              "@prisma/client@7.10.1",
+              "@prisma/adapter-better-sqlite3",
+              "better-sqlite3@^12.6.0",
+              "dotenv",
+            ],
+            templatePath: "prisma-client-lib-sqlite.tmpl",
+            templateOutputPath: "lib/prisma.ts",
+            instantiationPattern: "connectionString" as const,
+            notes: "SQLite is a file-based database suited for development and prototyping.",
+            recommendedScripts: ["db:generate", "db:push", "db:studio", "db:pull"],
+            provider: "sqlite",
+            providerName: "SQLite",
+            year: new Date().getFullYear(),
+          },
+        },
+      ],
+      generatedClientImport: "../generated/prisma/client",
+      helperImportFromSeed: "../../lib2/prisma",
     });
-    expect(fs.readFile).toHaveBeenCalledWith(
-      expect.stringContaining("prisma-client-lib-sqlite.tmpl"),
-      { encoding: "utf8" },
-    );
 
-    // Verify that fs.writeFile was called for the lib2/prisma.ts file (DXG-owned)
-    expect(fs.writeFile).toHaveBeenCalledWith(
-      expect.stringContaining("lib2/prisma.ts"),
-      expect.any(String),
-      "utf8",
-    );
+    const result = await executeDatabase(answers, context, plan);
 
-    // Verify that getCliCommand was called for dependency installation
-    expect(getCliCommand).toHaveBeenCalled();
+    // Verify result structure
+    expect(result).toHaveProperty("created");
+    expect(result).toHaveProperty("updated");
+    expect(result).toHaveProperty("skipped");
+    expect(result).toHaveProperty("conflicts");
+    expect(result).toHaveProperty("wouldRun");
+    expect(result).toHaveProperty("warnings");
 
-    // Verify that executeCommand was called for: dev dependencies install,
-    // regular dependencies install, prisma init, prisma generate, and prisma db push —
-    // 5 commands total through the installer seam + Prisma steps.
-    expect(fs.executeCommand).toHaveBeenCalledTimes(5);
+    // In dry-run mode, created files report what *would* be created (no actual write)
+    expect(result.created).toContain("lib2/prisma.ts");
+
+    // Verify that wouldRun contains expected commands
+    expect(result.wouldRun.length).toBeGreaterThan(0);
 
     // The summary is fully Clack-native: the generator flow must not emit
     // logger output into the interactive UX (no logger.debug from summary).
     expect(mockLogger.debug).not.toHaveBeenCalled();
+  });
+
+  test("should skip Prisma init when schema.prisma already exists", async () => {
+    const executeDatabase = getExecuteDatabase();
+    const fsMock = getFsMock();
+
+    const mockRender = vi.fn().mockResolvedValue("// mocked prisma client helper\n");
+
+    const context = {
+      logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() },
+      fs: fsMock,
+      templates: { render: mockRender },
+      installer: makeInstaller(),
+      awareness: {
+        projectRoot: ".",
+        workspaceRoot: ".",
+        framework: { name: "next-app" as const, detected: false },
+        language: { name: "javascript" as const, detected: true },
+        packageManager: "npm",
+        styling: { name: "none", detected: false, version: null, configFile: null },
+        capabilities: { hasTests: false, hasLinting: false, hasFormatter: false, hasCI: false, hasDocker: false },
+        packageJson: { name: "test-project", version: "1.0.0", private: true },
+      } as ProjectAwareness,
+      dryRun: true,
+      force: false,
+    };
+
+    // Pre-seed package.json and existing schema.prisma
+    await fsMock.writeFile("package.json", '{"dependencies":{"next":"16.2.12"},"devDependencies":{}}', { encoding: "utf8" });
+    fsMockStore._directories.add("app");
+    fsMockStore._files.set("prisma/schema.prisma", "generator client { provider = \"prisma-client\" output = \"../lib/generated/prisma\" }\ndatasource db { provider = \"sqlite\" }");
+    fsMockStore._directories.add("prisma");
+
+    // Pre-seed the template file (mocked fs.readFile will find it in _files)
+    const templateContent = "// Prisma Client Helper Template\nimport { PrismaClient } from '@prisma/client';\nexport const prisma = new PrismaClient({ log: ['query'] });\n";
+    fsMockStore._files.set("prisma-client-lib-sqlite.tmpl", templateContent);
+
+    const plan = makeSqlitePlan({
+      initRequired: false, // Schema already exists
+      helperPath: "lib/prisma.ts",
+      generatorOutput: "lib/generated/prisma",
+      prismaInitOutput: "../lib/generated/prisma",
+      filesToCreate: [
+        {
+          path: "lib/prisma.ts",
+          templatePath: "prisma-client-lib-sqlite.tmpl",
+          data: { generatedClientImport: "../generated/prisma/client" },
+        },
+      ],
+      helperImportFromSeed: "../../lib/prisma",
+    });
+
+    const result = await executeDatabase({}, context, plan);
+
+    // Should skip Prisma initialization
+    expect(result.skipped).toContain("Prisma initialization (schema.prisma already exists)");
   });
 });

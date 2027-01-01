@@ -3058,7 +3058,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
 "{
   "provider": "postgresql",
   "providerName": "PostgreSQL",
-  "year": 2026,
+  "year": 2027,
   "generatedClientImport": ".<PATH>
   "helperImportFromSeed": "..<PATH>
   "key": "postgresql",
@@ -3115,7 +3115,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
       "data": {
         "provider": "postgresql",
         "providerName": "PostgreSQL",
-        "year": 2026,
+        "year": 2027,
         "generatedClientImport": ".<PATH>
         "helperImportFromSeed": "..<PATH>
         "key": "postgresql",
@@ -3176,7 +3176,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
 "{
   "provider": "postgresql",
   "providerName": "PostgreSQL",
-  "year": 2026,
+  "year": 2027,
   "generatedClientImport": ".<PATH>
   "helperImportFromSeed": "..<PATH>
   "key": "postgresql",
@@ -3246,7 +3246,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
       "data": {
         "provider": "postgresql",
         "providerName": "PostgreSQL",
-        "year": 2026,
+        "year": 2027,
         "generatedClientImport": ".<PATH>
         "helperImportFromSeed": "..<PATH>
         "key": "postgresql",
@@ -3306,7 +3306,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
 "{
   "provider": "postgresql",
   "providerName": "PostgreSQL",
-  "year": 2026,
+  "year": 2027,
   "generatedClientImport": ".<PATH>
   "helperImportFromSeed": "..<PATH>
   "key": "postgresql",
@@ -3376,7 +3376,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
       "data": {
         "provider": "postgresql",
         "providerName": "PostgreSQL",
-        "year": 2026,
+        "year": 2027,
         "generatedClientImport": ".<PATH>
         "helperImportFromSeed": "..<PATH>
         "key": "postgresql",
@@ -3436,7 +3436,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
 "{
   "provider": "postgresql",
   "providerName": "PostgreSQL",
-  "year": 2026,
+  "year": 2027,
   "generatedClientImport": ".<PATH>
   "helperImportFromSeed": "..<PATH>
   "key": "postgresql",
@@ -3506,7 +3506,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
       "data": {
         "provider": "postgresql",
         "providerName": "PostgreSQL",
-        "year": 2026,
+        "year": 2027,
         "generatedClientImport": ".<PATH>
         "helperImportFromSeed": "..<PATH>
         "key": "postgresql",
@@ -3566,7 +3566,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
 "{
   "provider": "postgresql",
   "providerName": "PostgreSQL",
-  "year": 2026,
+  "year": 2027,
   "generatedClientImport": ".<PATH>
   "helperImportFromSeed": "..<PATH>
   "key": "postgresql",
@@ -3636,7 +3636,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
       "data": {
         "provider": "postgresql",
         "providerName": "PostgreSQL",
-        "year": 2026,
+        "year": 2027,
         "generatedClientImport": ".<PATH>
         "helperImportFromSeed": "..<PATH>
         "key": "postgresql",
@@ -3696,7 +3696,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
 "{
   "provider": "postgresql",
   "providerName": "PostgreSQL",
-  "year": 2026,
+  "year": 2027,
   "generatedClientImport": ".<PATH>
   "helperImportFromSeed": "..<PATH>
   "key": "postgresql",
@@ -3766,7 +3766,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
       "data": {
         "provider": "postgresql",
         "providerName": "PostgreSQL",
-        "year": 2026,
+        "year": 2027,
         "generatedClientImport": ".<PATH>
         "helperImportFromSeed": "..<PATH>
         "key": "postgresql",
@@ -3826,7 +3826,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
 "{
   "provider": "cockroachdb",
   "providerName": "CockroachDB",
-  "year": 2026,
+  "year": 2027,
   "generatedClientImport": ".<PATH>
   "helperImportFromSeed": "..<PATH>
   "key": "cockroachdb",
@@ -3896,7 +3896,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
       "data": {
         "provider": "cockroachdb",
         "providerName": "CockroachDB",
-        "year": 2026,
+        "year": 2027,
         "generatedClientImport": ".<PATH>
         "helperImportFromSeed": "..<PATH>
         "key": "cockroachdb",
@@ -3956,7 +3956,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
 "{
   "provider": "mysql",
   "providerName": "MySQL",
-  "year": 2026,
+  "year": 2027,
   "generatedClientImport": ".<PATH>
   "helperImportFromSeed": "..<PATH>
   "key": "mysql",
@@ -4024,7 +4024,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
       "data": {
         "provider": "mysql",
         "providerName": "MySQL",
-        "year": 2026,
+        "year": 2027,
         "generatedClientImport": ".<PATH>
         "helperImportFromSeed": "..<PATH>
         "key": "mysql",
@@ -4080,7 +4080,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
 "{
   "provider": "planetscale",
   "providerName": "PlanetScale (MySQL)",
-  "year": 2026,
+  "year": 2027,
   "generatedClientImport": ".<PATH>
   "helperImportFromSeed": "..<PATH>
   "key": "planetscale",
@@ -4150,7 +4150,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
       "data": {
         "provider": "planetscale",
         "providerName": "PlanetScale (MySQL)",
-        "year": 2026,
+        "year": 2027,
         "generatedClientImport": ".<PATH>
         "helperImportFromSeed": "..<PATH>
         "key": "planetscale",
@@ -4209,7 +4209,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
 "{
   "provider": "prismapostgres",
   "providerName": "Prisma Postgres",
-  "year": 2026,
+  "year": 2027,
   "generatedClientImport": ".<PATH>
   "helperImportFromSeed": "..<PATH>
   "key": "prismapostgres",
@@ -4279,7 +4279,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
       "data": {
         "provider": "prismapostgres",
         "providerName": "Prisma Postgres",
-        "year": 2026,
+        "year": 2027,
         "generatedClientImport": ".<PATH>
         "helperImportFromSeed": "..<PATH>
         "key": "prismapostgres",
@@ -4339,7 +4339,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
 "{
   "provider": "sqlite",
   "providerName": "SQLite",
-  "year": 2026,
+  "year": 2027,
   "generatedClientImport": ".<PATH>
   "helperImportFromSeed": "..<PATH>
   "key": "sqlite",
@@ -4410,7 +4410,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
       "data": {
         "provider": "sqlite",
         "providerName": "SQLite",
-        "year": 2026,
+        "year": 2027,
         "generatedClientImport": ".<PATH>
         "helperImportFromSeed": "..<PATH>
         "key": "sqlite",
@@ -4470,7 +4470,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
 "{
   "provider": "sqlserver",
   "providerName": "SQL Server",
-  "year": 2026,
+  "year": 2027,
   "generatedClientImport": ".<PATH>
   "helperImportFromSeed": "..<PATH>
   "key": "sqlserver",
@@ -4539,7 +4539,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
       "data": {
         "provider": "sqlserver",
         "providerName": "SQL Server",
-        "year": 2026,
+        "year": 2027,
         "generatedClientImport": ".<PATH>
         "helperImportFromSeed": "..<PATH>
         "key": "sqlserver",
@@ -4597,7 +4597,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
 "{
   "provider": "postgresql",
   "providerName": "PostgreSQL",
-  "year": 2026,
+  "year": 2027,
   "generatedClientImport": ".<PATH>
   "helperImportFromSeed": "..<PATH>
   "key": "postgresql",
@@ -4667,7 +4667,7 @@ exports[`Database Generator — Characterization (public entry point) > planData
       "data": {
         "provider": "postgresql",
         "providerName": "PostgreSQL",
-        "year": 2026,
+        "year": 2027,
         "generatedClientImport": ".<PATH>
         "helperImportFromSeed": "..<PATH>
         "key": "postgresql",
