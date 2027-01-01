@@ -1,5 +1,6 @@
 
 import { databaseGenerator as _databaseGenerator } from "./database-generator";
+import { getPrompts, getExecuteDatabase } from "./database-generator";
 
 // Re-export all public API from split modules
 export * from "./validation";
@@ -11,6 +12,9 @@ export * from "./plan";
 export * from "./execute";
 export * from "./verify";
 export * from "./summarize";
+
+// Re-export getPrompts and getExecuteDatabase for testing
+export { getPrompts, getExecuteDatabase };
 
 // Re-export from database-meta for backward compatibility
 export {

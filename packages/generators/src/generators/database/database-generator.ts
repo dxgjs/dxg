@@ -77,8 +77,9 @@ async function detectPhase(
 // ============================================================
 // Dynamically determines which prompts to show based on CLI answers
 // and detection results. Handles ORM selection as the first prompt.
+// Exported for testing.
 
-function getPrompts(
+export function getPrompts(
   state: Pick<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>, "ctx" | "answers" | "detection">,
 ): GeneratorPrompt[] {
   const { answers, detection, ctx } = state;
@@ -534,6 +535,15 @@ async function simulateExecution(
   }
 
   return { execResult: result };
+}
+
+// ============================================================
+// TEST EXPORTS
+// ============================================================
+
+/** Returns the executeDatabase function for testing purposes. */
+export function getExecuteDatabase() {
+  return executeDatabase;
 }
 
 // ============================================================

@@ -127,6 +127,7 @@ export const authGenerator: Generator = defineGenerator<
   command: "auth",
   description: "Add Better Auth with React Email to Next.js App Router",
   generatorType: "auth",
+  prompts: authPrompts,
 
   // Dynamic prompt resolution: return prompts only for interactive mode
   getPrompts: (state) => {
