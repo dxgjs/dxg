@@ -4,6 +4,7 @@ import { join, dirname, basename } from 'node:path';
 import { randomBytes } from 'node:crypto';
 
 export type WriteFileOptions = Parameters<typeof fs.writeFile>[2];
+export type WriteFileSyncOptions = Parameters<typeof fsSync.writeFileSync>[2];
 
 export function writeFile(
   filePath: Parameters<typeof fs.writeFile>[0],
@@ -74,7 +75,7 @@ export async function writeFileAtomic(
 export function writeFileAtomicSync(
   filePath: string,
   data: string | Uint8Array,
-  options?: WriteFileOptions
+  options?: WriteFileSyncOptions
 ): void {
   const tempPath = getTempFilePath(filePath);
 
