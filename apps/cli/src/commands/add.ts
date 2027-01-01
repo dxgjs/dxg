@@ -2,7 +2,7 @@ import type { Command } from "commander";
 import { join } from "path";
 import { pathExists } from "@dxgjs/fs";
 import { isCancel, cancel, intro, note } from "@dxgjs/prompts";
-import { generators, type Generator } from "@dxgjs/generators";
+import { generators, type Generator, type GeneratorExecutionResult } from "@dxgjs/generators";
 import { authPrompts } from "@dxgjs/generators/auth";
 import { databasePrompts } from "@dxgjs/generators/database";
 import {
@@ -55,6 +55,27 @@ function setupIntroLabel(generatorName: string): string {
 }
 
 /**
+ * Formats generator execution result for JSON output.
+ */
+function formatGeneratorOutputJSON(generatorName: string, result: GeneratorExecutionResult): object {
+  return {
+    generator: generatorName,
+    success: result.success,
+    dryRun: result.dryRun,
+    generatorType: result.generatorType,
+    createdFiles: result.createdFiles ?? [],
+    updatedFiles: result.updatedFiles ?? [],
+    skippedFiles: result.skippedFiles ?? [],
+    conflicts: result.conflicts ?? [],
+    commandsRun: result.commandsRun ?? [],
+    wouldRun: result.wouldRun ?? [],
+    warnings: result.warnings ?? [],
+    errors: result.errors ?? [],
+    timestamp: new Date().toISOString(),
+  };
+}
+
+/**
  * Registers the `add` command with isolated subcommands for each generator.
  */
 export function registerAddCommand(program: Command): void {
@@ -66,6 +87,10 @@ export function registerAddCommand(program: Command): void {
     .option(
       "--non-interactive",
       "Disable prompts and fail if required flags are missing",
+    )
+    .option(
+      "--json",
+      "Output machine-readable JSON instead of human-readable output",
     )
     .addHelpText(
       "after",
@@ -101,7 +126,7 @@ Run "dxg add <generator> --help" for generator-specific options and examples.
     )
     .option(
       "--email-dir <path>",
-      `${getHelpDescription(authPrompts.find((p) => p.name === "emailDir")!)} (default: "lib/email")`,
+      `${getHelpDescription(authPrompts.find((p) => p.name === "emailDir")!)} (default: "emails")`,
     )
     .option(
       "--email-provider <provider>",
@@ -120,8 +145,20 @@ Run "dxg add <generator> --help" for generator-specific options and examples.
       `${getHelpDescription(authPrompts.find((p) => p.name === "addMiddleware")!)} (default: true)`,
     )
     .option(
+      "--social-providers <providers>",
+      `${getHelpDescription(authPrompts.find((p) => p.name === "socialProviders")!)} (comma-separated, e.g., "github,google")`,
+    )
+    .option(
+      "--plugins <plugins>",
+      `${getHelpDescription(authPrompts.find((p) => p.name === "plugins")!)} (comma-separated, e.g., "twoFactor,organization")`,
+    )
+    .option(
       "--install-auth-skills",
       `${getHelpDescription(authPrompts.find((p) => p.name === "installAuthSkills")!)} (default: false)`,
+    )
+    .option(
+      "--json",
+      "Output machine-readable JSON instead of human-readable output",
     )
     .addHelpText(
       "after",
@@ -170,6 +207,10 @@ Examples:
       "--install-prisma-skills",
       `${getHelpDescription(databasePrompts.find((p) => p.name === "installPrismaSkills")!)} (default: false)`,
     )
+    .option(
+      "--json",
+      "Output machine-readable JSON instead of human-readable output",
+    )
     .addHelpText(
       "after",
       `
@@ -210,6 +251,7 @@ Examples:
 
     let awareness: ProjectAwareness | undefined;
     let introShown = false;
+    const isJson = mergedOptions.json === true;
 
     try {
       // Use silent detection for dry-run (handles missing package.json gracefully)
@@ -257,16 +299,40 @@ Examples:
 
       // Show the generator intro once (centralized here so validation errors
       // thrown before the generator runs still get a consistent intro).
-      intro(pc.bgCyan(pc.black(setupIntroLabel(generatorName))));
+      // Skip intro in JSON mode
+      if (!isJson) {
+        intro(pc.bgCyan(pc.black(setupIntroLabel(generatorName))));
+      }
       introShown = true;
+
+      let executionResult: GeneratorExecutionResult | undefined;
 
       // Run generator in project root directory
       await runInTargetDirectory(projectRoot, async () => {
         const context = await prepareContext(mergedOptions, awareness!);
         // Cast context to match GeneratorContext expected by generators
         // The context has all required properties (fs, logger, templates, awareness, etc.)
-        await generator.run(cliAnswers, context as GeneratorContext);
+        const result = await generator.run(cliAnswers, context as GeneratorContext);
+        // generator.run() returns void | GeneratorExecutionResult; handle void case
+        executionResult = result ?? {
+          success: true,
+          dryRun: isDryRun,
+          createdFiles: [],
+          updatedFiles: [],
+          skippedFiles: [],
+          conflicts: [],
+          commandsRun: [],
+          wouldRun: [],
+          warnings: [],
+          errors: [],
+          generatorType: generatorName,
+        };
       });
+
+      // Output JSON if requested
+      if (isJson && executionResult) {
+        console.log(JSON.stringify(formatGeneratorOutputJSON(generatorName, executionResult), null, 2));
+      }
 
       // Natural exit (code 0)
     } catch (err) {
@@ -308,6 +374,30 @@ Examples:
           generatorType: setupType === "Database" ? "database" : "auth",
           customMessage: setupType ? `${setupType} setup failed` : "setup failed",
         });
+
+        // Output JSON if requested
+        if (isJson) {
+          console.log(
+            JSON.stringify(
+              formatGeneratorOutputJSON(generatorName, {
+                success: false,
+                dryRun: isDryRun,
+                createdFiles: [],
+                updatedFiles: [],
+                skippedFiles: [],
+                conflicts: [],
+                commandsRun: [],
+                wouldRun: [],
+                warnings: [],
+                errors: [{ code: err.code, message: err.message }],
+                generatorType: generatorName,
+              }),
+              null,
+              2
+            )
+          );
+        }
+
         process.exitCode = 1;
         return;
       }

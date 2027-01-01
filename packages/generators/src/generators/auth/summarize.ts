@@ -194,7 +194,9 @@ export async function summarizeAuth(data: AuthSummaryData): Promise<void> {
   const emailPreset = emailProviderPresets.find((p) => p.key === emailProviderValue);
   const emailProviderDisplay = emailPreset?.displayName ?? emailProviderValue;
 
-  const outroMessage = pc.green("Auth setup complete!");
+  // In dry-run mode, don't show a custom outro message - the Operation Summary
+  // already shows everything. Only show "Auth setup complete!" on real runs.
+  const outroMessage = dryRun ? undefined : pc.green("Auth setup complete!");
 
   const outroData: OutroData = {
     success: execResult.errors.length === 0,
