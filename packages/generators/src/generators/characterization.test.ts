@@ -185,6 +185,11 @@ function normalizeSnapshot(output: string): string {
     .replace(/\b\d+\.\d+\.\d+(?:-[a-zA-Z0-9.]+)?\b/g, "<VERSION>")
     // Normalize generated secrets (e.g., generate-secret-1797222383823)
     .replace(/generate-secret-\d+/g, "generate-secret-<RANDOM>")
+    // Normalize BETTER_AUTH_SECRET (base64url format: 43-44 chars, URL-safe base64)
+    .replace(/"BETTER_AUTH_SECRET"\s*:\s*"[A-Za-z0-9_-]{43,44}"/g, '"BETTER_AUTH_SECRET": "<SECRET>"')
+    .replace(/BETTER_AUTH_SECRET=([A-Za-z0-9_-]{43,44})/g, "BETTER_AUTH_SECRET=<SECRET>")
+    // Normalize any other base64url-like secrets in JSON values
+    .replace(/"[A-Za-z0-9_-]{43,44}"/g, '"<SECRET>"')
     // Normalize worktree-specific paths (baseline vs HEAD), including JSON-escaped paths.
     .replaceAll(escapedWorktreePath, "<WORKTREE>")
     .replaceAll(worktreePath, "<WORKTREE>")
