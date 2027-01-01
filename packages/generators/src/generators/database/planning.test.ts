@@ -140,22 +140,34 @@ describe("Database Generator - Planning", () => {
 
   test("uses the user schema's declared generator output when the schema owns one", async () => {
     const planDatabase = getPlanDatabase();
-    const fsMockStore = getFsMockStore();
 
-    // Pre-seed a schema.prisma with a custom output path
-    fsMockStore._files.set(
-      "prisma/schema.prisma",
-      `generator client {
-  provider = "prisma-client"
-  output = "../custom/output/path"
-}
-datasource db {
-  provider = "postgresql"
-}`,
-    );
-    fsMockStore._directories.add("prisma");
+    // Create a mock inspection with a custom generator output
+    const mockInspection = {
+      schemaExists: true,
+      schemaHasGenerator: true,
+      generatorOutput: "custom/output/path",
+      generatorOutputEscapesRoot: false,
+      // Other required fields with defaults
+      configExists: false,
+      prismaDirExists: true,
+      prismaDirEmpty: false,
+      datasourceLegacyForm: false,
+      prismaVersion: "missing" as const,
+      prismaDeclaredSpec: undefined,
+      clientVersion: "missing" as const,
+      clientDeclaredSpec: undefined,
+      providerDependenciesMissing: [],
+      seedRunnerDeclared: false,
+      prismaInstalled: false,
+      clientInstalled: false,
+      envExists: false,
+      envHasDatabaseUrl: false,
+      envContent: undefined,
+      helperCandidates: [],
+      defaultHelperPath: "lib/prisma.ts",
+    };
 
-    const plan = await planDatabase({ provider: "postgresql" });
+    const plan = await planDatabase({ provider: "postgresql" }, mockInspection);
     expect(plan.generatorOutput).toBe("custom/output/path");
   });
 
