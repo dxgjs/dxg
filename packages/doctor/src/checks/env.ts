@@ -452,58 +452,99 @@ async function checkDotenvLocal(ctx: DoctorContext): Promise<DoctorCheckResult> 
 
 /**
  * Check for secrets committed to git.
+ * Uses glob patterns to check all .env* files, entropy-based detection,
+ * and includes timeout protection for git commands.
  */
 async function checkNoSecretsInGit(ctx: DoctorContext): Promise<DoctorCheckResult> {
-  const envPath = join(ctx.cwd, ".env");
-  const _gitignorePath = join(ctx.cwd, ".gitignore");
-void _gitignorePath;
+  const { executeCommand } = await import("@dxgjs/fs");
+  const { glob } = await import("@dxgjs/fs");
 
-  // Check if .env is tracked by git
-  try {
-    const { executeCommand } = await import("@dxgjs/fs");
-    const result = await executeCommand("git", ["ls-files", ".env"], { cwd: ctx.cwd });
+  // Find all .env* files that could contain secrets
+  const envFiles = await glob("**/.env*", { cwd: ctx.cwd });
+  const trackedEnvFiles: string[] = [];
 
-    const stdout = String(result.stdout ?? "");
-    if (stdout.trim() === ".env") {
-      // .env is tracked - check if it contains real secrets
-      if (existsSync(envPath)) {
-        const content = readFileSync(envPath, "utf-8");
-        const hasRealSecrets = /DATABASE_URL\s*=\s*["']?postgresql:\/\/[^"'\s]+["']?/i.test(content) ||
-          /DATABASE_URL\s*=\s*["']?mysql:\/\/[^"'\s]+["']?/i.test(content) ||
-          /SECRET|TOKEN|KEY|PASSWORD/i.test(content);
-
-        if (hasRealSecrets) {
-          return {
-            id: "env:no-secrets-in-git",
-            name: ENV_CHECKS["env:no-secrets-in-git"].name,
-            category: "env",
-            severity: "error",
-            message: ".env file is tracked by git and contains secrets",
-            detail: "Add .env to .gitignore and rotate any exposed credentials",
-            fixable: true,
-            fix: async () => {
-              await ensureGitignoreEntry(ctx.fs, ".env");
-              // Note: Cannot automatically rotate secrets - user must do this manually
-            },
-          };
-        }
+  // Check each .env* file if tracked by git (with timeout protection)
+  for (const file of envFiles) {
+    try {
+      const result = await executeCommand("git", ["ls-files", file], {
+        cwd: ctx.cwd,
+        // Timeout after 5 seconds to prevent hanging
+        timeout: 5000,
+      });
+      const stdout = String(result.stdout ?? "");
+      if (stdout.trim() === file) {
+        trackedEnvFiles.push(file);
       }
-
-      return {
-        id: "env:no-secrets-in-git",
-        name: ENV_CHECKS["env:no-secrets-in-git"].name,
-        category: "env",
-        severity: "warn",
-        message: ".env file is tracked by git",
-        detail: "Add .env to .gitignore to prevent committing secrets",
-        fixable: true,
-        fix: async () => {
-          await ensureGitignoreEntry(ctx.fs, ".env");
-        },
-      };
+    } catch {
+      // Not a git repo, git not available, or timeout - skip this file
+      continue;
     }
-  } catch {
-    // Not a git repo or git not available
+  }
+
+  if (trackedEnvFiles.length === 0) {
+    return {
+      id: "env:no-secrets-in-git",
+      name: ENV_CHECKS["env:no-secrets-in-git"].name,
+      category: "env",
+      severity: "ok",
+      message: "No .env* files tracked by git",
+      fixable: false,
+    };
+  }
+
+  // Check tracked files for secrets using multiple detection strategies
+  const filesWithSecrets: Array<{ file: string; secrets: string[] }> = [];
+  const filesWithoutSecrets: string[] = [];
+
+  for (const file of trackedEnvFiles) {
+    const filePath = join(ctx.cwd, file);
+    if (!existsSync(filePath)) continue;
+
+    const content = readFileSync(filePath, "utf-8");
+    const detectedSecrets = detectSecrets(content);
+
+    if (detectedSecrets.length > 0) {
+      filesWithSecrets.push({ file, secrets: detectedSecrets });
+    } else {
+      filesWithoutSecrets.push(file);
+    }
+  }
+
+  if (filesWithSecrets.length > 0) {
+    const details = filesWithSecrets
+      .map(({ file, secrets }) => `${file}: ${secrets.join(", ")}`)
+      .join("; ");
+    return {
+      id: "env:no-secrets-in-git",
+      name: ENV_CHECKS["env:no-secrets-in-git"].name,
+      category: "env",
+      severity: "error",
+      message: `${filesWithSecrets.length} .env* file(s) tracked by git contain secrets`,
+      detail: `${details}. Add to .gitignore and rotate exposed credentials.`,
+      fixable: true,
+      fix: async () => {
+        for (const file of trackedEnvFiles) {
+          await ensureGitignoreEntry(ctx.fs, file);
+        }
+      },
+    };
+  }
+
+  if (filesWithoutSecrets.length > 0) {
+    return {
+      id: "env:no-secrets-in-git",
+      name: ENV_CHECKS["env:no-secrets-in-git"].name,
+      category: "env",
+      severity: "warn",
+      message: `${filesWithoutSecrets.length} .env* file(s) tracked by git (no secrets detected)`,
+      detail: `Tracked files: ${filesWithoutSecrets.join(", ")}. Add to .gitignore to prevent future commits.`,
+      fixable: true,
+      fix: async () => {
+        for (const file of filesWithoutSecrets) {
+          await ensureGitignoreEntry(ctx.fs, file);
+        }
+      },
+    };
   }
 
   return {
@@ -514,6 +555,116 @@ void _gitignorePath;
     message: "No secrets found in git-tracked files",
     fixable: false,
   };
+}
+
+/**
+ * Detect potential secrets in file content using multiple strategies:
+ * 1. Known secret patterns (API keys, tokens, passwords, connection strings)
+ * 2. High-entropy strings (base64, hex, random-looking strings)
+ * 3. Database URL patterns
+ */
+function detectSecrets(content: string): string[] {
+  const secrets: string[] = [];
+  const lines = content.split("\n");
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+
+    // Strategy 1: Known secret key patterns
+    const secretKeyPatterns = [
+      /^(?:SECRET|TOKEN|KEY|PASSWORD|PASSWD|PWD|API_KEY|ACCESS_TOKEN|AUTH_TOKEN)\b/i,
+      /^(?:DATABASE_URL|DB_URL|CONNECTION_STRING)\b/i,
+      /^(?:PRIVATE_KEY|CLIENT_SECRET|OAUTH_SECRET|JWT_SECRET)\b/i,
+    ];
+
+    for (const pattern of secretKeyPatterns) {
+      if (pattern.test(trimmed)) {
+        const value = trimmed.split("=")[1]?.trim().replace(/^["']|["']$/g, "");
+        if (value && value.length > 8 && !isPlaceholderValue(value)) {
+          secrets.push(`${trimmed.split("=")[0]}=<REDACTED>`);
+          break;
+        }
+      }
+    }
+
+    // Strategy 2: Database URL patterns (postgresql://, mysql://, etc.)
+    const dbUrlPatterns = [
+      /postgresql:\/\/[^"'\s]+/i,
+      /postgres:\/\/[^"'\s]+/i,
+      /mysql:\/\/[^"'\s]+/i,
+      /mongodb(?:\+srv)?:\/\/[^"'\s]+/i,
+      /redis:\/\/[^"'\s]+/i,
+    ];
+
+    for (const pattern of dbUrlPatterns) {
+      if (pattern.test(trimmed)) {
+        const match = trimmed.match(pattern);
+        if (match && !isPlaceholderValue(match[0])) {
+          secrets.push(`DATABASE_URL=<REDACTED>`);
+          break;
+        }
+      }
+    }
+
+    // Strategy 3: High-entropy strings (base64, hex, random strings > 20 chars)
+    const value = trimmed.split("=")[1]?.trim().replace(/^["']|["']$/g, "");
+    if (value && value.length >= 20) {
+      const entropy = calculateEntropy(value);
+      // Entropy > 3.5 bits/char suggests random/generated secret
+      if (entropy > 3.5 && !isPlaceholderValue(value)) {
+        // Additional check: looks like base64, hex, or alphanumeric random
+        if (/^[A-Za-z0-9+/=_-]+$/.test(value) || /^[a-fA-F0-9]+$/.test(value)) {
+          const key = trimmed.split("=")[0];
+          secrets.push(`${key}=<HIGH_ENTROPY>`);
+        }
+      }
+    }
+  }
+
+  return [...new Set(secrets)]; // Deduplicate
+}
+
+/**
+ * Calculate Shannon entropy of a string (bits per character).
+ * Higher entropy = more random = more likely to be a secret.
+ */
+function calculateEntropy(str: string): number {
+  const freq = new Map<string, number>();
+  for (const char of str) {
+    freq.set(char, (freq.get(char) ?? 0) + 1);
+  }
+
+  let entropy = 0;
+  const len = str.length;
+  for (const count of freq.values()) {
+    const p = count / len;
+    entropy -= p * Math.log2(p);
+  }
+  return entropy;
+}
+
+/**
+ * Check if a value is a placeholder/template (not a real secret).
+ */
+function isPlaceholderValue(value: string): boolean {
+  const placeholders = [
+    "your-",
+    "change-me",
+    "replace-me",
+    "xxx",
+    "TODO",
+    "FIXME",
+    "example",
+    "placeholder",
+    "generate-",
+    "REPLACE_WITH_",
+    "<",
+    ">",
+    "",
+  ];
+  const lower = value.toLowerCase();
+  return placeholders.some((p) => lower.includes(p));
 }
 
 /**
