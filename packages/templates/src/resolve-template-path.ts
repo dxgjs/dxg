@@ -7,8 +7,9 @@
  * both source (development) and bundled (dist) contexts.
  */
 
-import { dirname, join, normalize, resolve } from "node:path";
+import { dirname, join, normalize, resolve, basename } from "node:path";
 import { fileURLToPath } from "node:url";
+import { realpathSync } from "node:fs";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Public API
@@ -40,62 +41,67 @@ export function getTemplateBasePath(importMetaUrl: string): string {
 
 /**
  * Validates that a resolved template path stays within the base directory.
- * Prevents path traversal attacks (e.g., "../../etc/passwd").
- * Handles both Windows and Unix path separators.
+ * Prevents path traversal attacks (e.g., "../../etc/passwd") and symlink bypasses.
+ * Uses realpathSync to resolve symlinks before comparison.
  *
- * @param basePath - The base templates directory
+ * @param basePath - The base templates directory (must exist)
  * @param resolvedPath - The resolved absolute path to validate
  * @returns The validated resolved path
- * @throws Error if the resolved path escapes the base directory
+ * @throws Error if the resolved path escapes the base directory or paths don't exist
  */
 function validateTemplatePath(basePath: string, resolvedPath: string): string {
+  // Resolve symlinks for base path (must exist)
+  let realBase: string;
+  try {
+    realBase = realpathSync(basePath);
+  } catch {
+    throw new Error(`Base templates directory does not exist: "${basePath}"`);
+  }
+
+  // First, check for path traversal using normalized paths (before realpathSync)
+  // This catches traversal attempts even for non-existent files
   const normalizedBase = normalize(resolve(basePath));
   const normalizedResolved = normalize(resolve(resolvedPath));
 
-  // Use path.relative to check if resolved path is within base path
-  // If relative path starts with ".." or is empty (same dir), it's outside or equal
-  const relative = relativePath(normalizedBase, normalizedResolved);
+  // Quick traversal check using relative path logic
+  const baseParts = normalizedBase.split(/[\\/]/).filter((p) => p.length > 0);
+  const resolvedParts = normalizedResolved.split(/[\\/]/).filter((p) => p.length > 0);
 
-  if (relative.startsWith("..") && relative !== "") {
-    throw new Error(
-      `Template path traversal detected: "${resolvedPath}" escapes base directory "${basePath}"`
-    );
-  }
-
-  return normalizedResolved;
-}
-
-/**
- * Cross-platform relative path calculation.
- * Returns the relative path from base to target, using the platform separator.
- */
-function relativePath(base: string, target: string): string {
-  // Normalize both paths to use the platform separator
-  const baseParts = base.split(/[\\/]/).filter((p) => p.length > 0);
-  const targetParts = target.split(/[\\/]/).filter((p) => p.length > 0);
-
-  // Find common prefix
   let commonLength = 0;
-  const minLength = Math.min(baseParts.length, targetParts.length);
+  const minLength = Math.min(baseParts.length, resolvedParts.length);
   for (let i = 0; i < minLength; i++) {
-    if (baseParts[i].toLowerCase() === targetParts[i].toLowerCase()) {
+    if (baseParts[i].toLowerCase() === resolvedParts[i].toLowerCase()) {
       commonLength++;
     } else {
       break;
     }
   }
 
-  // If no common prefix (different drives on Windows), paths are unrelated
-  if (commonLength === 0) {
-    return ".."; // Treat as outside
+  // If the resolved path goes above the base path (has .. components after common prefix)
+  if (commonLength < baseParts.length) {
+    // The resolved path diverges before the base path ends - traversal attempt
+    throw new Error(
+      `Template path traversal detected: "${resolvedPath}" escapes base directory "${basePath}"`
+    );
   }
 
-  // Build relative path: ../ for each remaining base part, then target parts
-  const upParts = baseParts.length - commonLength;
-  const downParts = targetParts.slice(commonLength);
+  // Now verify the template file actually exists (resolves symlinks)
+  let realResolved: string;
+  try {
+    realResolved = realpathSync(resolvedPath);
+  } catch {
+    throw new Error(`Template file does not exist: "${resolvedPath}"`);
+  }
 
-  const relativeParts = [...Array(upParts).fill(".."), ...downParts];
-  return relativeParts.join("/"); // Use forward slash for consistency
+  // Final symlink-safe check: ensure real resolved path is within real base path
+  const sep = require("node:path").sep;
+  if (!realResolved.startsWith(realBase + sep) && realResolved !== realBase) {
+    throw new Error(
+      `Template path traversal detected (symlink): "${resolvedPath}" escapes base directory "${basePath}"`
+    );
+  }
+
+  return resolvedPath;
 }
 
 /**
