@@ -139,6 +139,8 @@ export async function executeAuth(
   const envContent = inspection.envExists
     ? readFileAsString(await ctx.fs.readFile(envPath))
     : undefined;
+  // Track whether we created/updated .env in this run (for .gitignore gating)
+  let envCreatedOrUpdated = false;
   if (envContent === undefined) {
     // Brand-new .env: declare every variable once.
     Object.assign(envMutation.addIfMissing, plan.envPlan.varsToAdd);
@@ -157,8 +159,44 @@ export async function executeAuth(
     envMutation.replace[key] = value;
   }
 
-  await writeEnvFile(envPath, envMutation);
+  const envWriteResult = await writeEnvFile(envPath, envMutation);
+  envCreatedOrUpdated = envWriteResult.changed;
   envAction = plan.envPlan.action;
+
+  // 2b: .gitignore coverage for .env — DXG owns the env vars, so DXG closes the hygiene loop.
+  // - .gitignore absent → create a minimal one covering .env.
+  // - present without .env coverage → APPEND the line; every existing byte preserved.
+  //   - already covering .env (whole-line spellings: .env, .env*, *.env) → untouched.
+  // - explicit `!.env` negation is a deliberate user choice to track .env → respected.
+  // Scoped to runs where DXG created or updated .env.
+  if (envCreatedOrUpdated) {
+    if (ctx.dryRun) {
+      // Dry-run: just note what would happen
+    } else {
+      const gitignorePath = join(ctx.awareness.projectRoot, ".gitignore");
+      const gitignoreText = (await ctx.fs.pathExists(gitignorePath))
+        ? ((await ctx.fs.readFile(gitignorePath, { encoding: "utf8" })) as string)
+        : undefined;
+      const lines = typeof gitignoreText === "string" ? gitignoreText.split(/\r?\n/) : [];
+      const coversEnv = lines.some((line) =>
+        [".env", ".env*", "*.env"].includes(line.trimEnd()),
+      );
+      const negatesEnv = lines.some((line) => line.trimEnd() === "!.env");
+      if (!coversEnv && !negatesEnv) {
+        if (typeof gitignoreText !== "string") {
+          await ctx.fs.writeFile(gitignorePath, ".env\n", "utf8");
+        } else {
+          const needsLeadingNewline =
+            gitignoreText.length > 0 && !gitignoreText.endsWith("\n");
+          await ctx.fs.writeFile(
+            gitignorePath,
+            `${gitignoreText}${needsLeadingNewline ? "\n" : ""}.env\n`,
+            "utf8",
+          );
+        }
+      }
+    }
+  }
 
   // 3. Write Prisma schema — fast local write, no spinner.
   if (plan.schemaPlan.mergedSchema) {

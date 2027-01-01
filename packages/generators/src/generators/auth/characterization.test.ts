@@ -17,6 +17,7 @@ import { createHash } from "node:crypto";
 import { createDependencyInstaller } from "../../install";
 import type { FSInterface } from "../../types";
 import type { AuthInspection } from "./auth-meta";
+import * as authMeta from "./auth-meta";
 import {
   planAuth,
   verifyAuth,
@@ -24,6 +25,20 @@ import {
   type AuthAnswers,
   type AuthExecResult,
 } from "./index";
+
+// Mock generateAuthSecret for deterministic BETTER_AUTH_SECRET in tests
+// Using vi.spyOn in beforeEach/afterEach to avoid hoisting issues with vi.mock
+let generateAuthSecretSpy: ReturnType<typeof vi.spyOn>;
+
+beforeEach(() => {
+  generateAuthSecretSpy = vi.spyOn(authMeta, "generateAuthSecret").mockReturnValue(
+    "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  );
+});
+
+afterEach(() => {
+  generateAuthSecretSpy.mockRestore();
+});
 
 // ============================================================================
 // MOCK INFRASTRUCTURE (mirrors database/characterization.test.ts)

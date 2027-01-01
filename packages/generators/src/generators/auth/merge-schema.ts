@@ -311,7 +311,7 @@ function ensureGeneratorBlock(builder: ReturnType<typeof createPrismaSchemaBuild
 }
 
 /**
- * Ensure datasource block exists.
+ * Ensure datasource block exists with proper url configuration.
  */
 function ensureDatasourceBlock(builder: ReturnType<typeof createPrismaSchemaBuilder>): void {
   const datasource = builder.findByType("datasource", {});
@@ -320,18 +320,18 @@ function ensureDatasourceBlock(builder: ReturnType<typeof createPrismaSchemaBuil
     // any other attribute). Only add a datasource when none exists.
     return;
   }
-  // No datasource: add one for postgresql without a url (Prisma 7 rejects
-  // `url` in schema files; the connection URL lives in prisma.config.ts/.env).
-  builder.datasource("postgresql", "");
+  // No datasource: add one for postgresql with env("DATABASE_URL")
+  // This follows Prisma 7 convention where connection URL comes from .env
+  builder.datasource("postgresql", 'env("DATABASE_URL")');
 }
 
 /**
  * Remove a `url = ""` assignment from a rendered Prisma schema.
  *
- * Only matches an empty-string `url` value, which is what this generator
- * emits when it adds a datasource block itself. User-owned datasources use
- * `url = env("DATABASE_URL")` or a literal connection string and are left
- * completely untouched — this regex never matches those.
+ * Only matches an empty-string `url` value (legacy). Current generator
+ * emits `url = env("DATABASE_URL")` for server providers. User-owned
+ * datasources use `url = env("DATABASE_URL")` or a literal connection
+ * string and are left completely untouched — this regex never matches those.
  */
 function stripDatasourceEmptyUrl(schema: string): string {
   return schema.replace(/\r?\n[ \t]*url[ \t]*=[ \t]*""[ \t]*/g, "");
@@ -467,8 +467,8 @@ export function generateFullAuthSchema(options: {
     // Add generator
     builder.generator("client", "prisma-client-js").assignment("output", "../node_modules/.prisma/client");
 
-    // Add datasource
-    builder.datasource("postgresql", "");
+    // Add datasource with env("DATABASE_URL") - Prisma 7 convention
+    builder.datasource("postgresql", 'env("DATABASE_URL")');
 
     // Add models
     for (const modelName of models) {

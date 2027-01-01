@@ -12,6 +12,7 @@
  */
 
 import { join } from "node:path";
+import { randomBytes } from "node:crypto";
 import type { TemplateData } from "@dxgjs/templates";
 
 // Paths
@@ -234,7 +235,7 @@ export function resolveAuthScripts(
 
 // Placeholder Secrets
 export const placeholderSecrets: Record<string, string> = {
-  BETTER_AUTH_SECRET: "generate-with-auth-secret-command",
+  BETTER_AUTH_SECRET: "REPLACE_WITH_AUTH_SECRET_COMMAND_OUTPUT",
   BETTER_AUTH_URL: "http://localhost:3000",
   SITE_URL: "http://localhost:3000",
   GITHUB_CLIENT_ID: "your-github-client-id",
@@ -264,6 +265,14 @@ export const placeholderSecrets: Record<string, string> = {
 export const DISPOSABLE_DOMAINS_URL =
   "https://raw.githubusercontent.com/VegaStack/disposable-email-domains/main/domains.json";
 export const DISPOSABLE_DOMAINS_FILE = join(DATA_DIR, "disposable-domains.json");
+
+/**
+ * Generates a cryptographically secure random secret for BETTER_AUTH_SECRET.
+ * Uses 32 bytes (256 bits) encoded as base64url (no padding).
+ */
+export function generateAuthSecret(): string {
+  return randomBytes(32).toString("base64url");
+}
 
 // Argon2 Config
 export const ARGON2_CONFIG = {
@@ -312,20 +321,55 @@ export const DEFAULT_SESSION_CONFIG = {
   multiSession: { maximumSessions: 3 },
 };
 
-// Template Path Resolution - caller-based approach
-import {
-  getTemplateBasePath,
-  createTemplateResolver,
-} from "@dxgjs/templates";
+// Template Path Resolution - robust approach that works even when inlined
+import { sep, dirname, resolve } from "path";
+import { fileURLToPath } from "url";
+import { existsSync } from "fs";
 
-// Caller-based template base path resolution
-// In source: packages/generators/src/generators/auth/templates/
-// In dist: packages/generators/dist/generators/auth/templates/
-const authTemplateBasePath = getTemplateBasePath(import.meta.url);
+/**
+ * Robust template base path resolution for auth templates.
+ * Works in both source and dist contexts, even when inlined into main bundle.
+ */
+function resolveAuthTemplateBasePath(): string {
+  const currentFileUrl = import.meta.url;
+  let currentDir = dirname(fileURLToPath(currentFileUrl));
+
+  // Traverse up to find the package root (where package.json has name @dxgjs/generators)
+  while (currentDir !== resolve(currentDir, "..")) {
+    const packageJsonPath = join(currentDir, "package.json");
+    if (existsSync(packageJsonPath)) {
+      try {
+        const packageJson = JSON.parse(require("fs").readFileSync(packageJsonPath, "utf8"));
+        if (packageJson.name === "@dxgjs/generators") {
+          // Found the generators package root
+          const isDist = currentDir.endsWith("dist") || currentDir.endsWith(`${sep}dist`);
+          const templatesDir = isDist
+            ? join(currentDir, "generators", "auth", "templates")
+            : join(currentDir, "src", "generators", "auth", "templates");
+          if (existsSync(templatesDir)) {
+            return templatesDir;
+          }
+        }
+      } catch {
+        // Ignore parse errors, continue traversing
+      }
+    }
+    currentDir = resolve(currentDir, "..");
+  }
+
+  // Fallback: use caller-based resolution (works when not inlined)
+  const callerDir = dirname(fileURLToPath(import.meta.url));
+  return join(callerDir, "templates");
+}
+
+const authTemplateBasePath = resolveAuthTemplateBasePath();
 
 export const templateBasePath = authTemplateBasePath;
 
-export const getTemplatePath = createTemplateResolver(authTemplateBasePath);
+// Simple template resolver without validation (validation happens at use site)
+export const getTemplatePath = (templateName: string): string => {
+  return join(authTemplateBasePath, templateName);
+};
 
 // Better Auth Core Models (must exist in Prisma schema)
 export const BETTER_AUTH_CORE_MODELS = [
@@ -393,7 +437,7 @@ export function computeAuthTemplateData(
   const emailDir = (answers.emailDir as string) ?? EMAIL_DIR;
 
   const year = new Date().getFullYear();
-  const betterAuthSecret = `generate-secret-${Date.now()}`;
+  const betterAuthSecret = generateAuthSecret();
   const siteUrl = "http://localhost:3000";
   const betterAuthUrl = "http://localhost:3000";
 

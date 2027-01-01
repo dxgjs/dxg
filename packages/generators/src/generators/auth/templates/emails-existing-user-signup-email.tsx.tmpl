@@ -105,7 +105,7 @@ function ExistingUserSignUpEmailImpl({
 export const ExistingUserSignUpEmail = Object.assign(ExistingUserSignUpEmailImpl, {
   PreviewProps: {
     email: "user@example.com",
-    baseUrl: "http://localhost:3000",
+    baseUrl: "{{siteUrl}}",
     appName: "Next App",
     logoUrl: {
       light: "/favicon-96x96.png",
