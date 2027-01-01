@@ -97,6 +97,7 @@ export async function writeJson<T = unknown>(
 /**
  * Writes a file with restricted permissions (0o600) for sensitive files like .env.
  * Uses fs.open to explicitly set the mode, avoiding world-readable defaults.
+ * Also ensures existing files get their permissions fixed to 0o600.
  * @param filePath - Absolute path to the file to write.
  * @param content - Content to write to the file.
  * @returns Promise that resolves when the file is written.
@@ -107,6 +108,10 @@ export async function writeSecureFile(
 ): Promise<void> {
   const fd = await open(filePath, "w", 0o600);
   try {
+    // Ensure existing files also get restrictive permissions (mode only applies on creation)
+    if (process.platform !== "win32") {
+      await fd.chmod(0o600);
+    }
     await fd.writeFile(content, "utf8");
   } finally {
     await fd.close();

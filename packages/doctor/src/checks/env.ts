@@ -150,10 +150,10 @@ async function checkDotenvExists(ctx: DoctorContext): Promise<DoctorCheckResult>
         fix: async () => {
           if (existsSync(examplePath)) {
             const content = readFileSync(examplePath, "utf-8");
-            await ctx.fs.writeFile(envPath, content);
+            await ctx.fs.writeSecureFile(envPath, content);
           } else {
             // Generator creates minimal .env with DATABASE_URL placeholder
-            await ctx.fs.writeFile(envPath, "# Environment variables\nDATABASE_URL=\"\"\n");
+            await ctx.fs.writeSecureFile(envPath, "# Environment variables\nDATABASE_URL=\"\"\n");
           }
         },
       };
