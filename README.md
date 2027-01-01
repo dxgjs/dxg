@@ -59,7 +59,7 @@ Running `dxg add auth` creates or modifies the following:
 | `lib/auth-client.ts` (default) | Better Auth client helper with type-safe hooks. |
 | `components/auth/` | React components: `SignInForm`, `SignUpForm`, `UserMenu`, `ProtectedRoute`. |
 | `app/api/auth/[...all]/route.ts` | Better Auth API route handler (catch-all). |
-| `middleware.ts` | Auth protection middleware for route guarding. |
+| `proxy.ts` | Auth protection middleware (proxy) for route guarding. |
 | `emails/` | React Email templates: `Welcome`, `ResetPassword`, `VerifyEmail`, `MagicLink`. |
 | `package.json` scripts | Adds `email:dev` (React Email dev server), `email:build`. |
 | `.env` | Updated with `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and OAuth provider credentials placeholders. |

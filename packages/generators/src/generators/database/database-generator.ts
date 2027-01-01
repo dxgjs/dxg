@@ -5,7 +5,7 @@ import { detectPrismaState } from "./detect-prisma-state";
 import { inspectDatabase, type DatabaseInspection } from "./inspect";
 import { checkPreconditions } from "./plan";
 import { planDatabase, type PlanDatabaseResult } from "./plan";
-import { executeDatabase } from "./execute";
+import { executeDatabase, type DatabaseExecResult } from "./execute";
 import { verifyDatabase } from "./verify";
 import { summarizeDatabase } from "./summarize";
 import { databasePrompts } from "./prompts";
@@ -13,10 +13,7 @@ import { normalizePrismaProvider, providersMatch, providerData, providerPlacehol
 import { PRISMA_PACKAGE_VERSION } from "@dxgjs/database-meta";
 import { resolveDatabaseScripts } from "@dxgjs/database-meta";
 import { resolvePackageManagerCommand, type PackageManagerAgent } from "@dxgjs/fs";
-import { buildPrismaInitArgs } from "@dxgjs/database-meta";
-
-// Import types from ./types
-import type { DatabaseAnswers, DatabaseDetectionData, DatabaseExecResult } from "./types";
+import type { DatabaseAnswers, DatabaseDetectionData } from "./types";
 
 // ============================================================
 // DETECT PHASE
@@ -26,8 +23,8 @@ import type { DatabaseAnswers, DatabaseDetectionData, DatabaseExecResult } from 
 // only passes `ctx` to detect (not `answers`).
 
 async function detectPhase(
-  state: Pick<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>, "ctx">,
-): Promise<DetectionResult<DatabaseDetectionData> | undefined> {
+  state: Pick<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>, "ctx">,
+): Promise<DetectionResult<DatabaseDetectionData, DatabaseInspection> | undefined> {
   const { ctx } = state;
 
   // Read-only Prisma state detection (works regardless of ORM choice)
@@ -80,10 +77,10 @@ async function detectPhase(
 // Exported for testing.
 
 export function getPrompts(
-  state: Pick<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>, "ctx" | "answers" | "detection">,
+  state: Pick<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>, "ctx" | "answers" | "detection">,
 ): GeneratorPrompt[] {
   const { answers, detection, ctx } = state;
-  const inspection = detection?.inspection as DatabaseInspection | undefined;
+  const inspection = detection?.inspection;
   const prompts: GeneratorPrompt[] = [];
 
   // ORM prompt (index 0) - show if ORM not provided via CLI
@@ -149,8 +146,8 @@ export function getPrompts(
 // inspection, and gates. This is where ORM selection is finalized.
 
 async function validatePhase(
-  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>,
-): Promise<Partial<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>> | void> {
+  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>,
+): Promise<Partial<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>> | void> {
   const { answers, detection, ctx } = state;
 
   // --- ORM Selection (moved from detect since detect doesn't receive answers) ---
@@ -220,7 +217,7 @@ async function validatePhase(
   }
 
   // --- Helper Path Auto-Resolution ---
-  const inspection = detection?.inspection as DatabaseInspection | undefined;
+  const inspection = detection?.inspection;
   const needsHelperPathNow = answers.helperPath === undefined;
   const validHelpers = inspection?.helperCandidates ?? [];
   const validHelperCount = validHelpers.length;
@@ -254,24 +251,25 @@ async function validatePhase(
 // ============================================================
 
 async function planPhase(
-  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>,
-): Promise<Partial<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>> | void> {
+  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>,
+): Promise<Partial<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>> | void> {
   const { answers, detection } = state;
-  const inspection = detection?.inspection as DatabaseInspection | undefined;
+  const inspection = detection?.inspection;
 
   const plan = planDatabase(answers, inspection);
   return { plan: plan as PlanDatabaseResult };
 }
 
 // ============================================================
-// EXECUTE PHASE
+// EXECUTE PHASE (handles dry-run internally)
 // ============================================================
 
 async function executePhase(
-  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>,
-): Promise<Partial<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>> | void> {
+  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>,
+): Promise<Partial<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>> | void> {
   const { answers, ctx, plan } = state;
 
+  // executeDatabase now handles dry-run internally by checking ctx.dryRun
   const execResult = await executeDatabase(answers, ctx, plan!);
   return { execResult };
 }
@@ -281,8 +279,8 @@ async function executePhase(
 // ============================================================
 
 async function verifyPhase(
-  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>,
-): Promise<Partial<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>> | void> {
+  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>,
+): Promise<Partial<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>> | void> {
   const { answers, ctx, plan } = state;
 
   if (!ctx.dryRun) {
@@ -296,7 +294,7 @@ async function verifyPhase(
 // ============================================================
 
 async function summarizePhase(
-  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>,
+  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>,
 ): Promise<void> {
   const { answers, ctx, plan, execResult, detection } = state;
   const planData = plan!;
@@ -406,138 +404,6 @@ async function summarizePhase(
 }
 
 // ============================================================
-// SIMULATE EXECUTION (dry-run)
-// ============================================================
-// Builds the wouldRun array in logical execution order WITHOUT executing.
-// This replicates the dry-run logic from executeDatabase.
-
-async function simulateExecution(
-  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>,
-): Promise<Partial<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>> | void> {
-  const { answers, ctx, plan } = state;
-  const planData = plan!;
-
-  const result: DatabaseExecResult = {
-    created: [],
-    updated: [],
-    skipped: [],
-    conflicts: [],
-    wouldRun: [],
-    warnings: [],
-  };
-
-  // 1. Dependencies installation (dry-run)
-  const agent = (ctx.awareness.packageManager as PackageManagerAgent) ?? "npm";
-  let addCmd: string;
-  let addDevCmd: string;
-  try {
-    const addResult = resolvePackageManagerCommand(agent, "add", planData.regularPackages);
-    const addDevResult = resolvePackageManagerCommand(agent, "addDev", planData.devPackages);
-    addCmd = addResult.display;
-    addDevCmd = addDevResult.display;
-  } catch {
-    addCmd = `npm install ${planData.regularPackages.join(" ")}`;
-    addDevCmd = `npm install -D ${planData.devPackages.join(" ")}`;
-  }
-
-  if (planData.regularPackages.length > 0) {
-    result.wouldRun.push(`$ ${addCmd}`);
-  }
-  if (planData.devPackages.length > 0) {
-    result.wouldRun.push(`$ ${addDevCmd}`);
-  }
-  if (planData.buildApprovalNames.length > 0) {
-    result.wouldRun.push(
-      `pre-approve build scripts (${planData.buildApprovalNames.join(", ")})`,
-    );
-  }
-
-  // 2. Prisma initialization & files
-  if (!planData.initRequired) {
-    result.skipped.push("Prisma initialization (schema.prisma already exists)");
-  } else {
-    const providerObj = providerData[planData.provider as keyof typeof providerData];
-    const plannedArgs = buildPrismaInitArgs(
-      providerObj.prismaProvider,
-      planData.installPrismaSkills === true,
-      planData.prismaInitOutput,
-    )
-      .slice(1) // drop the "prisma@7" package spec for display
-      .join(" ");
-    result.wouldRun.push(`prisma ${plannedArgs}`);
-    result.wouldRun.push(
-      "create prisma/schema.prisma, prisma7.config.ts, .env (Prisma-owned)",
-    );
-  }
-
-  // 3. Environment Configuration (.env reconciliation)
-  const hasIndividualLines = Boolean(planData.envIndividualLines);
-  if (!planData.envExists) {
-    const parts = ["create minimal .env (header only"];
-    if (planData.envDatabaseUrlLine) parts.push("DATABASE_URL");
-    if (hasIndividualLines) parts.push("individual params");
-    result.wouldRun.push(parts.join(" + ") + ")");
-  } else if (!planData.envHasDatabaseUrl) {
-    const isServerProvider = planData.provider !== "sqlite";
-    const hasDatabaseUrlLine = Boolean(planData.envDatabaseUrlLine);
-    if (isServerProvider && !hasDatabaseUrlLine && !hasIndividualLines) {
-      result.wouldRun.push(
-        "skip .env DATABASE_URL (server provider, user configures later)",
-      );
-    } else {
-      const parts = ["append"];
-      if (hasDatabaseUrlLine) parts.push("DATABASE_URL");
-      if (hasIndividualLines) parts.push("individual params");
-      result.wouldRun.push(parts.join(" + ") + " to .env");
-    }
-  } else {
-    if (hasIndividualLines) {
-      result.wouldRun.push(
-        "check .env for missing individual params (mysql/sqlserver)",
-      );
-    } else {
-      result.wouldRun.push("skip .env (already has DATABASE_URL)");
-    }
-  }
-
-  // 4. Schema Synchronization (SQLite only)
-  if (planData.provider === "sqlite") {
-    result.wouldRun.push("prisma db push");
-  }
-
-  // 5. Client Generation
-  result.wouldRun.push("prisma generate --no-hints");
-
-  // 6. .gitignore coverage for .env (if this run would create/update .env)
-  const envWouldChange = !planData.envExists || (!planData.envHasDatabaseUrl && (planData.envDatabaseUrlLine || hasIndividualLines));
-  if (envWouldChange) {
-    result.wouldRun.push("ensure .gitignore covers .env");
-  }
-
-  // 7. Database scripts
-  const selectedScripts = resolveDatabaseScripts(
-    answers.databaseScripts as string | undefined,
-    planData.provider,
-  );
-  if (selectedScripts.length > 0) {
-    result.wouldRun.push(
-      `add database scripts to package.json (${selectedScripts.join(", ")})`,
-    );
-  } else {
-    result.skipped.push("database scripts (skipped)");
-  }
-
-  // 8. DXG-owned application templates (helper, seed)
-  for (const { path } of planData.filesToCreate) {
-    // In dry-run, we can't know if file exists with different content
-    // so we report it as would-create
-    result.wouldRun.push(`create ${path}`);
-  }
-
-  return { execResult: result };
-}
-
-// ============================================================
 // TEST EXPORTS
 // ============================================================
 
@@ -554,12 +420,12 @@ export const databaseGenerator = defineGenerator<
   DatabaseAnswers,
   PlanDatabaseResult,
   DatabaseExecResult,
-  DatabaseDetectionData
+  DatabaseDetectionData,
+  DatabaseInspection
 >({
   name: "database",
   command: "db",
   description: "Adds Prisma ORM with a selected database provider",
-  generatorType: "database",
   prompts: databasePrompts, // Static prompts for CLI help
   getPrompts,
   phases: {
@@ -570,5 +436,4 @@ export const databaseGenerator = defineGenerator<
     verify: verifyPhase,
     summarize: summarizePhase,
   },
-  simulateExecution,
 });

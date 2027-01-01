@@ -19,8 +19,8 @@ export interface OperationSummaryData {
   dryRun: boolean;
   packageManager: string;
   helperPath?: string;
-  /** Generator type: "database" | "auth" - controls which detections are shown */
-  generatorType?: "database" | "auth";
+  /** Generator type - can be "database", "auth", or custom generator names */
+  generatorType?: string;
   // Auth-specific fields for detailed summary
   socialProviders?: string[];
   plugins?: string[];
@@ -52,8 +52,9 @@ export interface NextStepsData {
 export interface OutroData {
   success: boolean;
   dryRun: boolean;
-  // Generator type to determine which fields to display
-  generatorType: "database" | "auth";
+  // Generator type - can be "database", "auth", or custom generator names
+  // Used to determine which fields to display in the outro
+  generatorType: string;
   // Common fields
   customMessage?: string;
   // Database-specific fields
