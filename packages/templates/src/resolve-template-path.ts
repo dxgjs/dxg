@@ -9,10 +9,12 @@
 
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { realpathSync } from "node:fs";
 
 /**
  * Validates that a resolved path is within the base directory to prevent path traversal.
  * Normalizes backslashes to forward slashes for cross-platform compatibility.
+ * Uses realpathSync on the base path to prevent symlink bypass.
  */
 function validateTemplatePath(basePath: string, templateName: string): string {
   // Normalize path separators for cross-platform path traversal detection
@@ -22,7 +24,10 @@ function validateTemplatePath(basePath: string, templateName: string): string {
     : resolve(basePath, normalizedTemplateName);
 
   // Check for path traversal using resolved paths
-  const resolvedBasePath = resolve(basePath);
+  // Use realpathSync on basePath to prevent symlink bypass
+  // For fullPath, use resolve() since the file may not exist yet;
+  // compileFile() provides a second layer of defense with realpath() on both paths
+  const resolvedBasePath = realpathSync(resolve(basePath));
   const resolvedFullPath = resolve(fullPath);
 
   if (!resolvedFullPath.startsWith(resolvedBasePath + sep) && resolvedFullPath !== resolvedBasePath) {
