@@ -1,4 +1,4 @@
-# DXG Dependency Graph
+## DXG Dependency Graph
 
 This graph is derived from the `dependencies` of each `package.json`. Arrows point from a package to the package it depends on.
 
@@ -32,22 +32,22 @@ graph TD
   terminal --> prompts
 ```
 
-## Levels
+### Levels
 
 A package only depends on packages from a lower level.
 
-| Level | Packages | Internal dependencies |
-| --- | --- | --- |
-| 0 | `errors`, `ast`, `prompts`, `fs` | none |
-| 1 | `database-meta` | `errors`, `fs` |
-| 1 | `templates` | `fs` |
-| 1 | `workspace` | `fs` |
-| 1 | `terminal` | `errors`, `prompts` |
-| 2 | `generators` | `database-meta`, `errors`, `fs`, `prompts`, `templates`, `workspace`, `terminal` |
-| 2 | `doctor` | `ast`, `database-meta`, `errors`, `fs`, `prompts`, `workspace` |
-| 3 | `@dxgjs/cli` | `doctor`, `errors`, `fs`, `generators`, `prompts`, `templates`, `workspace` |
+| Level | Packages                         | Internal dependencies                                                            |
+| ----- | -------------------------------- | -------------------------------------------------------------------------------- |
+| 0     | `errors`, `ast`, `prompts`, `fs` | none                                                                             |
+| 1     | `database-meta`                  | `errors`, `fs`                                                                   |
+| 1     | `templates`                      | `fs`                                                                             |
+| 1     | `workspace`                      | `fs`                                                                             |
+| 1     | `terminal`                       | `errors`, `prompts`                                                              |
+| 2     | `generators`                     | `database-meta`, `errors`, `fs`, `prompts`, `templates`, `workspace`, `terminal` |
+| 2     | `doctor`                         | `ast`, `database-meta`, `errors`, `fs`, `prompts`, `workspace`                   |
+| 3     | `@dxgjs/cli`                     | `doctor`, `errors`, `fs`, `generators`, `prompts`, `templates`, `workspace`      |
 
-## Rules
+### Rules
 
 1. **No cycles.** A new internal dependency must point to a lower level.
 2. **Libraries never depend on the CLI.** Only `apps/cli` depends on the other packages.
@@ -56,15 +56,15 @@ A package only depends on packages from a lower level.
 
 Nothing in CI enforces these rules automatically yet, so review dependency changes in pull requests.
 
-## External dependencies
+### External dependencies
 
-| Package | Runtime dependencies |
-| --- | --- |
-| `@dxgjs/cli` | `commander`, `picocolors` |
-| `@dxgjs/ast` | `magicast`, `json5` |
-| `@dxgjs/doctor` | `picocolors` |
-| `@dxgjs/fs` | `fast-glob`, `package-manager-detector` |
-| `@dxgjs/generators` | `picocolors` |
-| `@dxgjs/prompts` | `@clack/prompts` |
-| `@dxgjs/terminal` | none |
-| `@dxgjs/database-meta`, `@dxgjs/errors`, `@dxgjs/templates`, `@dxgjs/workspace` | none |
+| Package                                                                         | Runtime dependencies                    |
+| ------------------------------------------------------------------------------- | --------------------------------------- |
+| `@dxgjs/cli`                                                                    | `commander`, `picocolors`               |
+| `@dxgjs/ast`                                                                    | `magicast`, `json5`                     |
+| `@dxgjs/doctor`                                                                 | `picocolors`                            |
+| `@dxgjs/fs`                                                                     | `fast-glob`, `package-manager-detector` |
+| `@dxgjs/generators`                                                             | `picocolors`                            |
+| `@dxgjs/prompts`                                                                | `@clack/prompts`                        |
+| `@dxgjs/terminal`                                                               | none                                    |
+| `@dxgjs/database-meta`, `@dxgjs/errors`, `@dxgjs/templates`, `@dxgjs/workspace` | none                                    |

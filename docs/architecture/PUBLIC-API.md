@@ -1,10 +1,10 @@
-# DXG Public API Reference
+## DXG Public API Reference
 
 This is the exported surface of each library, as of version 0.1.0. The libraries are pre-1.0 and mainly serve the CLI, so these APIs may change between minor versions. For what each package is for, see [`PACKAGES.md`](PACKAGES.md).
 
 `@dxgjs/cli` has no programmatic API: it only provides the `dxg` binary.
 
-## `@dxgjs/errors`
+### `@dxgjs/errors`
 
 - **`DXGError`**: base error. Options: `recoverable`, `hints`, `docsUrl`, `recoveryAction` (`retry`, `reconfigure`, `manual-intervention`, `manual` or `abort`), `cause`, `expected` (default: `true` for subclasses).
 - **Specialized errors:** `PrismaVersionConflictError`, `ProviderUnsupportedError`, `ProviderMismatchError`, `BuildBlockedError`, `TemplateMissingError`, `InstallerFailureError`, `ValidationError`, `GitError`, `SpawnError`.
@@ -20,7 +20,7 @@ This is the exported surface of each library, as of version 0.1.0. The libraries
 - **`truncateString(input, maxLength)`**: truncates a string to max length, adding `[truncated]` marker.
 - **`ErrorJSON`**: interface for the JSON-serializable error representation.
 
-## `@dxgjs/fs`
+### `@dxgjs/fs`
 
 - **File operations:** `readFile`, `writeFile`, `appendFile`, `copyFile`, `mkdir`, `rm`, `readdir`, `stat` (and the `*Sync` variants of the first seven), plus `pathExists` and `pathExistsSync`.
 - **Paths:** `sep`, `join`, `dirname`, `relative`, `resolve`.
@@ -32,13 +32,13 @@ This is the exported surface of each library, as of version 0.1.0. The libraries
 - **`resolvePackageManagerCommand(agent, action, args?)`**: resolves the full command for a package manager agent and action (`npm`, `pnpm`, `yarn`, `bun` + `add`, `addDev`, `execute`, `execute-local`, `install`, `run`). Returns `{ command, args }`.
 - **`@dxgjs/fs/testing`:** `createMemoryFS(files?)`, an in-memory filesystem for tests (implements `MemoryFS` interface with `readFile`, `writeFile`, `pathExists`, `mkdir`, `rm`, `glob`, `readdir`).
 
-## `@dxgjs/prompts`
+### `@dxgjs/prompts`
 
 - **`prompt<T>(questions)`**: asks a list of `PromptQuestion`s (`input`, `confirm` or `select`, each with `name`, `message` and optional `default`, `initialValue`, `choices`, `validate`) and resolves to the answers.
 - **`spinner(options?)`**: progress spinner (headless-safe: uses Clack spinner on TTY, plain text on non-TTY).
 - **Re-exported from `@clack/prompts`:** `text`, `confirm`, `select`, `multiselect`, `intro`, `outro`, `note`, `cancel`, `isCancel`.
 
-## `@dxgjs/terminal`
+### `@dxgjs/terminal`
 
 - **`TerminalRenderer`**: static class for terminal output rendering.
   - **`formatOperationSummary(data: OperationSummaryData): string[]`** — formats operation summary as lines.
@@ -59,24 +59,24 @@ This is the exported surface of each library, as of version 0.1.0. The libraries
   - **`GeneratorContext`** — `nonInteractive`, `dryRun`, `force`, `awareness`, `fs`, `templates`, `installer?`.
   - **`PromptDefinition`** — `type: "text" | "confirm" | "select" | "multiselect"`, `name`, `message`, `required?`, `initialValue?`, `options?`, `validate?`, `placeholder?`.
 
-## `@dxgjs/ast`
+### `@dxgjs/ast`
 
 Edits files while preserving formatting, comments and key order. Also available as the sub-entries `@dxgjs/ast/json` and `@dxgjs/ast/ts-injection`.
 
 - **JSON and `.gitignore`:** `createAstHandle`, `addNpmScript`, `addNpmScripts`, `ensureGitignoreEntry`, `ensureGitignoreEntries`.
 - **TypeScript/JavaScript sources:** `ensureImport`, `ensureDefaultImport`, `ensureNamespaceImport`, `ensureExport`, `ensureDefaultExport`, `addPropertyToObject`, `removePropertyFromObject`, `findNode`, `findNodes`, `insertStatement`, `appendStatement`, `parseSourceFile`, `writeSourceFile`.
 
-## `@dxgjs/workspace`
+### `@dxgjs/workspace`
 
 - **`detectWorkspace(root?)`**: resolves to `{ root, projects }`, where each project has `name`, `version?`, `location` and `workspaceDependencies`.
 - **`detectProjectAwareness(projectPath)`**: resolves to a `ProjectAwareness` with `projectRoot`, `workspaceRoot`, `framework` (`next-app`, `next-pages`, `next`, `vite`, `astro`, `react-router` or `unknown`), `language` (`typescript` or `javascript`), `packageManager`, `styling` (Tailwind detection), `capabilities` (tests, linting, formatter, CI, Docker) and `packageJson`.
 - **Types:** `WorkspaceProject`, `WorkspaceResult`, `FrameworkInfo`, `LanguageInfo`, `StylingInfo`, `CapabilityInfo`, `ProjectAwareness`.
 
-## `@dxgjs/templates`
+### `@dxgjs/templates`
 
 - **`render(template, data)`**: replaces `{{key}}` placeholders with values from `data`. Placeholders whose key is missing are left unchanged. There are no helpers, partials or conditionals.
 
-## `@dxgjs/database-meta`
+### `@dxgjs/database-meta`
 
 - **Paths:** `DEFAULT_GENERATOR_OUTPUT`, `DEFAULT_HELPER_PATH`, `PRISMA_CONFIG_PATH`, `SCHEMA_PATH`, `CONFIG_PATH`, `ENV_PATH`.
 - **Version:** `PRISMA_PINNED_VERSION`, `PRISMA_CLI_VERSION`, `PRISMA_PACKAGE_VERSION`.
@@ -90,7 +90,7 @@ Edits files while preserving formatting, comments and key order. Also available 
 - **Utils:** `normalizeContent`, `sanitizeEnvValue`, `validateDatabase`.
 - **Types:** `DatabaseInspection`, `PrismaState`.
 
-## `@dxgjs/generators`
+### `@dxgjs/generators`
 
 - **`databaseGenerator`**: the database generator (also the default export).
 - **`authGenerator`**: the authentication generator (Better Auth v1.6.28 with React Email).
@@ -98,7 +98,7 @@ Edits files while preserving formatting, comments and key order. Also available 
 - **Installer engine** (internal to the generators and exposed so the CLI can build the installer): `createDependencyInstaller`, `detectPackageManagerAgent`, `installerFailureHint`, `classifyInstallFailure`, the build-approval helpers (`applyPnpmAllowBuilds`, `applyNpmAllowScripts`, `applyYarnBerryDependenciesMeta`, `mergeAllowBuildsBlock`, `approvalPaths`, `withDlxBuildApprovals`) and the blocked-build detectors and parsers (`isBunBlockedPostinstall`, `isNativeBuildFailed`, `isNpmInstallScriptsWarning`, `isPackageNotFound`, `isPnpmIgnoredBuilds`, `isYarnDisabledBuildScripts`, `parseNpmBlockedScripts`, `parsePnpmIgnoredBuilds`, `scanBlockedBuilds`, `packageNameFromSpec`).
 - **Note:** `parseDatabaseUrl` is defined in `generators/database/index.ts` but is NOT re-exported from the main package entry point — it is an internal utility.
 
-## `@dxgjs/doctor`
+### `@dxgjs/doctor`
 
 - **`runDoctor(ctx)`**: runs all default checks (or those of the selected categories) and returns an aggregated report.
 - **Registry:** `registerCheck`, `registerAllChecks`, `registerEnvChecks`, `registerProjectChecks`, `registerDatabaseChecks`, `registerScriptsChecks`, `getAllChecks`, `getCheck`, `getChecksByCategory`, `getDefaultChecks`, `clearRegistry`.

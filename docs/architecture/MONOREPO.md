@@ -1,6 +1,6 @@
-# DXG Monorepo Structure
+## DXG Monorepo Structure
 
-## Layout
+### Layout
 
 ```
 dxg/
@@ -31,30 +31,30 @@ dxg/
 └── turbo.json               # Turborepo task pipeline
 ```
 
-## Tooling
+### Tooling
 
-| Concern | Tool |
-| --- | --- |
-| Package management and workspaces | pnpm (version pinned in `packageManager`) |
-| Task orchestration and caching | Turborepo |
-| Build | tsup (ESM output in `dist/`) |
-| Tests | Vitest |
-| Lint and types | ESLint with the shared `@dxgjs/eslint-config`, TypeScript with `@dxgjs/typescript-config` |
-| Versioning and publishing | Changesets |
+| Concern                           | Tool                                                                                      |
+| --------------------------------- | ----------------------------------------------------------------------------------------- |
+| Package management and workspaces | pnpm (version pinned in `packageManager`)                                                 |
+| Task orchestration and caching    | Turborepo                                                                                 |
+| Build                             | tsup (ESM output in `dist/`)                                                              |
+| Tests                             | Vitest                                                                                    |
+| Lint and types                    | ESLint with the shared `@dxgjs/eslint-config`, TypeScript with `@dxgjs/typescript-config` |
+| Versioning and publishing         | Changesets                                                                                |
 
-## Root scripts
+### Root scripts
 
-| Script | What it does |
-| --- | --- |
-| `pnpm build` | Builds every package |
-| `pnpm lint`, `pnpm typecheck`, `pnpm test` | Runs one kind of check everywhere |
-| `pnpm check` | Lint, typecheck and unit tests for every package |
-| `pnpm check:ci` | `build` then `check`, with `CI=true` as on GitHub Actions |
-| `pnpm changeset` | Creates a changeset describing a change |
+| Script                                     | What it does                                              |
+| ------------------------------------------ | --------------------------------------------------------- |
+| `pnpm build`                               | Builds every package                                      |
+| `pnpm lint`, `pnpm typecheck`, `pnpm test` | Runs one kind of check everywhere                         |
+| `pnpm check`                               | Lint, typecheck and unit tests for every package          |
+| `pnpm check:ci`                            | `build` then `check`, with `CI=true` as on GitHub Actions |
+| `pnpm changeset`                           | Creates a changeset describing a change                   |
 
 The end-to-end suite is separate: `pnpm --filter @dxgjs/cli test:e2e`.
 
-## Conventions
+### Conventions
 
 - Internal dependencies use the `workspace:*` protocol; pnpm replaces it with the real version when publishing.
 - Published packages ship only `dist/` (plus `README.md`, `LICENSE` and `package.json`), declare `engines.node >= 22.18` and rebuild with a `prepack` script.
