@@ -24,13 +24,9 @@ import {
   executeCommand,
   writeFileAtomic,
   writeFileAtomicSync,
-  writeSecureFileAtomic
+  writeSecureFileAtomic,
 } from './src/index';
-import {
-  join,
-  dirname,
-  resolve
-} from './src/path';
+import { join, dirname, resolve } from './src/path';
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
@@ -356,11 +352,9 @@ describe('executeCommand', () => {
   test('rejects with timedOut when an explicit short timeout is hit', async () => {
     const startedAt = Date.now();
     // A child that would stay alive for a minute, bounded to half a second.
-    const rejection = executeCommand(
-      process.execPath,
-      ['-e', 'setTimeout(() => {}, 60_000)'],
-      { timeout: 500 }
-    );
+    const rejection = executeCommand(process.execPath, ['-e', 'setTimeout(() => {}, 60_000)'], {
+      timeout: 500,
+    });
 
     const error = await rejection.then(
       () => {
@@ -380,7 +374,9 @@ describe('executeCommand', () => {
     // is not replaced by the 10-minute default. Lifting the bound for real
     // cannot be asserted without a >10-minute test, so this only proves the
     // option survives the wrapper and the command still runs.
-    const result = await executeCommand(process.execPath, ['-e', "console.log('opt-out-ok')"], { timeout: 0 });
+    const result = await executeCommand(process.execPath, ['-e', "console.log('opt-out-ok')"], {
+      timeout: 0,
+    });
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain('opt-out-ok');
