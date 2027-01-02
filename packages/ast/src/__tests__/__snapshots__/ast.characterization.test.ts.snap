@@ -1,0 +1,124 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`AST - JSON Manipulation Characterization > Empty package.json > should apply operations correctly > json-empty-package-json-final 1`] = `
+"{
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build"
+  }
+}
+"
+`;
+
+exports[`AST - JSON Manipulation Characterization > Empty package.json > should be idempotent on re-run > json-empty-package-json-idempotent 1`] = `
+"{
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build"
+  }
+}
+"
+`;
+
+exports[`AST - JSON Manipulation Characterization > addNpmScripts > should add multiple scripts at once > json-addNpmScripts 1`] = `
+"{
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  }
+}
+"
+`;
+
+exports[`AST - JSON Manipulation Characterization > package.json with dependencies > should apply operations correctly > json-package-json-with-dependencies-final 1`] = `
+"{
+  "name": "test",
+  "dependencies": {
+    "react": "^<NUM>.<NUM>.<NUM>"
+  },
+  "devDependencies": {
+    "typescript": "^<NUM>.<NUM>.<NUM>"
+  },
+  "scripts": {
+    "lint": "eslint ."
+  }
+}
+"
+`;
+
+exports[`AST - JSON Manipulation Characterization > package.json with dependencies > should be idempotent on re-run > json-package-json-with-dependencies-idempotent 1`] = `
+"{
+  "name": "test",
+  "dependencies": {
+    "react": "^<NUM>.<NUM>.<NUM>"
+  },
+  "devDependencies": {
+    "typescript": "^<NUM>.<NUM>.<NUM>"
+  },
+  "scripts": {
+    "lint": "eslint ."
+  }
+}
+"
+`;
+
+exports[`AST - JSON Manipulation Characterization > package.json with existing scripts > should apply operations correctly > json-package-json-with-scripts-final 1`] = `
+"{
+  "name": "test",
+  "scripts": {
+    "test": "vitest",
+    "dev": "next dev"
+  }
+}
+"
+`;
+
+exports[`AST - JSON Manipulation Characterization > package.json with existing scripts > should be idempotent on re-run > json-package-json-with-scripts-idempotent 1`] = `
+"{
+  "name": "test",
+  "scripts": {
+    "test": "vitest",
+    "dev": "next dev"
+  }
+}
+"
+`;
+
+exports[`AST - TS/JS Injection Characterization > Simple TypeScript file > should apply operations correctly > ts-simple-ts-file-final 1`] = `
+"import { foo } from "bar";
+
+import { baz } from "qux";
+import defaultExport from "module";
+
+export function hello() {
+  return "world";
+}"
+`;
+
+exports[`AST - TS/JS Injection Characterization > Simple TypeScript file > should be idempotent on re-run > ts-simple-ts-file-idempotent 1`] = `
+"import { foo } from "bar";
+
+import { baz } from "qux";
+
+export function hello() {
+  return "world";
+}"
+`;
+
+exports[`AST - TS/JS Injection Characterization > TypeScript file with class > should apply operations correctly > ts-ts-file-with-class-final 1`] = `
+"const x = <NUM>;
+export class MyClass {
+  method() {
+    return <NUM>;
+  }
+}"
+`;
+
+exports[`AST - TS/JS Injection Characterization > TypeScript file with class > should be idempotent on re-run > ts-ts-file-with-class-idempotent 1`] = `
+"export class MyClass {
+  method() {
+    return <NUM>;
+  }
+}"
+`;
