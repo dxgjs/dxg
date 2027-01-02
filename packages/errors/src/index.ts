@@ -5,15 +5,10 @@
  * All DXG errors should inherit from DXGError.
  */
 
-import pc from "picocolors";
-import os from "node:os";
+import pc from 'picocolors';
+import os from 'node:os';
 
-export type RecoveryAction =
-  | "retry"
-  | "reconfigure"
-  | "manual-intervention"
-  | "manual"
-  | "abort";
+export type RecoveryAction = 'retry' | 'reconfigure' | 'manual-intervention' | 'manual' | 'abort';
 
 export interface DXGErrorOptions {
   recoverable?: boolean;
@@ -37,15 +32,17 @@ export interface DXGErrorOptions {
  * When a dxg.dev documentation site exists, migrate to dxg.dev/errors/* URLs.
  */
 export const ERROR_DOCS_URLS = {
-  PrismaVersionConflictError: "https://www.prisma.io/docs/guides/upgrade-prisma-orm/v7",
-  ProviderUnsupportedError: "https://www.prisma.io/docs/orm/v7/core-concepts/supported-databases",
-  ProviderMismatchError: "https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference",
-  BuildBlockedError: "https://www.prisma.io/docs/orm/v7/prisma-client/setup-and-configuration/generating-prisma-client",
-  TemplateMissingError: "https://github.com/dxgjs/dxg/issues",
-  InstallerFailureError: "https://www.prisma.io/docs/orm/v7/prisma-client/setup-and-configuration/introduction",
-  ValidationError: "https://www.prisma.io/docs/orm/v7/reference/errors",
-  GitError: "https://git-scm.com/doc",
-  SpawnError: "https://nodejs.org/docs/latest/api/child_process.html",
+  PrismaVersionConflictError: 'https://www.prisma.io/docs/guides/upgrade-prisma-orm/v7',
+  ProviderUnsupportedError: 'https://www.prisma.io/docs/orm/v7/core-concepts/supported-databases',
+  ProviderMismatchError: 'https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference',
+  BuildBlockedError:
+    'https://www.prisma.io/docs/orm/v7/prisma-client/setup-and-configuration/generating-prisma-client',
+  TemplateMissingError: 'https://github.com/dxgjs/dxg/issues',
+  InstallerFailureError:
+    'https://www.prisma.io/docs/orm/v7/prisma-client/setup-and-configuration/introduction',
+  ValidationError: 'https://www.prisma.io/docs/orm/v7/reference/errors',
+  GitError: 'https://git-scm.com/doc',
+  SpawnError: 'https://nodejs.org/docs/latest/api/child_process.html',
 } as const;
 
 export type ErrorName = keyof typeof ERROR_DOCS_URLS;
@@ -63,10 +60,10 @@ export function getDocsUrl(errorName: ErrorName): string {
  * Used for validation in tests to ensure no unexpected external domains.
  */
 export const ALLOWED_DOCS_HOSTNAMES = [
-  "www.prisma.io",
-  "github.com",
-  "git-scm.com",
-  "nodejs.org",
+  'www.prisma.io',
+  'github.com',
+  'git-scm.com',
+  'nodejs.org',
 ] as const;
 
 /**
@@ -83,12 +80,12 @@ export class DXGError extends Error {
 
   constructor(code: string, message: string, options: DXGErrorOptions = {}) {
     super(message);
-    this.name = "DXGError";
+    this.name = 'DXGError';
     this.code = code;
     this.recoverable = options.recoverable ?? false;
     this.hints = options.hints ?? [];
-    this.docsUrl = options.docsUrl ?? "";
-    this.recoveryAction = options.recoveryAction ?? "abort";
+    this.docsUrl = options.docsUrl ?? '';
+    this.recoveryAction = options.recoveryAction ?? 'abort';
     this.cause = options.cause;
     // DXGError subclasses represent known error conditions (user errors), so default to expected
     this.expected = options.expected ?? true;
@@ -124,17 +121,17 @@ export class DXGError extends Error {
  */
 export class PrismaVersionConflictError extends DXGError {
   constructor(message: string, options: DXGErrorOptions = {}) {
-    super("DXG_ERR_PRISMA_VERSION_CONFLICT", message, {
+    super('DXG_ERR_PRISMA_VERSION_CONFLICT', message, {
       recoverable: true,
       hints: [
-        "Align the declared Prisma version to 7.x (e.g., ^7.10.1 for package.json, @7 for CLI)",
-        "Run `dxg add database` again after fixing package.json",
+        'Align the declared Prisma version to 7.x (e.g., ^7.10.1 for package.json, @7 for CLI)',
+        'Run `dxg add database` again after fixing package.json',
       ],
-      docsUrl: getDocsUrl("PrismaVersionConflictError"),
-      recoveryAction: "reconfigure",
+      docsUrl: getDocsUrl('PrismaVersionConflictError'),
+      recoveryAction: 'reconfigure',
       ...options,
     });
-    this.name = "PrismaVersionConflictError";
+    this.name = 'PrismaVersionConflictError';
   }
 }
 
@@ -142,29 +139,21 @@ export class PrismaVersionConflictError extends DXGError {
  * Thrown when a database provider is not supported by the generator.
  */
 export class ProviderUnsupportedError extends DXGError {
-  constructor(
-    provider: string,
-    supportedProviders: string[] = [],
-    options: DXGErrorOptions = {},
-  ) {
-    super(
-      "DXG_ERR_UNSUPPORTED_PROVIDER",
-      `Provider "${provider}" is not supported.`,
-      {
-        recoverable: true,
-        hints:
-          supportedProviders.length > 0
-            ? [
-                `Supported providers: ${supportedProviders.join(", ")}`,
-                `Rerun with a supported provider: --provider <name>`,
-              ]
-            : [`Rerun with a supported provider: --provider <name>`],
-        docsUrl: getDocsUrl("ProviderUnsupportedError"),
-        recoveryAction: "reconfigure",
-        ...options,
-      },
-    );
-    this.name = "ProviderUnsupportedError";
+  constructor(provider: string, supportedProviders: string[] = [], options: DXGErrorOptions = {}) {
+    super('DXG_ERR_UNSUPPORTED_PROVIDER', `Provider "${provider}" is not supported.`, {
+      recoverable: true,
+      hints:
+        supportedProviders.length > 0
+          ? [
+              `Supported providers: ${supportedProviders.join(', ')}`,
+              `Rerun with a supported provider: --provider <name>`,
+            ]
+          : [`Rerun with a supported provider: --provider <name>`],
+      docsUrl: getDocsUrl('ProviderUnsupportedError'),
+      recoveryAction: 'reconfigure',
+      ...options,
+    });
+    this.name = 'ProviderUnsupportedError';
   }
 }
 
@@ -175,14 +164,10 @@ export class ProviderMismatchError extends DXGError {
   public readonly existingProvider: string;
   public readonly requestedProvider: string;
 
-  constructor(
-    existingProvider: string,
-    requestedProvider: string,
-    options: DXGErrorOptions = {},
-  ) {
-    const docsUrl = getDocsUrl("ProviderMismatchError");
+  constructor(existingProvider: string, requestedProvider: string, options: DXGErrorOptions = {}) {
+    const docsUrl = getDocsUrl('ProviderMismatchError');
     super(
-      "DXG_ERR_PROVIDER_MISMATCH",
+      'DXG_ERR_PROVIDER_MISMATCH',
       `Prisma is already configured with "${existingProvider}".\n  You requested "${requestedProvider}".`,
       {
         recoverable: false,
@@ -191,11 +176,11 @@ export class ProviderMismatchError extends DXGError {
           `To change provider, follow the Prisma guide: ${docsUrl}`,
         ],
         docsUrl,
-        recoveryAction: "manual",
+        recoveryAction: 'manual',
         ...options,
-      },
+      }
     );
-    this.name = "ProviderMismatchError";
+    this.name = 'ProviderMismatchError';
     this.existingProvider = existingProvider;
     this.requestedProvider = requestedProvider;
   }
@@ -207,22 +192,18 @@ export class ProviderMismatchError extends DXGError {
  */
 export class BuildBlockedError extends DXGError {
   constructor(blockedPackages: string[], options: DXGErrorOptions = {}) {
-    const packageList = blockedPackages.join(", ");
-    super(
-      "DXG_ERR_BUILD_BLOCKED",
-      `Build scripts blocked for: ${packageList}`,
-      {
-        recoverable: true,
-        hints: [
-          `Approve builds: pnpm approve-builds ${packageList} / npm install-scripts approve ${packageList} / bun pm trust ${packageList}`,
-          "Then rebuild: pnpm rebuild / npm rebuild / bun install",
-        ],
-        docsUrl: getDocsUrl("BuildBlockedError"),
-        recoveryAction: "retry",
-        ...options,
-      },
-    );
-    this.name = "BuildBlockedError";
+    const packageList = blockedPackages.join(', ');
+    super('DXG_ERR_BUILD_BLOCKED', `Build scripts blocked for: ${packageList}`, {
+      recoverable: true,
+      hints: [
+        `Approve builds: pnpm approve-builds ${packageList} / npm install-scripts approve ${packageList} / bun pm trust ${packageList}`,
+        'Then rebuild: pnpm rebuild / npm rebuild / bun install',
+      ],
+      docsUrl: getDocsUrl('BuildBlockedError'),
+      recoveryAction: 'retry',
+      ...options,
+    });
+    this.name = 'BuildBlockedError';
   }
 }
 
@@ -231,22 +212,18 @@ export class BuildBlockedError extends DXGError {
  */
 export class TemplateMissingError extends DXGError {
   constructor(templatePath: string, options: DXGErrorOptions = {}) {
-    super(
-      "DXG_ERR_TEMPLATE_MISSING",
-      `Template file not found: ${templatePath}`,
-      {
-        recoverable: false,
-        hints: [
-          "This is likely a DXG installation issue",
-          "Try reinstalling DXG: `npm install -g dxg@latest`",
-          "If the problem persists, report an issue at https://github.com/dxgjs/dxg/issues",
-        ],
-        docsUrl: getDocsUrl("TemplateMissingError"),
-        recoveryAction: "manual-intervention",
-        ...options,
-      },
-    );
-    this.name = "TemplateMissingError";
+    super('DXG_ERR_TEMPLATE_MISSING', `Template file not found: ${templatePath}`, {
+      recoverable: false,
+      hints: [
+        'This is likely a DXG installation issue',
+        'Try reinstalling DXG: `npm install -g dxg@latest`',
+        'If the problem persists, report an issue at https://github.com/dxgjs/dxg/issues',
+      ],
+      docsUrl: getDocsUrl('TemplateMissingError'),
+      recoveryAction: 'manual-intervention',
+      ...options,
+    });
+    this.name = 'TemplateMissingError';
   }
 }
 
@@ -255,22 +232,18 @@ export class TemplateMissingError extends DXGError {
  */
 export class InstallerFailureError extends DXGError {
   constructor(reason: string, output: string, options: DXGErrorOptions = {}) {
-    super(
-      "DXG_ERR_INSTALLER_FAILURE",
-      `Dependency installation failed (${reason}): ${output}`,
-      {
-        recoverable: true,
-        hints: [
-          "Check the installation output above for the root cause",
-          "Ensure you have network connectivity and the package registry is accessible",
-          "Try running the suggested package manager command manually",
-        ],
-        docsUrl: getDocsUrl("InstallerFailureError"),
-        recoveryAction: "retry",
-        ...options,
-      },
-    );
-    this.name = "InstallerFailureError";
+    super('DXG_ERR_INSTALLER_FAILURE', `Dependency installation failed (${reason}): ${output}`, {
+      recoverable: true,
+      hints: [
+        'Check the installation output above for the root cause',
+        'Ensure you have network connectivity and the package registry is accessible',
+        'Try running the suggested package manager command manually',
+      ],
+      docsUrl: getDocsUrl('InstallerFailureError'),
+      recoveryAction: 'retry',
+      ...options,
+    });
+    this.name = 'InstallerFailureError';
   }
 }
 
@@ -279,17 +252,17 @@ export class InstallerFailureError extends DXGError {
  */
 export class ValidationError extends DXGError {
   constructor(message: string, options: DXGErrorOptions = {}) {
-    super("DXG_ERR_VALIDATION", message, {
+    super('DXG_ERR_VALIDATION', message, {
       recoverable: true,
       hints: [
-        "Check the error message for the specific validation failure",
-        "Provide the required values and try again",
+        'Check the error message for the specific validation failure',
+        'Provide the required values and try again',
       ],
-      docsUrl: getDocsUrl("ValidationError"),
-      recoveryAction: "reconfigure",
+      docsUrl: getDocsUrl('ValidationError'),
+      recoveryAction: 'reconfigure',
       ...options,
     });
-    this.name = "ValidationError";
+    this.name = 'ValidationError';
   }
 }
 
@@ -298,18 +271,18 @@ export class ValidationError extends DXGError {
  */
 export class GitError extends DXGError {
   constructor(message: string, options: DXGErrorOptions = {}) {
-    super("DXG_ERR_GIT", `Git operation failed: ${message}`, {
+    super('DXG_ERR_GIT', `Git operation failed: ${message}`, {
       recoverable: true,
       hints: [
-        "Ensure you are in a Git repository",
-        "Check that Git is installed and accessible in PATH",
-        "Verify you have the necessary permissions",
+        'Ensure you are in a Git repository',
+        'Check that Git is installed and accessible in PATH',
+        'Verify you have the necessary permissions',
       ],
-      docsUrl: getDocsUrl("GitError"),
-      recoveryAction: "manual-intervention",
+      docsUrl: getDocsUrl('GitError'),
+      recoveryAction: 'manual-intervention',
       ...options,
     });
-    this.name = "GitError";
+    this.name = 'GitError';
   }
 }
 
@@ -317,28 +290,19 @@ export class GitError extends DXGError {
  * Thrown when a child process spawn fails.
  */
 export class SpawnError extends DXGError {
-  constructor(
-    command: string,
-    args: string[],
-    message: string,
-    options: DXGErrorOptions = {},
-  ) {
-    super(
-      "DXG_ERR_SPAWN",
-      `Failed to spawn ${command} ${args.join(" ")}: ${message}`,
-      {
-        recoverable: true,
-        hints: [
-          `Ensure ${command} is installed and in PATH`,
-          "Check that the command arguments are valid",
-          "Verify you have the necessary permissions to execute the command",
-        ],
-        docsUrl: getDocsUrl("SpawnError"),
-        recoveryAction: "manual-intervention",
-        ...options,
-      },
-    );
-    this.name = "SpawnError";
+  constructor(command: string, args: string[], message: string, options: DXGErrorOptions = {}) {
+    super('DXG_ERR_SPAWN', `Failed to spawn ${command} ${args.join(' ')}: ${message}`, {
+      recoverable: true,
+      hints: [
+        `Ensure ${command} is installed and in PATH`,
+        'Check that the command arguments are valid',
+        'Verify you have the necessary permissions to execute the command',
+      ],
+      docsUrl: getDocsUrl('SpawnError'),
+      recoveryAction: 'manual-intervention',
+      ...options,
+    });
+    this.name = 'SpawnError';
   }
 }
 
@@ -357,10 +321,12 @@ export function formatError(error: unknown): string {
   if (error instanceof DXGError) {
     // Special formatting for ProviderMismatchError - clean format with providers in parentheses
     if (error instanceof ProviderMismatchError) {
-      let message = pc.red(`[${error.code}]: Prisma is already configured with "${error.existingProvider}" (requested: "${error.requestedProvider}")`);
+      let message = pc.red(
+        `[${error.code}]: Prisma is already configured with "${error.existingProvider}" (requested: "${error.requestedProvider}")`
+      );
 
       if (error.hints.length > 0) {
-        message += "\n\nHints:";
+        message += '\n\nHints:';
         for (const hint of error.hints) {
           message += `\n  • ${hint}`;
         }
@@ -385,7 +351,7 @@ export function formatError(error: unknown): string {
     let message = pc.red(`[${error.code}]: ${error.message}`);
 
     if (error.hints.length > 0) {
-      message += "\n\nHints:";
+      message += '\n\nHints:';
       for (const hint of error.hints) {
         message += `\n  • ${hint}`;
       }
@@ -427,25 +393,25 @@ export function formatErrorJSON(error: unknown): object {
   if (error instanceof Error) {
     return {
       name: error.name,
-      code: "DXG_ERR_UNKNOWN",
+      code: 'DXG_ERR_UNKNOWN',
       message: error.message,
       recoverable: false,
       hints: [],
-      docsUrl: "",
-      recoveryAction: "abort",
+      docsUrl: '',
+      recoveryAction: 'abort',
       stack: error.stack,
       cause: null,
     };
   }
 
   return {
-    name: "UnknownError",
-    code: "DXG_ERR_UNKNOWN",
+    name: 'UnknownError',
+    code: 'DXG_ERR_UNKNOWN',
     message: String(error),
     recoverable: false,
     hints: [],
-    docsUrl: "",
-    recoveryAction: "abort",
+    docsUrl: '',
+    recoveryAction: 'abort',
     stack: null,
     cause: null,
   };
@@ -481,16 +447,16 @@ function anonymizePaths(input: string): string {
   if (!homeDir) return input;
 
   // Escape special regex characters in homeDir
-  const escapedHomeDir = homeDir.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const escapedHomeDir = homeDir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
   // Also create a forward-slash version for matching paths in stack traces
   // (stack traces typically use forward slashes even on Windows)
-  const homeDirForward = homeDir.replace(/\\/g, "/");
-  const escapedHomeDirForward = homeDirForward.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const homeDirForward = homeDir.replace(/\\/g, '/');
+  const escapedHomeDirForward = homeDirForward.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
   // Replace home directory with ~ (handle both forward and backslashes)
-  let result = input.replace(new RegExp(escapedHomeDir, "g"), "~");
-  result = result.replace(new RegExp(escapedHomeDirForward, "g"), "~");
+  let result = input.replace(new RegExp(escapedHomeDir, 'g'), '~');
+  result = result.replace(new RegExp(escapedHomeDirForward, 'g'), '~');
   return result;
 }
 
@@ -499,7 +465,7 @@ function anonymizePaths(input: string): string {
  */
 function truncateString(input: string, maxLength: number): string {
   if (input.length <= maxLength) return input;
-  const marker = " [truncated]";
+  const marker = ' [truncated]';
   const keepLength = maxLength - marker.length;
   return input.slice(0, keepLength) + marker;
 }
@@ -539,17 +505,14 @@ interface BugReportOptions {
   };
 }
 
-export function buildBugReportUrl(
-  error: unknown,
-  options: BugReportOptions,
-): string | null {
+export function buildBugReportUrl(error: unknown, options: BugReportOptions): string | null {
   // Don't create bug report URLs for expected errors
   if (isExpectedError(error)) {
     return null;
   }
 
-  const cliVersion = options.cliVersion ?? "unknown";
-  const packageManager = options.packageManager ?? "unknown";
+  const cliVersion = options.cliVersion ?? 'unknown';
+  const packageManager = options.packageManager ?? 'unknown';
   const maxUrlLength = options.maxUrlLength ?? 7000;
 
   // Format error for logs
@@ -560,7 +523,7 @@ export function buildBugReportUrl(
   // Build logs: formatted error + stack trace
   let logs = formattedError;
   if (stack) {
-    logs += "\n\nStack trace:\n" + stack;
+    logs += '\n\nStack trace:\n' + stack;
   }
 
   // Anonymize paths
@@ -577,20 +540,20 @@ export function buildBugReportUrl(
   // Add framework info if available
   if (options.framework && options.framework.detected) {
     const fw = options.framework;
-    const fwVersion = fw.version ? ` ${fw.version}` : "";
+    const fwVersion = fw.version ? ` ${fw.version}` : '';
 
     // Display name mapping for non-Next.js frameworks
     const frameworkDisplayNames: Record<string, string> = {
-      vite: "Vite",
-      astro: "Astro",
-      "react-router": "React Router",
+      vite: 'Vite',
+      astro: 'Astro',
+      'react-router': 'React Router',
     };
 
-    if (fw.name === "next-app") {
+    if (fw.name === 'next-app') {
       environmentLines.push(`Framework: Next.js${fwVersion} (App Router)`);
-    } else if (fw.name === "next-pages") {
+    } else if (fw.name === 'next-pages') {
       environmentLines.push(`Framework: Next.js${fwVersion} (Pages Router)`);
-    } else if (fw.name.startsWith("next")) {
+    } else if (fw.name.startsWith('next')) {
       environmentLines.push(`Framework: Next.js${fwVersion} (${fw.name})`);
     } else if (frameworkDisplayNames[fw.name]) {
       // Non-Next.js frameworks with display names and versions
@@ -601,15 +564,21 @@ export function buildBugReportUrl(
     }
   }
 
-  const environment = environmentLines.join("\n");
+  const environment = environmentLines.join('\n');
 
   // Build URL params
   const params = new URLSearchParams();
-  params.set("title", `bug: ${errorJson.code ?? "DXG_ERR_UNKNOWN"} - ${errorJson.message ?? String(error)}`.slice(0, 100));
-  params.set("logs", logs);
-  params.set("environment", environment);
+  params.set(
+    'title',
+    `bug: ${errorJson.code ?? 'DXG_ERR_UNKNOWN'} - ${errorJson.message ?? String(error)}`.slice(
+      0,
+      100
+    )
+  );
+  params.set('logs', logs);
+  params.set('environment', environment);
 
-  const baseUrl = "https://github.com/dxgjs/dxg/issues/new?template=bug_report.yml&";
+  const baseUrl = 'https://github.com/dxgjs/dxg/issues/new?template=bug_report.yml&';
   const url = baseUrl + params.toString();
 
   // Truncate if too long (keep beginning of logs)
@@ -617,7 +586,7 @@ export function buildBugReportUrl(
     // Rebuild with truncated logs
     const excess = url.length - maxUrlLength;
     const truncatedLogs = truncateString(logs, logs.length - excess - 50); // buffer
-    params.set("logs", truncatedLogs);
+    params.set('logs', truncatedLogs);
     const truncatedUrl = baseUrl + params.toString();
     return truncatedUrl.length > maxUrlLength
       ? truncateString(truncatedUrl, maxUrlLength)
@@ -633,10 +602,13 @@ export function buildBugReportUrl(
  */
 export function getBugReportUrl(
   error: unknown,
-  options: { cliVersion?: string; framework?: { name: string; detected: boolean; version?: string } } = {}
+  options: {
+    cliVersion?: string;
+    framework?: { name: string; detected: boolean; version?: string };
+  } = {}
 ): string | null {
   return buildBugReportUrl(error, {
-    cliVersion: options.cliVersion ?? "unknown",
+    cliVersion: options.cliVersion ?? 'unknown',
     framework: options.framework,
   });
 }
