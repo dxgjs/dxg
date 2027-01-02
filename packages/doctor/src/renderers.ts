@@ -4,30 +4,30 @@
  * No emojis - uses 6-char colored tags and bullets.
  */
 
-import pc from "picocolors";
-import { intro, outro, note, spinner } from "@dxgjs/prompts";
+import pc from 'picocolors';
+import { intro, outro, note, spinner } from '@dxgjs/prompts';
 import type {
   DoctorReport,
   DoctorCheckResult,
   DoctorCategory,
   DoctorSeverity,
   DoctorContext,
-} from "./types";
+} from './types';
 
 // 6-character colored tags for consistent alignment
 const TAGS: Record<DoctorSeverity, string> = {
-  ok: pc.green("[OK]  "),
-  info: pc.blue("[INFO] "),
-  warn: pc.yellow("[WARN] "),
-  error: pc.red("[ERR]  "),
+  ok: pc.green('[OK]  '),
+  info: pc.blue('[INFO] '),
+  warn: pc.yellow('[WARN] '),
+  error: pc.red('[ERR]  '),
 };
 
 const CATEGORY_LABELS: Record<DoctorCategory, string> = {
-  env: "ENV",
-  project: "PROJ",
-  database: "DB",
-  scripts: "SCRPT",
-  auth: "AUTH",
+  env: 'ENV',
+  project: 'PROJ',
+  database: 'DB',
+  scripts: 'SCRPT',
+  auth: 'AUTH',
 };
 
 /**
@@ -35,7 +35,7 @@ const CATEGORY_LABELS: Record<DoctorCategory, string> = {
  */
 function stripAnsi(str: string): string {
   // eslint-disable-next-line no-control-regex
-  return str.replace(/\u001b\[[0-9;]*m/g, "");
+  return str.replace(/\u001b\[[0-9;]*m/g, '');
 }
 
 /**
@@ -46,10 +46,10 @@ function stripAnsi(str: string): string {
  * @param indent - Indent string for wrapped lines
  * @returns Array of wrapped lines
  */
-function wrapLine(line: string, maxWidth: number = 100, indent: string = ""): string[] {
-  const words = line.split(" ");
+function wrapLine(line: string, maxWidth: number = 100, indent: string = ''): string[] {
+  const words = line.split(' ');
   const wrappedLines: string[] = [];
-  let currentLine = "";
+  let currentLine = '';
   let currentVisualLength = 0;
 
   for (const word of words) {
@@ -63,7 +63,7 @@ function wrapLine(line: string, maxWidth: number = 100, indent: string = ""): st
       currentVisualLength = stripAnsi(indent).length + wordVisualLength;
     } else {
       if (currentLine.length > 0) {
-        currentLine += " " + word;
+        currentLine += ' ' + word;
         currentVisualLength += 1 + wordVisualLength;
       } else {
         currentLine = word;
@@ -76,7 +76,7 @@ function wrapLine(line: string, maxWidth: number = 100, indent: string = ""): st
     wrappedLines.push(currentLine);
   }
 
-  return wrappedLines.length > 0 ? wrappedLines : [""];
+  return wrappedLines.length > 0 ? wrappedLines : [''];
 }
 
 /**
@@ -85,14 +85,9 @@ function wrapLine(line: string, maxWidth: number = 100, indent: string = ""): st
  * @param showCategory - Whether to prefix with category label (true for individual render, false for grouped report)
  * @returns Array of formatted lines ready for output
  */
-function formatCheckLines(
-  result: DoctorCheckResult,
-  showCategory: boolean,
-): string[] {
+function formatCheckLines(result: DoctorCheckResult, showCategory: boolean): string[] {
   const tag = TAGS[result.severity];
-  const categoryLabel = showCategory
-    ? pc.gray(`[${CATEGORY_LABELS[result.category]}] `)
-    : "";
+  const categoryLabel = showCategory ? pc.gray(`[${CATEGORY_LABELS[result.category]}] `) : '';
   const name = pc.bold(result.name);
   const message = result.message;
 
@@ -104,7 +99,7 @@ function formatCheckLines(
   // In report mode (showCategory=false): note() adds box padding, tag starts at box margin + tagVisualLength,
   // so indent = tagVisualLength to align with tag position
   const detailIndent = tagVisualLength;
-  const indentStr = " ".repeat(detailIndent);
+  const indentStr = ' '.repeat(detailIndent);
 
   const lines: string[] = [];
 
@@ -118,7 +113,7 @@ function formatCheckLines(
   }
 
   if (result.fixable) {
-    const fixableLine = `${indentStr}${pc.cyan("→ Fixable with --fix")}`;
+    const fixableLine = `${indentStr}${pc.cyan('→ Fixable with --fix')}`;
     lines.push(...wrapLine(fixableLine, 100, indentStr));
   }
 
@@ -129,7 +124,7 @@ function formatCheckLines(
  * Show the doctor intro banner.
  */
 export function showIntro(): void {
-  intro(pc.bgCyan(pc.black(" DXG Doctor ")));
+  intro(pc.bgCyan(pc.black(' DXG Doctor ')));
 }
 
 /**
@@ -142,22 +137,19 @@ export function showOutro(
     checkOnly?: boolean;
     fix?: boolean;
     dryRun?: boolean;
-  },
+  }
 ): void {
   if (options.json) return; // JSON output handled separately
 
   const { summary } = report;
   const parts: string[] = [];
 
-  if (summary.ok > 0) parts.push(`${pc.green(summary.ok)} ${pc.green("ok")}`);
-  if (summary.info > 0)
-    parts.push(`${pc.blue(summary.info)} ${pc.blue("info")}`);
-  if (summary.warn > 0)
-    parts.push(`${pc.yellow(summary.warn)} ${pc.yellow("warn")}`);
-  if (summary.error > 0)
-    parts.push(`${pc.red(summary.error)} ${pc.red("err")}`);
+  if (summary.ok > 0) parts.push(`${pc.green(summary.ok)} ${pc.green('ok')}`);
+  if (summary.info > 0) parts.push(`${pc.blue(summary.info)} ${pc.blue('info')}`);
+  if (summary.warn > 0) parts.push(`${pc.yellow(summary.warn)} ${pc.yellow('warn')}`);
+  if (summary.error > 0) parts.push(`${pc.red(summary.error)} ${pc.red('err')}`);
 
-  const summaryLine = parts.join(" • ");
+  const summaryLine = parts.join(' • ');
 
   if (options.dryRun && summary.fixable > 0) {
     outro(pc.cyan(`Dry run — ${summaryLine} • ${summary.fixable} fixable`));
@@ -193,23 +185,16 @@ export function renderCheckResult(result: DoctorCheckResult): void {
  * omitting the per-line category label since it's redundant.
  */
 export function renderReport(report: DoctorReport): void {
-  const categoryOrder: DoctorCategory[] = [
-    "env",
-    "project",
-    "database",
-    "scripts",
-    "auth",
-  ];
+  const categoryOrder: DoctorCategory[] = ['env', 'project', 'database', 'scripts', 'auth'];
 
   for (const category of categoryOrder) {
     const results = report.results[category];
     if (results.length === 0) continue;
 
     // Sort by severity: error > warn > info > ok
-    const severityOrder: DoctorSeverity[] = ["error", "warn", "info", "ok"];
+    const severityOrder: DoctorSeverity[] = ['error', 'warn', 'info', 'ok'];
     const sorted = [...results].sort(
-      (a, b) =>
-        severityOrder.indexOf(a.severity) - severityOrder.indexOf(b.severity),
+      (a, b) => severityOrder.indexOf(a.severity) - severityOrder.indexOf(b.severity)
     );
 
     // Build section content using shared formatter (showCategory = false)
@@ -219,7 +204,7 @@ export function renderReport(report: DoctorReport): void {
     }
 
     // Wrap in note component like Operation Summary
-    note(lines.join("\n"), pc.bold(CATEGORY_LABELS[category]));
+    note(lines.join('\n'), pc.bold(CATEGORY_LABELS[category]));
   }
 }
 
@@ -233,18 +218,15 @@ export function renderJson(report: DoctorReport): void {
 /**
  * Show a spinner while running checks.
  */
-export async function withSpinner<T>(
-  message: string,
-  fn: () => Promise<T>,
-): Promise<T> {
+export async function withSpinner<T>(message: string, fn: () => Promise<T>): Promise<T> {
   const s = spinner();
   s.start(message);
   try {
     const result = await fn();
-    s.stop(pc.green("Done"));
+    s.stop(pc.green('Done'));
     return result;
   } catch (error) {
-    s.stop(pc.red("Failed"));
+    s.stop(pc.red('Failed'));
     throw error;
   }
 }
@@ -255,27 +237,21 @@ export async function withSpinner<T>(
 export function showFixPreview(fixes: string[]): void {
   if (fixes.length === 0) return;
 
-  note(
-    fixes.map((f) => pc.gray("  • ") + f).join("\n"),
-    pc.cyan("Proposed fixes (dry run)"),
-  );
+  note(fixes.map(f => pc.gray('  • ') + f).join('\n'), pc.cyan('Proposed fixes (dry run)'));
 }
 
 /**
  * Confirm before applying fixes (unless --yes).
  */
-export async function confirmFixes(
-  ctx: DoctorContext,
-  count: number,
-): Promise<boolean> {
+export async function confirmFixes(ctx: DoctorContext, count: number): Promise<boolean> {
   if (ctx.options.yes || ctx.options.nonInteractive) {
     return true;
   }
 
   // Use Clack confirm for interactive confirmation
-  const { confirm, isCancel } = await import("@dxgjs/prompts");
+  const { confirm, isCancel } = await import('@dxgjs/prompts');
   const result = await confirm({
-    message: `Apply ${count} fix${count === 1 ? "" : "es"}?`,
+    message: `Apply ${count} fix${count === 1 ? '' : 'es'}?`,
     initialValue: true,
   });
   if (isCancel(result)) {

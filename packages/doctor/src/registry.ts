@@ -3,12 +3,7 @@
  * Central place to register and retrieve diagnostic checks by category.
  */
 
-import type {
-  DoctorCategory,
-  DoctorCheck,
-  DoctorCheckRegistryEntry,
-  DoctorContext,
-} from "./types";
+import type { DoctorCategory, DoctorCheck, DoctorCheckRegistryEntry, DoctorContext } from './types';
 
 /** Internal registry of all checks. */
 const checkRegistry = new Map<string, DoctorCheckRegistryEntry>();
@@ -42,9 +37,7 @@ export function getCheck(id: string): DoctorCheckRegistryEntry | undefined {
 /**
  * Get all checks for a specific category.
  */
-export function getChecksByCategory(
-  category: DoctorCategory
-): DoctorCheckRegistryEntry[] {
+export function getChecksByCategory(category: DoctorCategory): DoctorCheckRegistryEntry[] {
   const results: DoctorCheckRegistryEntry[] = [];
   for (const [, entry] of checkRegistry) {
     if (entry.category === category) {
@@ -65,9 +58,7 @@ export function getAllChecks(): DoctorCheckRegistryEntry[] {
  * Get all checks that should run by default for the given categories.
  * If categories is empty, returns all default checks from all categories.
  */
-export function getDefaultChecks(
-  categories?: DoctorCategory[]
-): DoctorCheckRegistryEntry[] {
+export function getDefaultChecks(categories?: DoctorCategory[]): DoctorCheckRegistryEntry[] {
   const results: DoctorCheckRegistryEntry[] = [];
   for (const [, entry] of checkRegistry) {
     if (entry.default) {

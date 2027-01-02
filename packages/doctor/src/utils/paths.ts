@@ -3,7 +3,7 @@
  * Provides cross-platform path handling for CLI output.
  */
 
-import { isAbsolute, relative, win32 } from "path";
+import { isAbsolute, relative, win32 } from 'path';
 
 /**
  * Whether a path looks like a Windows path (drive letter or UNC prefix).
@@ -11,7 +11,7 @@ import { isAbsolute, relative, win32 } from "path";
  * running on a POSIX host, where `path.relative` would not understand them.
  */
 function isWindowsPath(p: string): boolean {
-  return /^[a-zA-Z]:[\\/]/.test(p) || p.startsWith("\\\\");
+  return /^[a-zA-Z]:[\\/]/.test(p) || p.startsWith('\\\\');
 }
 
 /**
@@ -28,14 +28,12 @@ function isWindowsPath(p: string): boolean {
 export function toRelativePath(absolutePath: string, cwd: string): string {
   try {
     const useWin32 = isWindowsPath(absolutePath) || isWindowsPath(cwd);
-    const rel = useWin32
-      ? win32.relative(cwd, absolutePath)
-      : relative(cwd, absolutePath);
+    const rel = useWin32 ? win32.relative(cwd, absolutePath) : relative(cwd, absolutePath);
     // If relative path is empty (same directory), return "."
-    if (rel === "") return ".";
+    if (rel === '') return '.';
     // If relative path starts with "..", it's outside cwd - return original.
     // An absolute result means a different root (e.g. another drive) - same.
-    if (rel.startsWith("..")) return absolutePath;
+    if (rel.startsWith('..')) return absolutePath;
     if (useWin32 ? win32.isAbsolute(rel) : isAbsolute(rel)) return absolutePath;
     return normalizeSeparators(rel);
   } catch {
@@ -52,7 +50,7 @@ export function toRelativePath(absolutePath: string, cwd: string): string {
  * @returns Path with forward slashes
  */
 export function normalizeSeparators(path: string): string {
-  return path.replace(/\\/g, "/");
+  return path.replace(/\\/g, '/');
 }
 
 /**

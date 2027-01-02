@@ -9,7 +9,7 @@ import type {
   RuntimeCheckRegistryEntry,
   RuntimeCheckContext,
   RuntimeCheckResult,
-} from "./types";
+} from './types';
 
 /** Internal registry of all runtime checks. */
 const runtimeCheckRegistry = new Map<string, RuntimeCheckRegistryEntry>();
@@ -145,7 +145,10 @@ export async function runRuntimeChecks(
       const checkPromise = runRuntimeCheck(entry.id, ctx);
       let timeoutId: ReturnType<typeof setTimeout> | undefined;
       const timeoutPromise = new Promise<never>((_, reject) => {
-        timeoutId = setTimeout(() => reject(new Error(`Check "${entry.id}" timed out after ${timeout}ms`)), timeout);
+        timeoutId = setTimeout(
+          () => reject(new Error(`Check "${entry.id}" timed out after ${timeout}ms`)),
+          timeout
+        );
       });
 
       const result = await Promise.race([checkPromise, timeoutPromise]);
@@ -158,7 +161,7 @@ export async function runRuntimeChecks(
         id: entry.id,
         name: entry.name,
         category: entry.category,
-        severity: "error",
+        severity: 'error',
         message: `Check execution failed: ${error instanceof Error ? error.message : String(error)}`,
         fixable: false,
         requiresLiveDatabase: entry.requiresLiveDatabase,

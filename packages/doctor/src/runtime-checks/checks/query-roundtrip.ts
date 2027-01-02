@@ -3,10 +3,10 @@
  * Tests basic CRUD operations through Prisma Client to verify full query path works.
  */
 
-import type { RuntimeCheckContext, RuntimeCheckResult } from "../types";
-import { existsSync, readFileSync, unlinkSync, writeFileSync } from "fs";
-import { join, dirname } from "path";
-import { executeCommand, resolvePackageManagerCommand } from "@dxgjs/fs";
+import type { RuntimeCheckContext, RuntimeCheckResult } from '../types';
+import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'fs';
+import { join, dirname } from 'path';
+import { executeCommand, resolvePackageManagerCommand } from '@dxgjs/fs';
 
 /** Main query roundtrip check function */
 export async function checkQueryRoundtrip(
@@ -16,26 +16,26 @@ export async function checkQueryRoundtrip(
   const schemaPath = ctx.prismaSchemaPath;
   if (!schemaPath || !existsSync(schemaPath)) {
     return {
-      id: "database:query-roundtrip",
-      name: "Query roundtrip test",
-      category: "database",
-      severity: "info",
-      message: "Skipped — no Prisma schema found",
-      detail: "Run dxg add db to set up Prisma",
+      id: 'database:query-roundtrip',
+      name: 'Query roundtrip test',
+      category: 'database',
+      severity: 'info',
+      message: 'Skipped — no Prisma schema found',
+      detail: 'Run dxg add db to set up Prisma',
       fixable: false,
       requiresLiveDatabase: true,
     };
   }
 
   // Check if Prisma Client is generated
-  const clientDir = join(dirname(schemaPath), "..", "lib", "generated", "prisma");
+  const clientDir = join(dirname(schemaPath), '..', 'lib', 'generated', 'prisma');
   let hasClient = false;
 
   // Check for client in multiple possible locations
   const clientPaths = [
-    join(clientDir, "client.ts"),
-    join(ctx.cwd, "node_modules", ".prisma", "client"),
-    join(ctx.cwd, "node_modules", "@prisma", "client"),
+    join(clientDir, 'client.ts'),
+    join(ctx.cwd, 'node_modules', '.prisma', 'client'),
+    join(ctx.cwd, 'node_modules', '@prisma', 'client'),
   ];
 
   for (const path of clientPaths) {
@@ -47,11 +47,11 @@ export async function checkQueryRoundtrip(
 
   if (!hasClient) {
     return {
-      id: "database:query-roundtrip",
-      name: "Query roundtrip test",
-      category: "database",
-      severity: "warn",
-      message: "Skipped — Prisma Client not generated",
+      id: 'database:query-roundtrip',
+      name: 'Query roundtrip test',
+      category: 'database',
+      severity: 'warn',
+      message: 'Skipped — Prisma Client not generated',
       detail: "Run 'pnpm prisma generate' to generate client before running query test",
       fixable: false,
       requiresLiveDatabase: true,
@@ -61,38 +61,43 @@ export async function checkQueryRoundtrip(
   // Check if DATABASE_URL is configured
   if (!ctx.databaseUrl) {
     return {
-      id: "database:query-roundtrip",
-      name: "Query roundtrip test",
-      category: "database",
-      severity: "info",
-      message: "Skipped — DATABASE_URL not configured",
-      detail: "Set DATABASE_URL in .env or environment to enable query roundtrip test",
+      id: 'database:query-roundtrip',
+      name: 'Query roundtrip test',
+      category: 'database',
+      severity: 'info',
+      message: 'Skipped — DATABASE_URL not configured',
+      detail: 'Set DATABASE_URL in .env or environment to enable query roundtrip test',
       fixable: false,
       requiresLiveDatabase: true,
     };
   }
 
   // Skip file-based databases (SQLite)
-  if (ctx.databaseUrl.startsWith("file:") || ctx.databaseUrl.startsWith("sqlite:")) {
+  if (ctx.databaseUrl.startsWith('file:') || ctx.databaseUrl.startsWith('sqlite:')) {
     return {
-      id: "database:query-roundtrip",
-      name: "Query roundtrip test",
-      category: "database",
-      severity: "info",
-      message: "Skipped — file-based database (SQLite)",
-      detail: "Query roundtrip test only for server databases (PostgreSQL, MySQL, SQL Server, etc.)",
+      id: 'database:query-roundtrip',
+      name: 'Query roundtrip test',
+      category: 'database',
+      severity: 'info',
+      message: 'Skipped — file-based database (SQLite)',
+      detail:
+        'Query roundtrip test only for server databases (PostgreSQL, MySQL, SQL Server, etc.)',
       fixable: false,
       requiresLiveDatabase: true,
     };
   }
 
   const timeout = ctx.options.doctorTimeout ?? 30000;
-  const execResult = resolvePackageManagerCommand(ctx.packageManager, "execute", ["exec", "tsx", ".dxg-query-test.ts"]);
+  const execResult = resolvePackageManagerCommand(ctx.packageManager, 'execute', [
+    'exec',
+    'tsx',
+    '.dxg-query-test.ts',
+  ]);
 
   try {
     // Create a temporary test script to run CRUD operations
     const testScript = createTestScript(schemaPath);
-    const testFile = join(ctx.cwd, ".dxg-query-test.ts");
+    const testFile = join(ctx.cwd, '.dxg-query-test.ts');
 
     try {
       writeFileSync(testFile, testScript);
@@ -101,33 +106,33 @@ export async function checkQueryRoundtrip(
       const result = await executeCommand(execResult.command, execResult.args, {
         cwd: ctx.cwd,
         timeout,
-        stdio: ["ignore", "pipe", "pipe"],
+        stdio: ['ignore', 'pipe', 'pipe'],
         killDescendants: true,
       });
 
-      const output = typeof result.stdout === "string" ? result.stdout : "";
-      const stderr = typeof result.stderr === "string" ? result.stderr : "";
+      const output = typeof result.stdout === 'string' ? result.stdout : '';
+      const stderr = typeof result.stderr === 'string' ? result.stderr : '';
 
       if (result.exitCode === 0) {
         return {
-          id: "database:query-roundtrip",
-          name: "Query roundtrip test",
-          category: "database",
-          severity: "ok",
-          message: "Query roundtrip successful (CRUD operations work)",
-          detail: output.trim() || "All CRUD operations completed successfully",
+          id: 'database:query-roundtrip',
+          name: 'Query roundtrip test',
+          category: 'database',
+          severity: 'ok',
+          message: 'Query roundtrip successful (CRUD operations work)',
+          detail: output.trim() || 'All CRUD operations completed successfully',
           fixable: false,
           requiresLiveDatabase: true,
         };
       }
 
       return {
-        id: "database:query-roundtrip",
-        name: "Query roundtrip test",
-        category: "database",
-        severity: "error",
-        message: "Query roundtrip failed",
-        detail: stderr.trim() || output.trim() || "CRUD operations failed",
+        id: 'database:query-roundtrip',
+        name: 'Query roundtrip test',
+        category: 'database',
+        severity: 'error',
+        message: 'Query roundtrip failed',
+        detail: stderr.trim() || output.trim() || 'CRUD operations failed',
         fixable: false,
         requiresLiveDatabase: true,
       };
@@ -151,13 +156,13 @@ export async function checkQueryRoundtrip(
     };
 
     // Handle explicit timeout
-    if (execaError.code === "ETIMEDOUT" || execaError.timedOut) {
+    if (execaError.code === 'ETIMEDOUT' || execaError.timedOut) {
       return {
-        id: "database:query-roundtrip",
-        name: "Query roundtrip test",
-        category: "database",
-        severity: "error",
-        message: "Query roundtrip timed out",
+        id: 'database:query-roundtrip',
+        name: 'Query roundtrip test',
+        category: 'database',
+        severity: 'error',
+        message: 'Query roundtrip timed out',
         detail: `CRUD operations did not complete within ${timeout}ms`,
         fixable: false,
         requiresLiveDatabase: true,
@@ -166,12 +171,12 @@ export async function checkQueryRoundtrip(
 
     // Handle other execution failures
     return {
-      id: "database:query-roundtrip",
-      name: "Query roundtrip test",
-      category: "database",
-      severity: "error",
-      message: "Query roundtrip failed",
-      detail: execaError.message || "An unknown error occurred during query roundtrip test.",
+      id: 'database:query-roundtrip',
+      name: 'Query roundtrip test',
+      category: 'database',
+      severity: 'error',
+      message: 'Query roundtrip failed',
+      detail: execaError.message || 'An unknown error occurred during query roundtrip test.',
       fixable: false,
       requiresLiveDatabase: true,
     };
@@ -181,12 +186,12 @@ export async function checkQueryRoundtrip(
 /** Create a test script for CRUD operations */
 function createTestScript(schemaPath: string): string {
   // Read schema to find a suitable model to test
-  let modelName = "User";
+  let modelName = 'User';
   let hasEmail = true;
   let hasName = true;
 
   try {
-    const schema = readFileSync(schemaPath, "utf-8");
+    const schema = readFileSync(schemaPath, 'utf-8');
     // Find first model
     const modelMatch = schema.match(/model\s+(\w+)\s*\{/);
     if (modelMatch) {
@@ -204,7 +209,7 @@ function createTestScript(schemaPath: string): string {
   }
 
   // Determine import path for Prisma Client
-  const importPath = "@prisma/client";
+  const importPath = '@prisma/client';
 
   return `import { PrismaClient } from "${importPath}";
 
@@ -215,8 +220,8 @@ async function main() {
 
   // CREATE
   const createData: Record<string, unknown> = {};
-  ${hasEmail ? `createData.email = "test-\${Date.now()}@example.com";` : ""}
-  ${hasName ? `createData.name = "Test User";` : ""}
+  ${hasEmail ? `createData.email = "test-\${Date.now()}@example.com";` : ''}
+  ${hasName ? `createData.name = "Test User";` : ''}
 
   const created = await prisma.${modelName.toLowerCase()}.create({ data: createData });
   console.log("Created:", created.id);
@@ -255,16 +260,11 @@ main()
 
 /** Register the query roundtrip check */
 export async function registerQueryRoundtripCheck(): Promise<void> {
-  const { registerRuntimeCheck } = await import("../registry");
+  const { registerRuntimeCheck } = await import('../registry');
 
-  registerRuntimeCheck(
-    "database:query-roundtrip",
-    checkQueryRoundtrip,
-    "database",
-    {
-      defaultRun: false, // Not enabled by default - modifies database state
-      requiresLiveDatabase: true,
-      timeout: 30000,
-    }
-  );
+  registerRuntimeCheck('database:query-roundtrip', checkQueryRoundtrip, 'database', {
+    defaultRun: false, // Not enabled by default - modifies database state
+    requiresLiveDatabase: true,
+    timeout: 30000,
+  });
 }

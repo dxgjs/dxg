@@ -3,10 +3,10 @@
  * Extends the base check system with database connectivity and runtime validation.
  */
 
-import type { DoctorCategory, DoctorCheckResult, FSInterface } from "../types";
+import type { DoctorCategory, DoctorCheckResult, FSInterface } from '../types';
 
 /** Runtime check category - extends base categories */
-export type RuntimeDoctorCategory = DoctorCategory | "database";
+export type RuntimeDoctorCategory = DoctorCategory | 'database';
 
 /** Result of a runtime check */
 export interface RuntimeCheckResult extends DoctorCheckResult {
@@ -27,7 +27,7 @@ export interface RuntimeCheckContext {
   /** Path to generated Prisma Client */
   prismaClientPath: string;
   /** Detected package manager */
-  packageManager: "npm" | "pnpm" | "yarn" | "bun";
+  packageManager: 'npm' | 'pnpm' | 'yarn' | 'bun';
   /** FS abstraction for file operations */
   fs: FSInterface;
   /** CLI options */
@@ -122,4 +122,5 @@ export const RuntimeDoctorExitCode = {
   RUNTIME_ERROR: 3,
 } as const;
 
-export type RuntimeDoctorExitCode = (typeof RuntimeDoctorExitCode)[keyof typeof RuntimeDoctorExitCode];
+export type RuntimeDoctorExitCode =
+  (typeof RuntimeDoctorExitCode)[keyof typeof RuntimeDoctorExitCode];

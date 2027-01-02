@@ -3,10 +3,10 @@
  * Validates foreign keys and constraints by testing referential integrity.
  */
 
-import type { RuntimeCheckContext, RuntimeCheckResult } from "../types";
-import { existsSync, readFileSync, unlinkSync, writeFileSync } from "fs";
-import { join, dirname } from "path";
-import { executeCommand, resolvePackageManagerCommand } from "@dxgjs/fs";
+import type { RuntimeCheckContext, RuntimeCheckResult } from '../types';
+import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'fs';
+import { join, dirname } from 'path';
+import { executeCommand, resolvePackageManagerCommand } from '@dxgjs/fs';
 
 /** Main relation integrity check function */
 export async function checkRelationIntegrity(
@@ -16,25 +16,25 @@ export async function checkRelationIntegrity(
   const schemaPath = ctx.prismaSchemaPath;
   if (!schemaPath || !existsSync(schemaPath)) {
     return {
-      id: "database:relation-integrity",
-      name: "Relation integrity check",
-      category: "database",
-      severity: "info",
-      message: "Skipped — no Prisma schema found",
-      detail: "Run dxg add db to set up Prisma",
+      id: 'database:relation-integrity',
+      name: 'Relation integrity check',
+      category: 'database',
+      severity: 'info',
+      message: 'Skipped — no Prisma schema found',
+      detail: 'Run dxg add db to set up Prisma',
       fixable: false,
       requiresLiveDatabase: true,
     };
   }
 
   // Check if Prisma Client is generated
-  const clientDir = join(dirname(schemaPath), "..", "lib", "generated", "prisma");
+  const clientDir = join(dirname(schemaPath), '..', 'lib', 'generated', 'prisma');
   let hasClient = false;
 
   const clientPaths = [
-    join(clientDir, "client.ts"),
-    join(ctx.cwd, "node_modules", ".prisma", "client"),
-    join(ctx.cwd, "node_modules", "@prisma", "client"),
+    join(clientDir, 'client.ts'),
+    join(ctx.cwd, 'node_modules', '.prisma', 'client'),
+    join(ctx.cwd, 'node_modules', '@prisma', 'client'),
   ];
 
   for (const path of clientPaths) {
@@ -46,11 +46,11 @@ export async function checkRelationIntegrity(
 
   if (!hasClient) {
     return {
-      id: "database:relation-integrity",
-      name: "Relation integrity check",
-      category: "database",
-      severity: "warn",
-      message: "Skipped — Prisma Client not generated",
+      id: 'database:relation-integrity',
+      name: 'Relation integrity check',
+      category: 'database',
+      severity: 'warn',
+      message: 'Skipped — Prisma Client not generated',
       detail: "Run 'pnpm prisma generate' to generate client before running relation test",
       fixable: false,
       requiresLiveDatabase: true,
@@ -60,26 +60,26 @@ export async function checkRelationIntegrity(
   // Check if DATABASE_URL is configured
   if (!ctx.databaseUrl) {
     return {
-      id: "database:relation-integrity",
-      name: "Relation integrity check",
-      category: "database",
-      severity: "info",
-      message: "Skipped — DATABASE_URL not configured",
-      detail: "Set DATABASE_URL in .env or environment to enable relation integrity check",
+      id: 'database:relation-integrity',
+      name: 'Relation integrity check',
+      category: 'database',
+      severity: 'info',
+      message: 'Skipped — DATABASE_URL not configured',
+      detail: 'Set DATABASE_URL in .env or environment to enable relation integrity check',
       fixable: false,
       requiresLiveDatabase: true,
     };
   }
 
   // Skip file-based databases (SQLite)
-  if (ctx.databaseUrl.startsWith("file:") || ctx.databaseUrl.startsWith("sqlite:")) {
+  if (ctx.databaseUrl.startsWith('file:') || ctx.databaseUrl.startsWith('sqlite:')) {
     return {
-      id: "database:relation-integrity",
-      name: "Relation integrity check",
-      category: "database",
-      severity: "info",
-      message: "Skipped — file-based database (SQLite)",
-      detail: "Relation integrity check only for server databases with foreign key support",
+      id: 'database:relation-integrity',
+      name: 'Relation integrity check',
+      category: 'database',
+      severity: 'info',
+      message: 'Skipped — file-based database (SQLite)',
+      detail: 'Relation integrity check only for server databases with foreign key support',
       fixable: false,
       requiresLiveDatabase: true,
     };
@@ -89,24 +89,28 @@ export async function checkRelationIntegrity(
   const relations = parseSchemaRelations(schemaPath);
   if (relations.length === 0) {
     return {
-      id: "database:relation-integrity",
-      name: "Relation integrity check",
-      category: "database",
-      severity: "info",
-      message: "Skipped — no relations found in schema",
-      detail: "Add relations to your schema to enable relation integrity check",
+      id: 'database:relation-integrity',
+      name: 'Relation integrity check',
+      category: 'database',
+      severity: 'info',
+      message: 'Skipped — no relations found in schema',
+      detail: 'Add relations to your schema to enable relation integrity check',
       fixable: false,
       requiresLiveDatabase: true,
     };
   }
 
   const timeout = ctx.options.doctorTimeout ?? 30000;
-  const execResult = resolvePackageManagerCommand(ctx.packageManager, "execute", ["exec", "tsx", ".dxg-relation-test.ts"]);
+  const execResult = resolvePackageManagerCommand(ctx.packageManager, 'execute', [
+    'exec',
+    'tsx',
+    '.dxg-relation-test.ts',
+  ]);
 
   try {
     // Create a test script to verify foreign key constraints
     const testScript = createRelationTestScript(relations);
-    const testFile = join(ctx.cwd, ".dxg-relation-test.ts");
+    const testFile = join(ctx.cwd, '.dxg-relation-test.ts');
 
     try {
       writeFileSync(testFile, testScript);
@@ -115,20 +119,20 @@ export async function checkRelationIntegrity(
       const result = await executeCommand(execResult.command, execResult.args, {
         cwd: ctx.cwd,
         timeout,
-        stdio: ["ignore", "pipe", "pipe"],
+        stdio: ['ignore', 'pipe', 'pipe'],
         killDescendants: true,
       });
 
-      const output = typeof result.stdout === "string" ? result.stdout : "";
-      const stderr = typeof result.stderr === "string" ? result.stderr : "";
+      const output = typeof result.stdout === 'string' ? result.stdout : '';
+      const stderr = typeof result.stderr === 'string' ? result.stderr : '';
 
       if (result.exitCode === 0) {
         return {
-          id: "database:relation-integrity",
-          name: "Relation integrity check",
-          category: "database",
-          severity: "ok",
-          message: "Relation integrity verified",
+          id: 'database:relation-integrity',
+          name: 'Relation integrity check',
+          category: 'database',
+          severity: 'ok',
+          message: 'Relation integrity verified',
           detail: `${relations.length} relation(s) tested: foreign keys and constraints work correctly`,
           fixable: false,
           requiresLiveDatabase: true,
@@ -136,12 +140,12 @@ export async function checkRelationIntegrity(
       }
 
       return {
-        id: "database:relation-integrity",
-        name: "Relation integrity check",
-        category: "database",
-        severity: "error",
-        message: "Relation integrity check failed",
-        detail: stderr.trim() || output.trim() || "Foreign key constraint test failed",
+        id: 'database:relation-integrity',
+        name: 'Relation integrity check',
+        category: 'database',
+        severity: 'error',
+        message: 'Relation integrity check failed',
+        detail: stderr.trim() || output.trim() || 'Foreign key constraint test failed',
         fixable: false,
         requiresLiveDatabase: true,
       };
@@ -165,13 +169,13 @@ export async function checkRelationIntegrity(
     };
 
     // Handle explicit timeout
-    if (execaError.code === "ETIMEDOUT" || execaError.timedOut) {
+    if (execaError.code === 'ETIMEDOUT' || execaError.timedOut) {
       return {
-        id: "database:relation-integrity",
-        name: "Relation integrity check",
-        category: "database",
-        severity: "error",
-        message: "Relation integrity check timed out",
+        id: 'database:relation-integrity',
+        name: 'Relation integrity check',
+        category: 'database',
+        severity: 'error',
+        message: 'Relation integrity check timed out',
         detail: `Constraint test did not complete within ${timeout}ms`,
         fixable: false,
         requiresLiveDatabase: true,
@@ -180,12 +184,12 @@ export async function checkRelationIntegrity(
 
     // Handle other execution failures
     return {
-      id: "database:relation-integrity",
-      name: "Relation integrity check",
-      category: "database",
-      severity: "error",
-      message: "Relation integrity check failed",
-      detail: execaError.message || "An unknown error occurred during relation integrity test.",
+      id: 'database:relation-integrity',
+      name: 'Relation integrity check',
+      category: 'database',
+      severity: 'error',
+      message: 'Relation integrity check failed',
+      detail: execaError.message || 'An unknown error occurred during relation integrity test.',
       fixable: false,
       requiresLiveDatabase: true,
     };
@@ -201,7 +205,7 @@ function parseSchemaRelations(schemaPath: string): Array<{
   relationName?: string;
 }> {
   try {
-    const schema = readFileSync(schemaPath, "utf-8");
+    const schema = readFileSync(schemaPath, 'utf-8');
     const relations: Array<{
       fromModel: string;
       fromField: string;
@@ -244,18 +248,20 @@ function parseSchemaRelations(schemaPath: string): Array<{
 }
 
 /** Create a test script for relation integrity */
-function createRelationTestScript(relations: Array<{
-  fromModel: string;
-  fromField: string;
-  toModel: string;
-  toField?: string;
-  relationName?: string;
-}>): string {
+function createRelationTestScript(
+  relations: Array<{
+    fromModel: string;
+    fromField: string;
+    toModel: string;
+    toField?: string;
+    relationName?: string;
+  }>
+): string {
   // For simplicity, we'll test the first relation found
   const relation = relations[0];
 
   // Determine import path for Prisma Client
-  const importPath = "@prisma/client";
+  const importPath = '@prisma/client';
 
   return `import { PrismaClient } from "${importPath}";
 
@@ -316,16 +322,11 @@ main()
 
 /** Register the relation integrity check */
 export async function registerRelationIntegrityCheck(): Promise<void> {
-  const { registerRuntimeCheck } = await import("../registry");
+  const { registerRuntimeCheck } = await import('../registry');
 
-  registerRuntimeCheck(
-    "database:relation-integrity",
-    checkRelationIntegrity,
-    "database",
-    {
-      defaultRun: false, // Not enabled by default - modifies database state
-      requiresLiveDatabase: true,
-      timeout: 30000,
-    }
-  );
+  registerRuntimeCheck('database:relation-integrity', checkRelationIntegrity, 'database', {
+    defaultRun: false, // Not enabled by default - modifies database state
+    requiresLiveDatabase: true,
+    timeout: 30000,
+  });
 }
