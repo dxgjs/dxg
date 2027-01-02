@@ -13,7 +13,19 @@ import { normalizePrismaProvider, providersMatch, providerData, providerPlacehol
 import { PRISMA_PACKAGE_VERSION } from "@dxgjs/database-meta";
 import { resolveDatabaseScripts } from "@dxgjs/database-meta";
 import { resolvePackageManagerCommand, type PackageManagerAgent } from "@dxgjs/fs";
+
+// Drizzle imports
+import { inspectDrizzleDatabase } from "./drizzle-inspect";
+import { planDrizzleDatabase, type PlanDrizzleDatabaseResult } from "./drizzle-plan";
+import { executeDrizzleDatabase } from "./drizzle-execute";
+import { verifyDrizzleDatabase } from "./drizzle-verify";
+import { summarizeDrizzleDatabase, type SummarizeDrizzleDatabaseOptions } from "./drizzle-summarize";
+
+// Import types from ./types
 import type { DatabaseAnswers, DatabaseDetectionData } from "./types";
+
+// Type union for plan results
+type PlanResult = PlanDatabaseResult | PlanDrizzleDatabaseResult;
 
 // ============================================================
 // DETECT PHASE
@@ -23,7 +35,7 @@ import type { DatabaseAnswers, DatabaseDetectionData } from "./types";
 // only passes `ctx` to detect (not `answers`).
 
 async function detectPhase(
-  state: Pick<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>, "ctx">,
+  state: Pick<PipelineState<DatabaseAnswers, PlanResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>, "ctx">,
 ): Promise<DetectionResult<DatabaseDetectionData, DatabaseInspection> | undefined> {
   const { ctx } = state;
 
@@ -77,7 +89,7 @@ async function detectPhase(
 // Exported for testing.
 
 export function getPrompts(
-  state: Pick<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>, "ctx" | "answers" | "detection">,
+  state: Pick<PipelineState<DatabaseAnswers, PlanResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>, "ctx" | "answers" | "detection">,
 ): GeneratorPrompt[] {
   const { answers, detection, ctx } = state;
   const inspection = detection?.inspection;
@@ -110,10 +122,13 @@ export function getPrompts(
     prompts.push(databasePrompts[2]);
   }
 
-  // Skills prompt (index 3)
-  const needsSkillsAnswer = answers.installPrismaSkills === undefined;
-  if (needsSkillsAnswer) {
-    prompts.push(databasePrompts[3]);
+  // Skills prompt (index 3) - only for Prisma
+  const orm = answers.orm ?? "prisma";
+  if (orm === "prisma") {
+    const needsSkillsAnswer = answers.installPrismaSkills === undefined;
+    if (needsSkillsAnswer) {
+      prompts.push(databasePrompts[3]);
+    }
   }
 
   // Database scripts prompt (index 4)
@@ -146,8 +161,8 @@ export function getPrompts(
 // inspection, and gates. This is where ORM selection is finalized.
 
 async function validatePhase(
-  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>,
-): Promise<Partial<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>> | void> {
+  state: PipelineState<DatabaseAnswers, PlanResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>,
+): Promise<Partial<PipelineState<DatabaseAnswers, PlanResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>> | void> {
   const { answers, detection, ctx } = state;
 
   // --- ORM Selection (moved from detect since detect doesn't receive answers) ---
@@ -192,9 +207,35 @@ async function validatePhase(
     detection.data.orm = orm;
   }
 
-  // Drizzle is a placeholder: its flow throws a ValidationError
+  // --- ORM-specific validation ---
   if (orm === "drizzle") {
-    throw new ValidationError("Drizzle is not supported yet");
+    // Drizzle validation
+    const rawProvider = answers.provider as string | undefined;
+    let normalizedProvider: string | undefined;
+    if (rawProvider !== undefined) {
+      // Normalize Drizzle provider (same keys as Prisma for now)
+      normalizedProvider = rawProvider.toLowerCase();
+      answers.provider = normalizedProvider;
+    }
+
+    // Validate Drizzle provider
+    const { drizzleProviderData } = await import("@dxgjs/database-meta");
+    const supportedDrizzleProviders = Object.keys(drizzleProviderData);
+    if (normalizedProvider !== undefined && !drizzleProviderData[normalizedProvider as keyof typeof drizzleProviderData]) {
+      throw new ProviderUnsupportedError(normalizedProvider, supportedDrizzleProviders);
+    }
+
+    // Validate preconditions (package.json exists, etc.)
+    await checkPreconditions(ctx);
+
+    // Re-inspect with Drizzle-specific inspection
+    const finalProvider = answers.provider as string;
+    if (finalProvider) {
+      const newInspection = await inspectDrizzleDatabase(ctx, finalProvider);
+      detection!.inspection = newInspection;
+    }
+
+    return;
   }
 
   // --- Prisma Provider Validation ---
@@ -251,26 +292,37 @@ async function validatePhase(
 // ============================================================
 
 async function planPhase(
-  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>,
-): Promise<Partial<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>> | void> {
+  state: PipelineState<DatabaseAnswers, PlanResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>,
+): Promise<Partial<PipelineState<DatabaseAnswers, PlanResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>> | void> {
   const { answers, detection } = state;
   const inspection = detection?.inspection;
+  const orm = answers.orm ?? "prisma";
+
+  if (orm === "drizzle") {
+    const plan = planDrizzleDatabase(answers, inspection);
+    return { plan: plan as PlanDrizzleDatabaseResult };
+  }
 
   const plan = planDatabase(answers, inspection);
   return { plan: plan as PlanDatabaseResult };
 }
 
 // ============================================================
-// EXECUTE PHASE (handles dry-run internally)
+// EXECUTE PHASE
 // ============================================================
 
 async function executePhase(
-  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>,
-): Promise<Partial<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>> | void> {
+  state: PipelineState<DatabaseAnswers, PlanResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>,
+): Promise<Partial<PipelineState<DatabaseAnswers, PlanResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>> | void> {
   const { answers, ctx, plan } = state;
+  const orm = answers.orm ?? "prisma";
 
-  // executeDatabase now handles dry-run internally by checking ctx.dryRun
-  const execResult = await executeDatabase(answers, ctx, plan!);
+  if (orm === "drizzle") {
+    const execResult = await executeDrizzleDatabase(answers, ctx, plan as PlanDrizzleDatabaseResult);
+    return { execResult };
+  }
+
+  const execResult = await executeDatabase(answers, ctx, plan as PlanDatabaseResult);
   return { execResult };
 }
 
@@ -279,12 +331,17 @@ async function executePhase(
 // ============================================================
 
 async function verifyPhase(
-  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>,
-): Promise<Partial<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>> | void> {
+  state: PipelineState<DatabaseAnswers, PlanResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>,
+): Promise<Partial<PipelineState<DatabaseAnswers, PlanResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>> | void> {
   const { answers, ctx, plan } = state;
+  const orm = answers.orm ?? "prisma";
 
   if (!ctx.dryRun) {
-    await verifyDatabase(answers, ctx, plan!);
+    if (orm === "drizzle") {
+      await verifyDrizzleDatabase(answers, ctx, plan as PlanDrizzleDatabaseResult);
+    } else {
+      await verifyDatabase(answers, ctx, plan as PlanDatabaseResult);
+    }
   }
   return { verification: { passed: true, failures: [] } };
 }
@@ -294,10 +351,116 @@ async function verifyPhase(
 // ============================================================
 
 async function summarizePhase(
-  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>,
+  state: PipelineState<DatabaseAnswers, PlanResult, DatabaseExecResult, DatabaseDetectionData, DatabaseInspection>,
 ): Promise<void> {
   const { answers, ctx, plan, execResult, detection } = state;
-  const planData = plan!;
+  const orm = answers.orm ?? "prisma";
+
+  if (orm === "drizzle") {
+    const planData = plan as PlanDrizzleDatabaseResult;
+    const execData = execResult!;
+
+    // Build scripts added list
+    const { resolveDrizzleDatabaseScripts } = await import("@dxgjs/database-meta");
+    const scriptsAdded = resolveDrizzleDatabaseScripts(
+      answers.databaseScripts as string | undefined,
+      planData.provider,
+    );
+
+    // Build commands list in logical execution order
+    const rawAgent = ctx.awareness.packageManager;
+    const agent =
+      rawAgent && rawAgent !== "unknown"
+        ? (rawAgent as PackageManagerAgent)
+        : "npm";
+    const addResult = resolvePackageManagerCommand(agent, "add", planData.regularPackages);
+    const addDevResult = resolvePackageManagerCommand(agent, "addDev", planData.devPackages);
+
+    const depCmds: string[] = [];
+    if (planData.regularPackages.length > 0) {
+      depCmds.push(`$ ${addResult.display}`);
+    }
+    if (planData.devPackages.length > 0) {
+      depCmds.push(`$ ${addDevResult.display}`);
+    }
+
+    const commandsList: string[] = [];
+    commandsList.push(...depCmds);
+    if (planData.initRequired) {
+      commandsList.push("$ drizzle-kit generate");
+    }
+    if (planData.provider === "sqlite") {
+      commandsList.push("$ drizzle-kit push");
+    }
+    commandsList.push("$ drizzle-kit generate");
+
+    // Build created files list
+    const allCreatedFiles = [
+      ...execData.created,
+      ...(planData.initRequired ? ["drizzle.config.ts"] : []),
+    ];
+
+    // Build environment action description
+    let envHasPlaceholder = false;
+    if (planData.envExists && planData.envHasDatabaseUrl && planData.envContent) {
+      const providerPlaceholder = `{{${planData.provider.toUpperCase()}_DATABASE_URL}}`;
+      if (providerPlaceholder) {
+        const placeholderLine = `DATABASE_URL="${providerPlaceholder}"`;
+        envHasPlaceholder = planData.envContent.includes(placeholderLine);
+      }
+    }
+
+    let envActionDesc: "created" | "appended" | "preserved" | "skipped" = "skipped";
+    if (planData.envNeedsDatabaseUrl) {
+      if (!planData.envExists) {
+        envActionDesc = "created";
+      } else if (envHasPlaceholder) {
+        envActionDesc = "preserved";
+      } else {
+        envActionDesc = "appended";
+      }
+    }
+
+    const existingDrizzleSetup = planData.drizzleDeclarationsSatisfied
+      ? `Drizzle ${planData.provider ?? "unknown"}`
+      : "none";
+
+    const warnings: string[] = [
+      ...execData.warnings,
+    ];
+
+    const summarizeOptions: SummarizeDrizzleDatabaseOptions = {
+      createdFiles: allCreatedFiles,
+      updatedFiles: execData.updated,
+      skippedFiles: execData.skipped,
+      conflictFiles: execData.conflicts.map((c: { path: string; existsAs: "file" | "directory" }) => c.path),
+      schemaAction: planData.initRequired ? "created" : "skipped",
+      envAction: envActionDesc,
+      scriptsAdded,
+      commandsRun: commandsList,
+      errors: execData.warnings,
+      warnings,
+      detectedProvider: existingDrizzleSetup,
+      drizzleSetup: existingDrizzleSetup,
+      dryRun: ctx.dryRun ?? false,
+      packageManager: rawAgent,
+      helperPath: planData.helperPath,
+      requestedProvider: answers.provider as string,
+      nonInteractive: ctx.nonInteractive ?? false,
+      envWrotePlaceholder: planData.envWrotePlaceholder,
+      envDatabaseUrlLine: planData.envDatabaseUrlLine ?? undefined,
+      userProvidedDatabaseUrl: !!answers.databaseUrl,
+      installDrizzleSkills: false,
+      databaseScripts: answers.databaseScripts as string | undefined,
+      hasDatabaseUrl: !!answers.databaseUrl,
+    };
+
+    summarizeDrizzleDatabase(summarizeOptions);
+    return;
+  }
+
+  // Prisma path
+  const planData = plan as PlanDatabaseResult;
   const execData = execResult!;
   const prismaState = detection?.data?.prismaState;
 
@@ -412,20 +575,25 @@ export function getExecuteDatabase() {
   return executeDatabase;
 }
 
+/** Returns the executeDrizzleDatabase function for testing purposes. */
+export function getExecuteDrizzleDatabase() {
+  return executeDrizzleDatabase;
+}
+
 // ============================================================
 // DEFINE GENERATOR
 // ============================================================
 
 export const databaseGenerator = defineGenerator<
   DatabaseAnswers,
-  PlanDatabaseResult,
+  PlanResult,
   DatabaseExecResult,
   DatabaseDetectionData,
   DatabaseInspection
 >({
   name: "database",
   command: "db",
-  description: "Adds Prisma ORM with a selected database provider",
+  description: "Adds Prisma or Drizzle ORM with a selected database provider",
   prompts: databasePrompts, // Static prompts for CLI help
   getPrompts,
   phases: {

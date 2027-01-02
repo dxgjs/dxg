@@ -312,16 +312,14 @@ export const DEFAULT_SESSION_CONFIG = {
   multiSession: { maximumSessions: 3 },
 };
 
-// Template Path Resolution - caller-based approach
-import {
-  getTemplateBasePath,
-  createTemplateResolver,
-} from "@dxgjs/templates";
+// Template Path Resolution (works in both source and bundled dist)
+import { createTemplateResolver } from "@dxgjs/templates";
+import { getAuthTemplateBasePath } from "../../template-paths";
 
-// Caller-based template base path resolution
+// Template base path resolution
 // In source: packages/generators/src/generators/auth/templates/
 // In dist: packages/generators/dist/generators/auth/templates/
-const authTemplateBasePath = getTemplateBasePath(import.meta.url);
+const authTemplateBasePath = getAuthTemplateBasePath(import.meta.url);
 
 export const templateBasePath = authTemplateBasePath;
 

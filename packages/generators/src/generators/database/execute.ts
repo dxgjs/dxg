@@ -30,11 +30,9 @@ import {
   normalizeContent,
 } from "@dxgjs/database-meta";
 
-// Caller-based template path resolution
-import {
-  getTemplateBasePath,
-  createTemplateResolver,
-} from "@dxgjs/templates";
+// Template path resolution (works in both source and bundled dist)
+import { createTemplateResolver } from "@dxgjs/templates";
+import { getDatabaseTemplateBasePath } from "../../template-paths";
 
 import { writeEnvFile } from "../../lib/env-scripts";
 import { applySeedConfigToPrismaFile } from "./seed-config";
@@ -52,10 +50,10 @@ export interface DatabaseExecResult {
 }
 import { spinner, note } from "@dxgjs/prompts";
 
-// Caller-based template base path resolution
+// Template base path resolution (works in both source and bundled dist)
 // In source: packages/generators/src/generators/database/templates/
 // In dist: packages/generators/dist/generators/database/templates/
-const databaseTemplateBasePath = getTemplateBasePath(import.meta.url);
+const databaseTemplateBasePath = getDatabaseTemplateBasePath(import.meta.url);
 const resolveDbTemplate = createTemplateResolver(databaseTemplateBasePath);
 
 // Patch providerData with correct template paths using caller-based resolution
