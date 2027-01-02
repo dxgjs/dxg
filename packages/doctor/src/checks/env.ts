@@ -4,7 +4,11 @@
  * Aligned with the database generator's actual behavior.
  */
 
-import type { DoctorContext, DoctorCheckResult, DoctorCategory } from "../types";
+import type {
+  DoctorContext,
+  DoctorCheckResult,
+  DoctorCategory,
+} from "../types";
 import { readFileSync, existsSync } from "fs";
 import { join } from "path";
 import { ensureGitignoreEntry } from "@dxgjs/ast";
@@ -19,12 +23,35 @@ import {
 
 /**
  * Check if a DATABASE_URL value is a placeholder (template) that needs user input.
- * Placeholders contain template tokens like USER, PASSWORD, HOST, DATABASE.
+ * Placeholders contain exact uppercase template tokens: USER, PASSWORD, HOST, DATABASE
+ * as they appear in the DXG generator's providerPlaceholders (e.g.,
+ * "postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public").
+ * This checks for the tokens as standalone URL components, not substrings of real values.
  */
 function isPlaceholderUrl(value: string): boolean {
-  const placeholderTokens = ["USER", "PASSWORD", "HOST", "DATABASE"];
-  const upperValue = value.toUpperCase();
-  return placeholderTokens.some((token) => upperValue.includes(token));
+  // The DXG placeholders use uppercase tokens as complete URL path/query segments:
+  // - USER appears as "USER:" or "user=USER"
+  // - PASSWORD appears as ":PASSWORD@" or "password=PASSWORD"
+  // - HOST appears as "@HOST:" or "host=HOST"
+  // - DATABASE appears as "/DATABASE" or "/DATABASE?" or "database=DATABASE"
+  //
+  // Real URLs have lowercase or mixed-case values (user, pass, localhost, mydb).
+  // We check for the exact uppercase token patterns used in providerPlaceholders.
+  const placeholderPatterns = [
+    /USER:/, // USER:PASSWORD
+    /:PASSWORD@/, // USER:PASSWORD@
+    /@HOST:/, // @HOST:port
+    /@HOST;/, // sqlserver: @HOST;database
+    /@HOST:[0-9]+/, // @HOST:26257 etc. (using [0-9]+ instead of \d+)
+    /@HOST\?/, // @HOST?...
+    /\/DATABASE(\?|$)/, // /DATABASE? or /DATABASE at end
+    /database=DATABASE(&|$)/, // database=DATABASE& or database=DATABASE at end
+    /user=USER(&|$)/, // user=USER&
+    /password=PASSWORD(&|$)/, // password=PASSWORD&
+    /host=HOST(&|$)/, // host=HOST&
+  ];
+
+  return placeholderPatterns.some((pattern) => pattern.test(value));
 }
 import { SCHEMA_PATH, PRISMA_CONFIG_PATH } from "@dxgjs/database-meta";
 import { SUGGESTED_ADD_DB_COMMAND } from "../constants";
@@ -118,7 +145,9 @@ function extractProvider(cwd: string): string | null {
  * Check if .env file exists when needed (Prisma schema exists or DATABASE_URL referenced).
  * The database generator creates .env only when DATABASE_URL is needed.
  */
-async function checkDotenvExists(ctx: DoctorContext): Promise<DoctorCheckResult> {
+async function checkDotenvExists(
+  ctx: DoctorContext,
+): Promise<DoctorCheckResult> {
   const envPath = join(ctx.cwd, ".env");
 
   // Check if Prisma schema exists (generator would need .env)
@@ -129,7 +158,7 @@ async function checkDotenvExists(ctx: DoctorContext): Promise<DoctorCheckResult>
     joinPath(ctx.cwd, "packages", "database", "prisma", "schema.prisma"),
     joinPath(ctx.cwd, "apps", "api", "prisma", "schema.prisma"),
   ];
-  const hasPrismaSchema = possibleSchemaPaths.some(p => existsSyncFs(p));
+  const hasPrismaSchema = possibleSchemaPaths.some((p) => existsSyncFs(p));
 
   // Check if .env.example exists (user may have their own config)
   const examplePath = join(ctx.cwd, ".env.example");
@@ -153,7 +182,10 @@ async function checkDotenvExists(ctx: DoctorContext): Promise<DoctorCheckResult>
             await ctx.fs.writeSecureFile(envPath, content);
           } else {
             // Generator creates minimal .env with DATABASE_URL placeholder
-            await ctx.fs.writeSecureFile(envPath, "# Environment variables\nDATABASE_URL=\"\"\n");
+            await ctx.fs.writeSecureFile(
+              envPath,
+              '# Environment variables\nDATABASE_URL=""\n',
+            );
           }
         },
       };
@@ -186,7 +218,9 @@ async function checkDotenvExists(ctx: DoctorContext): Promise<DoctorCheckResult>
  * Generator behavior: SQLite gets valid file URL (file:./dev.db), server providers get empty placeholder.
  * Detects placeholder URLs (with USER/PASSWORD/HOST/DATABASE tokens) from DXG generator or prisma init.
  */
-async function checkDatabaseUrl(ctx: DoctorContext): Promise<DoctorCheckResult> {
+async function checkDatabaseUrl(
+  ctx: DoctorContext,
+): Promise<DoctorCheckResult> {
   const envPath = join(ctx.cwd, ".env");
 
   if (!existsSync(envPath)) {
@@ -204,7 +238,7 @@ async function checkDatabaseUrl(ctx: DoctorContext): Promise<DoctorCheckResult> 
   const content = readFileSync(envPath, "utf-8");
   const lines = content.split("\n");
   const databaseUrlLine = lines.find((line) =>
-    line.trim().startsWith("DATABASE_URL")
+    line.trim().startsWith("DATABASE_URL"),
   );
 
   if (!databaseUrlLine) {
@@ -219,7 +253,10 @@ async function checkDatabaseUrl(ctx: DoctorContext): Promise<DoctorCheckResult> 
     };
   }
 
-  const value = databaseUrlLine.split("=")[1]?.trim().replace(/^["']|["']$/g, "");
+  const value = databaseUrlLine
+    .split("=")[1]
+    ?.trim()
+    .replace(/^["']|["']$/g, "");
 
   if (!value || value === '""' || value === "''") {
     // Empty DATABASE_URL - check if SQLite provider (would have file: URL)
@@ -230,7 +267,8 @@ async function checkDatabaseUrl(ctx: DoctorContext): Promise<DoctorCheckResult> 
       category: "env",
       severity: "warn",
       message: "DATABASE_URL is empty in .env",
-      detail: "For SQLite: use file:./dev.db. For server providers: add your connection string",
+      detail:
+        "For SQLite: use file:./dev.db. For server providers: add your connection string",
       fixable: false, // User must provide real connection string
     };
   }
@@ -243,7 +281,8 @@ async function checkDatabaseUrl(ctx: DoctorContext): Promise<DoctorCheckResult> 
       category: "env",
       severity: "warn",
       message: "DATABASE_URL appears to be a placeholder",
-      detail: "Replace USER, PASSWORD, HOST, DATABASE with your actual connection details",
+      detail:
+        "Replace USER, PASSWORD, HOST, DATABASE with your actual connection details",
       fixable: false,
     };
   }
@@ -261,7 +300,9 @@ async function checkDatabaseUrl(ctx: DoctorContext): Promise<DoctorCheckResult> 
 /**
  * Check DATABASE_URL format validity using provider-specific validation.
  */
-async function checkDatabaseUrlFormat(ctx: DoctorContext): Promise<DoctorCheckResult> {
+async function checkDatabaseUrlFormat(
+  ctx: DoctorContext,
+): Promise<DoctorCheckResult> {
   const envPath = join(ctx.cwd, ".env");
 
   if (!existsSync(envPath)) {
@@ -278,7 +319,7 @@ async function checkDatabaseUrlFormat(ctx: DoctorContext): Promise<DoctorCheckRe
   const content = readFileSync(envPath, "utf-8");
   const lines = content.split("\n");
   const databaseUrlLine = lines.find((line) =>
-    line.trim().startsWith("DATABASE_URL")
+    line.trim().startsWith("DATABASE_URL"),
   );
 
   if (!databaseUrlLine) {
@@ -292,7 +333,10 @@ async function checkDatabaseUrlFormat(ctx: DoctorContext): Promise<DoctorCheckRe
     };
   }
 
-  const value = databaseUrlLine.split("=")[1]?.trim().replace(/^["']|["']$/g, "");
+  const value = databaseUrlLine
+    .split("=")[1]
+    ?.trim()
+    .replace(/^["']|["']$/g, "");
 
   if (!value) {
     return {
@@ -320,7 +364,10 @@ async function checkDatabaseUrlFormat(ctx: DoctorContext): Promise<DoctorCheckRe
 
   // Detect provider from Prisma schema/config for provider-specific validation
   const provider = extractProvider(ctx.cwd);
-  const providerData = provider && isSupportedProvider(provider) ? getProviderData(provider) : null;
+  const providerData =
+    provider && isSupportedProvider(provider)
+      ? getProviderData(provider)
+      : null;
 
   // Validate URL format
   try {
@@ -328,11 +375,16 @@ async function checkDatabaseUrlFormat(ctx: DoctorContext): Promise<DoctorCheckRe
 
     // Provider-specific protocol validation
     if (providerData) {
-      const expectedProtocol = providerData.instantiationPattern === "connectionString"
-        ? (providerData.prismaProvider === "postgresql" ? "postgresql:" :
-           providerData.prismaProvider === "mysql" ? "mysql:" :
-           providerData.prismaProvider === "sqlite" ? "file:" : "postgresql:")
-        : null;
+      const expectedProtocol =
+        providerData.instantiationPattern === "connectionString"
+          ? providerData.prismaProvider === "postgresql"
+            ? "postgresql:"
+            : providerData.prismaProvider === "mysql"
+              ? "mysql:"
+              : providerData.prismaProvider === "sqlite"
+                ? "file:"
+                : "postgresql:"
+          : null;
 
       // For SQLite, both file: and sqlite: are valid
       if (providerData.key === "sqlite") {
@@ -352,7 +404,7 @@ async function checkDatabaseUrlFormat(ctx: DoctorContext): Promise<DoctorCheckRe
         // Allow both postgresql: and postgres: for PostgreSQL
         const isPostgres = providerData.prismaProvider === "postgresql";
         const protocolMatches = isPostgres
-          ? (url.protocol === "postgresql:" || url.protocol === "postgres:")
+          ? url.protocol === "postgresql:" || url.protocol === "postgres:"
           : url.protocol === expectedProtocol;
 
         if (!protocolMatches) {
@@ -369,7 +421,13 @@ async function checkDatabaseUrlFormat(ctx: DoctorContext): Promise<DoctorCheckRe
       }
     } else {
       // Fallback to generic validation when provider unknown
-      const validProtocols = ["postgresql:", "postgres:", "mysql:", "sqlite:", "file:"];
+      const validProtocols = [
+        "postgresql:",
+        "postgres:",
+        "mysql:",
+        "sqlite:",
+        "file:",
+      ];
       if (!validProtocols.includes(url.protocol)) {
         return {
           id: "env:database-url-format",
@@ -377,7 +435,8 @@ async function checkDatabaseUrlFormat(ctx: DoctorContext): Promise<DoctorCheckRe
           category: "env",
           severity: "warn",
           message: `DATABASE_URL protocol "${url.protocol}" may not be supported`,
-          detail: "Supported: postgresql://, postgres://, mysql://, sqlite://, file://",
+          detail:
+            "Supported: postgresql://, postgres://, mysql://, sqlite://, file://",
           fixable: false,
         };
       }
@@ -425,7 +484,9 @@ async function checkDatabaseUrlFormat(ctx: DoctorContext): Promise<DoctorCheckRe
  * .env.local is not recommended because it can contain secrets that might be committed.
  * The generator uses .env (which is gitignored) for environment variables.
  */
-async function checkDotenvLocal(ctx: DoctorContext): Promise<DoctorCheckResult> {
+async function checkDotenvLocal(
+  ctx: DoctorContext,
+): Promise<DoctorCheckResult> {
   const envLocalPath = join(ctx.cwd, ".env.local");
 
   if (existsSync(envLocalPath)) {
@@ -435,7 +496,8 @@ async function checkDotenvLocal(ctx: DoctorContext): Promise<DoctorCheckResult> 
       category: "env",
       severity: "warn",
       message: ".env.local file found",
-      detail: "Use .env instead (gitignored by generator). .env.local may not be gitignored and could leak secrets.",
+      detail:
+        "Use .env instead (gitignored by generator). .env.local may not be gitignored and could leak secrets.",
       fixable: false,
     };
   }
@@ -455,7 +517,9 @@ async function checkDotenvLocal(ctx: DoctorContext): Promise<DoctorCheckResult> 
  * Uses glob patterns to check all .env* files, entropy-based detection,
  * and includes timeout protection for git commands.
  */
-async function checkNoSecretsInGit(ctx: DoctorContext): Promise<DoctorCheckResult> {
+async function checkNoSecretsInGit(
+  ctx: DoctorContext,
+): Promise<DoctorCheckResult> {
   const { executeCommand } = await import("@dxgjs/fs");
   const { glob } = await import("@dxgjs/fs");
 
@@ -580,7 +644,10 @@ function detectSecrets(content: string): string[] {
 
     for (const pattern of secretKeyPatterns) {
       if (pattern.test(trimmed)) {
-        const value = trimmed.split("=")[1]?.trim().replace(/^["']|["']$/g, "");
+        const value = trimmed
+          .split("=")[1]
+          ?.trim()
+          .replace(/^["']|["']$/g, "");
         if (value && value.length > 8 && !isPlaceholderValue(value)) {
           secrets.push(`${trimmed.split("=")[0]}=<REDACTED>`);
           break;
@@ -608,7 +675,10 @@ function detectSecrets(content: string): string[] {
     }
 
     // Strategy 3: High-entropy strings (base64, hex, random strings > 20 chars)
-    const value = trimmed.split("=")[1]?.trim().replace(/^["']|["']$/g, "");
+    const value = trimmed
+      .split("=")[1]
+      ?.trim()
+      .replace(/^["']|["']$/g, "");
     if (value && value.length >= 20) {
       const entropy = calculateEntropy(value);
       // Entropy > 3.5 bits/char suggests random/generated secret
