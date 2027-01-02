@@ -187,11 +187,11 @@ describe("npm link regression", () => {
     expect(output).not.toContain("██╔══██╗");
   });
 
-  test("--orm drizzle fails with a non-zero exit code", { timeout: 30000 }, () => {
+  test("--orm drizzle works with sqlite provider", { timeout: 30000 }, () => {
     let output = "";
     let exitCode: number | null = 0;
     try {
-      execSync(
+      output = execSync(
         `node "${cliDistIndex}" add database --orm drizzle --provider sqlite --non-interactive --dry-run`,
         {
           cwd: testDir,
@@ -201,14 +201,16 @@ describe("npm link regression", () => {
           env: { ...process.env, VITEST: undefined },
         },
       );
+      exitCode = 0;
     } catch (error) {
       const e = error as { status?: number | null; stdout?: string; stderr?: string };
       exitCode = e.status ?? null;
       output = `${e.stdout ?? ""}${e.stderr ?? ""}`;
     }
 
-    expect(exitCode).not.toBe(0);
-    expect(output).toContain("Drizzle is not supported yet");
+    expect(exitCode).toBe(0);
+    // Should succeed and show the dry-run plan
+    expect(output).toContain("Drizzle database setup complete!");
   });
 
   test("no 'Cannot find module' errors in any command (core regression check)", { timeout: 120000 }, () => {

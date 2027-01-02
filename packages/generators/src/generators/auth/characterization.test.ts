@@ -276,6 +276,8 @@ interface CharacterizationSnapshot {
     executeCommand: { command: string; args: string[] } | null;
   }>;
   writtenFiles: Record<string, { bytes: number; sha256: string }>;
+  /** Dry-run only: describes what would be executed without actually running */
+  wouldRun?: string[];
 }
 
 function normalizeContent(content: string): string {
@@ -410,6 +412,7 @@ function captureSnapshot(
       }
       return out;
     })(),
+    wouldRun: execResult.wouldRun,
   };
 }
 

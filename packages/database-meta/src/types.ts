@@ -30,10 +30,43 @@ export interface DatabaseScriptCatalogEntry {
 
 export type DatabaseScriptCatalog = Record<string, DatabaseScriptCatalogEntry>;
 
+/** Drizzle ORM provider data — templateName only (caller-based resolution via @dxgjs/templates). */
+export interface DrizzleProviderData {
+  key: string;
+  name: string;
+  displayName: string;
+  drizzleDialect: string;
+  driverPackage: string;
+  drizzleImport: string;
+  devDependencies: string[];
+  dependencies: string[];
+  templateName: string;
+  templateOutputPath: string;
+  instantiationPattern: "connectionString" | "individualParams";
+  notes: string;
+  recommendedScripts: string[];
+}
+
+/** Drizzle script catalog entry. */
+export interface DrizzleScriptCatalogEntry {
+  command: string;
+  hint: string;
+  recommended: boolean;
+}
+
+/** Drizzle script catalog type. */
+export type DrizzleScriptCatalog = Record<string, DrizzleScriptCatalogEntry>;
+
 /** Prisma declaration classification (7.x verification policy). */
 export type PrismaVersionClass =
   | "satisfied" // declares a valid 7.x version or range (not prerelease, not 8.x)
   | "incompatible" // any 6.x / 8.x / prerelease — conflict, abort before install
+  | "missing"; // not declared at all (fresh project, or repairable install)
+
+/** Drizzle declaration classification (0.x verification policy). */
+export type DrizzleVersionClass =
+  | "satisfied" // declares a valid 0.x version or range (not prerelease, not 1.x)
+  | "incompatible" // any 1.x / prerelease — conflict, abort before install
   | "missing"; // not declared at all (fresh project, or repairable install)
 
 /** Read-only project inspection for the database generator/doctor. */
@@ -82,6 +115,26 @@ export interface DatabaseInspection {
   helperCandidates: string[];
   /** The default helper path, already normalized. */
   defaultHelperPath: string;
+
+  // Drizzle-specific fields (optional for backward compatibility with existing inspections)
+  /** drizzle.config.ts exists on disk. */
+  drizzleConfigExists?: boolean;
+  /** drizzle/schema.ts exists on disk. */
+  drizzleSchemaExists?: boolean;
+  /** drizzle/ directory exists. */
+  drizzleDirExists?: boolean;
+  /** drizzle-kit declaration class (0.x verification policy). */
+  drizzleKitVersion?: DrizzleVersionClass;
+  /** Declared drizzle-kit spec string, when present. */
+  drizzleKitDeclaredSpec?: string;
+  /** drizzle-orm declaration class (0.x verification policy). */
+  drizzleOrmVersion?: DrizzleVersionClass;
+  /** Declared drizzle-orm spec string, when present. */
+  drizzleOrmDeclaredSpec?: string;
+  /** drizzle-kit physically installed (agent-aware probe). */
+  drizzleKitInstalled?: boolean;
+  /** drizzle-orm physically installed (agent-aware probe). */
+  drizzleOrmInstalled?: boolean;
 }
 
 /** Prisma provider detection state. */

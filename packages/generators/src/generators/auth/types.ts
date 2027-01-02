@@ -1,8 +1,19 @@
 
 import type { AuthInspection } from "./auth-meta";
 import type { PrismaState } from "@dxgjs/database-meta";
+import type { AuthState } from "./detect-auth-state";
 
 export type { AuthInspection } from "./auth-meta";
+
+/**
+ * Detection data returned by the detect phase.
+ * Carries auth state, Prisma state, inspection, and conflict info.
+ */
+export interface AuthDetectionData {
+  authState: AuthState;
+  prismaState: PrismaState;
+  inspection: AuthInspection;
+}
 
 // AuthAnswers: User-provided answers from prompts
 export interface AuthAnswers extends Record<string, unknown> {
@@ -96,6 +107,8 @@ export interface AuthExecResult {
   commandsRun: string[];
   errors: string[];
   packageManager?: string;
+  /** Dry-run only: describes what would be executed without actually running */
+  wouldRun?: string[];
 }
 
 // AuthSummaryData: Data passed to summarizeAuth

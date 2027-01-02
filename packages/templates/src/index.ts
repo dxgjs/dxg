@@ -892,7 +892,17 @@ export async function compileFile(
 ): Promise<(data: TemplateData) => Promise<string>> {
   // Prevent path traversal by resolving to real paths and validating they're within the templates directory
   const baseDir = resolve(__dirname, "..", "templates");
-  const fullPath = filePath.startsWith("/") ? filePath : resolve(baseDir, filePath);
+  // Normalize path separators for cross-platform path traversal detection
+  const normalizedFilePath = filePath.replace(/\\/g, "/");
+  const fullPath = normalizedFilePath.startsWith("/") ? normalizedFilePath : resolve(baseDir, normalizedFilePath);
+
+  // Check for path traversal BEFORE realpath (which fails if file doesn't exist)
+  const resolvedBaseDir = resolve(baseDir);
+  const resolvedFullPath = resolve(fullPath);
+
+  if (!resolvedFullPath.startsWith(resolvedBaseDir + sep) && resolvedFullPath !== resolvedBaseDir) {
+    throw new Error("Path traversal attempt detected: file path must be within templates directory");
+  }
 
   const realBaseDir = await realpath(baseDir);
   const realFullPath = await realpath(fullPath);

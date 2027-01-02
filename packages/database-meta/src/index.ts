@@ -15,7 +15,7 @@
  */
 
 // Version
-export { PRISMA_PINNED_VERSION, PRISMA_CLI_VERSION, PRISMA_PACKAGE_VERSION } from "./version";
+export { PRISMA_PINNED_VERSION, PRISMA_CLI_VERSION, PRISMA_PACKAGE_VERSION, DRIZZLE_PINNED_VERSION, DRIZZLE_PACKAGE_VERSION, DRIZZLE_ORM_VERSION } from "./version";
 
 // Paths
 export {
@@ -24,6 +24,9 @@ export {
   PRISMA_CONFIG_PATH,
   SCHEMA_PATH,
   ENV_PATH,
+  DRIZZLE_CONFIG_PATH,
+  DRIZZLE_SCHEMA_PATH,
+  DRIZZLE_GENERATOR_OUTPUT,
 } from "./paths";
 
 // Providers
@@ -35,7 +38,7 @@ export {
   type ProviderData,
 } from "./providers";
 
-// Scripts
+// Scripts (Prisma)
 export {
   databaseScriptCatalog,
   SEED_SCRIPT_NAME,
@@ -47,6 +50,27 @@ export {
   type DatabaseScriptCatalog,
   type DatabaseScriptCatalogEntry,
 } from "./scripts";
+
+// Scripts (Drizzle)
+export {
+  drizzleScriptCatalog,
+  drizzleProviderScripts,
+  drizzleRecommendedScripts,
+  resolveDrizzleDatabaseScripts,
+} from "./drizzle-scripts";
+export type {
+  DrizzleScriptCatalog,
+  DrizzleScriptCatalogEntry,
+} from "./drizzle-scripts";
+
+// Drizzle Providers
+export {
+  drizzleProviderData,
+  SUPPORTED_DRIZZLE_PROVIDERS,
+  getDrizzleProviderData,
+  isSupportedDrizzleProvider,
+  type DrizzleProviderData,
+} from "./drizzle-providers";
 
 // Prisma args
 export { buildPrismaInitArgs } from "./prisma-args";
@@ -78,9 +102,11 @@ export {
 export {
   parseVersion,
   classifyPrismaVersion,
+  classifyDrizzleVersion,
   declaredVersion,
   specName,
   type PrismaVersionClass,
+  type DrizzleVersionClass,
 } from "./version-classify";
 
 // Schema utilities

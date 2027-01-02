@@ -7,22 +7,11 @@ import { executeAuth, assertDatabaseExists } from "./execute";
 import { verifyAuth } from "./verify";
 import { summarizeAuth } from "./summarize";
 import { authPrompts } from "./prompts";
-import type { AuthAnswers, AuthPlan, AuthExecResult, AuthInspection } from "./types";
-import type { PrismaState } from "@dxgjs/database-meta";
+import type { AuthAnswers, AuthDetectionData, AuthInspection, AuthPlan, AuthExecResult } from "./types";
 import { DEFAULT_OAUTH_PROVIDERS, DEFAULT_EMAIL_PROVIDER, AUTH_CONFIG_PATH, AUTH_CLIENT_PATH, EMAIL_DIR } from "./auth-meta";
 import { validateRelativeTsPath, validateRelativeDirPath } from "./validation";
 import { getOAuthProviders, getWith2FA, getWithEmailVerification, getWithOrganization } from "./types";
 import { defineGenerator, type DetectionResult } from "../../define-generator";
-
-/**
- * Detection data returned by the detect phase.
- * Carries auth state, Prisma state, inspection, and conflict info.
- */
-export interface AuthDetectionData {
-  authState: Awaited<ReturnType<typeof detectAuthState>>;
-  prismaState: PrismaState;
-  inspection: AuthInspection;
-}
 
 /**
  * Build non-interactive answers from CLI flags.
@@ -111,22 +100,21 @@ function hasCliAnswers(cliAnswers: Record<string, unknown>): boolean {
  * - detect: runs detectAuthState, detectPrismaState, inspectAuth, conflict check
  * - validate: fail-fast assertDatabaseExists
  * - plan: planAuth from plan.ts
- * - execute: executeAuth from execute.ts
+ * - execute: executeAuth from execute.ts (handles dry-run internally)
  * - verify: verifyAuth from verify.ts
  * - summarize: summarizeAuth from summarize.ts
- * - simulateExecution: dry-run execResult construction
  * - getPrompts: conditional authPrompts based on CLI answers
  */
 export const authGenerator: Generator = defineGenerator<
   AuthAnswers,
   AuthPlan,
   AuthExecResult,
-  AuthDetectionData
+  AuthDetectionData,
+  AuthInspection
 >({
   name: "auth",
   command: "auth",
   description: "Add Better Auth with React Email to Next.js App Router",
-  generatorType: "auth",
   prompts: authPrompts,
 
   // Dynamic prompt resolution: return prompts only for interactive mode
@@ -158,7 +146,7 @@ export const authGenerator: Generator = defineGenerator<
       const inspection = await inspectAuth(ctx);
 
       // Check for conflicts with existing auth installation
-      let conflictInfo: DetectionResult<AuthDetectionData>["conflictInfo"] = undefined;
+      let conflictInfo: DetectionResult<AuthDetectionData, AuthInspection>["conflictInfo"] = undefined;
       if (authState.installed && !ctx.force) {
         const conflict = await getAuthConflictInfo(ctx, DEFAULT_OAUTH_PROVIDERS);
         if (conflict.hasConflict) {
@@ -220,7 +208,7 @@ export const authGenerator: Generator = defineGenerator<
 
     /**
      * EXECUTE PHASE
-     * Executes the plan (or skipped in dry-run when simulateExecution handles it).
+     * Executes the plan (handles dry-run internally by checking state.ctx.dryRun).
      */
     execute: async (state) => {
       const { ctx, answers, plan, detection } = state;
@@ -277,42 +265,5 @@ export const authGenerator: Generator = defineGenerator<
         executionAnswers: answers,
       });
     },
-  },
-
-  /**
-   * SIMULATE EXECUTION (DRY-RUN)
-   * Replicates the dry-run execResult construction from the original auth-generator.ts.
-   * Called instead of execute phase when dryRun is true.
-   */
-  simulateExecution: async (state) => {
-    const { ctx, plan, detection } = state;
-    if (!plan || !detection?.data) {
-      throw new Error("Plan or detection data missing in simulateExecution");
-    }
-
-    const dryRunExecResult: AuthExecResult = {
-      installedDeps: plan.dependencyPlan.dependencies,
-      skippedDeps: [],
-      createdFiles: plan.filePlan
-        .filter((f) => f.action === "create")
-        .map((f) => f.path),
-      updatedFiles: plan.filePlan
-        .filter((f) => f.action === "update")
-        .map((f) => f.path),
-      skippedFiles: plan.filePlan
-        .filter((f) => f.action === "skip")
-        .map((f) => f.path),
-      conflictFiles: plan.filePlan
-        .filter((f) => f.action === "conflict")
-        .map((f) => f.path),
-      schemaAction: plan.schemaPlan.action,
-      envAction: plan.envPlan.action,
-      scriptsAdded: Object.keys(plan.scriptPlan.scriptsToAdd),
-      commandsRun: plan.verificationPlan.commandsToRun,
-      errors: [],
-      packageManager: ctx.awareness.packageManager,
-    };
-
-    state.execResult = dryRunExecResult;
   },
 });

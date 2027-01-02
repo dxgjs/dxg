@@ -36,3 +36,7 @@ logs
 
 # TypeScript build info
 *.tsbuildinfo
+
+# Development artifacts
+DRIZZLE_AGENT_PROMPT.md
+packages/templates/test-templates/

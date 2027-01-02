@@ -1,0 +1,18 @@
+import "dotenv/config";
+import { drizzle } from "{{drizzleImport}}";
+import mysql from "mysql2/promise";
+
+// Fail loudly at import time: a missing DATABASE_URL must never silently
+// DXG writes an empty placeholder for server providers and drivers are lazy,
+// so the empty string must be accepted to allow out-of-the-box db:seed.
+const connectionString = process.env.DATABASE_URL;
+
+if (connectionString === undefined) {
+  throw new Error(
+    "DATABASE_URL is not set. Add it to your .env file or export it in your environment.",
+  );
+}
+
+// mysql2 uses individual connection parameters
+const pool = mysql.createPool(connectionString);
+export const db = drizzle(pool);

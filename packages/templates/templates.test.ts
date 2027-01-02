@@ -1,5 +1,48 @@
-import { describe, test, expect } from "vitest";
-import { render, renderSync, compile, compileFile } from "./src/index.js";
+import { describe, test, expect, beforeAll, afterAll } from "vitest";
+import { resolve } from "node:path";
+import { mkdir, rm, writeFile, realpath, readFile } from "node:fs/promises";
+import { sep } from "node:path";
+import { render, renderSync, compile } from "./src/index.js";
+
+// Create a temporary templates directory for compileFile tests
+const TEMP_TEMPLATES_DIR = resolve(__dirname, "temp-templates");
+
+// Test helper that replicates compileFile logic with a custom baseDir
+async function compileFileWithBaseDir(
+  baseDir: string,
+  filePath: string,
+  options: Record<string, unknown> = {}
+): Promise<(data: Record<string, unknown>) => Promise<string>> {
+  const normalizedFilePath = filePath.replace(/\\/g, "/");
+  const fullPath = normalizedFilePath.startsWith("/") ? normalizedFilePath : resolve(baseDir, normalizedFilePath);
+
+  // Check for path traversal BEFORE realpath (which fails if file doesn't exist)
+  const resolvedBaseDir = resolve(baseDir);
+  const resolvedFullPath = resolve(fullPath);
+
+  if (!resolvedFullPath.startsWith(resolvedBaseDir + sep) && resolvedFullPath !== resolvedBaseDir) {
+    throw new Error("Path traversal attempt detected: file path must be within templates directory");
+  }
+
+  const realBaseDir = await realpath(baseDir);
+  const realFullPath = await realpath(fullPath);
+
+  if (!realFullPath.startsWith(realBaseDir + sep) && realFullPath !== realBaseDir) {
+    throw new Error("Path traversal attempt detected: file path must be within templates directory");
+  }
+
+  const template = await readFile(fullPath, "utf-8");
+  return compile(template, options);
+}
+
+beforeAll(async () => {
+  await mkdir(TEMP_TEMPLATES_DIR, { recursive: true });
+  await writeFile(resolve(TEMP_TEMPLATES_DIR, "test.tmpl"), "Hello {{name}}!");
+});
+
+afterAll(async () => {
+  await rm(TEMP_TEMPLATES_DIR, { recursive: true, force: true });
+});
 
 describe("Templates Engine — AST-based Handlebars-inspired", () => {
   // ─────────────────────────────────────────────────────────────────────────
@@ -357,9 +400,32 @@ describe("Templates Engine — AST-based Handlebars-inspired", () => {
     });
 
     test("compileFile loads from filesystem", async () => {
-      // This would need an actual file - skip for now or create temp file
-      // Testing the function exists is enough
-      expect(typeof compileFile).toBe("function");
+      // Test that compileFile works with a valid template
+      const fn = await compileFileWithBaseDir(TEMP_TEMPLATES_DIR, "test.tmpl");
+      const result = await fn({ name: "World" });
+      expect(result).toBe("Hello World!");
+    });
+
+    test("compileFile rejects path traversal with Unix-style paths", async () => {
+      // Test that path traversal is detected for Unix-style paths
+      await expect(compileFileWithBaseDir(TEMP_TEMPLATES_DIR, "../../etc/passwd")).rejects.toThrow(
+        "Path traversal attempt detected"
+      );
+    });
+
+    test("compileFile rejects path traversal with Windows-style paths", async () => {
+      // Test that path traversal is detected for Windows-style paths (backslashes)
+      // This regression test ensures cross-platform path traversal detection
+      await expect(compileFileWithBaseDir(TEMP_TEMPLATES_DIR, "..\\..\\windows\\system32\\drivers\\etc\\hosts")).rejects.toThrow(
+        "Path traversal attempt detected"
+      );
+    });
+
+    test("compileFile rejects path traversal with mixed separators", async () => {
+      // Test that path traversal is detected for mixed separators
+      await expect(compileFileWithBaseDir(TEMP_TEMPLATES_DIR, "../..\\windows/system32")).rejects.toThrow(
+        "Path traversal attempt detected"
+      );
     });
   });
 

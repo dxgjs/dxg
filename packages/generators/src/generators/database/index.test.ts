@@ -95,7 +95,7 @@ describe("Database Generator", () => {
     expect(databaseGenerator).toBeDefined();
     expect(databaseGenerator.name).toBe("database");
     expect(databaseGenerator.description).toBe(
-      "Adds Prisma ORM with a selected database provider",
+      "Adds Prisma or Drizzle ORM with a selected database provider",
     );
     expect(Array.isArray(databaseGenerator.prompts)).toBe(true);
   });

@@ -15,6 +15,90 @@ import { readFileAsString } from "./plan";
 import { InstallerFailureError, SpawnError, ValidationError } from "@dxgjs/errors";
 
 /**
+ * Build a dry-run execResult for auth generator.
+ * Called when ctx.dryRun is true to record what would be executed.
+ * Does NOT write files - uses wouldRun array to describe planned operations.
+ */
+function buildDryRunAuthExecResult(
+  _answers: import("./types").AuthAnswers,
+  ctx: GeneratorContext,
+  plan: AuthPlan,
+  inspection: AuthInspection,
+): AuthExecResult {
+  const wouldRun: string[] = [];
+
+  // Describe .env action
+  if (!inspection.envExists) {
+    wouldRun.push(`create .env with ${Object.keys(plan.envPlan.varsToAdd).length} variables`);
+  } else if (Object.keys(plan.envPlan.varsToAdd).length > 0 || Object.keys(plan.envPlan.varsToUpdate).length > 0) {
+    wouldRun.push(`update .env (add ${Object.keys(plan.envPlan.varsToAdd).length}, update ${Object.keys(plan.envPlan.varsToUpdate).length})`);
+  } else {
+    wouldRun.push("skip .env (no changes needed)");
+  }
+
+  // Describe Prisma schema action
+  switch (plan.schemaPlan.action) {
+    case "merged":
+      wouldRun.push("merge Prisma schema (add auth models)");
+      break;
+    case "generated":
+      wouldRun.push("generate Prisma schema");
+      break;
+    case "appended":
+      wouldRun.push("append to Prisma schema");
+      break;
+    default:
+      wouldRun.push("skip Prisma schema (no changes needed)");
+  }
+
+  // Describe file operations
+  const createCount = plan.filePlan.filter((f) => f.action === "create").length;
+  const updateCount = plan.filePlan.filter((f) => f.action === "update").length;
+  const skipCount = plan.filePlan.filter((f) => f.action === "skip").length;
+  const conflictCount = plan.filePlan.filter((f) => f.action === "conflict").length;
+
+  if (createCount > 0) wouldRun.push(`create ${createCount} file(s)`);
+  if (updateCount > 0) wouldRun.push(`update ${updateCount} file(s)`);
+  if (skipCount > 0) wouldRun.push(`skip ${skipCount} file(s)`);
+  if (conflictCount > 0) wouldRun.push(`conflict: ${conflictCount} file(s)`);
+
+  // Describe dependency installation
+  const depCount = plan.dependencyPlan.dependencies.length + plan.dependencyPlan.devDependencies.length;
+  if (depCount > 0) {
+    wouldRun.push(`install ${depCount} package(s)`);
+  } else {
+    wouldRun.push("skip dependencies (already satisfied)");
+  }
+
+  // Describe scripts
+  const scriptCount = Object.keys(plan.scriptPlan.scriptsToAdd).length;
+  if (scriptCount > 0) {
+    wouldRun.push(`add ${scriptCount} package.json script(s)`);
+  }
+
+  // Describe commands that would run
+  for (const cmd of plan.verificationPlan.commandsToRun) {
+    wouldRun.push(`run: ${cmd}`);
+  }
+
+  return {
+    installedDeps: plan.dependencyPlan.dependencies,
+    skippedDeps: [...plan.dependencyPlan.dependencies, ...plan.dependencyPlan.devDependencies],
+    createdFiles: plan.filePlan.filter((f) => f.action === "create").map((f) => f.path),
+    updatedFiles: plan.filePlan.filter((f) => f.action === "update").map((f) => f.path),
+    skippedFiles: plan.filePlan.filter((f) => f.action === "skip").map((f) => f.path),
+    conflictFiles: plan.filePlan.filter((f) => f.action === "conflict").map((f) => f.path),
+    schemaAction: plan.schemaPlan.action,
+    envAction: plan.envPlan.action,
+    scriptsAdded: Object.keys(plan.scriptPlan.scriptsToAdd),
+    commandsRun: plan.verificationPlan.commandsToRun,
+    errors: [],
+    packageManager: ctx.awareness.packageManager,
+    wouldRun,
+  };
+}
+
+/**
  * Fail-fast guard: `dxg add auth` requires an existing database
  * (`prisma/schema.prisma`, produced by `dxg add db`). No database,
  * no auth — throw before any action (install, file writes) runs.
@@ -47,6 +131,11 @@ export async function executeAuth(
   // Applies to both real runs and dry-runs.
   await assertDatabaseExists(ctx);
 
+  // Dry-run: return planned operations without executing
+  if (ctx.dryRun) {
+    return buildDryRunAuthExecResult(answers, ctx, plan, inspection);
+  }
+
   const fs = ctx.fs;
   const installedDeps: string[] = [];
   const skippedDeps: string[] = [];
@@ -56,8 +145,6 @@ export async function executeAuth(
   const conflictFiles: string[] = [];
   const scriptsAdded: string[] = [];
   const commandsRun: string[] = [];
-  let schemaAction: AuthExecResult["schemaAction"] = "skipped";
-  let envAction: AuthExecResult["envAction"] = "skipped";
   const errors: string[] = [];
 
   // 1. Install dependencies — one spinner, start/stop around the install.
@@ -158,13 +245,13 @@ export async function executeAuth(
   }
 
   await writeEnvFile(envPath, envMutation);
-  envAction = plan.envPlan.action;
+  const envAction = plan.envPlan.action;
 
   // 3. Write Prisma schema — fast local write, no spinner.
   if (plan.schemaPlan.mergedSchema) {
     await fs.writeFile(PRISMA_SCHEMA_PATH, plan.schemaPlan.mergedSchema);
   }
-  schemaAction = plan.schemaPlan.action;
+  const schemaAction = plan.schemaPlan.action;
 
   // 4. Run prisma generate — one spinner, start/stop around the command.
   {

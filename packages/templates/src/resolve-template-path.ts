@@ -7,8 +7,35 @@
  * both source (development) and bundled (dist) contexts.
  */
 
-import { dirname, join } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { realpathSync } from "node:fs";
+
+/**
+ * Validates that a resolved path is within the base directory to prevent path traversal.
+ * Normalizes backslashes to forward slashes for cross-platform compatibility.
+ * Uses realpathSync on the base path to prevent symlink bypass.
+ */
+function validateTemplatePath(basePath: string, templateName: string): string {
+  // Normalize path separators for cross-platform path traversal detection
+  const normalizedTemplateName = templateName.replace(/\\/g, "/");
+  const fullPath = normalizedTemplateName.startsWith("/")
+    ? normalizedTemplateName
+    : resolve(basePath, normalizedTemplateName);
+
+  // Check for path traversal using resolved paths
+  // Use realpathSync on basePath to prevent symlink bypass
+  // For fullPath, use resolve() since the file may not exist yet;
+  // compileFile() provides a second layer of defense with realpath() on both paths
+  const resolvedBasePath = realpathSync(resolve(basePath));
+  const resolvedFullPath = resolve(fullPath);
+
+  if (!resolvedFullPath.startsWith(resolvedBasePath + sep) && resolvedFullPath !== resolvedBasePath) {
+    throw new Error("Template path traversal detected");
+  }
+
+  return fullPath;
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Public API
@@ -46,7 +73,7 @@ export function getTemplateBasePath(importMetaUrl: string): string {
  * @returns Function that resolves template names to absolute paths
  */
 export function createTemplateResolver(basePath: string) {
-  return (templateName: string): string => join(basePath, templateName);
+  return (templateName: string): string => validateTemplatePath(basePath, templateName);
 }
 
 /**
@@ -59,5 +86,5 @@ export function createTemplateResolver(basePath: string) {
  */
 export function resolveTemplatePath(importMetaUrl: string, templateName: string): string {
   const basePath = getTemplateBasePath(importMetaUrl);
-  return join(basePath, templateName);
+  return validateTemplatePath(basePath, templateName);
 }

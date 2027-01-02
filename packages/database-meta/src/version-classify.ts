@@ -1,4 +1,14 @@
-export type { PrismaVersionClass } from "./types";
+/** Prisma declaration classification (7.x verification policy). */
+export type PrismaVersionClass =
+  | "satisfied" // declares a valid 7.x version or range (not prerelease, not 8.x)
+  | "incompatible" // any 6.x / 8.x / prerelease — conflict, abort before install
+  | "missing"; // not declared at all (fresh project, or repairable install)
+
+/** Drizzle declaration classification (0.x verification policy). */
+export type DrizzleVersionClass =
+  | "satisfied" // declares a valid 0.x version or range (not prerelease, not 1.x)
+  | "incompatible" // any 1.x / prerelease — conflict, abort before install
+  | "missing"; // not declared at all (fresh project, or repairable install)
 
 /**
  * Minimal semver parsing — major.minor.patch as numbers, prerelease kept as
@@ -90,6 +100,80 @@ export function classifyPrismaVersion(
   if (raw === "" || raw === "*" || raw === "latest") return "missing"; // no usable pin — treat as absent
   if (isValid7xVersion(raw)) return "satisfied";
   if (rangeAcceptsValid7x(raw)) return "satisfied";
+  return "incompatible";
+}
+
+// ============================================================================
+// Drizzle version classification (0.x branch)
+// ============================================================================
+
+/**
+ * True when a bare version (no range operators) is a valid 0.x version.
+ * Accepts any 0.x.y version (not prerelease).
+ */
+function isValid0xVersion(raw: string): boolean {
+  const parsed = parseVersion(raw.trim());
+  return parsed.major === 0 && parsed.prerelease === "";
+}
+
+/**
+ * True when a semver range expression's FLOOR is within the 0.x branch
+ * and the range does not admit 1.x or prerelease versions.
+ * Accepts ranges like ^0.33.0, ~0.33.0, >=0.33.0 <1, etc.
+ */
+function rangeAcceptsValid0x(range: string): boolean {
+  const parts = range.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return false;
+  if (parts.some((p) => /-\w/.test(p))) return false; // prerelease/RC
+  let floorMinor = -1; // the range's lowest possible 0.x minor
+  for (const part of parts) {
+    const floor = /^(\^|~|>=)(\d+)\.(\d+)(?:\.\d+)?$/.exec(part);
+    if (floor) {
+      const [, op, M, m] = floor;
+      if (Number(M) !== 0) return false;
+      if (op === "^" || op === "~" || op === ">=") {
+        const minor = Number(m);
+        floorMinor = floorMinor === -1 ? minor : Math.max(floorMinor, minor);
+      }
+      continue;
+    }
+    const gt = /^>(?!=)(\d+)\.(\d+)\.(\d+)$/.exec(part);
+    if (gt) {
+      const [, M, m, p] = gt;
+      if (Number(M) !== 0) return false;
+      const minor = Number(m) + (Number(p) > 0 ? 0 : 1);
+      if (minor < 0) return false;
+      floorMinor = floorMinor === -1 ? minor : Math.max(floorMinor, minor);
+      continue;
+    }
+    const lt = /^<(?!=)(\d+)(?:\.(\d+))?(?:\.\d+)?$/.exec(part);
+    if (lt) {
+      // Only an upper bound that keeps the whole 0 major is valid.
+      if (Number(lt[1]) !== 1) return false;
+      continue;
+    }
+    // Exact bare version inside an AND expression
+    if (/^\d+\.\d+\.\d+$/.test(part)) {
+      return isValid0xVersion(part);
+    }
+    return false; // wildcards, ||, hyphen ranges: unverified — incompatible
+  }
+  // The range must have a floor within 0.x (not just <1 alone)
+  return floorMinor !== -1;
+}
+
+/**
+ * Classifies a declared drizzle-orm / drizzle-kit version string against the
+ * 0.x verification policy.
+ */
+export function classifyDrizzleVersion(
+  declared: string | undefined,
+): "satisfied" | "incompatible" | "missing" {
+  if (declared === undefined) return "missing";
+  const raw = declared.trim();
+  if (raw === "" || raw === "*" || raw === "latest") return "missing";
+  if (isValid0xVersion(raw)) return "satisfied";
+  if (rangeAcceptsValid0x(raw)) return "satisfied";
   return "incompatible";
 }
 
