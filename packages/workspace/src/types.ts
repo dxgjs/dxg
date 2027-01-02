@@ -11,7 +11,7 @@ export interface WorkspaceResult {
 }
 
 export interface FrameworkInfo {
-  name: "next-app" | "next-pages" | "next" | "vite" | "astro" | "react-router" | "unknown";
+  name: 'next-app' | 'next-pages' | 'next' | 'vite' | 'astro' | 'react-router' | 'unknown';
   detected: boolean;
   version?: string;
 }
