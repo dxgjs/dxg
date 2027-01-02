@@ -1,10 +1,8 @@
+import type { Generator, GeneratorContext, GeneratorPrompt, FSInterface } from './types';
 import type {
-  Generator,
-  GeneratorContext,
-  GeneratorPrompt,
-  FSInterface,
-} from "./types";
-import type { PromptDefinition, GeneratorContext as TerminalGeneratorContext } from "@dxgjs/terminal";
+  PromptDefinition,
+  GeneratorContext as TerminalGeneratorContext,
+} from '@dxgjs/terminal';
 import {
   DXGError,
   ValidationError,
@@ -14,11 +12,11 @@ import {
   BuildBlockedError,
   SpawnError,
   isDXGError,
-} from "@dxgjs/errors";
-import { UnifiedPrompts } from "@dxgjs/terminal";
-import { isCancel } from "@dxgjs/prompts";
-import type { DependencyInstaller } from "./install/types";
-import type { TemplateData } from "@dxgjs/templates";
+} from '@dxgjs/errors';
+import { UnifiedPrompts } from '@dxgjs/terminal';
+import { isCancel } from '@dxgjs/prompts';
+import type { DependencyInstaller } from './install/types';
+import type { TemplateData } from '@dxgjs/templates';
 
 /**
  * Detection result returned by the optional detect phase.
@@ -87,33 +85,31 @@ export interface GeneratorPhases<
 > {
   /** Optional detection phase - runs BEFORE prompts */
   detect?: (
-    state: Pick<PipelineState<TAnswers, TPlan, TExecResult, TDetection>, "ctx" | "answers">,
+    state: Pick<PipelineState<TAnswers, TPlan, TExecResult, TDetection>, 'ctx' | 'answers'>
   ) => Promise<DetectionResult<TDetection> | undefined>;
 
   /** Validate answers and context - throws ValidationError on failure */
   validate: (
-    state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>,
+    state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>
   ) => Promise<Partial<PipelineState<TAnswers, TPlan, TExecResult, TDetection>> | void>;
 
   /** Create execution plan from validated answers */
   plan: (
-    state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>,
+    state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>
   ) => Promise<Partial<PipelineState<TAnswers, TPlan, TExecResult, TDetection>> | void>;
 
   /** Execute the plan (or simulate in dry-run) */
   execute: (
-    state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>,
+    state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>
   ) => Promise<Partial<PipelineState<TAnswers, TPlan, TExecResult, TDetection>> | void>;
 
   /** Verify execution results */
   verify: (
-    state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>,
+    state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>
   ) => Promise<Partial<PipelineState<TAnswers, TPlan, TExecResult, TDetection>> | void>;
 
   /** Summarize and render output via TerminalRenderer */
-  summarize: (
-    state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>,
-  ) => Promise<void>;
+  summarize: (state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>) => Promise<void>;
 }
 
 /**
@@ -132,7 +128,7 @@ export interface DefineGeneratorConfig<
   /** Human-readable description */
   description: string;
   /** Generator type for TerminalRenderer rendering */
-  generatorType: "database" | "auth";
+  generatorType: 'database' | 'auth';
 
   /** Static prompts (used when getPrompts is not provided) */
   prompts?: GeneratorPrompt[];
@@ -141,8 +137,8 @@ export interface DefineGeneratorConfig<
   getPrompts?: (
     state: Pick<
       PipelineState<TAnswers, TPlan, TExecResult, TDetection>,
-      "ctx" | "answers" | "detection"
-    >,
+      'ctx' | 'answers' | 'detection'
+    >
   ) => GeneratorPrompt[] | Promise<GeneratorPrompt[]>;
 
   /** All pipeline phases */
@@ -150,18 +146,18 @@ export interface DefineGeneratorConfig<
 
   /** Optional dry-run simulation hook - generators can override to customize dry-run behavior */
   simulateExecution?: (
-    state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>,
+    state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>
   ) => Promise<Partial<PipelineState<TAnswers, TPlan, TExecResult, TDetection>> | void>;
 
   /** Optional: custom error handler for wrapping/transforming errors */
   onError?: (
     error: unknown,
-    state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>,
+    state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>
   ) => never;
 
   /** Optional: cleanup function called after summarize (success or error) */
   cleanup?: (
-    state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>,
+    state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>
   ) => Promise<void> | void;
 }
 
@@ -170,7 +166,7 @@ export interface DefineGeneratorConfig<
  */
 function mergeAnswers<TAnswers extends Record<string, unknown>>(
   cliAnswers: Record<string, unknown>,
-  defaults: Partial<TAnswers> = {},
+  defaults: Partial<TAnswers> = {}
 ): TAnswers {
   return { ...defaults, ...cliAnswers } as TAnswers;
 }
@@ -182,14 +178,16 @@ function createGeneratorContext(
   terminalCtx: TerminalGeneratorContext,
   extra: {
     fs: FSInterface;
-    templates: { render: (template: string, data: TemplateData) => Promise<string> };
+    templates: {
+      render: (template: string, data: TemplateData) => Promise<string>;
+    };
     installer?: DependencyInstaller;
-  },
+  }
 ): GeneratorContext {
   return {
     fs: extra.fs,
     templates: extra.templates,
-    awareness: terminalCtx.awareness as GeneratorContext["awareness"],
+    awareness: terminalCtx.awareness as GeneratorContext['awareness'],
     dryRun: terminalCtx.dryRun,
     force: terminalCtx.force,
     nonInteractive: terminalCtx.nonInteractive,
@@ -202,7 +200,7 @@ function createGeneratorContext(
  */
 async function resolvePrompts<TAnswers, TPlan, TExecResult, TDetection>(
   config: DefineGeneratorConfig<TAnswers, TPlan, TExecResult, TDetection>,
-  state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>,
+  state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>
 ): Promise<GeneratorPrompt[]> {
   if (config.getPrompts) {
     return config.getPrompts({
@@ -219,14 +217,9 @@ async function resolvePrompts<TAnswers, TPlan, TExecResult, TDetection>(
  * Runs prompts sequentially: resolves prompts, runs first prompt, updates answers, repeats.
  * This allows later prompts to depend on earlier answers (e.g., provider-specific prompts).
  */
-async function runPrompts<
-  TAnswers extends Record<string, unknown>,
-  TPlan,
-  TExecResult,
-  TDetection,
->(
+async function runPrompts<TAnswers extends Record<string, unknown>, TPlan, TExecResult, TDetection>(
   config: DefineGeneratorConfig<TAnswers, TPlan, TExecResult, TDetection>,
-  state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>,
+  state: PipelineState<TAnswers, TPlan, TExecResult, TDetection>
 ): Promise<Partial<TAnswers>> {
   if (state.nonInteractive || !process.stdout.isTTY) {
     return {};
@@ -244,22 +237,31 @@ async function runPrompts<
     // Run only the first prompt (sequential prompting)
     const prompt = prompts[0];
     try {
-      const promptDefinitions: PromptDefinition[] = [{
-        type: prompt.type === "text" ? "text" : prompt.type,
-        name: prompt.name,
-        message: prompt.message,
-        initialValue: prompt.initialValue ?? prompt.default,
-        placeholder: prompt.helpDescription,
-        options: prompt.choices?.map((c) => ({ label: c.name, value: c.value, hint: c.hint })),
-        required: prompt.type !== "confirm",
-        validate: prompt.validate,
-      }];
+      const promptDefinitions: PromptDefinition[] = [
+        {
+          type: prompt.type === 'text' ? 'text' : prompt.type,
+          name: prompt.name,
+          message: prompt.message,
+          initialValue: prompt.initialValue ?? prompt.default,
+          placeholder: prompt.helpDescription,
+          options: prompt.choices?.map(c => ({
+            label: c.name,
+            value: c.value,
+            hint: c.hint,
+          })),
+          required: prompt.type !== 'confirm',
+          validate: prompt.validate,
+        },
+      ];
 
       const answer = await UnifiedPrompts.ask(promptDefinitions, state.ctx);
       // Merge the single answer
       Object.assign(allAnswers, answer);
       // Update state for next iteration
-      state = { ...state, answers: { ...state.answers, ...allAnswers } as TAnswers };
+      state = {
+        ...state,
+        answers: { ...state.answers, ...allAnswers } as TAnswers,
+      };
     } catch (error) {
       if (isCancel(error)) {
         throw error; // Re-throw cancellation to be caught by run()
@@ -283,61 +285,58 @@ function defaultErrorHandler(error: unknown, _state: PipelineState): never {
     // Check for common error patterns and wrap appropriately
     const message = error.message.toLowerCase();
 
-    if (message.includes("template") && message.includes("not found")) {
-      throw new TemplateMissingError(
-        message.replace(/.*template.*?:\s*/i, ""),
-        { cause: error },
-      );
+    if (message.includes('template') && message.includes('not found')) {
+      throw new TemplateMissingError(message.replace(/.*template.*?:\s*/i, ''), { cause: error });
     }
 
-    if (message.includes("provider") && message.includes("not supported")) {
+    if (message.includes('provider') && message.includes('not supported')) {
       throw new ProviderUnsupportedError(
-        message.replace(/.*provider["\s]*(.*?)["\s]*is.*/i, "$1"),
+        message.replace(/.*provider["\s]*(.*?)["\s]*is.*/i, '$1'),
         [],
-        { cause: error },
+        { cause: error }
       );
     }
 
-    if (message.includes("build") && message.includes("blocked")) {
+    if (message.includes('build') && message.includes('blocked')) {
       throw new BuildBlockedError(
-        message.match(/blocked.*?:\s*(.*)/i)?.[1]?.split(",").map((s) => s.trim()) ?? [],
-        { cause: error },
+        message
+          .match(/blocked.*?:\s*(.*)/i)?.[1]
+          ?.split(',')
+          .map(s => s.trim()) ?? [],
+        { cause: error }
       );
     }
 
-    if (message.includes("install") && message.includes("fail")) {
-      throw new InstallerFailureError(
-        "installation",
-        error.message,
-        { cause: error },
-      );
+    if (message.includes('install') && message.includes('fail')) {
+      throw new InstallerFailureError('installation', error.message, {
+        cause: error,
+      });
     }
 
-    if (message.includes("spawn") || message.includes("eacces") || message.includes("enoent")) {
-      throw new SpawnError(
-        "unknown",
-        [],
-        error.message,
-        { cause: error },
-      );
+    if (message.includes('spawn') || message.includes('eacces') || message.includes('enoent')) {
+      throw new SpawnError('unknown', [], error.message, { cause: error });
     }
 
-    if (message.includes("validation") || message.includes("invalid") || message.includes("required")) {
+    if (
+      message.includes('validation') ||
+      message.includes('invalid') ||
+      message.includes('required')
+    ) {
       throw new ValidationError(error.message, { cause: error });
     }
 
     // Unknown error - wrap as DXGError
-    throw new DXGError("DXG_ERR_UNKNOWN", error.message, {
+    throw new DXGError('DXG_ERR_UNKNOWN', error.message, {
       cause: error,
       expected: false,
-      recoveryAction: "abort",
+      recoveryAction: 'abort',
     });
   }
 
   // Non-Error thrown
-  throw new DXGError("DXG_ERR_UNKNOWN", String(error), {
+  throw new DXGError('DXG_ERR_UNKNOWN', String(error), {
     expected: false,
-    recoveryAction: "abort",
+    recoveryAction: 'abort',
   });
 }
 
@@ -361,9 +360,7 @@ export function defineGenerator<
   TPlan = unknown,
   TExecResult = unknown,
   TDetection = unknown,
->(
-  config: DefineGeneratorConfig<TAnswers, TPlan, TExecResult, TDetection>,
-): Generator {
+>(config: DefineGeneratorConfig<TAnswers, TPlan, TExecResult, TDetection>): Generator {
   const {
     name,
     command,
@@ -379,7 +376,7 @@ export function defineGenerator<
   // Validate required phases
   if (!phases.validate || !phases.plan || !phases.execute || !phases.verify || !phases.summarize) {
     throw new Error(
-      "defineGenerator: all phases (validate, plan, execute, verify, summarize) are required",
+      'defineGenerator: all phases (validate, plan, execute, verify, summarize) are required'
     );
   }
 
@@ -395,7 +392,8 @@ export function defineGenerator<
       // Extract flags from CLI answers and merge with context flags
       const dryRun = (cliAnswers.dryRun as boolean) ?? terminalCtx.dryRun ?? false;
       const force = (cliAnswers.force as boolean) ?? terminalCtx.force ?? false;
-      const nonInteractive = (cliAnswers.nonInteractive as boolean) ?? terminalCtx.nonInteractive ?? false;
+      const nonInteractive =
+        (cliAnswers.nonInteractive as boolean) ?? terminalCtx.nonInteractive ?? false;
 
       // Use the full GeneratorContext passed by CLI (has fs, templates, awareness, installer)
       // Override only the flags from CLI answers
@@ -424,21 +422,23 @@ export function defineGenerator<
         // PHASE 0: DETECT (optional) - runs BEFORE prompts
         // ============================================================
         if (phases.detect) {
-          const detection = await phases.detect({ ctx: state.ctx, answers: state.answers });
+          const detection = await phases.detect({
+            ctx: state.ctx,
+            answers: state.answers,
+          });
           if (detection) {
             state = { ...state, detection };
 
             // Check prerequisites
             if (!detection.hasPrereqs) {
               throw new ValidationError(
-                detection.conflictInfo?.message ??
-                  "Prerequisites not met for this generator",
+                detection.conflictInfo?.message ?? 'Prerequisites not met for this generator'
               );
             }
 
             // Handle conflict
             if (detection.conflictInfo?.hasConflict) {
-              const { TerminalRenderer } = await import("@dxgjs/terminal");
+              const { TerminalRenderer } = await import('@dxgjs/terminal');
               TerminalRenderer.renderOutro({
                 success: false,
                 dryRun: state.dryRun,
@@ -455,7 +455,10 @@ export function defineGenerator<
         // ============================================================
         // Run prompts sequentially: each prompt can depend on previous answers
         const promptAnswers = await runPrompts(config, state);
-        state = { ...state, answers: { ...state.answers, ...promptAnswers } as TAnswers };
+        state = {
+          ...state,
+          answers: { ...state.answers, ...promptAnswers } as TAnswers,
+        };
 
         // ============================================================
         // PHASE 3: VALIDATE
@@ -529,8 +532,10 @@ export function defineGenerator<
 export function createFullGeneratorContext(
   terminalCtx: TerminalGeneratorContext,
   fs: FSInterface,
-  templates: { render: (template: string, data: TemplateData) => Promise<string> },
-  installer?: DependencyInstaller,
+  templates: {
+    render: (template: string, data: TemplateData) => Promise<string>;
+  },
+  installer?: DependencyInstaller
 ): GeneratorContext {
   return createGeneratorContext(terminalCtx, { fs, templates, installer });
 }
@@ -548,7 +553,8 @@ export type InferPlan<T> = T extends DefineGeneratorConfig<any, infer P, any, an
 /**
  * Type helper to extract the exec result type from a defineGenerator config.
  */
-export type InferExecResult<T> = T extends DefineGeneratorConfig<any, any, infer E, any> ? E : never;
+export type InferExecResult<T> =
+  T extends DefineGeneratorConfig<any, any, infer E, any> ? E : never;
 
 /**
  * Type helper to extract the detection type from a defineGenerator config.

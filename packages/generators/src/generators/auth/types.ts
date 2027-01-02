@@ -1,8 +1,7 @@
+import type { AuthInspection } from './auth-meta';
+import type { PrismaState } from '@dxgjs/database-meta';
 
-import type { AuthInspection } from "./auth-meta";
-import type { PrismaState } from "@dxgjs/database-meta";
-
-export type { AuthInspection } from "./auth-meta";
+export type { AuthInspection } from './auth-meta';
 
 // AuthAnswers: User-provided answers from prompts
 export interface AuthAnswers extends Record<string, unknown> {
@@ -15,7 +14,7 @@ export interface AuthAnswers extends Record<string, unknown> {
   authHelperPath: string;
   authClientPath: string;
   emailDir: string;
-  authScripts: "recommended" | "customize" | "skip";
+  authScripts: 'recommended' | 'customize' | 'skip';
   installAuthSkills: boolean;
 }
 
@@ -25,7 +24,7 @@ export function getOAuthProviders(answers: AuthAnswers): string[] {
 }
 
 export function getWith2FA(answers: AuthAnswers): boolean {
-  return answers.plugins.includes("twoFactor");
+  return answers.plugins.includes('twoFactor');
 }
 
 export function getWithEmailVerification(answers: AuthAnswers): boolean {
@@ -33,7 +32,7 @@ export function getWithEmailVerification(answers: AuthAnswers): boolean {
 }
 
 export function getWithOrganization(answers: AuthAnswers): boolean {
-  return answers.plugins.includes("organization");
+  return answers.plugins.includes('organization');
 }
 
 // AuthPlan: Complete plan returned by planAuth
@@ -53,12 +52,12 @@ export interface AuthPlan {
 export interface FilePlanEntry {
   path: string;
   template: string;
-  action: "create" | "update" | "skip" | "conflict";
+  action: 'create' | 'update' | 'skip' | 'conflict';
   reason: string;
 }
 
 export interface SchemaPlan {
-  action: "merged" | "generated" | "appended" | "skipped";
+  action: 'merged' | 'generated' | 'appended' | 'skipped';
   mergedSchema?: string;
   addedModels: string[];
   updatedModels: string[];
@@ -67,7 +66,7 @@ export interface SchemaPlan {
 }
 
 export interface EnvPlan {
-  action: "created" | "written" | "appended" | "preserved" | "skipped";
+  action: 'created' | 'written' | 'appended' | 'preserved' | 'skipped';
   varsToAdd: Record<string, string>;
   varsToUpdate: Record<string, string>;
   warnings: string[];
@@ -90,8 +89,8 @@ export interface AuthExecResult {
   updatedFiles: string[];
   skippedFiles: string[];
   conflictFiles: string[];
-  schemaAction: "merged" | "generated" | "appended" | "skipped";
-  envAction: "created" | "written" | "appended" | "preserved" | "skipped";
+  schemaAction: 'merged' | 'generated' | 'appended' | 'skipped';
+  envAction: 'created' | 'written' | 'appended' | 'preserved' | 'skipped';
   scriptsAdded: string[];
   commandsRun: string[];
   errors: string[];
@@ -109,8 +108,8 @@ export interface AuthSummaryData {
   execResult: AuthExecResult;
   inspection: AuthInspection;
   dryRun: boolean;
-  schemaPlan: AuthPlan["schemaPlan"];
-  envPlan: AuthPlan["envPlan"];
+  schemaPlan: AuthPlan['schemaPlan'];
+  envPlan: AuthPlan['envPlan'];
   /** Prisma database state (for showing database prerequisite in summary) */
   prismaState?: PrismaState;
   /** Whether running in non-interactive mode (suppresses intro) */

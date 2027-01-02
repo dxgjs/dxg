@@ -35,7 +35,9 @@
   "scripts": {
     "build": "tsup",
     "clean": "rimraf dist",
-    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "format": "prettier --write --cache . --ignore-path=../../.prettierignore",
+    "format:check": "prettier --check --cache . --ignore-path=../../.prettierignore",
     "lint": "eslint .",
     "prepack": "pnpm build",
     "test": "vitest run",
@@ -61,6 +63,7 @@
     "esbuild-plugin-copy": "^2.1.1",
     "eslint": "10.17.0",
     "execa": "10.2.1",
+    "prettier": "^3.10.3",
     "rimraf": "^6.1.6",
     "tsup": "9.0.0",
     "typescript": "^6.0.3",

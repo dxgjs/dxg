@@ -1,20 +1,20 @@
-import type { ProjectAwareness } from "@dxgjs/workspace";
-import type { DependencyInstaller } from "./install/types";
-import type { TemplateData } from "@dxgjs/templates";
-type FS = typeof import("@dxgjs/fs");
+import type { ProjectAwareness } from '@dxgjs/workspace';
+import type { DependencyInstaller } from './install/types';
+import type { TemplateData } from '@dxgjs/templates';
+type FS = typeof import('@dxgjs/fs');
 
 export interface FSInterface {
-  pathExists: FS["pathExists"];
-  readFile: FS["readFile"];
-  writeFile: FS["writeFile"];
-  writeSecureFile: FS["writeSecureFile"];
-  stat: FS["stat"];
-  mkdir: FS["mkdir"];
-  readdir: FS["readdir"];
-  readJson: FS["readJson"];
-  writeJson: FS["writeJson"];
-  exists: FS["pathExists"];
-  glob: FS["glob"];
+  pathExists: FS['pathExists'];
+  readFile: FS['readFile'];
+  writeFile: FS['writeFile'];
+  writeSecureFile: FS['writeSecureFile'];
+  stat: FS['stat'];
+  mkdir: FS['mkdir'];
+  readdir: FS['readdir'];
+  readJson: FS['readJson'];
+  writeJson: FS['writeJson'];
+  exists: FS['pathExists'];
+  glob: FS['glob'];
   [key: string]: unknown;
 }
 
@@ -43,7 +43,7 @@ export interface GeneratorContext {
 }
 
 export interface GeneratorPrompt {
-  type: "text" | "confirm" | "select" | "multiselect";
+  type: 'text' | 'confirm' | 'select' | 'multiselect';
   name: string;
   message: string;
   /** Optional imperative description for CLI --help (e.g., "Enable email & password authentication"). If omitted, falls back to message. */
@@ -60,7 +60,10 @@ export interface Generator {
   command: string;
   description: string;
   prompts: GeneratorPrompt[];
-  run(answers: Record<string, unknown>, context: GeneratorContext): Promise<void | GeneratorExecutionResult>;
+  run(
+    answers: Record<string, unknown>,
+    context: GeneratorContext
+  ): Promise<void | GeneratorExecutionResult>;
 }
 
 /**

@@ -16,7 +16,7 @@
  * generators own their own dependency plans.
  */
 
-import type { PackageManagerAgent as BasePackageManagerAgent } from "@dxgjs/fs";
+import type { PackageManagerAgent as BasePackageManagerAgent } from '@dxgjs/fs';
 
 /**
  * A single dependency spec as a generator plans it.
@@ -61,12 +61,7 @@ export type PackageManagerName = BasePackageManagerAgent;
  * distinguishes them — unlike `ProjectAwareness.packageManager`, which
  * stays a coarse display name.
  */
-export type PackageManagerAgent =
-  | "npm"
-  | "pnpm"
-  | "yarn"
-  | "yarn@berry"
-  | "bun";
+export type PackageManagerAgent = 'npm' | 'pnpm' | 'yarn' | 'yarn@berry' | 'bun';
 
 /** Why an install failed, when we can tell. Union of normalized kinds. */
 export type DependencyInstallFailureReason =
@@ -77,30 +72,30 @@ export type DependencyInstallFailureReason =
    * dependency tree IS populated). Not an installation failure — a policy
    * outcome.
    */
-  | "build-script-blocked"
+  | 'build-script-blocked'
   /**
    * Resolution/installation itself failed: package not found (E404 /
    * ERR_PNPM_FETCH_404), peer conflicts, network…
    */
-  | "installation-failed"
+  | 'installation-failed'
   /**
    * An APPROVED dependency lifecycle script ran and failed (node-gyp /
    * prebuild-install). pnpm/npm propagate the script's own exit code; yarn
    * berry normalizes to 1.
    */
-  | "native-build-failed"
+  | 'native-build-failed'
   /**
    * Install exited 0 (or was classified recoverable) but a required
    * artifact the plan promised is missing on disk — the silent-drift
    * hazard npm/bun/yarn-berry create when they block scripts with a
    * warning and exit 0.
    */
-  | "missing-binary"
+  | 'missing-binary'
   /**
    * The post-install artifact checks failed (generated client absent,
    * expected file not written) — the project is not operational yet.
    */
-  | "verification-failed"
+  | 'verification-failed'
   /**
    * The lockfile-only refresh that follows a manifest reconciliation
    * failed: package.json states the commanded specs again, but the
@@ -109,9 +104,9 @@ export type DependencyInstallFailureReason =
    * hard-fail on (ERR_PNPM_OUTDATED_LOCKFILE). Surfaced, never
    * silently skipped: a drifted lockfile is a CI-breaking landmine.
    */
-  | "lockfile-sync"
+  | 'lockfile-sync'
   /** Non-zero exit we could not map to a known signature. */
-  | "unknown";
+  | 'unknown';
 
 /**
  * Normalized result of ONE install command (a dev-deps or deps batch).
@@ -153,9 +148,7 @@ export type DependencyInstallResult =
  * where prisma-client writes its output) — this is deliberately NOT a
  * generic framework, just a function shape.
  */
-export type DependencyArtifactVerifier = (
-  projectRoot: string,
-) => Promise<string[]>;
+export type DependencyArtifactVerifier = (projectRoot: string) => Promise<string[]>;
 
 /**
  * The installer seam exposed (optionally) on GeneratorContext. Generators
@@ -174,7 +167,7 @@ export interface DependencyInstaller {
    */
   install(
     plan: DependencyPlan,
-    options: DependencyInstallOptions,
+    options: DependencyInstallOptions
   ): Promise<DependencyInstallResult>;
 }
 

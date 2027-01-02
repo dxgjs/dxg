@@ -6,24 +6,12 @@
  * causes OOM). We test getPrompts directly and verify prompt structure.
  */
 
-import {
-  describe,
-  test,
-  expect,
-  beforeEach,
-  afterEach,
-  beforeAll,
-} from "vitest";
-import type { GeneratorPrompt } from "../../types";
+import { describe, test, expect, beforeEach, afterEach, beforeAll } from 'vitest';
+import type { GeneratorPrompt } from '../../types';
 
-import {
-  getGetPrompts,
-  getDatabasePrompts,
-  resetMocks,
-  cleanupGlobals,
-} from "./test-setup";
+import { getGetPrompts, getDatabasePrompts, resetMocks, cleanupGlobals } from './test-setup';
 
-describe("Database Generator - Database Scripts Prompts", () => {
+describe('Database Generator - Database Scripts Prompts', () => {
   beforeEach(() => {
     resetMocks();
   });
@@ -32,33 +20,36 @@ describe("Database Generator - Database Scripts Prompts", () => {
     cleanupGlobals();
   });
 
-  test("databaseScripts prompt exists in prompts array", () => {
+  test('databaseScripts prompt exists in prompts array', () => {
     const databasePrompts = getDatabasePrompts();
-    const scriptsPrompt = databasePrompts.find((p) => p.name === "databaseScripts");
+    const scriptsPrompt = databasePrompts.find(p => p.name === 'databaseScripts');
     expect(scriptsPrompt).toBeDefined();
-    expect(scriptsPrompt!.type).toBe("select");
+    expect(scriptsPrompt!.type).toBe('select');
     expect(scriptsPrompt!.message).toMatch(/database scripts/i);
   });
 
-  test("databaseScripts prompt has correct choices", () => {
+  test('databaseScripts prompt has correct choices', () => {
     const databasePrompts = getDatabasePrompts();
-    const scriptsPrompt = databasePrompts.find((p) => p.name === "databaseScripts");
+    const scriptsPrompt = databasePrompts.find(p => p.name === 'databaseScripts');
     expect(scriptsPrompt).toBeDefined();
-    const choices = scriptsPrompt!.choices as Array<{ name: string; value: string }>;
-    const values = choices.map((c) => c.value);
-    expect(values).toContain("recommended");
-    expect(values).toContain("customize");
-    expect(values).toContain("skip");
+    const choices = scriptsPrompt!.choices as Array<{
+      name: string;
+      value: string;
+    }>;
+    const values = choices.map(c => c.value);
+    expect(values).toContain('recommended');
+    expect(values).toContain('customize');
+    expect(values).toContain('skip');
   });
 
-  test("databaseScripts prompt default is recommended", () => {
+  test('databaseScripts prompt default is recommended', () => {
     const databasePrompts = getDatabasePrompts();
-    const scriptsPrompt = databasePrompts.find((p) => p.name === "databaseScripts");
+    const scriptsPrompt = databasePrompts.find(p => p.name === 'databaseScripts');
     expect(scriptsPrompt).toBeDefined();
-    expect(scriptsPrompt!.default).toBe("recommended");
+    expect(scriptsPrompt!.default).toBe('recommended');
   });
 
-  test("getPrompts includes databaseScripts when not provided via CLI", () => {
+  test('getPrompts includes databaseScripts when not provided via CLI', () => {
     const getPrompts = getGetPrompts();
     const prompts = getPrompts({
       answers: {},
@@ -74,15 +65,15 @@ describe("Database Generator - Database Scripts Prompts", () => {
       } as any,
     });
 
-    const scriptsPrompt = prompts.find((p: GeneratorPrompt) => p.name === "databaseScripts");
+    const scriptsPrompt = prompts.find((p: GeneratorPrompt) => p.name === 'databaseScripts');
     expect(scriptsPrompt).toBeDefined();
-    expect(scriptsPrompt!.type).toBe("select");
+    expect(scriptsPrompt!.type).toBe('select');
   });
 
-  test("getPrompts excludes databaseScripts when provided via CLI", () => {
+  test('getPrompts excludes databaseScripts when provided via CLI', () => {
     const getPrompts = getGetPrompts();
     const prompts = getPrompts({
-      answers: { databaseScripts: "recommended" },
+      answers: { databaseScripts: 'recommended' },
       ctx: {
         dryRun: false,
         nonInteractive: false,
@@ -95,11 +86,11 @@ describe("Database Generator - Database Scripts Prompts", () => {
       } as any,
     });
 
-    const scriptsPrompt = prompts.find((p: GeneratorPrompt) => p.name === "databaseScripts");
+    const scriptsPrompt = prompts.find((p: GeneratorPrompt) => p.name === 'databaseScripts');
     expect(scriptsPrompt).toBeUndefined();
   });
 
-  test("getPrompts includes databaseScripts when not provided (even in non-interactive)", () => {
+  test('getPrompts includes databaseScripts when not provided (even in non-interactive)', () => {
     // Note: getPrompts only filters based on answers, not ctx flags.
     // The ctx filtering (dryRun, nonInteractive, CI) happens in validatePhase.
     const getPrompts = getGetPrompts();
@@ -117,46 +108,49 @@ describe("Database Generator - Database Scripts Prompts", () => {
       } as any,
     });
 
-    const scriptsPrompt = prompts.find((p: GeneratorPrompt) => p.name === "databaseScripts");
+    const scriptsPrompt = prompts.find((p: GeneratorPrompt) => p.name === 'databaseScripts');
     expect(scriptsPrompt).toBeDefined();
   });
 
-  test("databaseScripts prompt message is correct", () => {
+  test('databaseScripts prompt message is correct', () => {
     const databasePrompts = getDatabasePrompts();
-    const scriptsPrompt = databasePrompts.find((p) => p.name === "databaseScripts");
+    const scriptsPrompt = databasePrompts.find(p => p.name === 'databaseScripts');
     expect(scriptsPrompt).toBeDefined();
-    expect(scriptsPrompt!.message).toBe("How would you like to configure database scripts?");
+    expect(scriptsPrompt!.message).toBe('How would you like to configure database scripts?');
   });
 
-  test("databaseScripts choices have correct structure", () => {
+  test('databaseScripts choices have correct structure', () => {
     const databasePrompts = getDatabasePrompts();
-    const scriptsPrompt = databasePrompts.find((p) => p.name === "databaseScripts");
+    const scriptsPrompt = databasePrompts.find(p => p.name === 'databaseScripts');
     expect(scriptsPrompt).toBeDefined();
-    const choices = scriptsPrompt!.choices as Array<{ name: string; value: string }>;
+    const choices = scriptsPrompt!.choices as Array<{
+      name: string;
+      value: string;
+    }>;
 
-    const recommendedChoice = choices.find((c) => c.value === "recommended");
+    const recommendedChoice = choices.find(c => c.value === 'recommended');
     expect(recommendedChoice).toBeDefined();
     expect(recommendedChoice!.name).toMatch(/recommended/i);
 
-    const customizeChoice = choices.find((c) => c.value === "customize");
+    const customizeChoice = choices.find(c => c.value === 'customize');
     expect(customizeChoice).toBeDefined();
     expect(customizeChoice!.name).toMatch(/custom/i);
 
-    const skipChoice = choices.find((c) => c.value === "skip");
+    const skipChoice = choices.find(c => c.value === 'skip');
     expect(skipChoice).toBeDefined();
     expect(skipChoice!.name).toMatch(/skip/i);
   });
 
-  test("databaseScripts prompt is at correct index (4)", () => {
+  test('databaseScripts prompt is at correct index (4)', () => {
     const databasePrompts = getDatabasePrompts();
     // Index 0: ORM, 1: provider, 2: databaseUrl, 3: installPrismaSkills, 4: databaseScripts
     const scriptsPrompt = databasePrompts[4];
     expect(scriptsPrompt).toBeDefined();
-    expect(scriptsPrompt!.name).toBe("databaseScripts");
+    expect(scriptsPrompt!.name).toBe('databaseScripts');
   });
 });
 
-describe("Database Generator - Database Scripts Integration (smoke tests)", () => {
+describe('Database Generator - Database Scripts Integration (smoke tests)', () => {
   beforeEach(() => {
     resetMocks();
   });
@@ -170,39 +164,39 @@ describe("Database Generator - Database Scripts Integration (smoke tests)", () =
   let resolveDatabaseScripts: (mode: string | string[], provider: string) => string[];
 
   beforeAll(async () => {
-    const dbMeta = await import("@dxgjs/database-meta");
+    const dbMeta = await import('@dxgjs/database-meta');
     resolveDatabaseScripts = dbMeta.resolveDatabaseScripts;
   });
 
-  test("recommended scripts list for SQLite includes db:generate, db:push", () => {
-    const scripts = resolveDatabaseScripts("recommended", "sqlite");
-    expect(scripts).toContain("db:generate");
-    expect(scripts).toContain("db:push");
-    expect(scripts).not.toContain("db:migrate");
+  test('recommended scripts list for SQLite includes db:generate, db:push', () => {
+    const scripts = resolveDatabaseScripts('recommended', 'sqlite');
+    expect(scripts).toContain('db:generate');
+    expect(scripts).toContain('db:push');
+    expect(scripts).not.toContain('db:migrate');
   });
 
-  test("recommended scripts list for PostgreSQL includes db:generate, db:push, db:pull, db:studio", () => {
-    const scripts = resolveDatabaseScripts("recommended", "postgresql");
-    expect(scripts).toContain("db:generate");
-    expect(scripts).toContain("db:push");
-    expect(scripts).toContain("db:pull");
-    expect(scripts).toContain("db:studio");
-    expect(scripts).not.toContain("db:migrate");
+  test('recommended scripts list for PostgreSQL includes db:generate, db:push, db:pull, db:studio', () => {
+    const scripts = resolveDatabaseScripts('recommended', 'postgresql');
+    expect(scripts).toContain('db:generate');
+    expect(scripts).toContain('db:push');
+    expect(scripts).toContain('db:pull');
+    expect(scripts).toContain('db:studio');
+    expect(scripts).not.toContain('db:migrate');
   });
 
-  test("skip option returns empty array", () => {
-    const scripts = resolveDatabaseScripts("skip", "sqlite");
+  test('skip option returns empty array', () => {
+    const scripts = resolveDatabaseScripts('skip', 'sqlite');
     expect(scripts).toEqual([]);
   });
 
-  test("customize returns the provided scripts", () => {
-    const scripts = resolveDatabaseScripts(["db:generate", "db:studio"], "sqlite");
-    expect(scripts).toEqual(["db:generate", "db:studio"]);
+  test('customize returns the provided scripts', () => {
+    const scripts = resolveDatabaseScripts(['db:generate', 'db:studio'], 'sqlite');
+    expect(scripts).toEqual(['db:generate', 'db:studio']);
   });
 
-  test("unknown script option defaults to recommended", () => {
-    const scripts = resolveDatabaseScripts("unknown" as any, "sqlite");
-    expect(scripts).toContain("db:generate");
-    expect(scripts).toContain("db:push");
+  test('unknown script option defaults to recommended', () => {
+    const scripts = resolveDatabaseScripts('unknown' as any, 'sqlite');
+    expect(scripts).toContain('db:generate');
+    expect(scripts).toContain('db:push');
   });
 });

@@ -17,14 +17,14 @@ export type {
   DependencyArtifactVerifier,
   DependencyInstaller,
   DependencyInstallOptions,
-} from "./types";
+} from './types';
 
 export {
   createDependencyInstaller,
   detectPackageManagerAgent,
   installerFailureHint,
   approvalPaths,
-} from "./installer";
+} from './installer';
 
 export {
   packageNameFromSpec,
@@ -38,13 +38,13 @@ export {
   isYarnDisabledBuildScripts,
   isPackageNotFound,
   isNativeBuildFailed,
-} from "./classify";
+} from './classify';
 
 export {
   applyPnpmAllowBuilds,
   mergeAllowBuildsBlock,
   applyNpmAllowScripts,
   applyYarnBerryDependenciesMeta,
-} from "./approvals";
+} from './approvals';
 
-export { withDlxBuildApprovals } from "./dlx";
+export { withDlxBuildApprovals } from './dlx';

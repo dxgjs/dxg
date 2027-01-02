@@ -1,5 +1,5 @@
-import type { GeneratorContext } from "../../types";
-import { ValidationError } from "@dxgjs/errors";
+import type { GeneratorContext } from '../../types';
+import { ValidationError } from '@dxgjs/errors';
 
 /**
  * Placeholder flow for Drizzle ORM. Drizzle support is not implemented yet, so
@@ -9,15 +9,15 @@ import { ValidationError } from "@dxgjs/errors";
  */
 export async function setupDrizzleFlow(
   _answers: Record<string, unknown>,
-  _ctx: GeneratorContext,
+  _ctx: GeneratorContext
 ): Promise<void> {
   void _answers;
   void _ctx;
 
-  throw new ValidationError("Drizzle ORM is not supported yet.", {
+  throw new ValidationError('Drizzle ORM is not supported yet.', {
     hints: [
-      "Drizzle support is coming soon",
-      "Use Prisma instead (the default): omit --orm or pass --orm prisma",
+      'Drizzle support is coming soon',
+      'Use Prisma instead (the default): omit --orm or pass --orm prisma',
     ],
   });
 }

@@ -1,7 +1,11 @@
-
-import { TerminalRenderer, type OperationSummaryData, type NextStepsData, type OutroData } from "@dxgjs/terminal";
-import pc from "picocolors";
-import { providerPlaceholders } from "@dxgjs/database-meta";
+import {
+  TerminalRenderer,
+  type OperationSummaryData,
+  type NextStepsData,
+  type OutroData,
+} from '@dxgjs/terminal';
+import pc from 'picocolors';
+import { providerPlaceholders } from '@dxgjs/database-meta';
 
 export interface SummarizeDatabaseOptions {
   /** Files created during execution */
@@ -13,9 +17,9 @@ export interface SummarizeDatabaseOptions {
   /** Files with conflicts (need --force) */
   conflictFiles: string[];
   /** Schema action performed: "created" | "skipped" (no "merged" shown) */
-  schemaAction: "created" | "skipped";
+  schemaAction: 'created' | 'skipped';
   /** Environment action: "created" | "appended" | "preserved" | "skipped" */
-  envAction: "created" | "appended" | "preserved" | "skipped";
+  envAction: 'created' | 'appended' | 'preserved' | 'skipped';
   /** Scripts added to package.json */
   scriptsAdded: string[];
   /** Commands executed (or planned in dry-run) - real CLI commands with package manager */
@@ -83,40 +87,41 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
     userProvidedDatabaseUrl,
   } = options;
 
-  const pm = packageManager ?? "unknown";
+  const pm = packageManager ?? 'unknown';
   // For command prefix in dry-run: use fallback (npm) when detected is "unknown"
   // This ensures commands show "npx prisma..." instead of "unknown prisma..."
-  const pmForCommands = pm === "unknown" && dryRun ? "npm" : pm;
-  const isSqlite = requestedProvider === "sqlite";
-  const providerDisplay = requestedProvider ?? detectedProvider ?? "unknown";
+  const pmForCommands = pm === 'unknown' && dryRun ? 'npm' : pm;
+  const isSqlite = requestedProvider === 'sqlite';
+  const providerDisplay = requestedProvider ?? detectedProvider ?? 'unknown';
 
   // Strip leading $ from commands to avoid double $ in output
-  const normalizedCommandsRun = commandsRun.map((c) => {
-    const normalized = c.replace(/^\$+\s*/, "");
+  const normalizedCommandsRun = commandsRun.map(c => {
+    const normalized = c.replace(/^\$+\s*/, '');
     // If command already starts with package manager command, keep as is
     if (
-      normalized.startsWith("pnpm ") ||
-      normalized.startsWith("npm ") ||
-      normalized.startsWith("yarn ") ||
-      normalized.startsWith("bunx ") ||
-      normalized.startsWith("npx ")
+      normalized.startsWith('pnpm ') ||
+      normalized.startsWith('npm ') ||
+      normalized.startsWith('yarn ') ||
+      normalized.startsWith('bunx ') ||
+      normalized.startsWith('npx ')
     ) {
       return normalized;
     }
     // Otherwise prepend package manager command
-    const pmCmd = pmForCommands === "bun" ? "bunx" : pmForCommands === "npm" ? "npx" : pmForCommands;
+    const pmCmd =
+      pmForCommands === 'bun' ? 'bunx' : pmForCommands === 'npm' ? 'npx' : pmForCommands;
     return `${pmCmd} ${normalized}`;
   });
 
   // Build OperationSummaryData (matching the exact type from @dxgjs/terminal)
   const summaryData: OperationSummaryData = {
-    title: "Database Setup",
-    detected: detectedProvider ?? "none",
-    prismaSetup: prismaSetup ?? "none",
-    requested: requestedProvider ?? "unknown",
+    title: 'Database Setup',
+    detected: detectedProvider ?? 'none',
+    prismaSetup: prismaSetup ?? 'none',
+    requested: requestedProvider ?? 'unknown',
     created: createdFiles,
     updated: updatedFiles,
-    schemaAction: schemaAction === "created" ? "created" : "skipped",
+    schemaAction: schemaAction === 'created' ? 'created' : 'skipped',
     envAction,
     scriptsAdded,
     commandsRun: normalizedCommandsRun,
@@ -126,28 +131,28 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
     warnings: warnings ?? [],
     dryRun: dryRun ?? false,
     packageManager: pm,
-    generatorType: "database",
+    generatorType: 'database',
   };
 
   // Build NextStepsData - conditional based on what was written to .env
   // Show Next Steps in both dry-run and real runs (matching auth generator behavior)
-  const steps: NextStepsData["steps"] = [];
+  const steps: NextStepsData['steps'] = [];
   let stepNumber = 1;
 
   // Get provider-specific placeholder
-  const placeholder = providerPlaceholders[requestedProvider ?? ""] ?? "";
+  const placeholder = providerPlaceholders[requestedProvider ?? ''] ?? '';
 
   // Determine if we should show placeholder instruction
   // In dry-run, we show the placeholder instruction because that's what would be written
   const showPlaceholderInstruction = dryRun ? true : envWrotePlaceholder === true;
   const configureStepTitle = showPlaceholderInstruction
-    ? "Configure your connection"
-    : "Configure your connection string";
+    ? 'Configure your connection'
+    : 'Configure your connection string';
 
   // SQLite doesn't need .env configuration (uses file: URL)
   if (!isSqlite) {
     // Provider-specific configuration steps
-    if (requestedProvider === "mysql") {
+    if (requestedProvider === 'mysql') {
       // MySQL uses individual params pattern: writes DATABASE_URL + individual vars
       steps.push({
         number: stepNumber++,
@@ -161,7 +166,7 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
           `DATABASE_URL="${placeholder}"`,
         ],
       });
-    } else if (requestedProvider === "sqlserver") {
+    } else if (requestedProvider === 'sqlserver') {
       // SQL Server uses individual params pattern
       steps.push({
         number: stepNumber++,
@@ -187,58 +192,64 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
 
   // SQLite: db push creates dev.db file
   if (isSqlite) {
-    steps.push(
-      { number: stepNumber++, title: "Push schema to database (creates dev.db)", command: "pnpm run db:push" },
-    );
+    steps.push({
+      number: stepNumber++,
+      title: 'Push schema to database (creates dev.db)',
+      command: 'pnpm run db:push',
+    });
   } else {
-    steps.push(
-      { number: stepNumber++, title: "Push schema to database:", command: "pnpm run db:push" },
-    );
+    steps.push({
+      number: stepNumber++,
+      title: 'Push schema to database:',
+      command: 'pnpm run db:push',
+    });
   }
 
-  steps.push(
-    { number: stepNumber++, title: "Generate Prisma Client:", command: "pnpm run db:generate" },
-  );
+  steps.push({
+    number: stepNumber++,
+    title: 'Generate Prisma Client:',
+    command: 'pnpm run db:generate',
+  });
 
   // Open Prisma Studio step
-  steps.push(
-    { number: stepNumber, title: "Open Prisma Studio:", command: "pnpm run db:studio" },
-  );
+  steps.push({
+    number: stepNumber,
+    title: 'Open Prisma Studio:',
+    command: 'pnpm run db:studio',
+  });
 
   const tips: string[] = dryRun
-    ? ["Run without --dry-run to apply changes"]
+    ? ['Run without --dry-run to apply changes']
     : [
-        "Check the generated Prisma schema and .env file",
+        'Check the generated Prisma schema and .env file',
         ...(userProvidedDatabaseUrl && envDatabaseUrlLine && !isSqlite
           ? [
-              `Ensure .env has your connection string: ${envDatabaseUrlLine.replace(/^DATABASE_URL\s*=\s*["']?/, "").replace(/["']?$/, "")}`,
+              `Ensure .env has your connection string: ${envDatabaseUrlLine.replace(/^DATABASE_URL\s*=\s*["']?/, '').replace(/["']?$/, '')}`,
             ]
           : []),
       ];
 
   // Add provider-specific tips (matching old behavior)
-  if (requestedProvider === "postgresql") {
+  if (requestedProvider === 'postgresql') {
     tips.push(
-      "Tip: For Neon/Supabase: use pooled URL (port 6543) for runtime via DATABASE_URL, direct URL (port 5432) for CLI via DIRECT_URL",
+      'Tip: For Neon/Supabase: use pooled URL (port 6543) for runtime via DATABASE_URL, direct URL (port 5432) for CLI via DIRECT_URL'
     );
-  } else if (requestedProvider === "planetscale") {
+  } else if (requestedProvider === 'planetscale') {
     tips.push(
-      'Warning: PlanetScale requires `relationMode = "prisma"` in schema.prisma (MySQL protocol).',
+      'Warning: PlanetScale requires `relationMode = "prisma"` in schema.prisma (MySQL protocol).'
     );
+    tips.push("   Schema changes use PlanetScale's deploy request workflow, not prisma migrate.");
+  } else if (requestedProvider === 'prismapostgres') {
+    tips.push('Tip: Prisma Postgres uses pooled connection: pooled.db.prisma.io (PgBouncer).');
+    tips.push('   Migrations use direct host: db.prisma.io.');
+  } else if (requestedProvider === 'cockroachdb') {
+    tips.push('Tip: CockroachDB uses port 26257 with sslmode=require.');
+  } else if (requestedProvider === 'mysql') {
+    tips.push('Tip: For SSL: add ?sslcert=./cert.pem&sslaccept=strict to the URL.');
+  } else if (requestedProvider === 'sqlserver') {
     tips.push(
-      "   Schema changes use PlanetScale's deploy request workflow, not prisma migrate.",
+      'Tip: SQL Server uses semicolon syntax: sqlserver://host:1433;database=db;user=user;password=pass;encrypt=true'
     );
-  } else if (requestedProvider === "prismapostgres") {
-    tips.push(
-      "Tip: Prisma Postgres uses pooled connection: pooled.db.prisma.io (PgBouncer).",
-    );
-    tips.push("   Migrations use direct host: db.prisma.io.");
-  } else if (requestedProvider === "cockroachdb") {
-    tips.push("Tip: CockroachDB uses port 26257 with sslmode=require.");
-  } else if (requestedProvider === "mysql") {
-    tips.push("Tip: For SSL: add ?sslcert=./cert.pem&sslaccept=strict to the URL.");
-  } else if (requestedProvider === "sqlserver") {
-    tips.push("Tip: SQL Server uses semicolon syntax: sqlserver://host:1433;database=db;user=user;password=pass;encrypt=true");
   }
 
   const nextStepsData: NextStepsData = {
@@ -248,16 +259,16 @@ export function summarizeDatabase(options: SummarizeDatabaseOptions): void {
   };
 
   // Build OutroData - match AVANT format
-  const schemaStatus = schemaAction === "created" ? "created" : "preserved";
-  const outroMessage = pc.green("Database setup complete!");
+  const schemaStatus = schemaAction === 'created' ? 'created' : 'preserved';
+  const outroMessage = pc.green('Database setup complete!');
 
   const outroData: OutroData = {
     success: errors.length === 0,
     dryRun: dryRun ?? false,
-    generatorType: "database",
+    generatorType: 'database',
     databaseProvider: providerDisplay,
-    schemaStatus: schemaStatus as "created" | "preserved",
-    clientPath: helperPath ?? "lib/prisma.ts",
+    schemaStatus: schemaStatus as 'created' | 'preserved',
+    clientPath: helperPath ?? 'lib/prisma.ts',
     customMessage: outroMessage,
   };
 

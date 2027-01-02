@@ -1,7 +1,6 @@
-
-import type { GeneratorContext } from "../../types";
-import { join } from "path";
-import { SEED_CONFIG_COMMAND, PRISMA_CONFIG_PATH } from "@dxgjs/database-meta";
+import type { GeneratorContext } from '../../types';
+import { join } from 'path';
+import { SEED_CONFIG_COMMAND, PRISMA_CONFIG_PATH } from '@dxgjs/database-meta';
 
 /**
  * Inserts the seed entry into the `migrations` block of a Prisma 7 config
@@ -15,20 +14,13 @@ import { SEED_CONFIG_COMMAND, PRISMA_CONFIG_PATH } from "@dxgjs/database-meta";
  * task; this one intentionally handles only the single shape `prisma
  * init` writes (verified against the prisma@7 CLI bundle).
  */
-export function insertSeedIntoPrismaConfig(
-  configText: string,
-): string | undefined {
+export function insertSeedIntoPrismaConfig(configText: string): string | undefined {
   // A pre-existing seed line is REPLACED in place (the --force path —
   // a conflict was already reported for the different value, force
   // resolves it by overwriting, exactly like conflicting scripts).
-  const existingSeed = configText.match(
-    /^[ \t]*seed\s*:\s*["'][^"']*["'],?[ \t]*$/m,
-  );
+  const existingSeed = configText.match(/^[ \t]*seed\s*:\s*["'][^"']*["'],?[ \t]*$/m);
   if (existingSeed) {
-    const replacement = existingSeed[0].replace(
-      /(["']).*?\1/,
-      `"${SEED_CONFIG_COMMAND}"`,
-    );
+    const replacement = existingSeed[0].replace(/(["']).*?\1/, `"${SEED_CONFIG_COMMAND}"`);
     return configText.replace(existingSeed[0], replacement);
   }
   // Fresh insert: anchored on the migrations block `path` line prisma
@@ -44,7 +36,7 @@ export function insertSeedIntoPrismaConfig(
   const insertAt = anchor + pathLine.length;
   return (
     configText.slice(0, insertAt) +
-    "\n" +
+    '\n' +
     `    seed: "${SEED_CONFIG_COMMAND}",` +
     configText.slice(insertAt)
   );
@@ -55,9 +47,7 @@ export function insertSeedIntoPrismaConfig(
  * file's raw text, if one is configured. Returns the trimmed command
  * string (e.g. `"node custom-seed.js"`) or undefined.
  */
-export function readSeedFromPrismaConfig(
-  configText: string,
-): string | undefined {
+export function readSeedFromPrismaConfig(configText: string): string | undefined {
   const match = configText.match(/seed\s*:\s*["']([^"']+)["']/);
   return match ? match[1] : undefined;
 }
@@ -72,9 +62,9 @@ export function readSeedFromPrismaConfig(
  * knowledge belongs to the database domain.
  */
 export async function applySeedConfigToPrismaFile(
-  fs: GeneratorContext["fs"],
+  fs: GeneratorContext['fs'],
   projectRoot: string,
-  force: boolean,
+  force: boolean
 ): Promise<
   | { added: false; skipped: true; conflictExisting?: undefined }
   | { added: false; skipped: false; conflictExisting: string }
@@ -86,9 +76,7 @@ export async function applySeedConfigToPrismaFile(
   // empty string (the transform reports a missing anchor, not a crash —
   // prisma init owns that file and any failure there surfaced earlier).
   const current =
-    ((await fs.readFile(configPath, { encoding: "utf8" })) as
-      | string
-      | undefined) ?? "";
+    ((await fs.readFile(configPath, { encoding: 'utf8' })) as string | undefined) ?? '';
 
   const existing = readSeedFromPrismaConfig(current);
   if (existing !== undefined) {
@@ -110,9 +98,9 @@ export async function applySeedConfigToPrismaFile(
     return {
       added: false,
       skipped: false,
-      conflictExisting: "migrations.path (missing anchor)",
+      conflictExisting: 'migrations.path (missing anchor)',
     };
   }
-  await fs.writeFile(configPath, updated, "utf8");
+  await fs.writeFile(configPath, updated, 'utf8');
   return { added: true, skipped: false };
 }
