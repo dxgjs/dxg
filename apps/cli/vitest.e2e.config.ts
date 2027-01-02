@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { defineConfig } from 'vitest/config';
 
 /**
  * E2E suite — REAL end-to-end validation of `dxg add database`: real
@@ -16,7 +16,7 @@ import { defineConfig } from "vitest/config";
  */
 export default defineConfig({
   test: {
-    include: ["e2e/**/*.e2e.ts"],
+    include: ['e2e/**/*.e2e.ts'],
     testTimeout: 15 * 60_000,
     hookTimeout: 15 * 60_000,
     // Vitest 4: pools were reworked — fileParallelism false runs the
