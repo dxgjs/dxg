@@ -30,7 +30,7 @@ npx @dxgjs/cli add auth
 <!-- generators:start:readme-generators-table -->
 | Generator | Command | Description |
 |-----------|---------|-------------|
-| **Database** | `dxg add db` | Adds Prisma ORM with a selected database provider |
+| **Database** | `dxg add db` | Adds Prisma or Drizzle ORM with a selected database provider |
 | **Auth** | `dxg add auth` | Add Better Auth with React Email to Next.js App Router |
 <!-- generators:end:readme-generators-table -->
 

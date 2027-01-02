@@ -63,7 +63,7 @@ Running `dxg` without arguments in an interactive terminal shows a welcome banne
 ## Available Generators
 
 <!-- generators:start:cli-readme-generators -->
-- `db` – Adds Prisma ORM with a selected database provider
+- `db` – Adds Prisma or Drizzle ORM with a selected database provider
 - `auth` – Add Better Auth with React Email to Next.js App Router
 <!-- generators:end:cli-readme-generators -->
 
