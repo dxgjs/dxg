@@ -32,65 +32,65 @@ echo "Directory: ${PACKAGE_DIR}"
 # Create package directory structure
 mkdir -p "${PACKAGE_DIR}/src"
 
-# Escape description for sed replacement (used in other template files)
-# We need to escape: forward slash, backslash, ampersand
-SED_DESCRIPTION=$(printf '%s' "${DESCRIPTION}" | sed 's/[/\\&]/\\&/g')
+# Use Node.js for ALL template rendering to avoid shell injection vulnerabilities
+# Pass inputs via base64 encoding and command line arguments
 
-# Copy and render template files (except package.json which we handle with Node.js)
-for template in "${TEMPLATE_DIR}"/*; do
-  filename=$(basename "${template}")
-  output="${PACKAGE_DIR}/${filename}"
-
-  # Skip package.json - we'll generate it with Node.js for proper JSON escaping
-  if [ "${filename}" = "package.json" ]; then
-    continue
-  fi
-
-  # Replace placeholders
-  sed -e "s/{{name}}/${PACKAGE_NAME}/g" \
-      -e "s/{{description}}/${SED_DESCRIPTION}/g" \
-      "${template}" > "${output}"
-
-  echo "Created: ${output}"
-done
-
-# Generate package.json using Node.js for reliable JSON escaping
-# Use Node.js for base64 encoding to avoid shell dependency
+# Generate base64 encoded description once
 DESC_B64=$(node -e "console.log(Buffer.from(process.argv[1], 'utf-8').toString('base64'))" "${DESCRIPTION}")
 
+# Render all template files using Node.js
 node -e "
 const fs = require('fs');
 const path = require('path');
+
 const packageName = process.argv[1];
 const description = Buffer.from(process.argv[2], 'base64').toString('utf-8');
 const templateDir = process.argv[3];
 const outputDir = process.argv[4];
-const templatePath = path.join(templateDir, 'package.json');
-const outputPath = path.join(outputDir, 'package.json');
-const template = fs.readFileSync(templatePath, 'utf-8');
-// JSON-escape the description for safe insertion into JSON string
-const escapedDescription = JSON.stringify(description).slice(1, -1);
-const rendered = template
-  .replace(/\{\{name\}\}/g, packageName)
-  .replace(/\{\{description\}\}/g, escapedDescription);
-fs.writeFileSync(outputPath, rendered);
-// Normalize path separators for consistent output
-const displayPath = outputPath.replace(/\\\\/g, '/');
-console.log('Created: ' + displayPath);
+
+const templates = fs.readdirSync(templateDir);
+
+for (const filename of templates) {
+  const templatePath = path.join(templateDir, filename);
+  const outputPath = path.join(outputDir, filename);
+
+  if (!fs.statSync(templatePath).isFile()) continue;
+
+  let template = fs.readFileSync(templatePath, 'utf-8');
+
+  if (filename === 'package.json') {
+    const escapedDescription = JSON.stringify(description).slice(1, -1);
+    template = template
+      .replace(/\\{\\{name\\}\\}/g, packageName)
+      .replace(/\\{\\{description\\}\\}/g, escapedDescription);
+  } else {
+    const safeDescription = description
+      .replace(/\\\\/g, '\\\\\\\\')
+      .replace(/\//g, '\\\\/')
+      .replace(/&/g, '\\\\&');
+    template = template
+      .replace(/\\{\\{name\\}\\}/g, packageName)
+      .replace(/\\{\\{description\\}\\}/g, safeDescription);
+  }
+
+  fs.writeFileSync(outputPath, template);
+  console.log('Created: ' + outputPath.replace(/\\\\/g, '/'));
+}
 " "${PACKAGE_NAME}" "${DESC_B64}" "${TEMPLATE_DIR}" "${PACKAGE_DIR}"
 
-# Create basic src/index.ts (no special escaping needed for comments)
-cat > "${PACKAGE_DIR}/src/index.ts" << EOF
-/**
- * @dxgjs/${PACKAGE_NAME} - ${DESCRIPTION}
- */
+# Create basic src/index.ts
+node -e "
+const fs = require('fs');
+const path = require('path');
 
-export { } from './main';
-
-console.log('${PACKAGE_NAME} loaded');
-EOF
-
-echo "Created: ${PACKAGE_DIR}/src/index.ts"
+const packageName = process.argv[1];
+const description = Buffer.from(process.argv[2], 'base64').toString('utf-8');
+const outputDir = process.argv[3];
+const indexPath = path.join(outputDir, 'src', 'index.ts');
+const content = '/**\\n * @dxgjs/' + packageName + ' - ' + description + '\\n */\\n\\nexport { } from \'./main\';\n\\nconsole.log(\'' + packageName + ' loaded\');\n';
+fs.writeFileSync(indexPath, content);
+console.log('Created: ' + indexPath.replace(/\\\\/g, '/'));
+" "${PACKAGE_NAME}" "${DESC_B64}" "${PACKAGE_DIR}"
 
 echo ""
 echo "Package @dxgjs/${PACKAGE_NAME} created successfully!"

@@ -11,14 +11,15 @@
  *   pnpm docs:sync --dry-run # Print unified diff, no write
  */
 
-import { generators } from "@dxgjs/generators";
-import { writeFile } from "fs/promises";
-import { fileURLToPath } from "url";
-import { dirname, join, resolve } from "path";
-import { createRequire } from "module";
+import { generators } from '@dxgjs/generators';
+import { writeFile } from 'fs/promises';
+import { fileURLToPath } from 'url';
+import { dirname, join, resolve } from 'path';
+import { createRequire } from 'module';
+import { format } from 'prettier';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const ROOT = resolve(__dirname, "..");
+const ROOT = resolve(__dirname, '..');
 const require = createRequire(import.meta.url);
 
 interface MarkerInfo {
@@ -43,47 +44,47 @@ interface ValidationError_ {
   markerId?: string;
 }
 
-const MARKER_START_PREFIX = "<!-- generators:start:";
-const MARKER_END_PREFIX = "<!-- generators:end:";
-const MARKER_SUFFIX = " -->";
+const MARKER_START_PREFIX = '<!-- generators:start:';
+const MARKER_END_PREFIX = '<!-- generators:end:';
+const MARKER_SUFFIX = ' -->';
 
 // Per-file expected markers - each file only validates against its own markers
 const FILE_EXPECTED_MARKERS: Record<string, string[]> = {
-  "README.md": ["readme-generators-table", "readme-quickstart-commands"],
-  "apps/cli/README.md": [
-    "cli-readme-generators",
-    "cli-readme-quickstart",
-    "cli-readme-db-options",
-    "cli-readme-auth-options",
+  'README.md': ['readme-generators-table', 'readme-quickstart-commands'],
+  'apps/cli/README.md': [
+    'cli-readme-generators',
+    'cli-readme-quickstart',
+    'cli-readme-db-options',
+    'cli-readme-auth-options',
   ],
 };
 
 function parseArgs(): { check: boolean; dryRun: boolean } {
   const args = process.argv.slice(2);
   return {
-    check: args.includes("--check"),
-    dryRun: args.includes("--dry-run"),
+    check: args.includes('--check'),
+    dryRun: args.includes('--dry-run'),
   };
 }
 
 function detectEol(content: string): string {
-  if (content.includes("\r\n")) return "\r\n";
-  return "\n";
+  if (content.includes('\r\n')) return '\r\n';
+  return '\n';
 }
 
 function normalizeEol(content: string): string {
-  return content.replace(/\r\n/g, "\n");
+  return content.replace(/\r\n/g, '\n');
 }
 
 function parseMarkers(content: string): Map<string, MarkerInfo[]> {
   const markers = new Map<string, MarkerInfo[]>();
   // Normalize line endings to handle CRLF on Windows
   const normalizedContent = normalizeEol(content);
-  const lines = normalizedContent.split("\n");
+  const lines = normalizedContent.split('\n');
 
   // Escape special regex characters in prefix/suffix
-  const escapedStartPrefix = MARKER_START_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const escapedSuffix = MARKER_SUFFIX.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const escapedStartPrefix = MARKER_START_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const escapedSuffix = MARKER_SUFFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // Allow leading whitespace before marker
   const startRegex = new RegExp(`^\\s*${escapedStartPrefix}(.+?)${escapedSuffix}$`);
 
@@ -119,28 +120,28 @@ function parseMarkers(content: string): Map<string, MarkerInfo[]> {
 function validateMarkers(
   filePath: string,
   markers: Map<string, MarkerInfo[]>,
-  content: string,
+  content: string
 ): ValidationError_[] {
   const errors: ValidationError_[] = [];
   // Normalize line endings to handle CRLF on Windows
   const normalizedContent = normalizeEol(content);
-  const lines = normalizedContent.split("\n");
+  const lines = normalizedContent.split('\n');
 
   // Get expected markers for this specific file
   // Use relative path from ROOT to match FILE_EXPECTED_MARKERS keys
   // Normalize path separators to forward slash for cross-platform matching
   const relativePath = filePath
-    .replace(ROOT + "/", "")
-    .replace(ROOT + "\\", "")
-    .replace(/\\/g, "/");
+    .replace(ROOT + '/', '')
+    .replace(ROOT + '\\', '')
+    .replace(/\\/g, '/');
   const expectedMarkers = FILE_EXPECTED_MARKERS[relativePath] || [];
 
   // Check for duplicate markers
   for (const [id, markerList] of markers) {
     if (markerList.length > 1) {
       errors.push({
-        type: "duplicate-marker",
-        message: `Duplicate marker ID "${id}" at lines ${markerList.map((m) => m.startLine + 1).join(", ")}`,
+        type: 'duplicate-marker',
+        message: `Duplicate marker ID "${id}" at lines ${markerList.map(m => m.startLine + 1).join(', ')}`,
         filePath,
         markerId: id,
       });
@@ -152,7 +153,7 @@ function validateMarkers(
     for (const info of markerList) {
       if (info.endLine === -1) {
         errors.push({
-          type: "unclosed-marker",
+          type: 'unclosed-marker',
           message: `Unclosed marker: ${id} (start at line ${info.startLine + 1})`,
           filePath,
           markerId: id,
@@ -163,7 +164,7 @@ function validateMarkers(
       const expectedEnd = `${MARKER_END_PREFIX}${id}${MARKER_SUFFIX}`;
       if (!endLineContent.includes(expectedEnd)) {
         errors.push({
-          type: "mismatched-marker",
+          type: 'mismatched-marker',
           message: `Mismatched end marker for "${id}" at line ${info.endLine + 1}`,
           filePath,
           markerId: id,
@@ -176,7 +177,7 @@ function validateMarkers(
   for (const id of markers.keys()) {
     if (!expectedMarkers.includes(id)) {
       errors.push({
-        type: "unknown-marker",
+        type: 'unknown-marker',
         message: `Unknown marker ID "${id}" in file (not in expected set for this file)`,
         filePath,
         markerId: id,
@@ -188,7 +189,7 @@ function validateMarkers(
   for (const expectedId of expectedMarkers) {
     if (!markers.has(expectedId)) {
       errors.push({
-        type: "missing-expected-marker",
+        type: 'missing-expected-marker',
         message: `Expected marker "${expectedId}" not found in file`,
         filePath,
         markerId: expectedId,
@@ -200,7 +201,7 @@ function validateMarkers(
 }
 
 function readFileWithMarkers(filePath: string): FileMarkers {
-  const content = require("fs").readFileSync(filePath, "utf8");
+  const content = require('fs').readFileSync(filePath, 'utf8');
   const eol = detectEol(content);
   const markers = parseMarkers(content);
   return { filePath, content, markers, eol };
@@ -209,9 +210,9 @@ function readFileWithMarkers(filePath: string): FileMarkers {
 function replaceMarkerContent(
   content: string,
   markers: Map<string, MarkerInfo[]>,
-  newContent: Map<string, string>,
+  newContent: Map<string, string>
 ): string {
-  const lines = content.split("\n");
+  const lines = content.split('\n');
   // Flatten all markers and sort by startLine descending (bottom-up replacement)
   const allMarkers: MarkerInfo[] = [];
   for (const markerList of markers.values()) {
@@ -226,12 +227,12 @@ function replaceMarkerContent(
     // Replace lines between startLine+1 and endLine-1 (exclusive)
     const start = marker.startLine + 1;
     const end = marker.endLine;
-    const replacementLines = replacement.split("\n");
+    const replacementLines = replacement.split('\n');
 
     lines.splice(start, end - start, ...replacementLines);
   }
 
-  return lines.join("\n");
+  return lines.join('\n');
 }
 
 // ============================================================================
@@ -239,68 +240,66 @@ function replaceMarkerContent(
 // ============================================================================
 
 function renderGeneratorsTable(): string {
-  const rows = generators.map((g) => {
+  const rows = generators.map(g => {
     const name = `**${g.name.charAt(0).toUpperCase() + g.name.slice(1)}**`;
     const command = `\`dxg add ${g.command}\``;
     const description = g.description;
     return `| ${name} | ${command} | ${description} |`;
   });
-  const header = "| Generator | Command | Description |";
-  const separator = "|-----------|---------|-------------|";
-  return [header, separator, ...rows].join("\n");
+  const header = '| Generator | Command | Description |';
+  const separator = '|-----------|---------|-------------|';
+  return [header, separator, ...rows].join('\n');
 }
 
 function renderQuickstartCommands(): string {
-  const commands = generators.map((g) => {
-    if (g.command === "db") {
+  const commands = generators.map(g => {
+    if (g.command === 'db') {
       return `# Add database (SQLite - zero config)\nnpx @dxgjs/cli add ${g.command} --provider sqlite`;
     }
-    if (g.command === "auth") {
+    if (g.command === 'auth') {
       return `# Add authentication (Better Auth + React Email)\nnpx @dxgjs/cli add ${g.command}`;
     }
     return `# Add ${g.name}\nnpx @dxgjs/cli add ${g.command}`;
   });
-  return commands.join("\n\n");
+  return commands.join('\n\n');
 }
 
 function renderCliGeneratorsList(): string {
-  return generators
-    .map((g) => `- \`${g.command}\` – ${g.description}`)
-    .join("\n");
+  return generators.map(g => `- \`${g.command}\` – ${g.description}`).join('\n');
 }
 
 function renderCliQuickstart(): string {
-  const commands = generators.map((g) => {
-    if (g.command === "db") {
+  const commands = generators.map(g => {
+    if (g.command === 'db') {
       return `# Add SQLite (local file database, zero-config)\ndxg add ${g.command} --provider sqlite\n\n# Add PostgreSQL (requires running server)\ndxg add ${g.command} --provider postgresql --database-url "postgresql://user:password@localhost:5432/mydb" --non-interactive`;
     }
-    if (g.command === "auth") {
+    if (g.command === 'auth') {
       return `# Add Better Auth with email/password (default)\ndxg add ${g.command}\n\n# Add Better Auth with social providers\ndxg add ${g.command} --social-providers github,google --non-interactive`;
     }
     return `dxg add ${g.command}`;
   });
-  return commands.join("\n\n");
+  return commands.join('\n\n');
 }
 
 function renderOptionsForGenerator(command: string): string {
-  const generator = generators.find((g) => g.command === command);
-  if (!generator) return "";
+  const generator = generators.find(g => g.command === command);
+  if (!generator) return '';
 
   const prompts = generator.prompts;
-  const rows = prompts.map((p) => {
-    const flag = `--${p.name.replace(/([A-Z])/g, "-$1").toLowerCase()}`;
-    let defaultStr = "";
+  const rows = prompts.map(p => {
+    const flag = `--${p.name.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
+    let defaultStr = '';
     if (p.default !== undefined) {
-      const def = typeof p.default === "function" ? p.default() : p.default;
+      const def = typeof p.default === 'function' ? p.default() : p.default;
       defaultStr = ` (default: ${JSON.stringify(def)})`;
     }
     const help = p.helpDescription ?? p.message;
     return `| ${flag} | ${help}${defaultStr} |`;
   });
 
-  const header = "| Option | Description |";
-  const separator = "|--------|-------------|";
-  return [header, separator, ...rows].join("\n");
+  const header = '| Option | Description |';
+  const separator = '|--------|-------------|';
+  return [header, separator, ...rows].join('\n');
 }
 
 async function main() {
@@ -311,19 +310,19 @@ async function main() {
   // Files to process
   const files = [
     {
-      path: join(ROOT, "README.md"),
+      path: join(ROOT, 'README.md'),
       markers: {
-        "readme-generators-table": renderGeneratorsTable(),
-        "readme-quickstart-commands": renderQuickstartCommands(),
+        'readme-generators-table': renderGeneratorsTable(),
+        'readme-quickstart-commands': renderQuickstartCommands(),
       },
     },
     {
-      path: join(ROOT, "apps/cli/README.md"),
+      path: join(ROOT, 'apps/cli/README.md'),
       markers: {
-        "cli-readme-generators": renderCliGeneratorsList(),
-        "cli-readme-quickstart": renderCliQuickstart(),
-        "cli-readme-db-options": renderOptionsForGenerator("db"),
-        "cli-readme-auth-options": renderOptionsForGenerator("auth"),
+        'cli-readme-generators': renderCliGeneratorsList(),
+        'cli-readme-quickstart': renderCliQuickstart(),
+        'cli-readme-db-options': renderOptionsForGenerator('db'),
+        'cli-readme-auth-options': renderOptionsForGenerator('auth'),
       },
     },
   ];
@@ -343,26 +342,34 @@ async function main() {
     const newContent = replaceMarkerContent(
       fileMarkers.content,
       fileMarkers.markers,
-      new Map(Object.entries(file.markers)),
+      new Map(Object.entries(file.markers))
     );
 
+    // Format the new content with prettier to ensure consistent formatting
+    let formattedNewContent: string;
+    try {
+      formattedNewContent = await format(newContent, {
+        parser: 'markdown',
+        filepath: file.path,
+      });
+    } catch (err) {
+      console.error(`[ERROR] Failed to format ${file.path} with prettier:`, err);
+      formattedNewContent = newContent;
+    }
+
     const normalizedOriginal = normalizeEol(fileMarkers.content);
-    const normalizedNew = normalizeEol(newContent);
+    const normalizedNew = normalizeEol(formattedNewContent);
 
     if (normalizedOriginal !== normalizedNew) {
       // Generate unified diff
-      const originalLines = normalizedOriginal.split("\n");
-      const newLines = normalizedNew.split("\n");
-      const diff = generateUnifiedDiff(
-        file.path,
-        originalLines,
-        newLines,
-      );
+      const originalLines = normalizedOriginal.split('\n');
+      const newLines = normalizedNew.split('\n');
+      const diff = generateUnifiedDiff(file.path, originalLines, newLines);
       allDiffs.push(diff);
 
       if (!dryRun && !check) {
         // Write with original EOL
-        await writeFile(file.path, newContent, "utf8");
+        await writeFile(file.path, formattedNewContent, 'utf8');
         console.log(`Updated ${file.path}`);
       }
     }
@@ -374,13 +381,13 @@ async function main() {
 
   if (dryRun || check) {
     if (allDiffs.length > 0) {
-      console.log(allDiffs.join("\n"));
+      console.log(allDiffs.join('\n'));
       if (check) {
         console.error("\n[ERROR] Documentation is out of sync. Run 'pnpm docs:sync' to update.");
         process.exit(1);
       }
     } else {
-      console.log("Documentation is in sync.");
+      console.log('Documentation is in sync.');
     }
   }
 }
@@ -388,9 +395,9 @@ async function main() {
 function generateUnifiedDiff(
   filePath: string,
   originalLines: string[],
-  newLines: string[],
+  newLines: string[]
 ): string {
-  const relPath = filePath.replace(ROOT + "/", "");
+  const relPath = filePath.replace(ROOT + '/', '');
   let diff = `diff --git a/${relPath} b/${relPath}\n`;
   diff += `--- a/${relPath}\n`;
   diff += `+++ b/${relPath}\n`;
@@ -433,7 +440,7 @@ function generateUnifiedDiff(
   return diff;
 }
 
-main().catch((err) => {
-  console.error("Fatal error:", err);
+main().catch(err => {
+  console.error('Fatal error:', err);
   process.exit(1);
 });

@@ -1,13 +1,13 @@
-# @dxgjs/scripts
+## @dxgjs/scripts
 
 Internal utility scripts for the DXG monorepo. This package is **not published to npm** — it contains automation and maintenance scripts used during development and CI.
 
-## Purpose
+### Purpose
 
 - `docs-sync.ts` — Synchronizes generator documentation between the source registry and README files
 - `create-package.sh` — Bootstraps new `@dxgjs/*` packages from the standard template
 
-## Structure
+### Structure
 
 ```
 scripts/
@@ -20,7 +20,7 @@ scripts/
 └── node_modules/         # Installed dependencies
 ```
 
-## Running Scripts
+### Running Scripts
 
 Execute from the monorepo root:
 
@@ -41,44 +41,47 @@ Scripts run **directly with Node.js** — no build step required. Uses `node --e
 
 ---
 
-# docs-sync.ts — Documentation Synchronization
+## docs-sync.ts — Documentation Synchronization
 
-## Overview
+### Overview
 
 `docs-sync.ts` keeps the **generator registry** (source of truth in `@dxgjs/generators`) in sync with **Markdown documentation** (README files).
 
 It reads generators from `@dxgjs/generators` and updates marked sections in:
+
 - `README.md` (repository root)
 - `apps/cli/README.md` (CLI documentation)
 
-## Markers
+### Markers
 
 Sections are delimited by HTML comments:
 
 ```markdown
 <!-- generators:start:readme-generators-table -->
-| Generator | Command | Description |
-|-----------|---------|-------------|
-| **Database** | `dxg add db` | ... |
+
+| Generator    | Command      | Description |
+| ------------ | ------------ | ----------- |
+| **Database** | `dxg add db` | ...         |
+
 <!-- generators:end:readme-generators-table -->
 ```
 
-### Markers by File
+#### Markers by File
 
-| File | Expected Markers |
-|------|-----------------|
-| `README.md` | `readme-generators-table`, `readme-quickstart-commands` |
+| File                 | Expected Markers                                                                                     |
+| -------------------- | ---------------------------------------------------------------------------------------------------- |
+| `README.md`          | `readme-generators-table`, `readme-quickstart-commands`                                              |
 | `apps/cli/README.md` | `cli-readme-generators`, `cli-readme-quickstart`, `cli-readme-db-options`, `cli-readme-auth-options` |
 
-## Execution Modes
+### Execution Modes
 
-| Command | Behavior | Exit Code |
-|---------|----------|-----------|
-| `docs:sync` | Updates files in place (idempotent) | `0` |
-| `docs:sync --check` | Validates only, fails on diff | `0` if in sync, `1` if out of sync |
-| `docs:sync --dry-run` | Prints unified diff, no write | `0` |
+| Command               | Behavior                            | Exit Code                          |
+| --------------------- | ----------------------------------- | ---------------------------------- |
+| `docs:sync`           | Updates files in place (idempotent) | `0`                                |
+| `docs:sync --check`   | Validates only, fails on diff       | `0` if in sync, `1` if out of sync |
+| `docs:sync --dry-run` | Prints unified diff, no write       | `0`                                |
 
-## Pipeline
+### Pipeline
 
 ```
 1. LOAD
@@ -111,11 +114,11 @@ Sections are delimited by HTML comments:
    └─ --dry-run mode: print unified diff
 ```
 
-## Idempotence
+### Idempotence
 
 The script is **idempotent** — running twice with identical input produces identical output. Verified by tests (CRLF, multi-line, bottom-up order).
 
-## CI Integration
+### CI Integration
 
 ```yaml
 # .github/workflows/ci.yml
@@ -125,12 +128,12 @@ The script is **idempotent** — running twice with identical input produces ide
 
 Fails (exit 1) if documentation drifts from generator code.
 
-## Dependencies
+### Dependencies
 
 - **`@dxgjs/generators`** (workspace) — source of truth for generators, prompts, descriptions
 - **Node.js built-ins** — `fs/promises`, `path`, `url`, `module` (no heavy external deps)
 
-## Key Implementation Details
+### Key Implementation Details
 
 1. **No build** — `.ts` runs directly via `--experimental-strip-types`
 2. **Per-file validation** — each README validated against its own expected markers only
