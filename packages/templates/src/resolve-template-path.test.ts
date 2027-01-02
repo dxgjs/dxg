@@ -2,8 +2,9 @@
  * @dxgjs/templates/resolve-template-path — Unit tests for template path resolver
  */
 
-import { describe, it, expect } from "vitest";
-import { resolve, normalize } from "node:path";
+import { describe, it, expect, beforeAll } from "vitest";
+import { resolve, normalize, join } from "node:path";
+import { mkdirSync, writeFileSync } from "node:fs";
 
 import {
   getTemplateBasePath,
@@ -13,6 +14,19 @@ import {
 
 // Get the repo root for absolute paths in tests
 const repoRoot = resolve(__dirname, "..", "..", "..");
+
+// Test fixtures directory
+const testTemplatesDir = resolve(repoRoot, "packages", "templates", "test-templates");
+
+// Create test fixtures before running tests
+beforeAll(() => {
+  mkdirSync(testTemplatesDir, { recursive: true });
+  mkdirSync(join(testTemplatesDir, "nested"), { recursive: true });
+  mkdirSync(join(testTemplatesDir, "subdir"), { recursive: true });
+  writeFileSync(join(testTemplatesDir, "schema.prisma.tmpl"), "test");
+  writeFileSync(join(testTemplatesDir, "nested", "template.ts.tmpl"), "test");
+  writeFileSync(join(testTemplatesDir, "subdir", "template.ts.tmpl"), "test");
+});
 
 // Helper to create a file:// URL from an absolute path (cross-platform)
 function pathToFileUrl(path: string): string {
@@ -70,9 +84,10 @@ describe("getTemplateBasePath", () => {
   });
 
   it("handles trailing separators in URL", () => {
-    const callerUrl = pathToFileUrl(
-      resolve(repoRoot, "packages", "generators", "src", "generators", "auth", "auth-meta.ts")
-    ) + "/";
+    const callerUrl =
+      pathToFileUrl(
+        resolve(repoRoot, "packages", "generators", "src", "generators", "auth", "auth-meta.ts")
+      ) + "/";
     const result = getTemplateBasePath(callerUrl);
 
     expect(norm(result)).toBe(
@@ -93,19 +108,32 @@ describe("getTemplateBasePath", () => {
 
 describe("createTemplateResolver", () => {
   it("creates a resolver function bound to base path", () => {
-    const basePath = "/fake/path/templates";
+    // Use a real absolute path for cross-platform compatibility
+    const basePath = resolve(repoRoot, "packages", "templates", "test-templates");
     const resolver = createTemplateResolver(basePath);
 
     expect(typeof resolver).toBe("function");
-    expect(norm(resolver("schema.prisma.tmpl"))).toBe(norm("/fake/path/templates/schema.prisma.tmpl"));
-    expect(norm(resolver("nested/template.ts.tmpl"))).toBe(norm("/fake/path/templates/nested/template.ts.tmpl"));
+    expect(norm(resolver("schema.prisma.tmpl"))).toBe(norm(join(basePath, "schema.prisma.tmpl")));
+    expect(norm(resolver("nested/template.ts.tmpl"))).toBe(
+      norm(join(basePath, "nested/template.ts.tmpl"))
+    );
   });
 
   it("handles template names with path separators", () => {
-    const basePath = "/fake/path/templates";
+    const basePath = resolve(repoRoot, "packages", "templates", "test-templates");
     const resolver = createTemplateResolver(basePath);
 
-    expect(norm(resolver("subdir/template.ts.tmpl"))).toBe(norm("/fake/path/templates/subdir/template.ts.tmpl"));
+    expect(norm(resolver("subdir/template.ts.tmpl"))).toBe(
+      norm(join(basePath, "subdir/template.ts.tmpl"))
+    );
+  });
+
+  it("rejects path traversal attempts", () => {
+    const basePath = resolve(repoRoot, "packages", "templates", "test-templates");
+    const resolver = createTemplateResolver(basePath);
+
+    expect(() => resolver("../../etc/passwd")).toThrow("Template path traversal detected");
+    expect(() => resolver("..\\..\\windows\\system32")).toThrow("Template path traversal detected");
   });
 });
 
@@ -114,10 +142,22 @@ describe("resolveTemplatePath", () => {
     const callerUrl = pathToFileUrl(
       resolve(repoRoot, "packages", "generators", "src", "generators", "database", "execute.ts")
     );
-    const result = resolveTemplatePath(callerUrl, "schema.prisma.tmpl");
+    // Use an existing template file
+    const result = resolveTemplatePath(callerUrl, "prisma-client-lib.tmpl");
 
     expect(norm(result)).toBe(
-      norm(resolve(repoRoot, "packages", "generators", "src", "generators", "database", "templates", "schema.prisma.tmpl"))
+      norm(
+        resolve(
+          repoRoot,
+          "packages",
+          "generators",
+          "src",
+          "generators",
+          "database",
+          "templates",
+          "prisma-client-lib.tmpl"
+        )
+      )
     );
   });
 
@@ -128,7 +168,18 @@ describe("resolveTemplatePath", () => {
     const result = resolveTemplatePath(callerUrl, "prisma-client-lib.tmpl");
 
     expect(norm(result)).toBe(
-      norm(resolve(repoRoot, "packages", "generators", "dist", "generators", "database", "templates", "prisma-client-lib.tmpl"))
+      norm(
+        resolve(
+          repoRoot,
+          "packages",
+          "generators",
+          "dist",
+          "generators",
+          "database",
+          "templates",
+          "prisma-client-lib.tmpl"
+        )
+      )
     );
   });
 });
