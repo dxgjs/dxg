@@ -1,4 +1,4 @@
-import pc from "picocolors";
+import pc from 'picocolors';
 
 export function formatCommand(pm: string, cmd: string): string {
   return `$ ${pm} ${cmd}`;

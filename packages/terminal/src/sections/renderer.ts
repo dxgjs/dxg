@@ -1,12 +1,8 @@
-import { note, outro } from "@dxgjs/prompts";
-import type {
-  OperationSummaryData,
-  NextStepsData,
-  OutroData,
-} from "../types";
-import { OperationSummaryRenderer } from "./operation-summary";
-import { NextStepsRenderer } from "./next-steps";
-import { OutroRenderer } from "./outro";
+import { note, outro } from '@dxgjs/prompts';
+import type { OperationSummaryData, NextStepsData, OutroData } from '../types';
+import { OperationSummaryRenderer } from './operation-summary';
+import { NextStepsRenderer } from './next-steps';
+import { OutroRenderer } from './outro';
 
 export class TerminalRenderer {
   static renderCompleteFlow(data: {
@@ -21,7 +17,7 @@ export class TerminalRenderer {
 
   static renderOperationSummary(data: OperationSummaryData): void {
     const lines = OperationSummaryRenderer.format(data);
-    note(lines.join("\n"), "Operation Summary");
+    note(lines.join('\n'), 'Operation Summary');
   }
 
   static renderNextSteps(data: NextStepsData): void {
@@ -30,7 +26,7 @@ export class TerminalRenderer {
     if (data.steps.length === 0) {
       return;
     }
-    note(lines.join("\n"), "Next Steps");
+    note(lines.join('\n'), 'Next Steps');
   }
 
   static renderOutro(data: OutroData): void {

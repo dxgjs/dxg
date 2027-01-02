@@ -1,12 +1,5 @@
-import type { GeneratorContext, PromptDefinition } from "../types";
-import {
-  prompt,
-  confirm,
-  select,
-  multiselect,
-  text,
-  isCancel,
-} from "@dxgjs/prompts";
+import type { GeneratorContext, PromptDefinition } from '../types';
+import { prompt, confirm, select, multiselect, text, isCancel } from '@dxgjs/prompts';
 
 export interface OptionalMultiselectOptions {
   /** Message for the initial confirm gate (e.g., "Do you want to configure social OAuth providers?") */
@@ -34,15 +27,9 @@ export interface OptionalMultiselectOptions {
  */
 export async function promptOptionalMultiselect(
   options: OptionalMultiselectOptions,
-  ctx: GeneratorContext,
+  ctx: GeneratorContext
 ): Promise<string[]> {
-  const {
-    gateMessage,
-    message,
-    options: msOptions,
-    initialValues,
-    flagValue,
-  } = options;
+  const { gateMessage, message, options: msOptions, initialValues, flagValue } = options;
 
   // 1. CLI flag provided — skip all prompts
   if (flagValue !== undefined) {
@@ -50,8 +37,7 @@ export async function promptOptionalMultiselect(
   }
 
   // 2. Non-interactive mode — return empty (caller handles defaults)
-  const shouldPrompt =
-    !ctx.nonInteractive && process.stdout.isTTY && !process.env.CI;
+  const shouldPrompt = !ctx.nonInteractive && process.stdout.isTTY && !process.env.CI;
   if (!shouldPrompt) {
     return [];
   }
@@ -91,11 +77,10 @@ export async function promptOptionalMultiselect(
 export class UnifiedPrompts {
   static async ask(
     definitions: PromptDefinition[],
-    ctx: GeneratorContext,
+    ctx: GeneratorContext
   ): Promise<Record<string, unknown>> {
     // Determine if we should prompt (interactive mode)
-    const shouldPrompt =
-      !ctx.nonInteractive && process.stdout.isTTY && !process.env.CI;
+    const shouldPrompt = !ctx.nonInteractive && process.stdout.isTTY && !process.env.CI;
 
     if (!shouldPrompt) {
       // Non-interactive mode: return empty, caller handles defaults
@@ -103,10 +88,9 @@ export class UnifiedPrompts {
     }
 
     // Convert PromptDefinition to @dxgjs/prompts format
-    const promptQuestions = definitions.map((def) => {
+    const promptQuestions = definitions.map(def => {
       // Use initialValue, falling back to default for backward compatibility
-      const initialValue =
-        def.initialValue ?? (def as unknown as Record<string, unknown>).default;
+      const initialValue = def.initialValue ?? (def as unknown as Record<string, unknown>).default;
 
       const base = {
         name: def.name,
@@ -117,78 +101,70 @@ export class UnifiedPrompts {
       };
 
       switch (def.type) {
-        case "confirm":
-          return { ...base, type: "confirm" as const, default: initialValue };
-        case "select": {
+        case 'confirm':
+          return { ...base, type: 'confirm' as const, default: initialValue };
+        case 'select': {
           // Handle both options (PromptDefinition format) and choices (legacy format)
-          const legacyChoices = (def as unknown as Record<string, unknown>)
-            .choices as
-            | Array<{ name: string; value: string; hint?: string }>
-            | undefined;
+          const legacyChoices = (def as unknown as Record<string, unknown>).choices as
+            Array<{ name: string; value: string; hint?: string }> | undefined;
           const sourceOptions =
             def.options ??
-            legacyChoices?.map((c) => ({
+            legacyChoices?.map(c => ({
               label: c.name,
               value: c.value,
               hint: c.hint,
             }));
-          const mappedOptions = sourceOptions?.map((o) => ({
+          const mappedOptions = sourceOptions?.map(o => ({
             label: o.label,
             value: o.value,
             hint: o.hint,
           }));
           return {
             ...base,
-            type: "select" as const,
+            type: 'select' as const,
             default: initialValue,
             options: mappedOptions,
             // Include choices for backward compatibility with existing prompt definitions
-            choices: mappedOptions?.map((o) => ({
+            choices: mappedOptions?.map(o => ({
               name: o.label,
               value: o.value,
               hint: o.hint,
             })),
           };
         }
-        case "multiselect": {
-          const mappedOptions = def.options?.map((o) => ({
+        case 'multiselect': {
+          const mappedOptions = def.options?.map(o => ({
             label: o.label,
             value: o.value,
             hint: o.hint,
           }));
           return {
             ...base,
-            type: "multiselect" as const,
+            type: 'multiselect' as const,
             options: mappedOptions,
             // Include choices for backward compatibility with @dxgjs/prompts (expects choices for multiselect)
-            choices: mappedOptions?.map((o) => ({
+            choices: mappedOptions?.map(o => ({
               name: o.label,
               value: o.value,
               hint: o.hint,
             })),
             // Clack multiselect expects initialValues (plural) for array of initial values
-            initialValues: Array.isArray(base.initialValue)
-              ? base.initialValue
-              : undefined,
+            initialValues: Array.isArray(base.initialValue) ? base.initialValue : undefined,
           };
         }
-        case "text":
+        case 'text':
           return {
             ...base,
-            type: "text" as const,
+            type: 'text' as const,
             placeholder: def.placeholder ?? initialValue,
           };
         default:
-          throw new Error(
-            `Unknown prompt type: ${(def as PromptDefinition).type}`,
-          );
+          throw new Error(`Unknown prompt type: ${(def as PromptDefinition).type}`);
       }
     });
 
     try {
-      const answers = await prompt(
-        promptQuestions as Parameters<typeof prompt>[0],
-      );
+      const answers = await prompt(promptQuestions as Parameters<typeof prompt>[0]);
       return answers;
     } catch (error) {
       if (isCancel(error)) {
@@ -208,7 +184,7 @@ export class UnifiedPrompts {
   static async select(
     message: string,
     options: Array<{ label: string; value: string; hint?: string }>,
-    initialValue?: string,
+    initialValue?: string
   ) {
     const result = await select({ message, options, initialValue });
     if (isCancel(result)) throw result;
@@ -218,7 +194,7 @@ export class UnifiedPrompts {
   static async multiselect(
     message: string,
     options: Array<{ label: string; value: string; hint?: string }>,
-    initialValues?: string[],
+    initialValues?: string[]
   ) {
     const result = await multiselect({ message, options, initialValues });
     if (isCancel(result)) throw result;
@@ -229,7 +205,7 @@ export class UnifiedPrompts {
     message: string,
     placeholder?: string,
     initialValue?: string,
-    validate?: (value: string | undefined) => string | Error | undefined,
+    validate?: (value: string | undefined) => string | Error | undefined
   ) {
     const result = await text({ message, placeholder, initialValue, validate });
     if (isCancel(result)) throw result;
@@ -242,7 +218,7 @@ export class UnifiedPrompts {
    */
   static async optionalMultiselect(
     options: OptionalMultiselectOptions,
-    ctx: GeneratorContext,
+    ctx: GeneratorContext
   ): Promise<string[]> {
     return promptOptionalMultiselect(options, ctx);
   }
