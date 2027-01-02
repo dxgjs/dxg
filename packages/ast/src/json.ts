@@ -3,44 +3,30 @@
  * Preserves formatting, comments, trailing commas, and key order.
  */
 
-import {
-  loadFile,
-  writeFile,
-  type ProxifiedModule,
-  parseModule,
-} from "magicast";
-import { resolve, relative, sep } from "path";
-import { realpathSync } from "fs";
-import JSON5 from "json5";
+import { type ProxifiedModule, parseModule } from 'magicast';
+import { resolve, relative, sep } from 'path';
+import { realpathSync } from 'fs';
+import JSON5 from 'json5';
 import {
   readFile as defaultReadFile,
   writeFile as defaultWriteFile,
   pathExists as defaultPathExists,
-} from "@dxgjs/fs";
+} from '@dxgjs/fs';
 
 /** Minimal filesystem interface for testing */
 export interface JsonFs {
-  readFile(
-    filePath: string,
-    encoding?: BufferEncoding,
-  ): Promise<string | Uint8Array>;
-  writeFile(
-    filePath: string,
-    content: string,
-    encoding?: BufferEncoding,
-  ): Promise<void>;
+  readFile(filePath: string, encoding?: BufferEncoding): Promise<string | Uint8Array>;
+  writeFile(filePath: string, content: string, encoding?: BufferEncoding): Promise<void>;
   pathExists(filePath: string): Promise<boolean>;
 }
 
 /** Default filesystem implementation using @dxgjs/fs */
 const defaultFs: JsonFs = {
-  readFile: async (filePath: string, encoding = "utf-8") => {
+  readFile: async (filePath: string, encoding = 'utf-8') => {
     const result = await defaultReadFile(filePath, { encoding });
-    return typeof result === "string"
-      ? result
-      : new TextDecoder().decode(result);
+    return typeof result === 'string' ? result : new TextDecoder().decode(result);
   },
-  writeFile: async (filePath: string, content: string, encoding = "utf-8") => {
+  writeFile: async (filePath: string, content: string, encoding = 'utf-8') => {
     await defaultWriteFile(filePath, content, { encoding });
   },
   pathExists: defaultPathExists,
@@ -49,14 +35,14 @@ const defaultFs: JsonFs = {
 /** Check if a value is a filesystem object (has required methods) */
 function isJsonFs(value: unknown): value is JsonFs {
   return (
-    typeof value === "object" &&
+    typeof value === 'object' &&
     value !== null &&
-    "readFile" in value &&
-    "writeFile" in value &&
-    "pathExists" in value &&
-    typeof (value as JsonFs).readFile === "function" &&
-    typeof (value as JsonFs).writeFile === "function" &&
-    typeof (value as JsonFs).pathExists === "function"
+    'readFile' in value &&
+    'writeFile' in value &&
+    'pathExists' in value &&
+    typeof (value as JsonFs).readFile === 'function' &&
+    typeof (value as JsonFs).writeFile === 'function' &&
+    typeof (value as JsonFs).pathExists === 'function'
   );
 }
 
@@ -66,7 +52,7 @@ function isJsonFs(value: unknown): value is JsonFs {
  */
 function parseFsArgs(
   args: unknown[],
-  options: { cwdIndex?: number } = {},
+  options: { cwdIndex?: number } = {}
 ): { fs: JsonFs; cwd?: string; isTestApi: boolean } {
   const cwdIndex = options.cwdIndex ?? 1;
   if (args.length > 0 && isJsonFs(args[0])) {
@@ -82,21 +68,17 @@ function parseFsArgs(
 }
 
 /** Get the file path from arguments */
-function getFilePath(
-  filePathOrFs: string | JsonFs,
-  cwdOrPath?: string,
-  maybeCwd?: string,
-): string {
-  if (typeof filePathOrFs === "string") {
+function getFilePath(filePathOrFs: string | JsonFs, cwdOrPath?: string, maybeCwd?: string): string {
+  if (typeof filePathOrFs === 'string') {
     return filePathOrFs;
   }
-  if (typeof cwdOrPath === "string") {
+  if (typeof cwdOrPath === 'string') {
     return cwdOrPath;
   }
-  if (typeof maybeCwd === "string") {
+  if (typeof maybeCwd === 'string') {
     return maybeCwd;
   }
-  return "package.json"; // default
+  return 'package.json'; // default
 }
 
 /** Resolve path for the given filesystem with path traversal protection */
@@ -109,11 +91,7 @@ function resolvePath(fs: JsonFs, filePath: string, cwd?: string): string {
 
     // Verify the resolved path stays within the base directory
     const relativePath = relative(resolvedBase, resolvedRequested);
-    if (
-      relativePath.startsWith("..") ||
-      relativePath.startsWith(sep) ||
-      relativePath === ""
-    ) {
+    if (relativePath.startsWith('..') || relativePath.startsWith(sep) || relativePath === '') {
       throw new Error(`Path traversal attempt blocked: ${filePath}`);
     }
 
@@ -125,12 +103,12 @@ function resolvePath(fs: JsonFs, filePath: string, cwd?: string): string {
 
 /** Check if file is a JSON file (by extension) */
 function isJsonFile(filePath: string): boolean {
-  return filePath.endsWith(".json");
+  return filePath.endsWith('.json');
 }
 
 /** Symbol for internal JSON content */
-const JSON_CONTENT = Symbol("json-content");
-const FILE_PATH = Symbol("file-path");
+const JSON_CONTENT = Symbol('json-content');
+const FILE_PATH = Symbol('file-path');
 
 /**
  * Create a Magicast-compatible proxy for JSON objects.
@@ -151,26 +129,24 @@ function createJsonProxy(obj: any, filePath: string): any {
     get(_target: any, prop: string | symbol): any {
       if (prop === JSON_CONTENT) return exportsObj;
       if (prop === FILE_PATH) return filePath;
-      if (prop === "exports") {
+      if (prop === 'exports') {
         // Return a proxy for the exports object
         return createExportsProxy(exportsObj, filePath);
       }
       // For other properties, delegate to exports (Magicast behavior)
       const value = exportsObj[prop];
-      if (value && typeof value === "object" && !Array.isArray(value)) {
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
         return createJsonProxy(value, filePath);
       }
       if (Array.isArray(value)) {
-        return value.map((v) =>
-          v && typeof v === "object" ? createJsonProxy(v, filePath) : v,
-        );
+        return value.map(v => (v && typeof v === 'object' ? createJsonProxy(v, filePath) : v));
       }
       return value;
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     set(_target: any, prop: string | symbol, value: any): boolean {
       if (prop === JSON_CONTENT || prop === FILE_PATH) return false;
-      if (prop === "exports") {
+      if (prop === 'exports') {
         // Replacing entire exports
         Object.assign(exportsObj, value);
         return true;
@@ -185,15 +161,12 @@ function createJsonProxy(obj: any, filePath: string): any {
     },
     // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any
     ownKeys(_target: any): ArrayLike<string | symbol> {
-      return [...Reflect.ownKeys(exportsObj), "exports"];
+      return [...Reflect.ownKeys(exportsObj), 'exports'];
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    getOwnPropertyDescriptor(
-      _target: any,
-      prop: string | symbol,
-    ): PropertyDescriptor | undefined {
+    getOwnPropertyDescriptor(_target: any, prop: string | symbol): PropertyDescriptor | undefined {
       if (prop === JSON_CONTENT || prop === FILE_PATH) return undefined;
-      if (prop === "exports") {
+      if (prop === 'exports') {
         return {
           value: createExportsProxy(exportsObj, filePath),
           writable: true,
@@ -202,7 +175,7 @@ function createJsonProxy(obj: any, filePath: string): any {
         };
       }
       const desc = Reflect.getOwnPropertyDescriptor(exportsObj, prop);
-      if (desc && desc.value && typeof desc.value === "object") {
+      if (desc && desc.value && typeof desc.value === 'object') {
         return { ...desc, value: createJsonProxy(desc.value, filePath) };
       }
       return desc;
@@ -210,10 +183,7 @@ function createJsonProxy(obj: any, filePath: string): any {
   };
 
   // Store reference to exports for serialization via symbols (non-enumerable)
-  const proxy = new Proxy(
-    { [JSON_CONTENT]: exportsObj, [FILE_PATH]: filePath },
-    handler,
-  );
+  const proxy = new Proxy({ [JSON_CONTENT]: exportsObj, [FILE_PATH]: filePath }, handler);
   return proxy;
 }
 
@@ -228,13 +198,11 @@ function createExportsProxy(exportsObj: any, filePath: string): any {
       if (prop === JSON_CONTENT) return exportsObj;
       if (prop === FILE_PATH) return filePath;
       const value = exportsObj[prop];
-      if (value && typeof value === "object" && !Array.isArray(value)) {
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
         return createExportsProxy(value, filePath);
       }
       if (Array.isArray(value)) {
-        return value.map((v) =>
-          v && typeof v === "object" ? createExportsProxy(v, filePath) : v,
-        );
+        return value.map(v => (v && typeof v === 'object' ? createExportsProxy(v, filePath) : v));
       }
       return value;
     },
@@ -251,15 +219,10 @@ function createExportsProxy(exportsObj: any, filePath: string): any {
     },
     // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any
     ownKeys(_target: any): ArrayLike<string | symbol> {
-      return Reflect.ownKeys(exportsObj).filter(
-        (k) => k !== JSON_CONTENT && k !== FILE_PATH,
-      );
+      return Reflect.ownKeys(exportsObj).filter(k => k !== JSON_CONTENT && k !== FILE_PATH);
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    getOwnPropertyDescriptor(
-      _target: any,
-      prop: string | symbol,
-    ): PropertyDescriptor | undefined {
+    getOwnPropertyDescriptor(_target: any, prop: string | symbol): PropertyDescriptor | undefined {
       if (prop === JSON_CONTENT || prop === FILE_PATH) return undefined;
       return Reflect.getOwnPropertyDescriptor(exportsObj, prop);
     },
@@ -278,7 +241,7 @@ function stringifyJson(proxy: any): string {
   // Get the actual JSON content via the symbol (bypasses proxy traps)
   const obj = proxy[JSON_CONTENT];
   // Use JSON.stringify for valid JSON output (double quotes, quoted keys)
-  return JSON.stringify(obj, null, 2) + "\n";
+  return JSON.stringify(obj, null, 2) + '\n';
 }
 
 export interface AstFile {
@@ -295,7 +258,7 @@ export interface AstFile {
 async function createAstHandleInternal(
   filePath: string,
   fs: JsonFs,
-  cwd?: string,
+  cwd?: string
 ): Promise<AstFile> {
   const resolvedPath = resolvePath(fs, filePath, cwd);
   const isJson = isJsonFile(filePath);
@@ -303,11 +266,9 @@ async function createAstHandleInternal(
   let ast: ProxifiedModule | Record<string, unknown>;
   if (fs === defaultFs) {
     // Real filesystem - read content and parse appropriately
-    const rawContent = await defaultReadFile(resolvedPath, "utf-8");
+    const rawContent = await defaultReadFile(resolvedPath, 'utf-8');
     const content =
-      typeof rawContent === "string"
-        ? rawContent
-        : new TextDecoder().decode(rawContent);
+      typeof rawContent === 'string' ? rawContent : new TextDecoder().decode(rawContent);
     if (isJson) {
       // Parse as JSON5 (supports comments, trailing commas)
       const parsed = JSON5.parse(content);
@@ -320,11 +281,9 @@ async function createAstHandleInternal(
     }
   } else {
     // In-memory filesystem - read content and parse appropriately
-    const rawContent = await fs.readFile(resolvedPath, "utf-8");
+    const rawContent = await fs.readFile(resolvedPath, 'utf-8');
     const content =
-      typeof rawContent === "string"
-        ? rawContent
-        : new TextDecoder().decode(rawContent);
+      typeof rawContent === 'string' ? rawContent : new TextDecoder().decode(rawContent);
     if (isJson) {
       // Parse as JSON5 (supports comments, trailing commas)
       const parsed = JSON5.parse(content);
@@ -351,9 +310,9 @@ async function createAstHandleInternal(
         } else {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const generated = (ast as any).generate?.();
-          code = generated?.code ?? "";
+          code = generated?.code ?? '';
         }
-        await defaultWriteFile(resolvedPath, code, "utf-8");
+        await defaultWriteFile(resolvedPath, code, 'utf-8');
       } else {
         // In-memory filesystem - serialize appropriately
         let code: string;
@@ -363,9 +322,9 @@ async function createAstHandleInternal(
         } else {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const generated = (ast as any).generate?.();
-          code = generated?.code ?? "";
+          code = generated?.code ?? '';
         }
-        await fs.writeFile(resolvedPath, code, "utf-8");
+        await fs.writeFile(resolvedPath, code, 'utf-8');
       }
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -388,11 +347,9 @@ async function createAstHandleInternal(
 export async function createAstHandle(
   filePathOrFs: string | JsonFs,
   cwdOrPath?: string,
-  maybeCwd?: string,
+  maybeCwd?: string
 ): Promise<AstFile> {
-  const { fs, cwd } = parseFsArgs(
-    [filePathOrFs, cwdOrPath, maybeCwd].filter(Boolean),
-  );
+  const { fs, cwd } = parseFsArgs([filePathOrFs, cwdOrPath, maybeCwd].filter(Boolean));
   const filePath = getFilePath(filePathOrFs, cwdOrPath, maybeCwd);
   return createAstHandleInternal(filePath, fs, cwd);
 }
@@ -408,11 +365,11 @@ export async function addNpmScript(
   nameOrFs: string | JsonFs,
   commandOrName?: string,
   maybeCommand?: string,
-  maybeCwd?: string,
+  maybeCwd?: string
 ): Promise<boolean> {
   const { fs, cwd, isTestApi } = parseFsArgs(
     [nameOrFs, commandOrName, maybeCommand, maybeCwd].filter(Boolean),
-    { cwdIndex: 2 }, // Production API: (name, command, cwd?)
+    { cwdIndex: 2 } // Production API: (name, command, cwd?)
   );
 
   let name: string;
@@ -428,7 +385,7 @@ export async function addNpmScript(
     command = commandOrName!;
   }
 
-  const handle = await createAstHandleInternal("package.json", fs, cwd);
+  const handle = await createAstHandleInternal('package.json', fs, cwd);
 
   // Mutate the proxied AST directly - Magicast uses exports.scripts for package.json
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -454,11 +411,9 @@ export async function addNpmScript(
 export async function addNpmScripts(
   scriptsOrFs: Record<string, string> | JsonFs,
   maybeScripts?: Record<string, string>,
-  maybeCwd?: string,
+  maybeCwd?: string
 ): Promise<string[]> {
-  const { fs, cwd } = parseFsArgs(
-    [scriptsOrFs, maybeScripts, maybeCwd].filter(Boolean),
-  );
+  const { fs, cwd } = parseFsArgs([scriptsOrFs, maybeScripts, maybeCwd].filter(Boolean));
 
   let scripts: Record<string, string>;
 
@@ -470,7 +425,7 @@ export async function addNpmScripts(
     scripts = scriptsOrFs as Record<string, string>;
   }
 
-  const handle = await createAstHandleInternal("package.json", fs, cwd);
+  const handle = await createAstHandleInternal('package.json', fs, cwd);
 
   const added: string[] = [];
 
@@ -502,11 +457,9 @@ export async function addNpmScripts(
 export async function ensureGitignoreEntry(
   entryOrFs: string | JsonFs,
   maybeEntry?: string,
-  maybeCwd?: string,
+  maybeCwd?: string
 ): Promise<boolean> {
-  const { fs, cwd, isTestApi } = parseFsArgs(
-    [entryOrFs, maybeEntry, maybeCwd].filter(Boolean),
-  );
+  const { fs, cwd, isTestApi } = parseFsArgs([entryOrFs, maybeEntry, maybeCwd].filter(Boolean));
 
   let entry: string;
   if (isTestApi) {
@@ -515,21 +468,17 @@ export async function ensureGitignoreEntry(
     entry = entryOrFs as string;
   }
 
-  const gitignorePath = resolvePath(fs, ".gitignore", cwd);
+  const gitignorePath = resolvePath(fs, '.gitignore', cwd);
 
   const exists = await fs.pathExists(gitignorePath);
-  const rawContent = exists ? await fs.readFile(gitignorePath, "utf-8") : "";
+  const rawContent = exists ? await fs.readFile(gitignorePath, 'utf-8') : '';
   const content =
-    typeof rawContent === "string"
-      ? rawContent
-      : new TextDecoder().decode(rawContent);
+    typeof rawContent === 'string' ? rawContent : new TextDecoder().decode(rawContent);
 
   // Check if entry already exists (whole line, trimmed)
   const lines = content.split(/\r?\n/);
   const normalizedEntry = entry.trim();
-  const alreadyExists = lines.some(
-    (line: string) => line.trim() === normalizedEntry,
-  );
+  const alreadyExists = lines.some((line: string) => line.trim() === normalizedEntry);
 
   if (alreadyExists) {
     return false;
@@ -537,12 +486,12 @@ export async function ensureGitignoreEntry(
 
   // Add entry with proper newline handling
   let newContent = content;
-  if (newContent.length > 0 && !newContent.endsWith("\n")) {
-    newContent += "\n";
+  if (newContent.length > 0 && !newContent.endsWith('\n')) {
+    newContent += '\n';
   }
   newContent += `${normalizedEntry}\n`;
 
-  await fs.writeFile(gitignorePath, newContent, "utf-8");
+  await fs.writeFile(gitignorePath, newContent, 'utf-8');
   return true;
 }
 
@@ -552,11 +501,9 @@ export async function ensureGitignoreEntry(
 export async function ensureGitignoreEntries(
   entriesOrFs: string[] | JsonFs,
   maybeEntries?: string[],
-  maybeCwd?: string,
+  maybeCwd?: string
 ): Promise<string[]> {
-  const { cwd, isTestApi } = parseFsArgs(
-    [entriesOrFs, maybeEntries, maybeCwd].filter(Boolean),
-  );
+  const { cwd, isTestApi } = parseFsArgs([entriesOrFs, maybeEntries, maybeCwd].filter(Boolean));
   // fs is not needed here as we pass cwd to ensureGitignoreEntry
   void cwd; // cwd is passed through to ensureGitignoreEntry
 
