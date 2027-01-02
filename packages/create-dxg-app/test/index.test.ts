@@ -11,6 +11,8 @@ describe('create-dxg-app package metadata', () => {
   });
 
   it('exports description', () => {
-    expect(description).toBe('Project scaffolding for DXG: Next.js + Database + Auth in one command');
+    expect(description).toBe(
+      'Project scaffolding for DXG: Next.js + Database + Auth in one command'
+    );
   });
 });
