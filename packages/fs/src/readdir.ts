@@ -4,10 +4,7 @@ import * as fsSync from 'fs';
 type SupportedEncoding = BufferEncoding | null;
 type ReaddirOptions = { encoding?: SupportedEncoding };
 
-export async function readdir(
-  filePath: string,
-  options?: ReaddirOptions
-): Promise<string[]> {
+export async function readdir(filePath: string, options?: ReaddirOptions): Promise<string[]> {
   const result = await fs.readdir(filePath, options);
   // We are returning string[] for simplicity, assuming withFileTypes is false.
   // If options.encoding === 'buffer', result will be Buffer[]; we need to convert to string[]?
@@ -22,10 +19,7 @@ export async function readdir(
   return result as string[];
 }
 
-export function readdirSync(
-  filePath: string,
-  options?: ReaddirOptions
-): string[] {
+export function readdirSync(filePath: string, options?: ReaddirOptions): string[] {
   const result = fsSync.readdirSync(filePath, options);
   if (typeof result[0] === 'string') {
     return result as string[];

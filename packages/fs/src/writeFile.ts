@@ -100,17 +100,14 @@ export function writeFileAtomicSync(
  * @param content - Content to write to the file.
  * @returns Promise that resolves when the file is written atomically with 0o600 permissions.
  */
-export async function writeSecureFileAtomic(
-  filePath: string,
-  content: string,
-): Promise<void> {
+export async function writeSecureFileAtomic(filePath: string, content: string): Promise<void> {
   const tempPath = getTempFilePath(filePath);
 
   try {
     // Write to temporary file with restricted permissions
-    const fd = await fs.open(tempPath, "w", 0o600);
+    const fd = await fs.open(tempPath, 'w', 0o600);
     try {
-      await fd.writeFile(content, "utf8");
+      await fd.writeFile(content, 'utf8');
     } finally {
       await fd.close();
     }
@@ -119,7 +116,7 @@ export async function writeSecureFileAtomic(
     await fs.rename(tempPath, filePath);
 
     // Ensure permissions on the final file (rename preserves permissions on POSIX)
-    if (process.platform !== "win32") {
+    if (process.platform !== 'win32') {
       await fs.chmod(filePath, 0o600);
     }
   } catch (error) {
