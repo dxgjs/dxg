@@ -1,7 +1,7 @@
-# @dxgjs/typescript-config
+## @dxgjs/typescript-config
 
-## 0.0.0
+### 0.0.0
 
-### Minor Changes
+#### Minor Changes
 
 - Initial release of DXG monorepo.

@@ -8,5 +8,13 @@
   "exports": {
     ".": "./base.json",
     "./base.json": "./base.json"
+  },
+  "scripts": {
+    "format": "prettier --write --cache . --ignore-path=../../.prettierignore",
+    "format:check": "prettier --check --cache . --ignore-path=../../.prettierignore",
+    "check": "pnpm format:check"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
   }
 }

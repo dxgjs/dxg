@@ -1,7 +1,7 @@
-# @dxgjs/eslint-config
+## @dxgjs/eslint-config
 
-## 0.0.0
+### 0.0.0
 
-### Minor Changes
+#### Minor Changes
 
 - Initial release of DXG monorepo.
