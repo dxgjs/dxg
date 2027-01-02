@@ -1,22 +1,32 @@
-import { defineGenerator, type PipelineState, type DetectionResult } from "../../define-generator";
-import type { GeneratorPrompt } from "../../types";
-import { ValidationError, ProviderUnsupportedError, ProviderMismatchError, PrismaVersionConflictError } from "@dxgjs/errors";
-import { detectPrismaState } from "./detect-prisma-state";
-import { inspectDatabase, type DatabaseInspection } from "./inspect";
-import { checkPreconditions } from "./plan";
-import { planDatabase, type PlanDatabaseResult } from "./plan";
-import { executeDatabase } from "./execute";
-import { verifyDatabase } from "./verify";
-import { summarizeDatabase } from "./summarize";
-import { databasePrompts } from "./prompts";
-import { normalizePrismaProvider, providersMatch, providerData, providerPlaceholders } from "@dxgjs/database-meta";
-import { PRISMA_PACKAGE_VERSION } from "@dxgjs/database-meta";
-import { resolveDatabaseScripts } from "@dxgjs/database-meta";
-import { resolvePackageManagerCommand, type PackageManagerAgent } from "@dxgjs/fs";
-import { buildPrismaInitArgs } from "@dxgjs/database-meta";
+import { defineGenerator, type PipelineState, type DetectionResult } from '../../define-generator';
+import type { GeneratorPrompt } from '../../types';
+import {
+  ValidationError,
+  ProviderUnsupportedError,
+  ProviderMismatchError,
+  PrismaVersionConflictError,
+} from '@dxgjs/errors';
+import { detectPrismaState } from './detect-prisma-state';
+import { inspectDatabase, type DatabaseInspection } from './inspect';
+import { checkPreconditions } from './plan';
+import { planDatabase, type PlanDatabaseResult } from './plan';
+import { executeDatabase } from './execute';
+import { verifyDatabase } from './verify';
+import { summarizeDatabase } from './summarize';
+import { databasePrompts } from './prompts';
+import {
+  normalizePrismaProvider,
+  providersMatch,
+  providerData,
+  providerPlaceholders,
+} from '@dxgjs/database-meta';
+import { PRISMA_PACKAGE_VERSION } from '@dxgjs/database-meta';
+import { resolveDatabaseScripts } from '@dxgjs/database-meta';
+import { resolvePackageManagerCommand, type PackageManagerAgent } from '@dxgjs/fs';
+import { buildPrismaInitArgs } from '@dxgjs/database-meta';
 
 // Import types from ./types
-import type { DatabaseAnswers, DatabaseDetectionData, DatabaseExecResult } from "./types";
+import type { DatabaseAnswers, DatabaseDetectionData, DatabaseExecResult } from './types';
 
 // ============================================================
 // DETECT PHASE
@@ -26,7 +36,10 @@ import type { DatabaseAnswers, DatabaseDetectionData, DatabaseExecResult } from 
 // only passes `ctx` to detect (not `answers`).
 
 async function detectPhase(
-  state: Pick<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>, "ctx">,
+  state: Pick<
+    PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>,
+    'ctx'
+  >
 ): Promise<DetectionResult<DatabaseDetectionData> | undefined> {
   const { ctx } = state;
 
@@ -35,40 +48,50 @@ async function detectPhase(
 
   // Initial inspection with default provider for GATE 1 & 2 (provider-independent)
   // These gates check for structural issues that block ANY Prisma setup
-  const inspection = await inspectDatabase(ctx, "postgresql");
+  const inspection = await inspectDatabase(ctx, 'postgresql');
 
   // GATE 1: prisma/ directory exists but no schema.prisma
   // This is a structural blocker regardless of provider/ORM choice
   if (inspection.prismaDirEmpty) {
-    throw new ValidationError([
-      "The prisma/ directory exists but contains no schema.prisma.",
-      "Prisma init refuses to run when a prisma/ folder already exists,",
-      "so DXG cannot reconcile this state automatically.",
-      "Either create prisma/schema.prisma yourself or remove the prisma/",
-      "directory, then run dxg add database again.",
-    ].join("\n"));
+    throw new ValidationError(
+      [
+        'The prisma/ directory exists but contains no schema.prisma.',
+        'Prisma init refuses to run when a prisma/ folder already exists,',
+        'so DXG cannot reconcile this state automatically.',
+        'Either create prisma/schema.prisma yourself or remove the prisma/',
+        'directory, then run dxg add database again.',
+      ].join('\n')
+    );
   }
 
   // GATE 2: Incompatible Prisma version (provider-independent check)
-  if (inspection.prismaVersion === "incompatible" || inspection.clientVersion === "incompatible") {
+  if (inspection.prismaVersion === 'incompatible' || inspection.clientVersion === 'incompatible') {
     const declared = [
-      inspection.prismaDeclaredSpec !== undefined ? `prisma: ${inspection.prismaDeclaredSpec}` : null,
-      inspection.clientDeclaredSpec !== undefined ? `@prisma/client: ${inspection.clientDeclaredSpec}` : null,
-    ].filter(Boolean).join(", ");
-    throw new PrismaVersionConflictError([
-      `Prisma version conflict: this project declares ${declared},`,
-      `but DXG verifies against prisma@${PRISMA_PACKAGE_VERSION} (exact pin).`,
-      "DXG will not silently upgrade or downgrade an existing Prisma",
-      `declaration. Align the declared version to ${PRISMA_PACKAGE_VERSION} (or a range that`,
-      `contains exactly it, e.g. ${PRISMA_PACKAGE_VERSION}) and run dxg add database again.`,
-    ].join("\n"));
+      inspection.prismaDeclaredSpec !== undefined
+        ? `prisma: ${inspection.prismaDeclaredSpec}`
+        : null,
+      inspection.clientDeclaredSpec !== undefined
+        ? `@prisma/client: ${inspection.clientDeclaredSpec}`
+        : null,
+    ]
+      .filter(Boolean)
+      .join(', ');
+    throw new PrismaVersionConflictError(
+      [
+        `Prisma version conflict: this project declares ${declared},`,
+        `but DXG verifies against prisma@${PRISMA_PACKAGE_VERSION} (exact pin).`,
+        'DXG will not silently upgrade or downgrade an existing Prisma',
+        `declaration. Align the declared version to ${PRISMA_PACKAGE_VERSION} (or a range that`,
+        `contains exactly it, e.g. ${PRISMA_PACKAGE_VERSION}) and run dxg add database again.`,
+      ].join('\n')
+    );
   }
 
   // Return detection data with provisional orm="prisma" (actual ORM resolved in validate)
   return {
     inspection,
     hasPrereqs: true,
-    data: { prismaState, orm: "prisma" as const },
+    data: { prismaState, orm: 'prisma' as const },
   };
 }
 
@@ -80,7 +103,10 @@ async function detectPhase(
 // Exported for testing.
 
 export function getPrompts(
-  state: Pick<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>, "ctx" | "answers" | "detection">,
+  state: Pick<
+    PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>,
+    'ctx' | 'answers' | 'detection'
+  >
 ): GeneratorPrompt[] {
   const { answers, detection, ctx } = state;
   const inspection = detection?.inspection as DatabaseInspection | undefined;
@@ -99,7 +125,7 @@ export function getPrompts(
   // Provider prompt (index 1) - show if provider not provided
   const needsProvider = answers.provider === undefined;
   if (needsProvider) {
-    const providerDefault = detection?.data?.prismaState?.provider ?? "postgresql";
+    const providerDefault = detection?.data?.prismaState?.provider ?? 'postgresql';
     prompts.push({
       ...databasePrompts[1],
       default: providerDefault,
@@ -149,16 +175,23 @@ export function getPrompts(
 // inspection, and gates. This is where ORM selection is finalized.
 
 async function validatePhase(
-  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>,
-): Promise<Partial<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>> | void> {
+  state: PipelineState<
+    DatabaseAnswers,
+    PlanDatabaseResult,
+    DatabaseExecResult,
+    DatabaseDetectionData
+  >
+): Promise<Partial<
+  PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>
+> | void> {
   const { answers, detection, ctx } = state;
 
   // --- ORM Selection (moved from detect since detect doesn't receive answers) ---
   const rawOrm = answers.orm as string | undefined;
-  let orm: "prisma" | "drizzle" | undefined;
+  let orm: 'prisma' | 'drizzle' | undefined;
 
   if (rawOrm !== undefined) {
-    if (rawOrm === "prisma" || rawOrm === "drizzle") {
+    if (rawOrm === 'prisma' || rawOrm === 'drizzle') {
       orm = rawOrm;
     } else {
       throw new ValidationError(`Unsupported ORM: ${rawOrm}. Supported: prisma, drizzle`);
@@ -177,13 +210,13 @@ async function validatePhase(
 
     if (shouldPrompt && !hasPrismaAnswers) {
       // ORM should have been prompted via getPrompts; answer should be in answers now
-      orm = answers.orm as "prisma" | "drizzle" | undefined;
+      orm = answers.orm as 'prisma' | 'drizzle' | undefined;
       if (!orm) {
-        throw new ValidationError("ORM selection required but no answer provided");
+        throw new ValidationError('ORM selection required but no answer provided');
       }
     } else {
       // Non-interactive mode OR all Prisma answers pre-provided: default to prisma
-      orm = "prisma";
+      orm = 'prisma';
     }
   }
 
@@ -196,8 +229,8 @@ async function validatePhase(
   }
 
   // Drizzle is a placeholder: its flow throws a ValidationError
-  if (orm === "drizzle") {
-    throw new ValidationError("Drizzle is not supported yet");
+  if (orm === 'drizzle') {
+    throw new ValidationError('Drizzle is not supported yet');
   }
 
   // --- Prisma Provider Validation ---
@@ -209,13 +242,21 @@ async function validatePhase(
   }
 
   const supportedProviders = Object.keys(providerData);
-  if (normalizedProvider !== undefined && !providerData[normalizedProvider as keyof typeof providerData]) {
+  if (
+    normalizedProvider !== undefined &&
+    !providerData[normalizedProvider as keyof typeof providerData]
+  ) {
     throw new ProviderUnsupportedError(normalizedProvider, supportedProviders);
   }
 
   // Provider mismatch check (before prompts would have run)
   const prismaState = detection?.data?.prismaState;
-  if (prismaState?.installed && prismaState?.provider && normalizedProvider !== undefined && !providersMatch(prismaState.provider, normalizedProvider)) {
+  if (
+    prismaState?.installed &&
+    prismaState?.provider &&
+    normalizedProvider !== undefined &&
+    !providersMatch(prismaState.provider, normalizedProvider)
+  ) {
     throw new ProviderMismatchError(prismaState.provider, normalizedProvider);
   }
 
@@ -233,7 +274,7 @@ async function validatePhase(
     answers.helperPath = validHelpers[0];
   } else if (needsHelperPathNow && !ctx.nonInteractive && validHelperCount === 0) {
     // Non-interactive with no valid helpers: use default
-    const { DEFAULT_HELPER_PATH } = await import("@dxgjs/database-meta");
+    const { DEFAULT_HELPER_PATH } = await import('@dxgjs/database-meta');
     answers.helperPath = DEFAULT_HELPER_PATH;
   }
 
@@ -254,8 +295,15 @@ async function validatePhase(
 // ============================================================
 
 async function planPhase(
-  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>,
-): Promise<Partial<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>> | void> {
+  state: PipelineState<
+    DatabaseAnswers,
+    PlanDatabaseResult,
+    DatabaseExecResult,
+    DatabaseDetectionData
+  >
+): Promise<Partial<
+  PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>
+> | void> {
   const { answers, detection } = state;
   const inspection = detection?.inspection as DatabaseInspection | undefined;
 
@@ -268,8 +316,15 @@ async function planPhase(
 // ============================================================
 
 async function executePhase(
-  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>,
-): Promise<Partial<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>> | void> {
+  state: PipelineState<
+    DatabaseAnswers,
+    PlanDatabaseResult,
+    DatabaseExecResult,
+    DatabaseDetectionData
+  >
+): Promise<Partial<
+  PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>
+> | void> {
   const { answers, ctx, plan } = state;
 
   const execResult = await executeDatabase(answers, ctx, plan!);
@@ -281,8 +336,15 @@ async function executePhase(
 // ============================================================
 
 async function verifyPhase(
-  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>,
-): Promise<Partial<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>> | void> {
+  state: PipelineState<
+    DatabaseAnswers,
+    PlanDatabaseResult,
+    DatabaseExecResult,
+    DatabaseDetectionData
+  >
+): Promise<Partial<
+  PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>
+> | void> {
   const { answers, ctx, plan } = state;
 
   if (!ctx.dryRun) {
@@ -296,7 +358,12 @@ async function verifyPhase(
 // ============================================================
 
 async function summarizePhase(
-  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>,
+  state: PipelineState<
+    DatabaseAnswers,
+    PlanDatabaseResult,
+    DatabaseExecResult,
+    DatabaseDetectionData
+  >
 ): Promise<void> {
   const { answers, ctx, plan, execResult, detection } = state;
   const planData = plan!;
@@ -306,17 +373,14 @@ async function summarizePhase(
   // Build scripts added list
   const scriptsAdded = resolveDatabaseScripts(
     answers.databaseScripts as string | undefined,
-    planData.provider,
+    planData.provider
   );
 
   // Build commands list in logical execution order
   const rawAgent = ctx.awareness.packageManager;
-  const agent =
-    rawAgent && rawAgent !== "unknown"
-      ? (rawAgent as PackageManagerAgent)
-      : "npm";
-  const addResult = resolvePackageManagerCommand(agent, "add", planData.regularPackages);
-  const addDevResult = resolvePackageManagerCommand(agent, "addDev", planData.devPackages);
+  const agent = rawAgent && rawAgent !== 'unknown' ? (rawAgent as PackageManagerAgent) : 'npm';
+  const addResult = resolvePackageManagerCommand(agent, 'add', planData.regularPackages);
+  const addDevResult = resolvePackageManagerCommand(agent, 'addDev', planData.devPackages);
 
   const depCmds: string[] = [];
   if (planData.regularPackages.length > 0) {
@@ -326,22 +390,22 @@ async function summarizePhase(
     depCmds.push(`$ ${addDevResult.display}`);
   }
 
-  const prismaInitCmdFull = `prisma init --datasource-provider ${planData.provider}${planData.installPrismaSkills ? "" : " --no-skills"}`;
+  const prismaInitCmdFull = `prisma init --datasource-provider ${planData.provider}${planData.installPrismaSkills ? '' : ' --no-skills'}`;
 
   const commandsList: string[] = [];
   commandsList.push(...depCmds);
   if (planData.initRequired) {
     commandsList.push(`$ ${prismaInitCmdFull}`);
   }
-  if (planData.provider === "sqlite") {
-    commandsList.push("$ prisma db push");
+  if (planData.provider === 'sqlite') {
+    commandsList.push('$ prisma db push');
   }
-  commandsList.push("$ prisma generate --no-hints");
+  commandsList.push('$ prisma generate --no-hints');
 
   // Build created files list
   const allCreatedFiles = [
     ...execData.created,
-    ...(planData.initRequired ? ["prisma/schema.prisma", "prisma7.config.ts"] : []),
+    ...(planData.initRequired ? ['prisma/schema.prisma', 'prisma7.config.ts'] : []),
   ];
 
   // Build environment action description
@@ -354,26 +418,26 @@ async function summarizePhase(
     }
   }
 
-  let envActionDesc: "created" | "appended" | "preserved" | "skipped" = "skipped";
+  let envActionDesc: 'created' | 'appended' | 'preserved' | 'skipped' = 'skipped';
   if (planData.envNeedsDatabaseUrl) {
     if (!planData.envExists) {
-      envActionDesc = "created";
+      envActionDesc = 'created';
     } else if (envHasPlaceholder) {
-      envActionDesc = "preserved";
+      envActionDesc = 'preserved';
     } else {
-      envActionDesc = "appended";
+      envActionDesc = 'appended';
     }
   }
 
   const existingPrismaSetup = prismaState?.installed
-    ? `Prisma ${prismaState.provider ?? "unknown"}`
-    : "none";
+    ? `Prisma ${prismaState.provider ?? 'unknown'}`
+    : 'none';
 
   const warnings: string[] = [
     ...execData.warnings,
     ...(prismaState?.installed && prismaState?.provider === null
       ? [
-          "Existing Prisma provider not detected, verification impossible. DXG will continue by filling in what is missing.",
+          'Existing Prisma provider not detected, verification impossible. DXG will continue by filling in what is missing.',
         ]
       : []),
   ];
@@ -382,8 +446,10 @@ async function summarizePhase(
     createdFiles: allCreatedFiles,
     updatedFiles: execData.updated,
     skippedFiles: execData.skipped,
-    conflictFiles: execData.conflicts.map((c: { path: string; existsAs: "file" | "directory" }) => c.path),
-    schemaAction: planData.initRequired ? "created" : "skipped",
+    conflictFiles: execData.conflicts.map(
+      (c: { path: string; existsAs: 'file' | 'directory' }) => c.path
+    ),
+    schemaAction: planData.initRequired ? 'created' : 'skipped',
     envAction: envActionDesc,
     scriptsAdded,
     commandsRun: commandsList,
@@ -412,8 +478,15 @@ async function summarizePhase(
 // This replicates the dry-run logic from executeDatabase.
 
 async function simulateExecution(
-  state: PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>,
-): Promise<Partial<PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>> | void> {
+  state: PipelineState<
+    DatabaseAnswers,
+    PlanDatabaseResult,
+    DatabaseExecResult,
+    DatabaseDetectionData
+  >
+): Promise<Partial<
+  PipelineState<DatabaseAnswers, PlanDatabaseResult, DatabaseExecResult, DatabaseDetectionData>
+> | void> {
   const { answers, ctx, plan } = state;
   const planData = plan!;
 
@@ -427,17 +500,17 @@ async function simulateExecution(
   };
 
   // 1. Dependencies installation (dry-run)
-  const agent = (ctx.awareness.packageManager as PackageManagerAgent) ?? "npm";
+  const agent = (ctx.awareness.packageManager as PackageManagerAgent) ?? 'npm';
   let addCmd: string;
   let addDevCmd: string;
   try {
-    const addResult = resolvePackageManagerCommand(agent, "add", planData.regularPackages);
-    const addDevResult = resolvePackageManagerCommand(agent, "addDev", planData.devPackages);
+    const addResult = resolvePackageManagerCommand(agent, 'add', planData.regularPackages);
+    const addDevResult = resolvePackageManagerCommand(agent, 'addDev', planData.devPackages);
     addCmd = addResult.display;
     addDevCmd = addDevResult.display;
   } catch {
-    addCmd = `npm install ${planData.regularPackages.join(" ")}`;
-    addDevCmd = `npm install -D ${planData.devPackages.join(" ")}`;
+    addCmd = `npm install ${planData.regularPackages.join(' ')}`;
+    addDevCmd = `npm install -D ${planData.devPackages.join(' ')}`;
   }
 
   if (planData.regularPackages.length > 0) {
@@ -447,84 +520,76 @@ async function simulateExecution(
     result.wouldRun.push(`$ ${addDevCmd}`);
   }
   if (planData.buildApprovalNames.length > 0) {
-    result.wouldRun.push(
-      `pre-approve build scripts (${planData.buildApprovalNames.join(", ")})`,
-    );
+    result.wouldRun.push(`pre-approve build scripts (${planData.buildApprovalNames.join(', ')})`);
   }
 
   // 2. Prisma initialization & files
   if (!planData.initRequired) {
-    result.skipped.push("Prisma initialization (schema.prisma already exists)");
+    result.skipped.push('Prisma initialization (schema.prisma already exists)');
   } else {
     const providerObj = providerData[planData.provider as keyof typeof providerData];
     const plannedArgs = buildPrismaInitArgs(
       providerObj.prismaProvider,
       planData.installPrismaSkills === true,
-      planData.prismaInitOutput,
+      planData.prismaInitOutput
     )
       .slice(1) // drop the "prisma@7" package spec for display
-      .join(" ");
+      .join(' ');
     result.wouldRun.push(`prisma ${plannedArgs}`);
-    result.wouldRun.push(
-      "create prisma/schema.prisma, prisma7.config.ts, .env (Prisma-owned)",
-    );
+    result.wouldRun.push('create prisma/schema.prisma, prisma7.config.ts, .env (Prisma-owned)');
   }
 
   // 3. Environment Configuration (.env reconciliation)
   const hasIndividualLines = Boolean(planData.envIndividualLines);
   if (!planData.envExists) {
-    const parts = ["create minimal .env (header only"];
-    if (planData.envDatabaseUrlLine) parts.push("DATABASE_URL");
-    if (hasIndividualLines) parts.push("individual params");
-    result.wouldRun.push(parts.join(" + ") + ")");
+    const parts = ['create minimal .env (header only'];
+    if (planData.envDatabaseUrlLine) parts.push('DATABASE_URL');
+    if (hasIndividualLines) parts.push('individual params');
+    result.wouldRun.push(parts.join(' + ') + ')');
   } else if (!planData.envHasDatabaseUrl) {
-    const isServerProvider = planData.provider !== "sqlite";
+    const isServerProvider = planData.provider !== 'sqlite';
     const hasDatabaseUrlLine = Boolean(planData.envDatabaseUrlLine);
     if (isServerProvider && !hasDatabaseUrlLine && !hasIndividualLines) {
-      result.wouldRun.push(
-        "skip .env DATABASE_URL (server provider, user configures later)",
-      );
+      result.wouldRun.push('skip .env DATABASE_URL (server provider, user configures later)');
     } else {
-      const parts = ["append"];
-      if (hasDatabaseUrlLine) parts.push("DATABASE_URL");
-      if (hasIndividualLines) parts.push("individual params");
-      result.wouldRun.push(parts.join(" + ") + " to .env");
+      const parts = ['append'];
+      if (hasDatabaseUrlLine) parts.push('DATABASE_URL');
+      if (hasIndividualLines) parts.push('individual params');
+      result.wouldRun.push(parts.join(' + ') + ' to .env');
     }
   } else {
     if (hasIndividualLines) {
-      result.wouldRun.push(
-        "check .env for missing individual params (mysql/sqlserver)",
-      );
+      result.wouldRun.push('check .env for missing individual params (mysql/sqlserver)');
     } else {
-      result.wouldRun.push("skip .env (already has DATABASE_URL)");
+      result.wouldRun.push('skip .env (already has DATABASE_URL)');
     }
   }
 
   // 4. Schema Synchronization (SQLite only)
-  if (planData.provider === "sqlite") {
-    result.wouldRun.push("prisma db push");
+  if (planData.provider === 'sqlite') {
+    result.wouldRun.push('prisma db push');
   }
 
   // 5. Client Generation
-  result.wouldRun.push("prisma generate --no-hints");
+  result.wouldRun.push('prisma generate --no-hints');
 
   // 6. .gitignore coverage for .env (if this run would create/update .env)
-  const envWouldChange = !planData.envExists || (!planData.envHasDatabaseUrl && (planData.envDatabaseUrlLine || hasIndividualLines));
+  const envWouldChange =
+    !planData.envExists ||
+    (!planData.envHasDatabaseUrl && (planData.envDatabaseUrlLine || hasIndividualLines));
   if (envWouldChange) {
-    result.wouldRun.push("ensure .gitignore covers .env");
+    result.wouldRun.push('ensure .gitignore covers .env');
   }
 
   // 7. Database scripts
   const selectedScripts = resolveDatabaseScripts(
     answers.databaseScripts as string | undefined,
-    planData.provider,
+    planData.provider
   );
   if (selectedScripts.length > 0) {
-    result.wouldRun.push(
-      `add database scripts to package.json (${selectedScripts.join(", ")})`,
-    );
+    result.wouldRun.push(`add database scripts to package.json (${selectedScripts.join(', ')})`);
   } else {
-    result.skipped.push("database scripts (skipped)");
+    result.skipped.push('database scripts (skipped)');
   }
 
   // 8. DXG-owned application templates (helper, seed)
@@ -556,10 +621,10 @@ export const databaseGenerator = defineGenerator<
   DatabaseExecResult,
   DatabaseDetectionData
 >({
-  name: "database",
-  command: "db",
-  description: "Adds Prisma ORM with a selected database provider",
-  generatorType: "database",
+  name: 'database',
+  command: 'db',
+  description: 'Adds Prisma ORM with a selected database provider',
+  generatorType: 'database',
   prompts: databasePrompts, // Static prompts for CLI help
   getPrompts,
   phases: {

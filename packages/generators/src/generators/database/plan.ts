@@ -1,17 +1,10 @@
-
-import type { GeneratorContext } from "../../types";
-import { fileURLToPath } from "url";
-import { dirname, join, sep, posix } from "path";
-import type {
-  DependencyPlan,
-  DependencySpec,
-} from "../../install/types";
+import type { GeneratorContext } from '../../types';
+import { fileURLToPath } from 'url';
+import { dirname, join, sep, posix } from 'path';
+import type { DependencyPlan, DependencySpec } from '../../install/types';
 
 // DXG Error types
-import {
-  ProviderUnsupportedError,
-  ValidationError,
-} from "@dxgjs/errors";
+import { ProviderUnsupportedError, ValidationError } from '@dxgjs/errors';
 
 // Shared database meta (single source of truth for Prisma version, providers, scripts, paths)
 import {
@@ -29,9 +22,9 @@ import {
   specName,
   decideEnvDatabaseUrl,
   type EnvDecisionOutput,
-} from "@dxgjs/database-meta";
+} from '@dxgjs/database-meta';
 
-import { computeDefaultGeneratorOutput } from "./helpers";
+import { computeDefaultGeneratorOutput } from './helpers';
 
 // Get the directory where this module is located
 const __filename = fileURLToPath(import.meta.url);
@@ -39,23 +32,22 @@ const __dirname = dirname(__filename);
 
 // Determine if we're in a bundled context (where __dirname points to dist/)
 // In bundled context, we need to adjust the path to point to generators/database/templates/
-const isBundled =
-  __dirname.endsWith(`${sep}dist`) || __dirname.endsWith("/dist");
+const isBundled = __dirname.endsWith(`${sep}dist`) || __dirname.endsWith('/dist');
 let templateBasePath: string;
 if (isBundled) {
   // In bundle, templates are under generators/<generator-name>/templates/
-  templateBasePath = join(__dirname, "generators", "database", "templates");
+  templateBasePath = join(__dirname, 'generators', 'database', 'templates');
 } else {
   // In source, templates are under the generator's directory
-  templateBasePath = join(__dirname, "templates");
+  templateBasePath = join(__dirname, 'templates');
 }
 
 // Provider data and script catalog are now imported from @dxgjs/database-meta
 // Re-export for backward compatibility with tests
-export { providerData } from "@dxgjs/database-meta";
+export { providerData } from '@dxgjs/database-meta';
 
 // Re-export validation helper
-export { validateRelativeTsPath } from "./validation";
+export { validateRelativeTsPath } from './validation';
 
 // Re-export from database-meta
 export {
@@ -69,15 +61,11 @@ export {
   DEFAULT_HELPER_PATH,
   normalizePrismaProvider,
   providersMatch,
-} from "@dxgjs/database-meta";
-export {
-  providerScripts,
-  recommendedScripts,
-  resolveDatabaseScripts,
-} from "@dxgjs/database-meta";
-export { buildPrismaInitArgs } from "@dxgjs/database-meta";
-export { detectPrismaState } from "./detect-prisma-state";
-export { inspectDatabase } from "./inspect";
+} from '@dxgjs/database-meta';
+export { providerScripts, recommendedScripts, resolveDatabaseScripts } from '@dxgjs/database-meta';
+export { buildPrismaInitArgs } from '@dxgjs/database-meta';
+export { detectPrismaState } from './detect-prisma-state';
+export { inspectDatabase } from './inspect';
 
 // Patch providerData with correct template paths for this package
 // The database-meta package calculates paths relative to itself, but templates
@@ -86,8 +74,7 @@ const patchedProviderData = { ...providerData };
 for (const key of Object.keys(patchedProviderData)) {
   const provider = patchedProviderData[key];
   if (provider.templatePath) {
-    const templateName =
-      provider.templatePath.split(sep).pop() || provider.templatePath;
+    const templateName = provider.templatePath.split(sep).pop() || provider.templatePath;
     patchedProviderData[key] = {
       ...provider,
       templatePath: join(templateBasePath, templateName),
@@ -102,30 +89,29 @@ const providerDataLocal = patchedProviderData;
 export async function checkPreconditions(ctx: GeneratorContext): Promise<void> {
   // 1. package.json must exist (we are adding to an existing project)
   // In dry-run mode, we allow missing package.json and continue with empty defaults
-  const packageJsonExists = await ctx.fs.pathExists("package.json");
+  const packageJsonExists = await ctx.fs.pathExists('package.json');
   if (!packageJsonExists) {
     if (ctx.dryRun) {
       // Dry-run: continue without package.json, use empty defaults
       return;
     }
     throw new ValidationError(
-      "package.json not found. Please initialize your project (e.g., npm init) before running dxg add database.",
+      'package.json not found. Please initialize your project (e.g., npm init) before running dxg add database.'
     );
   }
 
   // Read package.json for compatibility with tests (though not strictly needed for logic)
   // This ensures fs.readFile is called for package.json as expected by tests
-  await ctx.fs.readFile("package.json", { encoding: "utf8" });
+  await ctx.fs.readFile('package.json', { encoding: 'utf8' });
 }
 
 // Planning function
 export function planDatabase(
   answers: Record<string, unknown>,
-  inspection?: import("./inspect").DatabaseInspection,
+  inspection?: import('./inspect').DatabaseInspection
 ) {
   const providerKey = answers.provider as string;
-  const provider =
-    providerDataLocal[providerKey as keyof typeof providerDataLocal];
+  const provider = providerDataLocal[providerKey as keyof typeof providerDataLocal];
 
   if (!provider) {
     const supportedProviders = Object.keys(providerDataLocal);
@@ -139,16 +125,14 @@ export function planDatabase(
   // Non-interactive mode without an answer lands on the default — never a
   // prompt. Normalization + validation are inspect.ts's single ownership.
   const helperPath =
-    typeof answers.helperPath === "string" && answers.helperPath.trim() !== ""
+    typeof answers.helperPath === 'string' && answers.helperPath.trim() !== ''
       ? normalizeHelperPath(answers.helperPath)
       : inspection !== undefined && inspection.helperCandidates.length > 0
         ? inspection.helperCandidates[0]
         : DEFAULT_HELPER_PATH;
   const helperError = validateHelperPath(helperPath);
   if (helperError !== undefined) {
-    throw new ValidationError(
-      `Invalid helper path "${helperPath}": ${helperError}`,
-    );
+    throw new ValidationError(`Invalid helper path "${helperPath}": ${helperError}`);
   }
 
   // Generator-output resolution — the single source of truth for the plan
@@ -169,14 +153,8 @@ export function planDatabase(
   // planning layer, from the helper path and the generator output — never
   // hardcoded in the templates. The seed imports the helper with a relative
   // specifier from its own directory (prisma/).
-  const generatedClientImport = computeRelativeImport(
-    helperPath,
-    generatorOutput,
-  );
-  const helperImportFromSeed = computeFileImport(
-    "prisma/seed.ts",
-    helperPath.replace(/\.ts$/, ""),
-  );
+  const generatedClientImport = computeRelativeImport(helperPath, generatorOutput);
+  const helperImportFromSeed = computeFileImport('prisma/seed.ts', helperPath.replace(/\.ts$/, ''));
 
   const data = {
     provider: provider.key,
@@ -201,10 +179,8 @@ export function planDatabase(
   const devPackages = [...provider.devDependencies];
   const regularPackages = [...provider.dependencies];
 
-  const prismaSatisfied =
-    inspection !== undefined && inspection.prismaVersion === "satisfied";
-  const clientSatisfied =
-    inspection !== undefined && inspection.clientVersion === "satisfied";
+  const prismaSatisfied = inspection !== undefined && inspection.prismaVersion === 'satisfied';
+  const clientSatisfied = inspection !== undefined && inspection.clientVersion === 'satisfied';
 
   // Drop each Prisma package independently based on its own satisfaction status.
   // A declared "7.0.0" or "^7.0.0" satisfies the 7.x branch policy and should
@@ -214,7 +190,10 @@ export function planDatabase(
     for (const list of [devPackages, regularPackages]) {
       for (let i = list.length - 1; i >= 0; i--) {
         const name = specName(list[i]);
-        if ((name === "prisma" && prismaSatisfied) || (name === "@prisma/client" && clientSatisfied)) {
+        if (
+          (name === 'prisma' && prismaSatisfied) ||
+          (name === '@prisma/client' && clientSatisfied)
+        ) {
           list.splice(i, 1);
         }
       }
@@ -236,11 +215,7 @@ export function planDatabase(
     for (const list of [devPackages, regularPackages]) {
       for (let i = list.length - 1; i >= 0; i--) {
         const name = specName(list[i]);
-        if (
-          name !== "prisma" &&
-          name !== "@prisma/client" &&
-          !missing.includes(name)
-        ) {
+        if (name !== 'prisma' && name !== '@prisma/client' && !missing.includes(name)) {
           list.splice(i, 1);
           declaredProviderDepsDropped.push(name);
         }
@@ -253,16 +228,11 @@ export function planDatabase(
   // `prisma.seed` config Prisma reads. Selected here, materialized below.
   // A rerun of a seeded project must not reinstall a declared tsx (same
   // lockfile-mutation defect as the declared batches above).
-  const seedSelected = resolveDatabaseScripts(
-    answers.databaseScripts,
-    provider.key,
-  ).includes(SEED_SCRIPT_NAME);
-  if (
-    seedSelected &&
-    !devPackages.includes("tsx") &&
-    inspection?.seedRunnerDeclared !== true
-  ) {
-    devPackages.push("tsx");
+  const seedSelected = resolveDatabaseScripts(answers.databaseScripts, provider.key).includes(
+    SEED_SCRIPT_NAME
+  );
+  if (seedSelected && !devPackages.includes('tsx') && inspection?.seedRunnerDeclared !== true) {
+    devPackages.push('tsx');
   }
 
   // Domain-owned build knowledge (data-driven, provider-local): which
@@ -276,41 +246,39 @@ export function planDatabase(
   // @types/*, dotenv, pg and the adapters have none.
   const requiresBuild = (spec: string): boolean =>
     /^prisma@/.test(spec) ||
-    spec === "@prisma/engines" ||
-    spec === "esbuild" ||
+    spec === '@prisma/engines' ||
+    spec === 'esbuild' ||
     /^better-sqlite3@/.test(spec);
   // The adapter pulls @prisma/engines transitively — its build approval is
   // needed even though it never appears as a direct spec. Same for esbuild
   // under the seed runner (tsx).
-  const buildApprovalNames = ["prisma", "@prisma/engines"];
-  if (provider.key === "sqlite") {
-    buildApprovalNames.push("better-sqlite3");
+  const buildApprovalNames = ['prisma', '@prisma/engines'];
+  if (provider.key === 'sqlite') {
+    buildApprovalNames.push('better-sqlite3');
   }
   if (seedSelected) {
-    buildApprovalNames.push("esbuild");
+    buildApprovalNames.push('esbuild');
   }
 
   // Build dependency plan with spec objects for the installer.
   const devPackageSpecs: DependencySpec[] = [
-    ...devPackages.map((spec) => ({
+    ...devPackages.map(spec => ({
       spec,
       requiresBuild: requiresBuild(spec),
     })),
     // tsx pulls esbuild transitively — esbuild's postinstall needs build
     // approval even though it is never installed as a direct spec.
-    ...(seedSelected
-      ? [{ spec: "esbuild", requiresBuild: true, approvalOnly: true }]
-      : []),
+    ...(seedSelected ? [{ spec: 'esbuild', requiresBuild: true, approvalOnly: true }] : []),
   ];
   const regularPackageSpecs: DependencySpec[] = [
-    ...regularPackages.map((spec) => ({
+    ...regularPackages.map(spec => ({
       spec,
       requiresBuild: requiresBuild(spec),
     })),
     // @prisma/engines is a transitive dependency of the adapter that requires
     // build approval but is never installed directly.
     {
-      spec: "@prisma/engines",
+      spec: '@prisma/engines',
       requiresBuild: true,
       approvalOnly: true,
     },
@@ -333,7 +301,7 @@ export function planDatabase(
   if (seedSelected) {
     filesToCreate.push({
       path: SEED_FILE_PATH,
-      templatePath: join(templateBasePath, "prisma-seed.tmpl"),
+      templatePath: join(templateBasePath, 'prisma-seed.tmpl'),
       data,
     });
   }
@@ -353,7 +321,7 @@ export function planDatabase(
   // is satisfied (version gate is per-package; both don't need to
   // be satisfied together).
   const prismaDeclarationsSatisfied =
-    inspection === undefined ? false : (prismaSatisfied || clientSatisfied);
+    inspection === undefined ? false : prismaSatisfied || clientSatisfied;
 
   // Use the centralized decideEnvDatabaseUrl function from database-meta
   // for deterministic .env writing decisions (Task 2).
@@ -407,7 +375,7 @@ export function planDatabase(
     generatorOutput,
     // Prisma init output path relative to the prisma directory (where schema.prisma lives).
     // This is the argument passed to `prisma init --output`.
-    prismaInitOutput: posix.join("..", generatorOutput),
+    prismaInitOutput: posix.join('..', generatorOutput),
     envExists: inspection?.envExists ?? false,
     envHasDatabaseUrl: inspection?.envHasDatabaseUrl ?? false,
     envContent: inspection?.envContent,

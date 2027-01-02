@@ -4,8 +4,8 @@
  */
 
 // Types
-export * from "./types";
-export * from "./runtime-checks/types";
+export * from './types';
+export * from './runtime-checks/types';
 
 // Registry
 export {
@@ -16,7 +16,7 @@ export {
   getDefaultChecks,
   clearRegistry,
   runCheck,
-} from "./registry";
+} from './registry';
 
 export {
   registerRuntimeCheck,
@@ -28,7 +28,7 @@ export {
   clearRuntimeRegistry,
   runRuntimeCheck,
   runRuntimeChecks,
-} from "./runtime-checks/registry";
+} from './runtime-checks/registry';
 
 // Runner
 export {
@@ -39,7 +39,7 @@ export {
   applyFixes,
   determineExitCode,
   runCategoryChecks,
-} from "./runner";
+} from './runner';
 
 // Renderers
 export {
@@ -52,37 +52,33 @@ export {
   showFixPreview,
   confirmFixes,
   formatCheckId,
-} from "./renderers";
+} from './renderers';
 
 // Flags
-export {
-  validateDoctorOptions,
-  validateKnownFlags,
-  mapExitCode,
-} from "./flags";
+export { validateDoctorOptions, validateKnownFlags, mapExitCode } from './flags';
 
 // Check registration functions (called by CLI to register checks)
-export { registerEnvChecks } from "./checks/env";
-export { registerProjectChecks } from "./checks/project";
-export { registerDatabaseChecks, findPrismaSchema } from "./checks/database";
-export { registerScriptsChecks } from "./checks/scripts";
+export { registerEnvChecks } from './checks/env';
+export { registerProjectChecks } from './checks/project';
+export { registerDatabaseChecks, findPrismaSchema } from './checks/database';
+export { registerScriptsChecks } from './checks/scripts';
 
 // Runtime check registration functions
-export { registerAllRuntimeChecks } from "./runtime-checks";
+export { registerAllRuntimeChecks } from './runtime-checks';
 
 /**
  * Register all default checks.
  * Call this once at CLI startup to populate the registry.
  */
 export async function registerAllChecks(): Promise<void> {
-  const { clearRegistry } = await import("./registry");
+  const { clearRegistry } = await import('./registry');
   clearRegistry();
 
   // Import and call registration functions for each check category
-  const { registerEnvChecks } = await import("./checks/env");
-  const { registerProjectChecks } = await import("./checks/project");
-  const { registerDatabaseChecks } = await import("./checks/database");
-  const { registerScriptsChecks } = await import("./checks/scripts");
+  const { registerEnvChecks } = await import('./checks/env');
+  const { registerProjectChecks } = await import('./checks/project');
+  const { registerDatabaseChecks } = await import('./checks/database');
+  const { registerScriptsChecks } = await import('./checks/scripts');
 
   await registerEnvChecks();
   await registerProjectChecks();
@@ -95,9 +91,9 @@ export async function registerAllChecks(): Promise<void> {
  * Call this to populate the runtime check registry.
  */
 export async function registerAllRuntimeChecksForDoctor(): Promise<void> {
-  const { clearRuntimeRegistry } = await import("./runtime-checks/registry");
+  const { clearRuntimeRegistry } = await import('./runtime-checks/registry');
   clearRuntimeRegistry();
 
-  const { registerAllRuntimeChecks } = await import("./runtime-checks");
+  const { registerAllRuntimeChecks } = await import('./runtime-checks');
   await registerAllRuntimeChecks();
 }

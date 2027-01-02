@@ -1,7 +1,7 @@
-name: "Ask a question"
-description: "Ask a question about DXG usage, configuration, or troubleshooting"
-title: "[Question]: "
-labels: ["question"]
+name: 'Ask a question'
+description: 'Ask a question about DXG usage, configuration, or troubleshooting'
+title: '[Question]: '
+labels: ['question']
 body:
   - type: markdown
     attributes:
@@ -14,8 +14,8 @@ body:
   - type: textarea
     id: question
     attributes:
-      label: "Your question"
-      description: "What do you need help with?"
+      label: 'Your question'
+      description: 'What do you need help with?'
       placeholder: |
         How do I configure dxg add db to use a custom Prisma schema path?
         I want to keep my schema in a different directory than the default.
@@ -25,8 +25,8 @@ body:
   - type: textarea
     id: context
     attributes:
-      label: "Context (optional)"
-      description: "Any relevant details about your setup"
+      label: 'Context (optional)'
+      description: 'Any relevant details about your setup'
       placeholder: |
         @dxgjs/cli: 0.1.0
         Node.js: v22.18.0

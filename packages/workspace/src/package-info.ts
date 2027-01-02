@@ -1,6 +1,6 @@
-import { readFile, pathExists } from "@dxgjs/fs";
-import { join } from "path";
-import { PackageJson } from "./types";
+import { readFile, pathExists } from '@dxgjs/fs';
+import { join } from 'path';
+import { PackageJson } from './types';
 
 /**
  * Result of reading a package.json file.
@@ -21,7 +21,7 @@ export interface PackageJsonReadResult {
  * @returns Promise resolving to the read result with packageJson (or null) and existence flag.
  */
 export async function readProjectPackageJson(projectRoot: string): Promise<PackageJsonReadResult> {
-  const packageJsonPath = join(projectRoot, "package.json");
+  const packageJsonPath = join(projectRoot, 'package.json');
   const exists = await pathExists(packageJsonPath);
 
   if (!exists) {
@@ -33,11 +33,12 @@ export async function readProjectPackageJson(projectRoot: string): Promise<Packa
   }
 
   const packageJsonContentBuffer = await readFile(packageJsonPath, {
-    encoding: "utf8",
+    encoding: 'utf8',
   });
-  const packageJsonContent = typeof packageJsonContentBuffer === "string"
-    ? packageJsonContentBuffer
-    : packageJsonContentBuffer.toString();
+  const packageJsonContent =
+    typeof packageJsonContentBuffer === 'string'
+      ? packageJsonContentBuffer
+      : packageJsonContentBuffer.toString();
 
   let packageJson: PackageJson;
   try {

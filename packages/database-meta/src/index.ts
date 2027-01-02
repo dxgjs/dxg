@@ -15,7 +15,7 @@
  */
 
 // Version
-export { PRISMA_PINNED_VERSION, PRISMA_CLI_VERSION, PRISMA_PACKAGE_VERSION } from "./version";
+export { PRISMA_PINNED_VERSION, PRISMA_CLI_VERSION, PRISMA_PACKAGE_VERSION } from './version';
 
 // Paths
 export {
@@ -24,7 +24,7 @@ export {
   PRISMA_CONFIG_PATH,
   SCHEMA_PATH,
   ENV_PATH,
-} from "./paths";
+} from './paths';
 
 // Providers
 export {
@@ -33,7 +33,7 @@ export {
   getProviderData,
   isSupportedProvider,
   type ProviderData,
-} from "./providers";
+} from './providers';
 
 // Scripts
 export {
@@ -46,24 +46,16 @@ export {
   resolveDatabaseScripts,
   type DatabaseScriptCatalog,
   type DatabaseScriptCatalogEntry,
-} from "./scripts";
+} from './scripts';
 
 // Prisma args
-export { buildPrismaInitArgs } from "./prisma-args";
+export { buildPrismaInitArgs } from './prisma-args';
 
 // Import path computation
-export {
-  resolveGeneratorOutput,
-  computeRelativeImport,
-  computeFileImport,
-} from "./imports";
+export { resolveGeneratorOutput, computeRelativeImport, computeFileImport } from './imports';
 
 // Helper path normalization/validation
-export {
-  normalizeHelperPath,
-  validateHelperPath,
-  isValidPrismaClientHelper,
-} from "./helper";
+export { normalizeHelperPath, validateHelperPath, isValidPrismaClientHelper } from './helper';
 
 // Provider detection (pure functions)
 export {
@@ -72,7 +64,7 @@ export {
   extractProviderFromConfig,
   providersMatch,
   type PrismaState,
-} from "./provider-detection";
+} from './provider-detection';
 
 // Version classification
 export {
@@ -81,42 +73,28 @@ export {
   declaredVersion,
   specName,
   type PrismaVersionClass,
-} from "./version-classify";
+} from './version-classify';
 
 // Schema utilities
-export {
-  schemaHasLegacyDatasource,
-  parseGeneratorOutput,
-} from "./schema-utils";
+export { schemaHasLegacyDatasource, parseGeneratorOutput } from './schema-utils';
 
 // Placeholders
-export { providerPlaceholders } from "./placeholders";
+export { providerPlaceholders } from './placeholders';
 
 // Utils
-export {
-  normalizeContent,
-  sanitizeEnvValue,
-  validateDatabase,
-} from "./utils";
+export { normalizeContent, sanitizeEnvValue, validateDatabase } from './utils';
 
 // Env decision (deterministic .env content for dxg add db)
 export {
   decideEnvDatabaseUrl,
   type EnvDecisionInput,
   type EnvDecisionOutput,
-} from "./env-decision";
+} from './env-decision';
 
-export {
-  buildIndividualEnvLines,
-  parseDatabaseUrl,
-} from "./individual-env-lines";
+export { buildIndividualEnvLines, parseDatabaseUrl } from './individual-env-lines';
 
 // Types - DatabaseInspection is only defined in types.ts, re-export from there
-export type {
-  DatabaseInspection,
-} from "./types";
+export type { DatabaseInspection } from './types';
 
 // Docs URLs
-export {
-  getDocsUrl,
-} from "./docs-urls";
+export { getDocsUrl } from './docs-urls';

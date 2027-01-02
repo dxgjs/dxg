@@ -1,26 +1,23 @@
-import { describe, test, expect, vi, beforeEach } from "vitest";
-import { checkFrameworkSupport } from "./project";
-import type { DoctorContext } from "../index";
-import type { FrameworkInfo } from "@dxgjs/workspace";
-import type { TemplateRenderer } from "../types";
-import * as fs from "fs/promises";
-import * as path from "path";
-import { tmpdir } from "os";
+import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { checkFrameworkSupport } from './project';
+import type { DoctorContext } from '../index';
+import type { FrameworkInfo } from '@dxgjs/workspace';
+import type { TemplateRenderer } from '../types';
+import * as fs from 'fs/promises';
+import * as path from 'path';
+import { tmpdir } from 'os';
 
-function makeContext(
-  cwd: string,
-  framework: FrameworkInfo
-): DoctorContext {
+function makeContext(cwd: string, framework: FrameworkInfo): DoctorContext {
   return {
     cwd,
-    packageJson: { name: "test", private: true },
+    packageJson: { name: 'test', private: true },
     packageJsonMissing: false,
     awareness: {
       projectRoot: cwd,
       workspaceRoot: cwd,
       framework,
-      packageManager: "npm",
-      packageJson: { name: "test", private: true },
+      packageManager: 'npm',
+      packageJson: { name: 'test', private: true },
     },
     fs: {
       readFile: vi.fn(),
@@ -46,7 +43,7 @@ function makeContext(
       render: async (template: string, data: Record<string, unknown>) => {
         let result = template;
         for (const [key, value] of Object.entries(data)) {
-          result = result.replace(new RegExp(`{{${key}}}`, "g"), String(value));
+          result = result.replace(new RegExp(`{{${key}}}`, 'g'), String(value));
         }
         return result;
       },
@@ -65,8 +62,11 @@ function makeContext(
   };
 }
 
-async function createTempDir(dirs: string[] = [], files: Record<string, string> = {}): Promise<string> {
-  const tmpDir = await fs.mkdtemp(path.join(tmpdir(), "dxg-framework-test-"));
+async function createTempDir(
+  dirs: string[] = [],
+  files: Record<string, string> = {}
+): Promise<string> {
+  const tmpDir = await fs.mkdtemp(path.join(tmpdir(), 'dxg-framework-test-'));
   for (const d of dirs) {
     await fs.mkdir(path.join(tmpDir, d), { recursive: true });
   }
@@ -76,80 +76,108 @@ async function createTempDir(dirs: string[] = [], files: Record<string, string> 
   return tmpDir;
 }
 
-describe("checkFrameworkSupport", () => {
+describe('checkFrameworkSupport', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  test("returns ok for unknown framework (detected: false)", async () => {
+  test('returns ok for unknown framework (detected: false)', async () => {
     const tmpDir = await createTempDir();
-    const ctx = makeContext(tmpDir, { name: "unknown", detected: false });
+    const ctx = makeContext(tmpDir, { name: 'unknown', detected: false });
     const result = await checkFrameworkSupport(ctx);
 
-    expect(result.severity).toBe("ok");
-    expect(result.message).toBe("Framework detection: unknown (allowed)");
-    expect(result.id).toBe("project:framework");
+    expect(result.severity).toBe('ok');
+    expect(result.message).toBe('Framework detection: unknown (allowed)');
+    expect(result.id).toBe('project:framework');
     expect(result.fixable).toBe(false);
   });
 
-  test("returns ok for Next.js App Router (next-app)", async () => {
-    const tmpDir = await createTempDir(["app"], { "app/page.tsx": "export default function() { return <div>Hi</div>; }" });
-    const ctx = makeContext(tmpDir, { name: "next-app", detected: true, version: "15.0.0" });
+  test('returns ok for Next.js App Router (next-app)', async () => {
+    const tmpDir = await createTempDir(['app'], {
+      'app/page.tsx': 'export default function() { return <div>Hi</div>; }',
+    });
+    const ctx = makeContext(tmpDir, {
+      name: 'next-app',
+      detected: true,
+      version: '15.0.0',
+    });
     const result = await checkFrameworkSupport(ctx);
 
-    expect(result.severity).toBe("ok");
-    expect(result.message).toBe("Framework: Next.js App Router (supported)");
-    expect(result.id).toBe("project:framework");
+    expect(result.severity).toBe('ok');
+    expect(result.message).toBe('Framework: Next.js App Router (supported)');
+    expect(result.id).toBe('project:framework');
     expect(result.fixable).toBe(false);
   });
 
-  test("returns error for Next.js Pages Router with pages/ directory", async () => {
-    const tmpDir = await createTempDir(["pages"], { "pages/index.tsx": "export default function() { return <div>Hi</div>; }" });
-    const ctx = makeContext(tmpDir, { name: "next-pages", detected: true, version: "15.0.0" });
+  test('returns error for Next.js Pages Router with pages/ directory', async () => {
+    const tmpDir = await createTempDir(['pages'], {
+      'pages/index.tsx': 'export default function() { return <div>Hi</div>; }',
+    });
+    const ctx = makeContext(tmpDir, {
+      name: 'next-pages',
+      detected: true,
+      version: '15.0.0',
+    });
     const result = await checkFrameworkSupport(ctx);
 
-    expect(result.severity).toBe("error");
-    expect(result.message).toContain("Found pages/ directory with no app/ directory");
-    expect(result.detail).toBe("Next.js Pages Router is not supported. Migrate to App Router to use dxg.");
-    expect(result.id).toBe("project:framework");
+    expect(result.severity).toBe('error');
+    expect(result.message).toContain('Found pages/ directory with no app/ directory');
+    expect(result.detail).toBe(
+      'Next.js Pages Router is not supported. Migrate to App Router to use dxg.'
+    );
+    expect(result.id).toBe('project:framework');
     expect(result.fixable).toBe(false);
   });
 
-  test("returns error for Next.js Pages Router with src/pages/ directory", async () => {
-    const tmpDir = await createTempDir(["src/pages"], { "src/pages/index.tsx": "export default function() { return <div>Hi</div>; }" });
-    const ctx = makeContext(tmpDir, { name: "next-pages", detected: true, version: "15.0.0" });
+  test('returns error for Next.js Pages Router with src/pages/ directory', async () => {
+    const tmpDir = await createTempDir(['src/pages'], {
+      'src/pages/index.tsx': 'export default function() { return <div>Hi</div>; }',
+    });
+    const ctx = makeContext(tmpDir, {
+      name: 'next-pages',
+      detected: true,
+      version: '15.0.0',
+    });
     const result = await checkFrameworkSupport(ctx);
 
-    expect(result.severity).toBe("error");
-    expect(result.message).toContain("Found src/pages/ directory with no app/ directory");
-    expect(result.detail).toBe("Next.js Pages Router is not supported. Migrate to App Router to use dxg.");
+    expect(result.severity).toBe('error');
+    expect(result.message).toContain('Found src/pages/ directory with no app/ directory');
+    expect(result.detail).toBe(
+      'Next.js Pages Router is not supported. Migrate to App Router to use dxg.'
+    );
   });
 
-  test("returns warn for Vite", async () => {
-    const tmpDir = await createTempDir([], { "vite.config.ts": "export default {};" });
-    const ctx = makeContext(tmpDir, { name: "vite", detected: true });
+  test('returns warn for Vite', async () => {
+    const tmpDir = await createTempDir([], {
+      'vite.config.ts': 'export default {};',
+    });
+    const ctx = makeContext(tmpDir, { name: 'vite', detected: true });
     const result = await checkFrameworkSupport(ctx);
 
-    expect(result.severity).toBe("warn");
-    expect(result.message).toContain("Vite was detected: DXG may not behave as expected");
-    expect(result.detail).toContain("non-Next.js framework");
+    expect(result.severity).toBe('warn');
+    expect(result.message).toContain('Vite was detected: DXG may not behave as expected');
+    expect(result.detail).toContain('non-Next.js framework');
   });
 
-  test("returns warn for Astro", async () => {
-    const tmpDir = await createTempDir([], { "astro.config.mjs": "export default {};" });
-    const ctx = makeContext(tmpDir, { name: "astro", detected: true });
+  test('returns warn for Astro', async () => {
+    const tmpDir = await createTempDir([], {
+      'astro.config.mjs': 'export default {};',
+    });
+    const ctx = makeContext(tmpDir, { name: 'astro', detected: true });
     const result = await checkFrameworkSupport(ctx);
 
-    expect(result.severity).toBe("warn");
-    expect(result.message).toContain("Astro was detected: DXG may not behave as expected");
+    expect(result.severity).toBe('warn');
+    expect(result.message).toContain('Astro was detected: DXG may not behave as expected');
   });
 
-  test("returns warn for React Router", async () => {
-    const tmpDir = await createTempDir([], { "react-router.config.ts": "export default {};" });
-    const ctx = makeContext(tmpDir, { name: "react-router", detected: true });
+  test('returns warn for React Router', async () => {
+    const tmpDir = await createTempDir([], {
+      'react-router.config.ts': 'export default {};',
+    });
+    const ctx = makeContext(tmpDir, { name: 'react-router', detected: true });
     const result = await checkFrameworkSupport(ctx);
 
-    expect(result.severity).toBe("warn");
-    expect(result.message).toContain("React Router was detected: DXG may not behave as expected");
+    expect(result.severity).toBe('warn');
+    expect(result.message).toContain('React Router was detected: DXG may not behave as expected');
   });
 });

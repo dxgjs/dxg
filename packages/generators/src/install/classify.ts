@@ -17,15 +17,12 @@
  * a blocked-builds scan.
  */
 
-import type {
-  DependencyInstallFailureReason,
-  PackageManagerAgent,
-} from "./types";
+import type { DependencyInstallFailureReason, PackageManagerAgent } from './types';
 
 /** Extracts the bare package name from an npm spec ("a@^1" → "a", "@x/y@2" → "@x/y"). */
 export function packageNameFromSpec(spec: string): string {
   // Scoped: the LAST "@" separates scope/name from the version.
-  const at = spec.lastIndexOf("@");
+  const at = spec.lastIndexOf('@');
   if (at > 0) return spec.slice(0, at);
   return spec;
 }
@@ -38,7 +35,7 @@ export function packageNameFromSpec(spec: string): string {
  *   [ERR_PNPM_IGNORED_BUILDS] Ignored build scripts: @prisma/engines@7.10.0, prisma@7.10.0
  */
 export function isPnpmIgnoredBuilds(output: string): boolean {
-  return output.includes("ERR_PNPM_IGNORED_BUILDS");
+  return output.includes('ERR_PNPM_IGNORED_BUILDS');
 }
 
 /**
@@ -49,11 +46,9 @@ export function parsePnpmIgnoredBuilds(output: string): string[] {
   const match = output.match(/Ignored build scripts:\s*(.+)$/m);
   if (!match) return [];
   return match[1]
-    .split(",")
-    .map((entry) =>
-      packageNameFromSpec(entry.trim().replace(/^['"]|['"]$/g, "")),
-    )
-    .filter((name) => name.length > 0);
+    .split(',')
+    .map(entry => packageNameFromSpec(entry.trim().replace(/^['"]|['"]$/g, '')))
+    .filter(name => name.length > 0);
 }
 
 /**
@@ -62,19 +57,17 @@ export function parsePnpmIgnoredBuilds(output: string): string[] {
  *   npm warn install-scripts   prisma@7.10.0 (preinstall: node scripts/preinstall-entry.js)
  */
 export function isNpmInstallScriptsWarning(output: string): boolean {
-  return output.includes("npm warn install-scripts");
+  return output.includes('npm warn install-scripts');
 }
 
 /** Parses the npm blocked-scripts package names from the notice lines. */
 export function parseNpmBlockedScripts(output: string): string[] {
   const names: string[] = [];
-  for (const line of output.split("\n")) {
+  for (const line of output.split('\n')) {
     // Continuation lines: "npm warn install-scripts   <pkg>@<ver> (<scripts>)".
     // The package id itself cannot contain spaces; the "(", which begins
     // the script list, ends it.
-    const match = line.match(
-      /^\s*npm warn install-scripts\s+([^\s(]+)\s+\(/,
-    );
+    const match = line.match(/^\s*npm warn install-scripts\s+([^\s(]+)\s+\(/);
     if (match) {
       names.push(packageNameFromSpec(match[1]));
     }
@@ -107,9 +100,7 @@ export function isYarnDisabledBuildScripts(output: string): boolean {
 /** Registry 404 signatures (exit 1): pnpm ERR_PNPM_FETCH_404 (stdout), npm E404 (stderr), bun "GET … - 404" (stderr). */
 export function isPackageNotFound(output: string): boolean {
   return (
-    output.includes("ERR_PNPM_FETCH_404") ||
-    /\bE404\b/.test(output) ||
-    /GET .* - 404/.test(output)
+    output.includes('ERR_PNPM_FETCH_404') || /\bE404\b/.test(output) || /GET .* - 404/.test(output)
   );
 }
 
@@ -120,7 +111,7 @@ export function isPackageNotFound(output: string): boolean {
  */
 export function isNativeBuildFailed(output: string): boolean {
   return (
-    output.includes("ELIFECYCLE") ||
+    output.includes('ELIFECYCLE') ||
     /Command failed with exit code \d+/.test(output) ||
     /couldn't be built successfully/.test(output)
   );
@@ -135,7 +126,7 @@ export function isNativeBuildFailed(output: string): boolean {
 export function classifyInstallFailure(
   output: string,
   exitCode: number | undefined,
-  agent: PackageManagerAgent,
+  agent: PackageManagerAgent
 ): {
   reason: DependencyInstallFailureReason;
   hint?: string;
@@ -148,26 +139,24 @@ export function classifyInstallFailure(
   // the cheapest, most actionable failure, so it wins over everything.
   if (isPnpmIgnoredBuilds(output)) {
     return {
-      reason: "build-script-blocked",
-      hint:
-        "pnpm installed the dependencies but skipped their build scripts (strictDepBuilds is on by default).",
-      suggestion:
-        "pnpm approve-builds  # or set allowBuilds in pnpm-workspace.yaml",
+      reason: 'build-script-blocked',
+      hint: 'pnpm installed the dependencies but skipped their build scripts (strictDepBuilds is on by default).',
+      suggestion: 'pnpm approve-builds  # or set allowBuilds in pnpm-workspace.yaml',
     };
   }
   if (isPackageNotFound(output)) {
     return {
-      reason: "installation-failed",
-      hint: "The package manager could not find one of the requested packages in the registry.",
+      reason: 'installation-failed',
+      hint: 'The package manager could not find one of the requested packages in the registry.',
     };
   }
   if (isNativeBuildFailed(output)) {
     return {
-      reason: "native-build-failed",
+      reason: 'native-build-failed',
       hint: "A dependency's install script ran and failed — often a native build (missing compiler toolchain or no matching prebuild).",
     };
   }
-  return { reason: "unknown" };
+  return { reason: 'unknown' };
 }
 
 /**
@@ -176,23 +165,18 @@ export function classifyInstallFailure(
  * yarn berry emits YN0004; pnpm never reaches here silently (it hard-fails
  * instead).
  */
-export function scanBlockedBuilds(
-  output: string,
-  agent: PackageManagerAgent,
-): string[] {
+export function scanBlockedBuilds(output: string, agent: PackageManagerAgent): string[] {
   switch (agent) {
-    case "npm":
+    case 'npm':
       return parseNpmBlockedScripts(output);
-    case "bun":
+    case 'bun':
       // bun's notice names no packages on the install stream — only a
       // count. Package-level naming is not available without `bun pm
       // untrusted`, which proved unreliable in the lab.
-      return isBunBlockedPostinstall(output)
-        ? ["(bun: unnamed blocked postinstalls)"]
-        : [];
-    case "yarn@berry":
+      return isBunBlockedPostinstall(output) ? ['(bun: unnamed blocked postinstalls)'] : [];
+    case 'yarn@berry':
       return isYarnDisabledBuildScripts(output)
-        ? ["(yarn: build scripts disabled via enableScripts)"]
+        ? ['(yarn: build scripts disabled via enableScripts)']
         : [];
     default:
       return [];

@@ -10,7 +10,7 @@ export {
   addNpmScripts,
   ensureGitignoreEntry,
   ensureGitignoreEntries,
-} from "./json.js";
+} from './json.js';
 
 export {
   ensureImport,
@@ -26,4 +26,4 @@ export {
   appendStatement,
   parseSourceFile,
   writeSourceFile,
-} from "./ts-injection.js";
+} from './ts-injection.js';

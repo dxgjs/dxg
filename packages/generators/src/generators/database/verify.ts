@@ -1,7 +1,6 @@
-
-import type { GeneratorContext } from "../../types";
-import { ValidationError, BuildBlockedError } from "@dxgjs/errors";
-import type { PlanDatabaseResult } from "./plan";
+import type { GeneratorContext } from '../../types';
+import { ValidationError, BuildBlockedError } from '@dxgjs/errors';
+import type { PlanDatabaseResult } from './plan';
 
 /**
  * Verifies the database generator output.
@@ -10,18 +9,16 @@ import type { PlanDatabaseResult } from "./plan";
 export async function verifyDatabase(
   answers: Record<string, unknown>,
   ctx: GeneratorContext,
-  plan?: PlanDatabaseResult,
+  plan?: PlanDatabaseResult
 ): Promise<void> {
   const { fs } = ctx;
-  const planToUse = plan ?? (await import("./plan")).planDatabase(answers);
+  const planToUse = plan ?? (await import('./plan')).planDatabase(answers);
 
   // Verify that the DXG-owned application file exists if it was supposed to be created
   for (const { path } of planToUse.filesToCreate) {
     const exists = await fs.pathExists(path);
     if (!exists) {
-      throw new ValidationError(
-        `Expected file missing after generation: ${path}`,
-      );
+      throw new ValidationError(`Expected file missing after generation: ${path}`);
     }
   }
 
@@ -35,7 +32,7 @@ export async function verifyDatabase(
   const generatedClientPath = `${planToUse.generatorOutput}/client.ts`;
   if (!(await fs.pathExists(generatedClientPath))) {
     throw new ValidationError(
-      `Prisma Client was not generated: ${generatedClientPath} is missing. Run "npm run db:generate" (prisma generate) and try again.`,
+      `Prisma Client was not generated: ${generatedClientPath} is missing. Run "npm run db:generate" (prisma generate) and try again.`
     );
   }
 
@@ -49,12 +46,12 @@ export async function verifyDatabase(
   // behind: install exits 0 (npm/bun) or 1-with-tree-installed (pnpm),
   // `require("better-sqlite3")` still succeeds, and the failure only
   // surfaces at `new Database()` with "Could not locate the bindings file".
-  if (planToUse.provider === "sqlite" && !ctx.dryRun) {
+  if (planToUse.provider === 'sqlite' && !ctx.dryRun) {
     const bindingCandidates = [
-      "node_modules/better-sqlite3/build/Release/better_sqlite3.node", // 12.x
+      'node_modules/better-sqlite3/build/Release/better_sqlite3.node', // 12.x
       // 13.x prebuilds: platform-arch named (win32-x64, linux-arm64, …) —
       // glob-less probe: the directory itself is the signal.
-      "node_modules/better-sqlite3/prebuilds",
+      'node_modules/better-sqlite3/prebuilds',
     ];
     let bindingFound = false;
     for (const candidate of bindingCandidates) {
@@ -64,8 +61,8 @@ export async function verifyDatabase(
       }
     }
     if (!bindingFound) {
-      throw new BuildBlockedError(["better-sqlite3"], {
-        cause: new Error("Native binding not found after install"),
+      throw new BuildBlockedError(['better-sqlite3'], {
+        cause: new Error('Native binding not found after install'),
       });
     }
   }

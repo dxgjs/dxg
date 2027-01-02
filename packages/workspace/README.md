@@ -1,10 +1,10 @@
-# @dxgjs/workspace
+## @dxgjs/workspace
 
 Workspace and project detection utilities for DXG. Detects framework, language, package manager, styling, capabilities, and more.
 
 > Internal package of the [DXG](https://github.com/dxgjs/dxg) monorepo. If you want to use DXG, install the CLI instead: `npx @dxgjs/cli`.
 
-## Installation
+### Installation
 
 ```bash
 npm i @dxgjs/workspace
@@ -12,33 +12,33 @@ npm i @dxgjs/workspace
 pnpm add @dxgjs/workspace
 ```
 
-## Requirements
+### Requirements
 
 - Node.js >= 22.18
 - ESM only
 
-## Exports
+### Exports
 
-### `detectWorkspace(root?)`
+#### `detectWorkspace(root?)`
 
 Detects the monorepo workspace structure.
 
 ```typescript
-import { detectWorkspace } from "@dxgjs/workspace";
+import { detectWorkspace } from '@dxgjs/workspace';
 
 const { root, projects } = await detectWorkspace();
 // root: "/path/to/monorepo"
 // projects: [{ name: "pkg1", location: "packages/pkg1", workspaceDependencies: ["pkg2"] }]
 ```
 
-### `detectProjectAwareness(projectPath)`
+#### `detectProjectAwareness(projectPath)`
 
 Detects project-specific information for generators.
 
 ```typescript
-import { detectProjectAwareness } from "@dxgjs/workspace";
+import { detectProjectAwareness } from '@dxgjs/workspace';
 
-const awareness = await detectProjectAwareness("/path/to/project");
+const awareness = await detectProjectAwareness('/path/to/project');
 // {
 //   projectRoot: "/path/to/project",
 //   workspaceRoot: "/path/to/monorepo",
@@ -51,9 +51,10 @@ const awareness = await detectProjectAwareness("/path/to/project");
 // }
 ```
 
-### Framework Detection
+#### Framework Detection
 
 Supported frameworks:
+
 - `next-app` — Next.js App Router (primary target)
 - `next-pages` — Next.js Pages Router
 - `next` — Next.js (generic)
@@ -62,23 +63,23 @@ Supported frameworks:
 - `react-router` — React Router (Remix)
 - `unknown` — Not detected
 
-### Language Detection
+#### Language Detection
 
 - `typescript` — TypeScript project (tsconfig.json exists)
 - `javascript` — JavaScript project
 
-### Package Manager Detection
+#### Package Manager Detection
 
 - `pnpm` — pnpm (pnpm-lock.yaml)
 - `npm` — npm (package-lock.json)
 - `yarn` — Yarn (yarn.lock)
 - `bun` — Bun (bun.lockb)
 
-### Styling Detection
+#### Styling Detection
 
 - Tailwind CSS (checks for tailwind.config.js, postcss.config.js, tailwindcss in dependencies)
 
-### Capabilities Detection
+#### Capabilities Detection
 
 - `tests` — Vitest, Jest, Playwright, Cypress configs
 - `linting` — ESLint config
@@ -86,22 +87,22 @@ Supported frameworks:
 - `ci` — GitHub Actions, GitLab CI, etc.
 - `docker` — Dockerfile
 
-## Usage in Generators
+### Usage in Generators
 
 ```typescript
-import { detectProjectAwareness } from "@dxgjs/workspace";
+import { detectProjectAwareness } from '@dxgjs/workspace';
 
 const awareness = await detectProjectAwareness(projectRoot);
 
-if (awareness.framework.name !== "next-app") {
-  throw new ValidationError("DXG only supports Next.js App Router");
+if (awareness.framework.name !== 'next-app') {
+  throw new ValidationError('DXG only supports Next.js App Router');
 }
 
 // Use awareness.packageManager for install commands
 // Use awareness.styling.tailwind for CSS decisions
 ```
 
-## Types
+### Types
 
 ```typescript
 type WorkspaceProject = {
@@ -120,23 +121,29 @@ type ProjectAwareness = {
   projectRoot: string;
   workspaceRoot: string;
   framework: { name: string; detected: boolean; version?: string };
-  language: "typescript" | "javascript";
-  packageManager: "pnpm" | "npm" | "yarn" | "bun";
+  language: 'typescript' | 'javascript';
+  packageManager: 'pnpm' | 'npm' | 'yarn' | 'bun';
   styling: { tailwind: boolean };
-  capabilities: { tests: boolean; linting: boolean; formatter: boolean; ci: boolean; docker: boolean };
+  capabilities: {
+    tests: boolean;
+    linting: boolean;
+    formatter: boolean;
+    ci: boolean;
+    docker: boolean;
+  };
   packageJson: Record<string, unknown>;
 };
 ```
 
-## Relationship to @dxgjs/terminal
+### Relationship to @dxgjs/terminal
 
 `@dxgjs/workspace` is a dependency of `@dxgjs/generators`, which uses `@dxgjs/terminal` for unified terminal rendering and interactive prompts. Workspace detection is used by generators to understand the project structure before generating code.
 
-## Links
+### Links
 
 - Repository: https://github.com/dxgjs/dxg
 - Issues: https://github.com/dxgjs/dxg/issues
 
-## License
+### License
 
 MIT

@@ -1,4 +1,3 @@
-
 const RELATIVE_TS_PATH_REGEX = /^[a-zA-Z0-9_/-]+\.ts$/;
 const RELATIVE_DIR_PATH_REGEX = /^[a-zA-Z0-9_/-]+$/;
 
@@ -10,11 +9,11 @@ const RELATIVE_DIR_PATH_REGEX = /^[a-zA-Z0-9_/-]+$/;
  */
 export function createRelativeTsPathValidator(examplePath: string) {
   return function validateRelativeTsPath(value: unknown): string | undefined {
-    if (typeof value !== "string" || value === "") return undefined;
-    if (value.startsWith("/") || value.includes("..")) {
+    if (typeof value !== 'string' || value === '') return undefined;
+    if (value.startsWith('/') || value.includes('..')) {
       return `Must be a relative path inside the project (e.g., ${examplePath})`;
     }
-    return RELATIVE_TS_PATH_REGEX.test(value) ? undefined : "Must end with .ts";
+    return RELATIVE_TS_PATH_REGEX.test(value) ? undefined : 'Must end with .ts';
   };
 }
 
@@ -26,13 +25,12 @@ export function createRelativeTsPathValidator(examplePath: string) {
  */
 export function createRelativeDirPathValidator(examplePath: string) {
   return function validateRelativeDirPath(value: unknown): string | undefined {
-    if (typeof value !== "string" || value === "") return undefined;
-    if (value.startsWith("/") || value.includes("..")) {
+    if (typeof value !== 'string' || value === '') return undefined;
+    if (value.startsWith('/') || value.includes('..')) {
       return `Must be a relative directory path inside the project (e.g., ${examplePath})`;
     }
     return RELATIVE_DIR_PATH_REGEX.test(value)
       ? undefined
-      : "Must be a valid relative directory path";
+      : 'Must be a valid relative directory path';
   };
 }
-

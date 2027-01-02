@@ -2,11 +2,8 @@
 // This module contains ALL Prisma-specific logic extracted from index.ts
 // It exports a single setupPrismaFlow function that runs the complete Prisma setup
 
-import type { GeneratorContext } from "../../types";
-import {
-  resolvePackageManagerCommand,
-  type PackageManagerAgent,
-} from "@dxgjs/fs";
+import type { GeneratorContext } from '../../types';
+import { resolvePackageManagerCommand, type PackageManagerAgent } from '@dxgjs/fs';
 
 // Import from database-meta (single source of truth for Prisma version, providers, scripts, paths)
 import {
@@ -15,11 +12,11 @@ import {
   recommendedScripts,
   validateDatabase,
   PRISMA_PACKAGE_VERSION,
-} from "@dxgjs/database-meta";
+} from '@dxgjs/database-meta';
 
 // Import from local modules
-import { detectPrismaState } from "./detect-prisma-state";
-import { inspectDatabase } from "./inspect";
+import { detectPrismaState } from './detect-prisma-state';
+import { inspectDatabase } from './inspect';
 import {
   databasePrompts,
   DEFAULT_HELPER_PATH,
@@ -32,7 +29,7 @@ import {
   verifyDatabase,
   resolveDatabaseScripts,
   summarizeDatabase,
-} from "./index";
+} from './index';
 
 // Import error types
 import {
@@ -40,10 +37,10 @@ import {
   ProviderUnsupportedError,
   ProviderMismatchError,
   ValidationError,
-} from "@dxgjs/errors";
+} from '@dxgjs/errors';
 
 // Import unified terminal rendering
-import { UnifiedPrompts } from "@dxgjs/terminal";
+import { UnifiedPrompts } from '@dxgjs/terminal';
 
 // Re-export all the public functions from index.ts for backward compatibility
 export {
@@ -77,7 +74,7 @@ export {
   computeDefaultGeneratorOutput,
   buildIndividualEnvLines,
   parseDatabaseUrl,
-} from "./index";
+} from './index';
 
 /**
  * Runs the complete Prisma database setup flow.
@@ -86,7 +83,7 @@ export {
  */
 export async function setupPrismaFlow(
   answers: Record<string, unknown>,
-  ctx: GeneratorContext,
+  ctx: GeneratorContext
 ): Promise<void> {
   // ============================================================
   // STEP 1: Validate provider BEFORE any prompts or side effects
@@ -129,7 +126,7 @@ export async function setupPrismaFlow(
   // STEP 3: Inspect project state BEFORE prompts (for idempotence)
   // ============================================================
   // We need the provider to inspect correctly (provider-specific deps, env handling)
-  const providerForInspection = (answers.provider as string) ?? "postgresql";
+  const providerForInspection = (answers.provider as string) ?? 'postgresql';
   let inspection = await inspectDatabase(ctx, providerForInspection);
 
   // ============================================================
@@ -142,12 +139,12 @@ export async function setupPrismaFlow(
   if (inspection.prismaDirEmpty) {
     throw new ValidationError(
       [
-        "The prisma/ directory exists but contains no schema.prisma.",
-        "Prisma init refuses to run when a prisma/ folder already exists,",
-        "so DXG cannot reconcile this state automatically.",
-        "Either create prisma/schema.prisma yourself or remove the prisma/",
-        "directory, then run dxg add database again.",
-      ].join("\n"),
+        'The prisma/ directory exists but contains no schema.prisma.',
+        'Prisma init refuses to run when a prisma/ folder already exists,',
+        'so DXG cannot reconcile this state automatically.',
+        'Either create prisma/schema.prisma yourself or remove the prisma/',
+        'directory, then run dxg add database again.',
+      ].join('\n')
     );
   }
 
@@ -158,10 +155,7 @@ export async function setupPrismaFlow(
   // 6.20.0 to ^7.10.1 without any warning (verified empirically). The
   // user resolves the version conflict explicitly; nothing is touched.
   // ============================================================
-  if (
-    inspection.prismaVersion === "incompatible" ||
-    inspection.clientVersion === "incompatible"
-  ) {
+  if (inspection.prismaVersion === 'incompatible' || inspection.clientVersion === 'incompatible') {
     const declared = [
       inspection.prismaDeclaredSpec !== undefined
         ? `prisma: ${inspection.prismaDeclaredSpec}`
@@ -171,15 +165,15 @@ export async function setupPrismaFlow(
         : null,
     ]
       .filter(Boolean)
-      .join(", ");
+      .join(', ');
     throw new PrismaVersionConflictError(
       [
         `Prisma version conflict: this project declares ${declared},`,
         `but DXG verifies against prisma@${PRISMA_PACKAGE_VERSION} (exact pin).`,
-        "DXG will not silently upgrade or downgrade an existing Prisma",
+        'DXG will not silently upgrade or downgrade an existing Prisma',
         `declaration. Align the declared version to ${PRISMA_PACKAGE_VERSION} (or a range that`,
         `contains exactly it, e.g. ${PRISMA_PACKAGE_VERSION}) and run dxg add database again.`,
-      ].join("\n"),
+      ].join('\n')
     );
   }
 
@@ -191,28 +185,24 @@ export async function setupPrismaFlow(
   const needsSkillsAnswer = answers.installPrismaSkills === undefined;
   // Check if scripts are already configured in package.json
   const packageJsonForScripts = await ctx.fs
-    .readJson<Record<string, unknown> & { scripts?: Record<string, string> }>(
-      "package.json",
-    )
+    .readJson<Record<string, unknown> & { scripts?: Record<string, string> }>('package.json')
     .catch(() => undefined);
   const existingScripts = packageJsonForScripts?.scripts ?? {};
   const recommendedScriptNames = recommendedScripts(providerForInspection);
   const hasAllRecommendedScripts = recommendedScriptNames.every(
-    (name) => existingScripts[name] === databaseScriptCatalog[name].command,
+    name => existingScripts[name] === databaseScriptCatalog[name].command
   );
-  const needsScriptsAnswer =
-    answers.databaseScripts === undefined && !hasAllRecommendedScripts;
+  const needsScriptsAnswer = answers.databaseScripts === undefined && !hasAllRecommendedScripts;
 
   // Only prompt in interactive mode (not non-interactive and TTY)
   // Note: dry-run does NOT disable prompts — it only prevents disk writes and command execution.
   // This matches dxg add auth behavior where --dry-run still shows interactive prompts.
-  const shouldPrompt =
-    !ctx.nonInteractive && process.stdout.isTTY && !process.env.CI;
+  const shouldPrompt = !ctx.nonInteractive && process.stdout.isTTY && !process.env.CI;
 
   // First: prompt for provider if needed (provider is now at index 1)
   if (shouldPrompt && needsProvider) {
     // Use existing Prisma provider as default if detected, otherwise postgresql
-    const providerDefault = prismaState.provider ?? "postgresql";
+    const providerDefault = prismaState.provider ?? 'postgresql';
     const providerPrompt = {
       ...databasePrompts[1], // provider prompt is at index 1 (index 0 is ORM)
       default: providerDefault,
@@ -236,24 +226,21 @@ export async function setupPrismaFlow(
     }
   } else if (needsProvider && !shouldPrompt) {
     // In non-interactive mode, throw error for missing required values
-    throw new ValidationError(
-      "Missing required values in non-interactive mode: provider",
-    );
+    throw new ValidationError('Missing required values in non-interactive mode: provider');
   }
 
   // After provider is known (either from CLI or prompt), check if databaseUrl is needed
   // databaseUrl prompt is needed for ALL providers when not provided AND no existing DATABASE_URL in .env
-  const needsDatabaseUrl =
-    answers.databaseUrl === undefined && !inspection.envHasDatabaseUrl;
+  const needsDatabaseUrl = answers.databaseUrl === undefined && !inspection.envHasDatabaseUrl;
 
   // Second: prompt for configureDatabaseUrl (for ALL providers, not just server)
   // This matches the test expectations: configureDatabaseUrl is always prompted separately
   if (shouldPrompt && needsDatabaseUrl) {
-    const { providerPlaceholders } = await import("@dxgjs/database-meta");
-    const placeholder = providerPlaceholders[answers.provider as string] ?? "";
+    const { providerPlaceholders } = await import('@dxgjs/database-meta');
+    const placeholder = providerPlaceholders[answers.provider as string] ?? '';
     const configureAnswer = await UnifiedPrompts.confirm(
-      "Would you like to configure a database connection URL?",
-      false,
+      'Would you like to configure a database connection URL?',
+      false
     );
     answers = { ...answers, configureDatabaseUrl: configureAnswer };
 
@@ -262,10 +249,7 @@ export async function setupPrismaFlow(
       const databaseUrlPrompt = { ...databasePrompts[2] }; // databaseUrl is at index 2
       databaseUrlPrompt.initialValue = placeholder;
       databaseUrlPrompt.default = placeholder;
-      const databaseUrlAnswer = await UnifiedPrompts.ask(
-        [databaseUrlPrompt],
-        ctx,
-      );
+      const databaseUrlAnswer = await UnifiedPrompts.ask([databaseUrlPrompt], ctx);
       answers = { ...answers, ...databaseUrlAnswer };
     }
     // If user says No, skip databaseUrl prompt — they'll set it in .env later
@@ -289,9 +273,9 @@ export async function setupPrismaFlow(
   // Non-interactive / dry-run / CLI: provide default databaseUrl ONLY for SQLite
   // For server providers, leave undefined — user configures in .env later
   if (answers.databaseUrl === undefined && !inspection.envHasDatabaseUrl) {
-    if (answers.provider === "sqlite") {
-      const { providerPlaceholders } = await import("@dxgjs/database-meta");
-      answers.databaseUrl = providerPlaceholders.sqlite ?? "file:./dev.db";
+    if (answers.provider === 'sqlite') {
+      const { providerPlaceholders } = await import('@dxgjs/database-meta');
+      answers.databaseUrl = providerPlaceholders.sqlite ?? 'file:./dev.db';
     }
     // For server providers: no default, they'll set DATABASE_URL in .env manually
   }
@@ -299,9 +283,9 @@ export async function setupPrismaFlow(
   // Non-interactive / dry-run / CLI: provide default databaseUrl ONLY for SQLite
   // For server providers, leave undefined — user configures in .env later
   if (answers.databaseUrl === undefined && !inspection.envHasDatabaseUrl) {
-    if (answers.provider === "sqlite") {
-      const { providerPlaceholders } = await import("@dxgjs/database-meta");
-      answers.databaseUrl = providerPlaceholders.sqlite ?? "file:./dev.db";
+    if (answers.provider === 'sqlite') {
+      const { providerPlaceholders } = await import('@dxgjs/database-meta');
+      answers.databaseUrl = providerPlaceholders.sqlite ?? 'file:./dev.db';
     }
     // For server providers: no default, they'll set DATABASE_URL in .env manually
   }
@@ -318,15 +302,13 @@ export async function setupPrismaFlow(
   // "Customize": show the provider-appropriate script catalogue (each
   // option carries its hint) with the recommended set preselected.
   // UnifiedPrompts throws on cancel - propagate to CLI
-  if (answers.databaseScripts === "customize" && shouldPrompt) {
-    answers.databaseScripts = await promptCustomScripts(
-      answers.provider as string,
-    );
+  if (answers.databaseScripts === 'customize' && shouldPrompt) {
+    answers.databaseScripts = await promptCustomScripts(answers.provider as string);
   }
 
   // Validate (interface compliance)
   if (!validateDatabase()) {
-    throw new ValidationError("Invalid responses for database generator");
+    throw new ValidationError('Invalid responses for database generator');
   }
 
   // Validate preconditions
@@ -412,10 +394,7 @@ export async function setupPrismaFlow(
   }
 
   // Build scripts added list - resolveDatabaseScripts already includes db:seed when selected
-  const scriptsAdded = resolveDatabaseScripts(
-    answers.databaseScripts,
-    plan.provider,
-  );
+  const scriptsAdded = resolveDatabaseScripts(answers.databaseScripts, plan.provider);
 
   // ============================================================
   // SUMMARIZE — Call summarizeDatabase for consistent TerminalRenderer output
@@ -426,20 +405,9 @@ export async function setupPrismaFlow(
   // Fallback to npm if package manager is not detected (e.g., in temp dirs without lockfile)
   // Also handle "unknown" which is returned by ProjectAwareness when detection fails
   const rawAgent = ctx.awareness.packageManager;
-  const agent =
-    rawAgent && rawAgent !== "unknown"
-      ? (rawAgent as PackageManagerAgent)
-      : "npm";
-  const addResult = resolvePackageManagerCommand(
-    agent,
-    "add",
-    plan.regularPackages,
-  );
-  const addDevResult = resolvePackageManagerCommand(
-    agent,
-    "addDev",
-    plan.devPackages,
-  );
+  const agent = rawAgent && rawAgent !== 'unknown' ? (rawAgent as PackageManagerAgent) : 'npm';
+  const addResult = resolvePackageManagerCommand(agent, 'add', plan.regularPackages);
+  const addDevResult = resolvePackageManagerCommand(agent, 'addDev', plan.devPackages);
 
   const depCmds: string[] = [];
   if (plan.regularPackages.length > 0) {
@@ -451,7 +419,7 @@ export async function setupPrismaFlow(
 
   // Prisma init command (with --no-skills unless installPrismaSkills=true)
   // Include the datasource provider flag as specified
-  const prismaInitCmdFull = `prisma init --datasource-provider ${plan.provider}${plan.installPrismaSkills ? "" : " --no-skills"}`;
+  const prismaInitCmdFull = `prisma init --datasource-provider ${plan.provider}${plan.installPrismaSkills ? '' : ' --no-skills'}`;
 
   // Build commands list in logical execution order:
   // 1. Dependencies installation
@@ -468,25 +436,25 @@ export async function setupPrismaFlow(
     commandsList.push(`$ ${prismaInitCmdFull}`);
   }
   // 3. prisma db push (SQLite only)
-  if (plan.provider === "sqlite") {
-    commandsList.push("$ prisma db push");
+  if (plan.provider === 'sqlite') {
+    commandsList.push('$ prisma db push');
   }
   // 4. prisma generate
-  commandsList.push("$ prisma generate --no-hints");
+  commandsList.push('$ prisma generate --no-hints');
 
   // Build created files list for summary - include all generated files
   // In dry-run, also show prisma-owned files that would be created
   const allCreatedFiles = [
     ...execResult.created,
     // Also include prisma-owned files if init required (both dry-run and real)
-    ...(plan.initRequired ? ["prisma/schema.prisma", "prisma7.config.ts"] : []),
+    ...(plan.initRequired ? ['prisma/schema.prisma', 'prisma7.config.ts'] : []),
   ];
 
   // Build environment action description
   // Check if existing .env has a placeholder DATABASE_URL (written by DXG previously)
   let envHasPlaceholder = false;
   if (plan.envExists && plan.envHasDatabaseUrl && plan.envContent) {
-    const { providerPlaceholders } = await import("@dxgjs/database-meta");
+    const { providerPlaceholders } = await import('@dxgjs/database-meta');
     const providerPlaceholder = providerPlaceholders[plan.provider];
     if (providerPlaceholder) {
       const placeholderLine = `DATABASE_URL="${providerPlaceholder}"`;
@@ -494,22 +462,21 @@ export async function setupPrismaFlow(
     }
   }
 
-  let envActionDesc: "created" | "appended" | "preserved" | "skipped" =
-    "skipped";
+  let envActionDesc: 'created' | 'appended' | 'preserved' | 'skipped' = 'skipped';
   if (plan.envNeedsDatabaseUrl) {
     if (!plan.envExists) {
-      envActionDesc = "created";
+      envActionDesc = 'created';
     } else if (envHasPlaceholder) {
-      envActionDesc = "preserved"; // placeholder replaced with user URL
+      envActionDesc = 'preserved'; // placeholder replaced with user URL
     } else {
-      envActionDesc = "appended";
+      envActionDesc = 'appended';
     }
   }
 
   // Existing Prisma setup description
   const existingPrismaSetup = prismaState.installed
-    ? `Prisma ${prismaState.provider ?? "unknown"}`
-    : "none";
+    ? `Prisma ${prismaState.provider ?? 'unknown'}`
+    : 'none';
 
   // Build warnings array
   const warnings: string[] = [
@@ -517,7 +484,7 @@ export async function setupPrismaFlow(
     // Add GATE 3b warning if applicable
     ...(prismaState.installed && prismaState.provider === null
       ? [
-          "Existing Prisma provider not detected, verification impossible. DXG will continue by filling in what is missing.",
+          'Existing Prisma provider not detected, verification impossible. DXG will continue by filling in what is missing.',
         ]
       : []),
   ];
@@ -528,8 +495,8 @@ export async function setupPrismaFlow(
     createdFiles: allCreatedFiles,
     updatedFiles: execResult.updated,
     skippedFiles: execResult.skipped,
-    conflictFiles: execResult.conflicts.map((c) => c.path),
-    schemaAction: plan.initRequired ? "created" : "skipped",
+    conflictFiles: execResult.conflicts.map(c => c.path),
+    schemaAction: plan.initRequired ? 'created' : 'skipped',
     envAction: envActionDesc,
     scriptsAdded,
     commandsRun: commandsList,
@@ -554,6 +521,4 @@ export async function setupPrismaFlow(
 }
 
 // Type for the plan returned by planDatabase
-export type PlanDatabaseResult = ReturnType<
-  typeof import("./index").planDatabase
->;
+export type PlanDatabaseResult = ReturnType<typeof import('./index').planDatabase>;

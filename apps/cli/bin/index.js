@@ -12,7 +12,7 @@
 // meant for direct module imports in unit tests — never swallows the run.
 delete process.env.VITEST;
 
-import("../dist/index.js").catch((err) => {
-  console.error("Failed to start DXG CLI:", err.message);
+import('../dist/index.js').catch(err => {
+  console.error('Failed to start DXG CLI:', err.message);
   process.exit(1);
 });

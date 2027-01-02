@@ -5,11 +5,11 @@ export interface OperationSummaryData {
   requested: string | string[];
   created: string[];
   updated: string[];
-  schemaAction: "created" | "merged" | "skipped";
+  schemaAction: 'created' | 'merged' | 'skipped';
   addedModels?: string[];
   updatedModels?: string[];
   preservedModels?: string[];
-  envAction: "created" | "appended" | "preserved" | "skipped";
+  envAction: 'created' | 'appended' | 'preserved' | 'skipped';
   scriptsAdded: string[];
   commandsRun: string[];
   skipped: string[];
@@ -20,7 +20,7 @@ export interface OperationSummaryData {
   packageManager: string;
   helperPath?: string;
   /** Generator type: "database" | "auth" - controls which detections are shown */
-  generatorType?: "database" | "auth";
+  generatorType?: 'database' | 'auth';
   // Auth-specific fields for detailed summary
   socialProviders?: string[];
   plugins?: string[];
@@ -53,12 +53,12 @@ export interface OutroData {
   success: boolean;
   dryRun: boolean;
   // Generator type to determine which fields to display
-  generatorType: "database" | "auth";
+  generatorType: 'database' | 'auth';
   // Common fields
   customMessage?: string;
   // Database-specific fields
   databaseProvider?: string;
-  schemaStatus?: "created" | "preserved";
+  schemaStatus?: 'created' | 'preserved';
   clientPath?: string;
   // Auth-specific fields
   socialProviders?: string[];
@@ -70,7 +70,7 @@ export interface OutroData {
 }
 
 export interface PromptDefinition {
-  type: "confirm" | "select" | "multiselect" | "text";
+  type: 'confirm' | 'select' | 'multiselect' | 'text';
   name: string;
   message: string;
   initialValue?: unknown;

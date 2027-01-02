@@ -38,8 +38,8 @@
  *     adapter writes nothing.
  */
 
-import { join } from "path";
-import type { FSInterface } from "../types";
+import { join } from 'path';
+import type { FSInterface } from '../types';
 
 /**
  * Minimal YAML writer/patcher for the single map pnpm 11 needs. Not a
@@ -55,50 +55,42 @@ import type { FSInterface } from "../types";
 export async function applyPnpmAllowBuilds(
   fs: FSInterface,
   projectRoot: string,
-  packageNames: string[],
+  packageNames: string[]
 ): Promise<void> {
   if (packageNames.length === 0) return;
-  const yamlPath = join(projectRoot, "pnpm-workspace.yaml");
+  const yamlPath = join(projectRoot, 'pnpm-workspace.yaml');
   const existing = (await fs.pathExists(yamlPath))
-    ? ((await fs.readFile(yamlPath, { encoding: "utf8" })) as string)
-    : "";
+    ? ((await fs.readFile(yamlPath, { encoding: 'utf8' })) as string)
+    : '';
 
   const updated = mergeAllowBuildsBlock(existing, packageNames);
   if (updated === existing) return; // Idempotent: nothing new to approve.
 
-  await fs.writeFile(yamlPath, updated, "utf8");
+  await fs.writeFile(yamlPath, updated, 'utf8');
 }
 
 /**
  * Pure transform (exported for tests): merges names into the allowBuilds
  * map, preserving the rest of the document byte-for-byte.
  */
-export function mergeAllowBuildsBlock(
-  yaml: string,
-  packageNames: string[],
-): string {
+export function mergeAllowBuildsBlock(yaml: string, packageNames: string[]): string {
   if (packageNames.length === 0) return yaml;
 
-  const lines = yaml.split("\n");
+  const lines = yaml.split('\n');
 
   // Locate the top-level `allowBuilds:` key. The pattern accepts a trailing
   // inline comment on the key line — missing it would append a SECOND
   // `allowBuilds:` block at the document end, a duplicate mapping key pnpm
   // rejects. (Block style only: pnpm itself never writes the `{…}` flow
   // form.)
-  const keyIdx = lines.findIndex((line) =>
-    /^allowBuilds:\s*(#.*)?$/.test(line.trim()),
-  );
+  const keyIdx = lines.findIndex(line => /^allowBuilds:\s*(#.*)?$/.test(line.trim()));
 
   if (keyIdx === -1) {
     // No allowBuilds block yet: append one. pnpm creates pnpm-workspace.yaml
     // itself when missing (empty file → just the new block).
-    const block = [
-      "allowBuilds:",
-      ...packageNames.map((n) => `  ${yamlKey(n)}: true`),
-    ].join("\n");
-    if (yaml === "" || yaml.trim() === "") return `${block}\n`;
-    return `${yaml.replace(/\n+$/, "")}\n${block}\n`;
+    const block = ['allowBuilds:', ...packageNames.map(n => `  ${yamlKey(n)}: true`)].join('\n');
+    if (yaml === '' || yaml.trim() === '') return `${block}\n`;
+    return `${yaml.replace(/\n+$/, '')}\n${block}\n`;
   }
 
   // Collect the existing entry names in the block (indented lines directly
@@ -112,7 +104,7 @@ export function mergeAllowBuildsBlock(
     if (!/^\s/.test(line)) break; // Exit block when line doesn't start with whitespace
 
     // Only process non-empty lines within the block
-    if (line.trim() !== "") {
+    if (line.trim() !== '') {
       const entry = line.match(/^\s+([^\s:][^:]*):\s*(.*)$/);
       if (entry) existingNames.add(unquoteYamlKey(entry[1].trim()));
     }
@@ -121,11 +113,11 @@ export function mergeAllowBuildsBlock(
 
   // Append only the missing approvals, right after the block's last line —
   // the block grows, everything else stays in place.
-  const missing = packageNames.filter((n) => !existingNames.has(n));
+  const missing = packageNames.filter(n => !existingNames.has(n));
   if (missing.length === 0) return yaml;
 
-  lines.splice(end, 0, ...missing.map((n) => `  ${yamlKey(n)}: true`));
-  return lines.join("\n");
+  lines.splice(end, 0, ...missing.map(n => `  ${yamlKey(n)}: true`));
+  return lines.join('\n');
 }
 
 /**
@@ -138,7 +130,7 @@ function yamlKey(name: string): string {
 }
 
 function unquoteYamlKey(key: string): string {
-  return key.replace(/^['"]|['"]$/g, "");
+  return key.replace(/^['"]|['"]$/g, '');
 }
 
 /**
@@ -152,10 +144,10 @@ function unquoteYamlKey(key: string): string {
 export async function applyNpmAllowScripts(
   fs: FSInterface,
   projectRoot: string,
-  packageNames: string[],
+  packageNames: string[]
 ): Promise<void> {
   if (packageNames.length === 0) return;
-  const pkgPath = join(projectRoot, "package.json");
+  const pkgPath = join(projectRoot, 'package.json');
   const pkg = (await fs.readJson<Record<string, unknown>>(pkgPath)) ?? {};
   const allowScripts = (pkg.allowScripts ?? {}) as Record<string, boolean>;
   let changed = false;
@@ -184,15 +176,12 @@ export async function applyNpmAllowScripts(
 export async function applyYarnBerryDependenciesMeta(
   fs: FSInterface,
   projectRoot: string,
-  packageNames: string[],
+  packageNames: string[]
 ): Promise<void> {
   if (packageNames.length === 0) return;
-  const pkgPath = join(projectRoot, "package.json");
+  const pkgPath = join(projectRoot, 'package.json');
   const pkg = (await fs.readJson<Record<string, unknown>>(pkgPath)) ?? {};
-  const meta = (pkg.dependenciesMeta ?? {}) as Record<
-    string,
-    Record<string, unknown>
-  >;
+  const meta = (pkg.dependenciesMeta ?? {}) as Record<string, Record<string, unknown>>;
   let changed = false;
   for (const name of packageNames) {
     const entry = (meta[name] ?? {}) as Record<string, unknown>;

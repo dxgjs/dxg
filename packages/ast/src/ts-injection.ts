@@ -4,9 +4,16 @@
  * while preserving formatting, comments, and structure.
  */
 
-import { parseModule, writeFile, type ProxifiedModule, type ProxifiedImportsMap, type ProxifiedImportItem, type ImportItemInput } from "magicast";
-import { resolve, relative, sep } from "path";
-import { realpathSync } from "fs";
+import {
+  parseModule,
+  writeFile,
+  type ProxifiedModule,
+  type ProxifiedImportsMap,
+  type ProxifiedImportItem,
+  type ImportItemInput,
+} from 'magicast';
+import { resolve, relative, sep } from 'path';
+import { realpathSync } from 'fs';
 
 /** Resolve and validate a file path stays within the allowed base directory */
 function resolveAndValidate(filePath: string, baseDir?: string): string {
@@ -17,7 +24,7 @@ function resolveAndValidate(filePath: string, baseDir?: string): string {
 
   // Verify the resolved path stays within the base directory
   const relativePath = relative(resolvedBase, resolved);
-  if (relativePath.startsWith("..") || relativePath.startsWith(sep) || relativePath === "") {
+  if (relativePath.startsWith('..') || relativePath.startsWith(sep) || relativePath === '') {
     throw new Error(`Path traversal attempt blocked: ${filePath}`);
   }
 
@@ -25,28 +32,39 @@ function resolveAndValidate(filePath: string, baseDir?: string): string {
 }
 
 /** Import specifier kinds */
-export type ImportKind = "value" | "type" | "typeof";
+export type ImportKind = 'value' | 'type' | 'typeof';
 
 /** Parse a source file and return a proxied module for mutation */
-export async function parseSourceFile(filePath: string, baseDir?: string): Promise<ProxifiedModule> {
-  const { readFile } = await import("@dxgjs/fs");
+export async function parseSourceFile(
+  filePath: string,
+  baseDir?: string
+): Promise<ProxifiedModule> {
+  const { readFile } = await import('@dxgjs/fs');
   const resolvedPath = resolveAndValidate(filePath, baseDir);
-  const content = await readFile(resolvedPath, "utf-8");
-  const contentStr = typeof content === "string" ? content : new TextDecoder().decode(content);
+  const content = await readFile(resolvedPath, 'utf-8');
+  const contentStr = typeof content === 'string' ? content : new TextDecoder().decode(content);
   // Use sourceFileName for source map generation
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return parseModule(contentStr, { sourceFileName: resolvedPath } as any);
 }
 
 /** Write a proxied module back to file */
-export async function writeSourceFile(ast: ProxifiedModule, filePath: string, baseDir?: string): Promise<void> {
+export async function writeSourceFile(
+  ast: ProxifiedModule,
+  filePath: string,
+  baseDir?: string
+): Promise<void> {
   const resolvedPath = resolveAndValidate(filePath, baseDir);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   await writeFile(ast as any, resolvedPath);
 }
 
 /** Get mutable imports map with $prepend/$append/$items */
-function getImportsMap(ast: ProxifiedModule): ProxifiedImportsMap & { $prepend: (item: ImportItemInput) => void; $append: (item: ImportItemInput) => void; $items: ProxifiedImportItem[] } {
+function getImportsMap(ast: ProxifiedModule): ProxifiedImportsMap & {
+  $prepend: (item: ImportItemInput) => void;
+  $append: (item: ImportItemInput) => void;
+  $items: ProxifiedImportItem[];
+} {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return ast.imports as any;
 }
@@ -57,10 +75,17 @@ function hasImportFrom(importsMap: ReturnType<typeof getImportsMap>, from: strin
 }
 
 /** Check if a specific specifier exists in imports from the given module */
-function hasSpecifierInModule(importsMap: ReturnType<typeof getImportsMap>, from: string, specifier: string): boolean {
-  return importsMap.$items?.some(
-    (item: ProxifiedImportItem) => item.from === from && (item.imported === specifier || item.local === specifier)
-  ) ?? false;
+function hasSpecifierInModule(
+  importsMap: ReturnType<typeof getImportsMap>,
+  from: string,
+  specifier: string
+): boolean {
+  return (
+    importsMap.$items?.some(
+      (item: ProxifiedImportItem) =>
+        item.from === from && (item.imported === specifier || item.local === specifier)
+    ) ?? false
+  );
 }
 
 /**
@@ -72,7 +97,7 @@ export function ensureImport(
   specifier: string,
   from: string,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _kind: ImportKind = "value"
+  _kind: ImportKind = 'value'
 ): boolean {
   const importsMap = getImportsMap(ast);
 
@@ -110,9 +135,13 @@ export function ensureDefaultImport(
   const importsMap = getImportsMap(ast);
 
   // Check if default import with this local name already exists from this module
-  if (importsMap.$items?.some(
-    (item: ProxifiedImportItem) => item.from === from && item.imported === "default" && item.local === specifier
-  ) ?? false) {
+  if (
+    importsMap.$items?.some(
+      (item: ProxifiedImportItem) =>
+        item.from === from && item.imported === 'default' && item.local === specifier
+    ) ??
+    false
+  ) {
     return false;
   }
 
@@ -120,7 +149,7 @@ export function ensureDefaultImport(
   if (hasImportFrom(importsMap, from)) {
     // Add default import to existing import - Magicast will merge it
     importsMap.$append({
-      imported: "default",
+      imported: 'default',
       local: specifier,
       from,
     });
@@ -129,7 +158,7 @@ export function ensureDefaultImport(
 
   // No import from this module exists - add new import at the end
   importsMap.$append({
-    imported: "default",
+    imported: 'default',
     local: specifier,
     from,
   });
@@ -145,9 +174,13 @@ export function ensureNamespaceImport(
   const importsMap = getImportsMap(ast);
 
   // Check if namespace import with this local name already exists from this module
-  if (importsMap.$items?.some(
-    (item: ProxifiedImportItem) => item.from === from && item.imported === "*" && item.local === specifier
-  ) ?? false) {
+  if (
+    importsMap.$items?.some(
+      (item: ProxifiedImportItem) =>
+        item.from === from && item.imported === '*' && item.local === specifier
+    ) ??
+    false
+  ) {
     return false;
   }
 
@@ -155,7 +188,7 @@ export function ensureNamespaceImport(
   if (hasImportFrom(importsMap, from)) {
     // Add namespace import to existing import - Magicast will merge it
     importsMap.$append({
-      imported: "*",
+      imported: '*',
       local: specifier,
       from,
     });
@@ -164,7 +197,7 @@ export function ensureNamespaceImport(
 
   // No import from this module exists - add new import at the end
   importsMap.$append({
-    imported: "*",
+    imported: '*',
     local: specifier,
     from,
   });
@@ -186,18 +219,14 @@ function getBody(ast: ProxifiedModule): any[] {
 }
 
 /** Ensure a named export exists (local or re-export) */
-export function ensureExport(
-  ast: ProxifiedModule,
-  specifier: string,
-  from?: string
-): boolean {
+export function ensureExport(ast: ProxifiedModule, specifier: string, from?: string): boolean {
   const body = getBody(ast);
 
   if (from) {
     // Re-export: export { specifier } from "from"
     const existingReExport = body.find(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (n: any) => n.type === "ExportNamedDeclaration" && n.source?.value === from
+      (n: any) => n.type === 'ExportNamedDeclaration' && n.source?.value === from
     );
 
     if (existingReExport) {
@@ -207,9 +236,9 @@ export function ensureExport(
       );
       if (!hasSpecifier) {
         existingReExport.specifiers.push({
-          type: "ExportSpecifier",
-          local: { type: "Identifier", name: specifier },
-          exported: { type: "Identifier", name: specifier },
+          type: 'ExportSpecifier',
+          local: { type: 'Identifier', name: specifier },
+          exported: { type: 'Identifier', name: specifier },
         });
         return true;
       }
@@ -218,13 +247,15 @@ export function ensureExport(
 
     // New re-export
     const newReExport = {
-      type: "ExportNamedDeclaration",
-      specifiers: [{
-        type: "ExportSpecifier",
-        local: { type: "Identifier", name: specifier },
-        exported: { type: "Identifier", name: specifier },
-      }],
-      source: { type: "Literal", value: from },
+      type: 'ExportNamedDeclaration',
+      specifiers: [
+        {
+          type: 'ExportSpecifier',
+          local: { type: 'Identifier', name: specifier },
+          exported: { type: 'Identifier', name: specifier },
+        },
+      ],
+      source: { type: 'Literal', value: from },
       declaration: null,
     };
     body.push(newReExport);
@@ -235,11 +266,11 @@ export function ensureExport(
   const hasLocalExport = body.some(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (n: any) =>
-      n.type === "ExportNamedDeclaration" &&
-      (n.declaration &&
-        (n.declaration.id?.name === specifier ||
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          n.declaration.declarations?.some((d: any) => d.id?.name === specifier)))
+      n.type === 'ExportNamedDeclaration' &&
+      n.declaration &&
+      (n.declaration.id?.name === specifier ||
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        n.declaration.declarations?.some((d: any) => d.id?.name === specifier))
   );
 
   if (hasLocalExport) return false;
@@ -248,9 +279,9 @@ export function ensureExport(
   const declarationIdx = body.findIndex(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (n: any) =>
-      (n.type === "FunctionDeclaration" ||
-        n.type === "ClassDeclaration" ||
-        n.type === "VariableDeclaration") &&
+      (n.type === 'FunctionDeclaration' ||
+        n.type === 'ClassDeclaration' ||
+        n.type === 'VariableDeclaration') &&
       (n.id?.name === specifier ||
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         n.declarations?.some((d: any) => d.id?.name === specifier))
@@ -259,7 +290,7 @@ export function ensureExport(
   if (declarationIdx >= 0) {
     const declaration = body[declarationIdx];
     const newExport = {
-      type: "ExportNamedDeclaration",
+      type: 'ExportNamedDeclaration',
       declaration,
       specifiers: [],
       source: null,
@@ -280,7 +311,7 @@ export function ensureDefaultExport(
   const body = getBody(ast);
   const existingDefault = body.find(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (n: any) => n.type === "ExportDefaultDeclaration"
+    (n: any) => n.type === 'ExportDefaultDeclaration'
   );
 
   if (existingDefault) {
@@ -289,7 +320,7 @@ export function ensureDefaultExport(
   }
 
   const newExport = {
-    type: "ExportDefaultDeclaration",
+    type: 'ExportDefaultDeclaration',
     declaration,
   };
   body.push(newExport);
@@ -318,7 +349,7 @@ export function addPropertyToObject(
       const found = obj.find(
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (n: any) => {
-          if (n.type === "VariableDeclaration") {
+          if (n.type === 'VariableDeclaration') {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             return n.declarations.some((d: any) => d.id?.name === segment);
           }
@@ -327,7 +358,7 @@ export function addPropertyToObject(
       );
       if (!found) return false;
       // Get the initializer for VariableDeclaration
-      if (found.type === "VariableDeclaration") {
+      if (found.type === 'VariableDeclaration') {
         const declarator = found.declarations.find(
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (d: any) => d.id?.name === segment
@@ -336,7 +367,7 @@ export function addPropertyToObject(
       } else {
         obj = found;
       }
-    } else if (obj && typeof obj === "object") {
+    } else if (obj && typeof obj === 'object') {
       obj = obj[segment];
     }
     if (!obj) return false;
@@ -350,10 +381,10 @@ export function addPropertyToObject(
     if (exists) return false;
 
     obj.properties.push({
-      type: "Property",
-      key: { type: "Identifier", name: key },
+      type: 'Property',
+      key: { type: 'Identifier', name: key },
       value,
-      kind: "init",
+      kind: 'init',
     });
     return true;
   }
@@ -376,7 +407,7 @@ export function removePropertyFromObject(
       const found = obj.find(
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (n: any) => {
-          if (n.type === "VariableDeclaration") {
+          if (n.type === 'VariableDeclaration') {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             return n.declarations.some((d: any) => d.id?.name === segment);
           }
@@ -384,7 +415,7 @@ export function removePropertyFromObject(
         }
       );
       if (!found) return false;
-      if (found.type === "VariableDeclaration") {
+      if (found.type === 'VariableDeclaration') {
         const declarator = found.declarations.find(
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (d: any) => d.id?.name === segment
@@ -393,7 +424,7 @@ export function removePropertyFromObject(
       } else {
         obj = found;
       }
-    } else if (obj && typeof obj === "object") {
+    } else if (obj && typeof obj === 'object') {
       obj = obj[segment];
     }
     if (!obj) return false;
@@ -430,7 +461,9 @@ export function findNode(
 }
 
 /** Find all nodes by type in the module body */
-export function findNodes(ast: ProxifiedModule, type: string
+export function findNodes(
+  ast: ProxifiedModule,
+  type: string
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): any[] {
   const body = getBody(ast);
@@ -462,7 +495,10 @@ export function appendStatement(
 }
 
 /** Get all import statements as a readable array */
-export function getImports(ast: ProxifiedModule): Array<{ from: string; specifiers: Array<{ imported: string; local: string }> }> {
+export function getImports(ast: ProxifiedModule): Array<{
+  from: string;
+  specifiers: Array<{ imported: string; local: string }>;
+}> {
   const importsMap = getImportsMap(ast);
   const items = importsMap.$items ?? [];
   return items.map((item: ProxifiedImportItem) => ({
@@ -472,18 +508,24 @@ export function getImports(ast: ProxifiedModule): Array<{ from: string; specifie
 }
 
 /** Get all export statements */
-export function getExports(ast: ProxifiedModule): Array<{ name: string; isDefault: boolean; isReExport: boolean }> {
+export function getExports(
+  ast: ProxifiedModule
+): Array<{ name: string; isDefault: boolean; isReExport: boolean }> {
   const body = getBody(ast);
   return body
     .filter(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (n: any) => n.type === "ExportNamedDeclaration" || n.type === "ExportDefaultDeclaration"
+      (n: any) => n.type === 'ExportNamedDeclaration' || n.type === 'ExportDefaultDeclaration'
     )
     .map(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (n: any) => {
-        if (n.type === "ExportDefaultDeclaration") {
-          return { name: n.declaration?.id?.name ?? "default", isDefault: true, isReExport: false };
+        if (n.type === 'ExportDefaultDeclaration') {
+          return {
+            name: n.declaration?.id?.name ?? 'default',
+            isDefault: true,
+            isReExport: false,
+          };
         }
         return {
           name: n.declaration?.id?.name ?? n.specifiers?.[0]?.local?.name,

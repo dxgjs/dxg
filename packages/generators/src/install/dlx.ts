@@ -48,7 +48,7 @@
  *     resolution call as the command — never a separate one.
  */
 
-import type { DependencyPlan } from "./types";
+import type { DependencyPlan } from './types';
 
 /**
  * Inserts pnpm dlx build-approval flags into a RESOLVED command line.
@@ -59,13 +59,13 @@ import type { DependencyPlan } from "./types";
 export function withDlxBuildApprovals(
   command: string,
   args: string[],
-  plan: DependencyPlan,
+  plan: DependencyPlan
 ): string[] {
   // Only a real `pnpm dlx` invocation carries the approval gate. The
   // generator's "dlx resolved as add" guard rewrites mis-resolutions to
   // npx BEFORE this runs, so an "add" shape never reaches here with
   // command "pnpm" — but the check keeps the adapter total.
-  if (command !== "pnpm" || args[0] !== "dlx") {
+  if (command !== 'pnpm' || args[0] !== 'dlx') {
     return args;
   }
 
@@ -76,8 +76,8 @@ export function withDlxBuildApprovals(
   const names = [
     ...new Set(
       [...plan.devDependencies, ...plan.dependencies]
-        .filter((d) => d.approvalOnly && d.requiresBuild)
-        .map((d) => d.spec),
+        .filter(d => d.approvalOnly && d.requiresBuild)
+        .map(d => d.spec)
     ),
   ];
   if (names.length === 0) {
@@ -87,6 +87,6 @@ export function withDlxBuildApprovals(
   // Flag position, verified empirically against pnpm 12.29.0: after
   // "dlx", before the package spec — the flag belongs to dlx's own
   // option parsing, so it must precede the spec it approves builds for.
-  const flags = names.map((name) => `--allow-build=${name}`);
-  return ["dlx", ...flags, ...args.slice(1)];
+  const flags = names.map(name => `--allow-build=${name}`);
+  return ['dlx', ...flags, ...args.slice(1)];
 }

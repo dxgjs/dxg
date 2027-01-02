@@ -1,6 +1,6 @@
-# Security Policy
+## Security Policy
 
-## Reporting a Vulnerability
+### Reporting a Vulnerability
 
 **Do not open a public issue for security vulnerabilities.**
 
@@ -10,7 +10,7 @@ Please report security vulnerabilities privately via **GitHub Private Vulnerabil
 
 This ensures the vulnerability is handled securely before any public disclosure.
 
-### What to Include
+#### What to Include
 
 When reporting a vulnerability, please include:
 
@@ -19,7 +19,7 @@ When reporting a vulnerability, please include:
 - **Estimated impact** (what could an attacker achieve?)
 - Any **proof-of-concept** code or commands (if safe to share)
 
-### What Happens Next
+#### What Happens Next
 
 - The report will be reviewed as soon as possible
 - We will coordinate a fix and disclosure timeline
@@ -27,27 +27,27 @@ When reporting a vulnerability, please include:
 
 > **Note**: This project is maintained by a single person. While we aim to review all reports promptly, we cannot guarantee specific response timeframes. All reports will be examined and handled in a coordinated manner.
 
-## Supported Versions
+### Supported Versions
 
 Only the **latest published version** of `@dxgjs/cli` receives security updates.
 
-| Version | Supported |
-|---------|-----------|
-| Latest (0.1.x) | ✅ Yes |
-| Older versions | ❌ No |
+| Version        | Supported |
+| -------------- | --------- |
+| Latest (0.1.x) | ✅ Yes    |
+| Older versions | ❌ No     |
 
 We do not maintain long-term support (LTS) branches. Please upgrade to the latest version to receive security fixes.
 
-## Scope
+### Scope
 
-### What IS a Security Vulnerability
+#### What IS a Security Vulnerability
 
 - Code execution via crafted input (command injection, path traversal)
 - Exposure of sensitive data (secrets, tokens, credentials)
 - Privilege escalation or sandbox escape
 - Supply chain attacks (malicious package installation)
 
-### What is NOT a Security Vulnerability
+#### What is NOT a Security Vulnerability
 
 Bugs in code generation or scaffolding that do not have a security impact should be reported as regular issues:
 
@@ -58,7 +58,7 @@ Bugs in code generation or scaffolding that do not have a security impact should
 
 Use the [Bug Report template](https://github.com/dxgjs/dxg/issues/new?template=bug_report.yml) for these.
 
-## Security Considerations for Users
+### Security Considerations for Users
 
 When using DXG:
 

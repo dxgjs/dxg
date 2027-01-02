@@ -1,6 +1,6 @@
-import { join } from "node:path";
-import { addPackageScripts, open, pathExists, readFile } from "@dxgjs/fs";
-import type { GeneratorContext } from "../types";
+import { join } from 'node:path';
+import { addPackageScripts, open, pathExists, readFile } from '@dxgjs/fs';
+import type { GeneratorContext } from '../types';
 
 /**
  * Déclarations de mutations à appliquer à un fichier `.env`. Chaque
@@ -24,7 +24,7 @@ export interface EnvMutation {
 }
 
 export interface EnvWriteResult {
-  action: "created" | "updated" | "skipped";
+  action: 'created' | 'updated' | 'skipped';
   changed: boolean;
   /** Clés ajoutées (absentes, ou `replace` en fallback d'absence). */
   added: string[];
@@ -32,27 +32,24 @@ export interface EnvWriteResult {
   replaced: string[];
 }
 
-function lineEndingOf(text: string): "\r\n" | "\n" {
-  return text.includes("\r\n") ? "\r\n" : "\n";
+function lineEndingOf(text: string): '\r\n' | '\n' {
+  return text.includes('\r\n') ? '\r\n' : '\n';
 }
 
 function endsWithLineEnding(text: string): boolean {
-  return text.endsWith("\n") || text.endsWith("\r\n");
+  return text.endsWith('\n') || text.endsWith('\r\n');
 }
 
 function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function keyLineRegex(key: string): RegExp {
-  return new RegExp(`^\\s*(?:export\\s+)?${escapeRegExp(key)}\\s*=`, "m");
+  return new RegExp(`^\\s*(?:export\\s+)?${escapeRegExp(key)}\\s*=`, 'm');
 }
 
 function keyValueLineRegex(key: string): RegExp {
-  return new RegExp(
-    `^\\s*(?:export\\s+)?${escapeRegExp(key)}\\s*=.*$`,
-    "m",
-  );
+  return new RegExp(`^\\s*(?:export\\s+)?${escapeRegExp(key)}\\s*=.*$`, 'm');
 }
 
 /**
@@ -72,13 +69,13 @@ function keyValueLineRegex(key: string): RegExp {
 export async function writeEnvFile(
   envPath: string,
   mutation: EnvMutation,
-  existingContent?: string,
+  existingContent?: string
 ): Promise<EnvWriteResult> {
   const { header, addIfMissing, replace } = mutation;
 
   let exists: boolean;
-  let content = "";
-  let lineEnding: "\r\n" | "\n" = "\n";
+  let content = '';
+  let lineEnding: '\r\n' | '\n' = '\n';
 
   if (existingContent !== undefined) {
     // Caller pre-read the content (e.g. from inspection); avoids fs-seam
@@ -90,7 +87,7 @@ export async function writeEnvFile(
     exists = await pathExists(envPath);
     if (exists) {
       const raw = await readFile(envPath);
-      content = typeof raw === "string" ? raw : Buffer.from(raw).toString();
+      content = typeof raw === 'string' ? raw : Buffer.from(raw).toString();
       lineEnding = lineEndingOf(content);
     }
   }
@@ -127,37 +124,34 @@ export async function writeEnvFile(
   }
 
   if (toAppend.length > 0) {
-    const separator =
-      content.length > 0 && !endsWithLineEnding(content)
-        ? lineEnding
-        : "";
+    const separator = content.length > 0 && !endsWithLineEnding(content) ? lineEnding : '';
     content = `${content}${separator}${toAppend.join(lineEnding)}${lineEnding}`;
   }
 
   if (!exists) {
     // Fichier neuf : l'en-tête précède les lignes déclarées.
-    content = header.map((h) => `${h}${lineEnding}`).join("") + content;
+    content = header.map(h => `${h}${lineEnding}`).join('') + content;
   }
 
   if (!exists || changed) {
     // Écriture 0o600 via le seam `open` de @dxgjs/fs (même seam que
     // generators/database/helpers.ts : le mode est appliqué au moment de
     // la création du descripteur, pas par umask).
-    const fd = await open(envPath, "w", 0o600);
+    const fd = await open(envPath, 'w', 0o600);
     try {
-      await fd.writeFile(content, "utf8");
+      await fd.writeFile(content, 'utf8');
     } finally {
       await fd.close();
     }
     return {
-      action: exists ? "updated" : "created",
+      action: exists ? 'updated' : 'created',
       changed: true,
       added,
       replaced,
     };
   }
 
-  return { action: "skipped", changed: false, added: [], replaced: [] };
+  return { action: 'skipped', changed: false, added: [], replaced: [] };
 }
 
 /**
@@ -169,18 +163,16 @@ export async function writeEnvFile(
  */
 export async function addProjectScripts(
   ctx: GeneratorContext,
-  scriptsToAdd: Record<string, string>,
+  scriptsToAdd: Record<string, string>
 ): Promise<{
   added: string[];
   skipped: string[];
   conflicted: { script: string; existingCommand: string }[];
 }> {
-  const packageJsonPath = join(ctx.awareness.projectRoot, "package.json");
+  const packageJsonPath = join(ctx.awareness.projectRoot, 'package.json');
   let currentPackageJson: Record<string, unknown>;
   try {
-    currentPackageJson = (await ctx.fs.readJson(
-      packageJsonPath,
-    )) as Record<string, unknown>;
+    currentPackageJson = (await ctx.fs.readJson(packageJsonPath)) as Record<string, unknown>;
   } catch {
     // package.json absent (ex. répertoire vide) - objet vide.
     currentPackageJson = { scripts: {} };
@@ -195,6 +187,6 @@ export async function addProjectScripts(
       readJson: ctx.fs.readJson.bind(ctx.fs),
       writeJson: ctx.fs.writeJson.bind(ctx.fs),
     },
-    scriptsToAdd,
+    scriptsToAdd
   );
 }

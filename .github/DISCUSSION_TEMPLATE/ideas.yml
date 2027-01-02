@@ -1,7 +1,7 @@
-name: "Share an idea"
+name: 'Share an idea'
 description: "Propose a new feature, generator, or discuss DXG's future direction"
-title: "[Idea]: "
-labels: ["idea"]
+title: '[Idea]: '
+labels: ['idea']
 body:
   - type: markdown
     attributes:
@@ -15,7 +15,7 @@ body:
   - type: textarea
     id: idea
     attributes:
-      label: "Your idea"
+      label: 'Your idea'
       description: "Describe what you're thinking about"
       placeholder: |
         What if we had a `dxg add api` generator that sets up a tRPC or GraphQL API layer?
@@ -26,8 +26,8 @@ body:
   - type: textarea
     id: motivation
     attributes:
-      label: "Motivation / Use case"
-      description: "Why would this be valuable?"
+      label: 'Motivation / Use case'
+      description: 'Why would this be valuable?'
       placeholder: |
         Many DXG users build full-stack apps and need an API layer.
         Currently they have to set this up manually after running dxg add db.
@@ -37,8 +37,8 @@ body:
   - type: textarea
     id: references
     attributes:
-      label: "References (optional)"
-      description: "Links to related tools, RFCs, or prior art"
+      label: 'References (optional)'
+      description: 'Links to related tools, RFCs, or prior art'
       placeholder: |
         - tRPC docs: https://trpc.io/docs
         - GraphQL Yoga: https://www.graphql-yoga.com/

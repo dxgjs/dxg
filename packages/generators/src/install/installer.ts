@@ -22,27 +22,23 @@
  * hidden prompts can ever spawn from here.
  */
 
-import { parseNi, getCliCommand } from "@antfu/ni";
-import { executeCommand } from "@dxgjs/fs";
-import { join } from "path";
-import type { FSInterface } from "../types";
+import { parseNi, getCliCommand } from '@antfu/ni';
+import { executeCommand } from '@dxgjs/fs';
+import { join } from 'path';
+import type { FSInterface } from '../types';
 import type {
   DependencyInstallOptions,
   DependencyInstallResult,
   DependencyInstaller,
   DependencyPlan,
   PackageManagerAgent,
-} from "./types";
+} from './types';
 import {
   applyNpmAllowScripts,
   applyPnpmAllowBuilds,
   applyYarnBerryDependenciesMeta,
-} from "./approvals";
-import {
-  classifyInstallFailure,
-  packageNameFromSpec,
-  scanBlockedBuilds,
-} from "./classify";
+} from './approvals';
+import { classifyInstallFailure, packageNameFromSpec, scanBlockedBuilds } from './classify';
 
 export { packageNameFromSpec };
 
@@ -77,22 +73,22 @@ export interface CreateInstallerOptions {
 async function reconcileBatchSpecs(
   fs: FSInterface,
   cwd: string,
-  section: "devDependencies" | "dependencies",
-  specs: string[],
+  section: 'devDependencies' | 'dependencies',
+  specs: string[]
 ): Promise<boolean> {
   const wanted: { name: string; declared: string }[] = [];
   for (const spec of specs) {
     // Same split as packageNameFromSpec: the LAST "@" separates the
     // (possibly scoped) name from the version part.
-    const at = spec.lastIndexOf("@");
+    const at = spec.lastIndexOf('@');
     if (at <= 0) continue; // naked spec — no version contract
     const declared = spec.slice(at + 1);
-    if (declared === "") continue;
+    if (declared === '') continue;
     wanted.push({ name: packageNameFromSpec(spec), declared });
   }
   if (wanted.length === 0) return false;
 
-  const pkgPath = join(cwd, "package.json");
+  const pkgPath = join(cwd, 'package.json');
   if (!(await fs.pathExists(pkgPath))) return false; // nothing to reconcile against
   const pkg = (await fs.readJson<Record<string, unknown>>(pkgPath)) ?? {};
   const entries = (pkg[section] ?? {}) as Record<string, unknown>;
@@ -124,15 +120,12 @@ async function reconcileBatchSpecs(
  * stays a structural fallback — plain install is the correct refresh
  * should a future version start rewriting.
  */
-const LOCKFILE_SYNC: Record<
-  PackageManagerAgent,
-  { binary: string; args: string[] }
-> = {
-  npm: { binary: "npm", args: ["install", "--package-lock-only"] },
-  pnpm: { binary: "pnpm", args: ["install", "--lockfile-only"] },
-  "yarn@berry": { binary: "yarn", args: ["install", "--mode=update-lockfile"] },
-  yarn: { binary: "yarn", args: ["install"] },
-  bun: { binary: "bun", args: ["install"] },
+const LOCKFILE_SYNC: Record<PackageManagerAgent, { binary: string; args: string[] }> = {
+  npm: { binary: 'npm', args: ['install', '--package-lock-only'] },
+  pnpm: { binary: 'pnpm', args: ['install', '--lockfile-only'] },
+  'yarn@berry': { binary: 'yarn', args: ['install', '--mode=update-lockfile'] },
+  yarn: { binary: 'yarn', args: ['install'] },
+  bun: { binary: 'bun', args: ['install'] },
 };
 
 /**
@@ -140,34 +133,29 @@ const LOCKFILE_SYNC: Record<
  * `awareness.packageManager`) decides the approval mechanics, so the
  * generator never branches on the package manager.
  */
-export function createDependencyInstaller(
-  options: CreateInstallerOptions,
-): DependencyInstaller {
+export function createDependencyInstaller(options: CreateInstallerOptions): DependencyInstaller {
   const { agent, fs } = options;
 
-  async function preApprove(
-    plan: DependencyPlan,
-    projectRoot: string,
-  ): Promise<string[]> {
+  async function preApprove(plan: DependencyPlan, projectRoot: string): Promise<string[]> {
     // Union of both sections' requiresBuild names — approvals are recorded
     // once, before either install command runs.
     const names = [
       ...new Set(
         [...plan.devDependencies, ...plan.dependencies]
-          .filter((d) => d.requiresBuild)
-          .map((d) => packageNameFromSpec(d.spec)),
+          .filter(d => d.requiresBuild)
+          .map(d => packageNameFromSpec(d.spec))
       ),
     ];
     if (names.length === 0) return [];
 
     switch (agent) {
-      case "pnpm":
+      case 'pnpm':
         await applyPnpmAllowBuilds(fs, projectRoot, names);
         return names;
-      case "npm":
+      case 'npm':
         await applyNpmAllowScripts(fs, projectRoot, names);
         return names;
-      case "yarn@berry":
+      case 'yarn@berry':
         await applyYarnBerryDependenciesMeta(fs, projectRoot, names);
         return names;
       default:
@@ -181,7 +169,7 @@ export function createDependencyInstaller(
 
   async function install(
     plan: DependencyPlan,
-    options: DependencyInstallOptions,
+    options: DependencyInstallOptions
   ): Promise<DependencyInstallResult> {
     const { cwd, dryRun } = options;
     if (dryRun) {
@@ -189,7 +177,7 @@ export function createDependencyInstaller(
         success: true,
         approvedBuilds: [],
         blockedBuilds: [],
-        output: "",
+        output: '',
       };
     }
 
@@ -197,30 +185,30 @@ export function createDependencyInstaller(
     // (mirrors the previous generator flow: tools before runtime deps).
     // approvalOnly entries are excluded: they exist to reach the approval
     // map, never to be installed by name (they arrive transitively).
-    const installable = (deps: DependencyPlan["devDependencies"]) =>
-      deps.filter((d) => !d.approvalOnly);
+    const installable = (deps: DependencyPlan['devDependencies']) =>
+      deps.filter(d => !d.approvalOnly);
     const devSpecs = installable(plan.devDependencies);
     const regularSpecs = installable(plan.dependencies);
     const batches: {
       args: string[];
       label: string;
-      section: "devDependencies" | "dependencies";
+      section: 'devDependencies' | 'dependencies';
       specs: string[];
     }[] = [];
     if (devSpecs.length > 0) {
       batches.push({
-        args: ["-D", ...devSpecs.map((d) => d.spec)],
-        label: "dev dependencies",
-        section: "devDependencies",
-        specs: devSpecs.map((d) => d.spec),
+        args: ['-D', ...devSpecs.map(d => d.spec)],
+        label: 'dev dependencies',
+        section: 'devDependencies',
+        specs: devSpecs.map(d => d.spec),
       });
     }
     if (regularSpecs.length > 0) {
       batches.push({
-        args: regularSpecs.map((d) => d.spec),
-        label: "dependencies",
-        section: "dependencies",
-        specs: regularSpecs.map((d) => d.spec),
+        args: regularSpecs.map(d => d.spec),
+        label: 'dependencies',
+        section: 'dependencies',
+        specs: regularSpecs.map(d => d.spec),
       });
     }
     if (batches.length === 0) {
@@ -228,7 +216,7 @@ export function createDependencyInstaller(
         success: true,
         approvedBuilds: [],
         blockedBuilds: [],
-        output: "",
+        output: '',
       };
     }
 
@@ -249,8 +237,8 @@ export function createDependencyInstaller(
       if (!resolved) {
         return {
           success: false,
-          reason: "unknown",
-          output: outputs.join("\n"),
+          reason: 'unknown',
+          output: outputs.join('\n'),
           hint: `Failed to resolve the ${agent} command for installing ${batch.label}.`,
         };
       }
@@ -266,9 +254,9 @@ export function createDependencyInstaller(
         const result = await executeCommand(command, args, {
           cwd: resolvedCwd ?? cwd,
           all: true,
-          stdio: ["ignore", "pipe", "pipe"],
+          stdio: ['ignore', 'pipe', 'pipe'],
         });
-        output = String(result.all ?? result.stdout ?? "");
+        output = String(result.all ?? result.stdout ?? '');
       } catch (error) {
         // execa throws on non-zero exit; the payload carries streams + code.
         const e = error as {
@@ -279,12 +267,12 @@ export function createDependencyInstaller(
           stderr?: string;
         };
         exitCode = e.exitCode;
-        output = String(e.all ?? e.stdout ?? e.stderr ?? e.message ?? "");
+        output = String(e.all ?? e.stdout ?? e.stderr ?? e.message ?? '');
         const classified = classifyInstallFailure(output, exitCode, agent);
         return {
           success: false,
           reason: classified.reason,
-          output: [...outputs, output].join("\n"),
+          output: [...outputs, output].join('\n'),
           exitCode,
           hint: classified.hint,
           suggestion: classified.suggestion,
@@ -305,12 +293,7 @@ export function createDependencyInstaller(
       // save-prefix; pnpm 12.5.1 bumps commanded ranges) — reconcile
       // the entries THIS batch installed before moving on, so a later
       // batch's failure still leaves the earlier contract intact.
-      const reconciled = await reconcileBatchSpecs(
-        fs,
-        cwd,
-        batch.section,
-        batch.specs,
-      );
+      const reconciled = await reconcileBatchSpecs(fs, cwd, batch.section, batch.specs);
       if (reconciled) {
         // The lockfile still records the manager's rewritten specifier:
         // refresh it so the manifest/lockfile pair is coherent again
@@ -323,9 +306,9 @@ export function createDependencyInstaller(
           const refreshed = await executeCommand(sync.binary, sync.args, {
             cwd,
             all: true,
-            stdio: ["ignore", "pipe", "pipe"],
+            stdio: ['ignore', 'pipe', 'pipe'],
           });
-          outputs.push(String(refreshed.all ?? ""));
+          outputs.push(String(refreshed.all ?? ''));
         } catch (error) {
           const e = error as {
             message?: string;
@@ -334,16 +317,14 @@ export function createDependencyInstaller(
             stdout?: string;
             stderr?: string;
           };
-          const syncOutput = String(
-            e.all ?? e.stdout ?? e.stderr ?? e.message ?? "",
-          );
+          const syncOutput = String(e.all ?? e.stdout ?? e.stderr ?? e.message ?? '');
           return {
             success: false,
-            reason: "lockfile-sync",
-            output: [...outputs, syncOutput].join("\n"),
+            reason: 'lockfile-sync',
+            output: [...outputs, syncOutput].join('\n'),
             exitCode: e.exitCode,
-            hint: `package.json now states the commanded specs again, but the lockfile refresh failed (${sync.binary} ${sync.args.join(" ")}). Run it manually before committing, or the next frozen-lockfile install will fail on the mismatch.`,
-            suggestion: `${sync.binary} ${sync.args.join(" ")}`,
+            hint: `package.json now states the commanded specs again, but the lockfile refresh failed (${sync.binary} ${sync.args.join(' ')}). Run it manually before committing, or the next frozen-lockfile install will fail on the mismatch.`,
+            suggestion: `${sync.binary} ${sync.args.join(' ')}`,
           };
         }
       }
@@ -353,7 +334,7 @@ export function createDependencyInstaller(
       success: true,
       approvedBuilds,
       blockedBuilds,
-      output: outputs.join("\n"),
+      output: outputs.join('\n'),
     };
   }
 
@@ -366,10 +347,8 @@ export function createDependencyInstaller(
  * never diverge from the command actually run). Returns null when no agent
  * is detectable — callers surface an explicit error rather than guessing.
  */
-export async function detectPackageManagerAgent(
-  cwd: string,
-): Promise<PackageManagerAgent | null> {
-  const { detect } = await import("@antfu/ni");
+export async function detectPackageManagerAgent(cwd: string): Promise<PackageManagerAgent | null> {
+  const { detect } = await import('@antfu/ni');
   const agent = await detect({ cwd, programmatic: true });
   return (agent as PackageManagerAgent | undefined) ?? null;
 }
@@ -380,12 +359,12 @@ export async function detectPackageManagerAgent(
  * place that formats errors.
  */
 export function installerFailureHint(
-  result: Extract<DependencyInstallResult, { success: false }>,
+  result: Extract<DependencyInstallResult, { success: false }>
 ): string {
   const lines: string[] = [];
   if (result.hint) lines.push(result.hint);
   if (result.suggestion) lines.push(`Try: ${result.suggestion}`);
-  return lines.join("\n");
+  return lines.join('\n');
 }
 
 /** Convenience: project-root-relative paths of the approval files. */
@@ -394,7 +373,7 @@ export function approvalPaths(projectRoot: string): {
   packageJson: string;
 } {
   return {
-    workspaceYaml: join(projectRoot, "pnpm-workspace.yaml"),
-    packageJson: join(projectRoot, "package.json"),
+    workspaceYaml: join(projectRoot, 'pnpm-workspace.yaml'),
+    packageJson: join(projectRoot, 'package.json'),
   };
 }

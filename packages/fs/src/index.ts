@@ -1,17 +1,24 @@
-import { readFile, readFileSync, type ReadFileOptions } from "./readFile";
-import { glob, globSync } from "./glob";
-import { writeFile, writeFileSync, type WriteFileOptions } from "./writeFile";
-import { readdir, readdirSync } from "./readdir";
-import { stat, statSync } from "./stat";
-import { sep, join, dirname, relative, resolve } from "./path";
-import { mkdir, mkdirSync, type MkdirOptions } from "./mkdir";
-import { rm, rmSync } from "./rm";
-import { copyFile, copyFileSync } from "./copyFile";
-import { appendFile, appendFileSync } from "./appendFile";
-import { open, type OpenOptions } from "./open";
-import { detect, getUserAgent, type Agent, type Command } from "package-manager-detector";
-import { resolveCommand } from "package-manager-detector/commands";
-import { execa, type Options } from "execa";
+import { readFile, readFileSync, type ReadFileOptions } from './readFile';
+import { glob, globSync } from './glob';
+import {
+  writeFile,
+  writeFileSync,
+  writeFileAtomic,
+  writeFileAtomicSync,
+  writeSecureFileAtomic,
+  type WriteFileOptions,
+} from './writeFile';
+import { readdir, readdirSync } from './readdir';
+import { stat, statSync } from './stat';
+import { sep, join, dirname, relative, resolve } from './path';
+import { mkdir, mkdirSync, type MkdirOptions } from './mkdir';
+import { rm, rmSync } from './rm';
+import { copyFile, copyFileSync } from './copyFile';
+import { appendFile, appendFileSync } from './appendFile';
+import { open, type OpenOptions } from './open';
+import { detect, getUserAgent, type Agent, type Command } from 'package-manager-detector';
+import { resolveCommand } from 'package-manager-detector/commands';
+import { execa, type Options } from 'execa';
 
 /**
  * Supported package manager agents.
@@ -26,12 +33,7 @@ export type PackageManagerAgent = Agent;
  * Package manager actions supported by resolvePackageManagerCommand.
  */
 export type PackageManagerAction =
-  | "add"
-  | "addDev"
-  | "execute"
-  | "execute-local"
-  | "install"
-  | "run";
+  'add' | 'addDev' | 'execute' | 'execute-local' | 'install' | 'run';
 
 /**
  * Result of resolving a package manager command.
@@ -46,7 +48,14 @@ export interface ResolvedPackageManagerCommand {
 }
 
 export { readFile, readFileSync, type ReadFileOptions };
-export { writeFile, writeFileSync, type WriteFileOptions };
+export {
+  writeFile,
+  writeFileSync,
+  writeFileAtomic,
+  writeFileAtomicSync,
+  writeSecureFileAtomic,
+  type WriteFileOptions,
+};
 export { readdir, readdirSync };
 export { stat, statSync };
 export { sep, join, dirname, relative, resolve };
@@ -68,7 +77,7 @@ export { type Options };
  * @returns Promise resolving to the parsed JSON object.
  */
 export async function readJson<T = unknown>(filePath: string): Promise<T> {
-  const content = await readFile(filePath, { encoding: "utf8" });
+  const content = await readFile(filePath, { encoding: 'utf8' });
   // Ensure content is a string before parsing
   let contentString = typeof content === 'string' ? content : content.toString();
   if (contentString.charCodeAt(0) === 0xfeff) {
@@ -91,23 +100,25 @@ export async function writeJson<T = unknown>(
   options: { spaces?: number } = {}
 ): Promise<void> {
   const json = JSON.stringify(data, null, options.spaces ?? 2);
-  await writeFile(filePath, json, { encoding: "utf8" });
+  await writeFile(filePath, json, { encoding: 'utf8' });
 }
 
 /**
  * Writes a file with restricted permissions (0o600) for sensitive files like .env.
  * Uses fs.open to explicitly set the mode, avoiding world-readable defaults.
+ * Also ensures existing files get their permissions fixed to 0o600.
  * @param filePath - Absolute path to the file to write.
  * @param content - Content to write to the file.
  * @returns Promise that resolves when the file is written.
  */
-export async function writeSecureFile(
-  filePath: string,
-  content: string,
-): Promise<void> {
-  const fd = await open(filePath, "w", 0o600);
+export async function writeSecureFile(filePath: string, content: string): Promise<void> {
+  const fd = await open(filePath, 'w', 0o600);
   try {
-    await fd.writeFile(content, "utf8");
+    // Ensure existing files also get restrictive permissions (mode only applies on creation)
+    if (process.platform !== 'win32') {
+      await fd.chmod(0o600);
+    }
+    await fd.writeFile(content, 'utf8');
   } finally {
     await fd.close();
   }
@@ -172,14 +183,20 @@ export async function addPackageScripts(
         // Conflict - different command for same script name
         if (dryRun) {
           // In dry-run, report as conflict
-          result.conflicted.push({ script: scriptName, existingCommand: scripts[scriptName] });
+          result.conflicted.push({
+            script: scriptName,
+            existingCommand: scripts[scriptName],
+          });
         } else if (force) {
           // Force overwrite
           scripts[scriptName] = scriptCommand;
           result.added.push(scriptName);
         } else {
           // No force - treat as conflict
-          result.conflicted.push({ script: scriptName, existingCommand: scripts[scriptName] });
+          result.conflicted.push({
+            script: scriptName,
+            existingCommand: scripts[scriptName],
+          });
         }
       }
     } else {
@@ -193,7 +210,7 @@ export async function addPackageScripts(
 
   // Write back package.json if not in dry-run and we actually made changes
   if (!dryRun && result.added.length > 0) {
-    const packageJsonPath = join(projectRoot, "package.json");
+    const packageJsonPath = join(projectRoot, 'package.json');
     await fsUtils.writeJson(packageJsonPath, packageJson);
   }
 
@@ -266,7 +283,7 @@ export async function executeCommand(
  */
 export async function detectPackageManager(
   startDir?: string,
-  options: { withFallback?: boolean; stopDir?: string } = {},
+  options: { withFallback?: boolean; stopDir?: string } = {}
 ): Promise<PackageManagerAgent> {
   const { withFallback = false, stopDir } = options;
   const cwd = startDir ?? process.cwd();
@@ -275,14 +292,11 @@ export async function detectPackageManager(
   const result = await detect({ cwd, stopDir });
 
   // Define allowed package managers matching the return type signature
-  const supportedManagers = ["npm", "pnpm", "yarn", "bun"] as const;
+  const supportedManagers = ['npm', 'pnpm', 'yarn', 'bun'] as const;
   type SupportedPM = (typeof supportedManagers)[number];
 
   // If a valid and supported package manager is found via files
-  if (
-    result?.name &&
-    (supportedManagers as readonly string[]).includes(result.name)
-  ) {
+  if (result?.name && (supportedManagers as readonly string[]).includes(result.name)) {
     return result.name as SupportedPM;
   }
 
@@ -294,18 +308,14 @@ export async function detectPackageManager(
       return ua as SupportedPM;
     }
     // Ultimate fallback value if user agent is missing or unsupported
-    return "npm";
+    return 'npm';
   }
 
   // 3. Throw explicit errors if detection failed and fallback is disabled
   if (!result) {
-    throw new Error(
-      "Package manager detection failed and fallback is disabled",
-    );
+    throw new Error('Package manager detection failed and fallback is disabled');
   } else {
-    throw new Error(
-      `Unknown package manager: ${result.name} and fallback is disabled`,
-    );
+    throw new Error(`Unknown package manager: ${result.name} and fallback is disabled`);
   }
 }
 
@@ -321,39 +331,39 @@ export async function detectPackageManager(
 export function resolvePackageManagerCommand(
   agent: PackageManagerAgent,
   action: PackageManagerAction,
-  args: string[] = [],
+  args: string[] = []
 ): ResolvedPackageManagerCommand {
   // Map DXG actions to package-manager-detector commands
   let pmCommand: Command;
   let pmArgs: string[];
 
   switch (action) {
-    case "add":
-      pmCommand = "add";
+    case 'add':
+      pmCommand = 'add';
       pmArgs = args;
       break;
-    case "addDev": {
+    case 'addDev': {
       // For dev dependencies, prepend the dev flag.
       // bun uses lowercase "-d", others use "-D".
       // We pass "-D" for all; bun accepts both -D and -d per npm compatibility.
-      pmCommand = "add";
-      pmArgs = ["-D", ...args];
+      pmCommand = 'add';
+      pmArgs = ['-D', ...args];
       break;
     }
-    case "execute":
-      pmCommand = "execute";
+    case 'execute':
+      pmCommand = 'execute';
       pmArgs = args;
       break;
-    case "execute-local":
-      pmCommand = "execute-local";
+    case 'execute-local':
+      pmCommand = 'execute-local';
       pmArgs = args;
       break;
-    case "install":
-      pmCommand = "install";
+    case 'install':
+      pmCommand = 'install';
       pmArgs = args;
       break;
-    case "run":
-      pmCommand = "run";
+    case 'run':
+      pmCommand = 'run';
       pmArgs = args;
       break;
     default:
@@ -362,15 +372,12 @@ export function resolvePackageManagerCommand(
 
   const result = resolveCommand(agent, pmCommand, pmArgs);
   if (!result) {
-    throw new Error(
-      `Package manager "${agent}" does not support action "${pmCommand}"`,
-    );
+    throw new Error(`Package manager "${agent}" does not support action "${pmCommand}"`);
   }
 
   // Build display string for CLI output / dry-run
-  const display = result.args.length > 0
-    ? `${result.command} ${result.args.join(" ")}`
-    : result.command;
+  const display =
+    result.args.length > 0 ? `${result.command} ${result.args.join(' ')}` : result.command;
 
   return {
     command: result.command,

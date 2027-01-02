@@ -21,17 +21,17 @@
  * provider, package manager, and skills choice — always as Prisma CLI flags.
  */
 
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { afterEach, describe, expect, test } from "vitest";
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, test } from 'vitest';
 // The REAL @antfu/ni — deliberately NOT mocked in this file.
-import { getCliCommand, parseNlx, serializeCommand } from "@antfu/ni";
+import { getCliCommand, parseNlx, serializeCommand } from '@antfu/ni';
 
 // The REAL provider table and the REAL argument builder used by
 // executeDatabase for BOTH resolution paths (primary getCliCommand call and
 // the originalArgs fallback/workaround).
-import { buildPrismaInitArgs, providerData } from "./index";
+import { buildPrismaInitArgs, providerData } from './index';
 
 /** The DXG confirm-prompt default for "Install Prisma agent skills?" (No). */
 const SKILLS_DEFAULT = false;
@@ -48,49 +48,48 @@ const agentScenarios: {
   files: Record<string, string>;
 }[] = [
   {
-    name: "npm",
-    expectedCommand: "npx",
-    expectedArgsPrefix: ["prisma@7"],
+    name: 'npm',
+    expectedCommand: 'npx',
+    expectedArgsPrefix: ['prisma@7'],
     files: {
-      "package.json": '{"name":"dxg-fixture","private":true}',
-      "package-lock.json": '{"lockfileVersion":3}',
+      'package.json': '{"name":"dxg-fixture","private":true}',
+      'package-lock.json': '{"lockfileVersion":3}',
     },
   },
   {
-    name: "pnpm",
-    expectedCommand: "pnpm",
-    expectedArgsPrefix: ["dlx", "prisma@7"],
+    name: 'pnpm',
+    expectedCommand: 'pnpm',
+    expectedArgsPrefix: ['dlx', 'prisma@7'],
     files: {
-      "package.json": '{"name":"dxg-fixture","private":true}',
-      "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+      'package.json': '{"name":"dxg-fixture","private":true}',
+      'pnpm-lock.yaml': "lockfileVersion: '9.0'\n",
     },
   },
   {
     // package-manager-detector maps yarn v1 `execute` to npx.
-    name: "yarn v1",
-    expectedCommand: "npx",
-    expectedArgsPrefix: ["prisma@7"],
+    name: 'yarn v1',
+    expectedCommand: 'npx',
+    expectedArgsPrefix: ['prisma@7'],
     files: {
-      "package.json": '{"name":"dxg-fixture","private":true}',
-      "yarn.lock": "# yarn lockfile v1\n\n",
+      'package.json': '{"name":"dxg-fixture","private":true}',
+      'yarn.lock': '# yarn lockfile v1\n\n',
     },
   },
   {
-    name: "yarn berry",
-    expectedCommand: "yarn",
-    expectedArgsPrefix: ["dlx", "prisma@7"],
+    name: 'yarn berry',
+    expectedCommand: 'yarn',
+    expectedArgsPrefix: ['dlx', 'prisma@7'],
     files: {
-      "package.json":
-        '{"name":"dxg-fixture","packageManager":"yarn@4.1.1","private":true}',
+      'package.json': '{"name":"dxg-fixture","packageManager":"yarn@4.1.1","private":true}',
     },
   },
   {
-    name: "bun",
-    expectedCommand: "bun",
-    expectedArgsPrefix: ["x", "prisma@7"],
+    name: 'bun',
+    expectedCommand: 'bun',
+    expectedArgsPrefix: ['x', 'prisma@7'],
     files: {
-      "package.json": '{"name":"dxg-fixture","private":true}',
-      "bun.lock": "",
+      'package.json': '{"name":"dxg-fixture","private":true}',
+      'bun.lock': '',
     },
   },
 ];
@@ -98,10 +97,10 @@ const agentScenarios: {
 const tempDirs: string[] = [];
 
 function createFixtureProject(files: Record<string, string>): string {
-  const dir = mkdtempSync(join(tmpdir(), "dxg-prisma-init-"));
+  const dir = mkdtempSync(join(tmpdir(), 'dxg-prisma-init-'));
   tempDirs.push(dir);
   for (const [name, content] of Object.entries(files)) {
-    writeFileSync(join(dir, name), content, "utf8");
+    writeFileSync(join(dir, name), content, 'utf8');
   }
   return dir;
 }
@@ -122,7 +121,7 @@ afterEach(() => {
 async function resolvePrismaInitCommand(
   prismaProvider: string,
   files: Record<string, string>,
-  installSkills: boolean = SKILLS_DEFAULT,
+  installSkills: boolean = SKILLS_DEFAULT
 ): Promise<{ command: string; args: string[]; cwd?: string }> {
   const fixtureDir = createFixtureProject(files);
   const resolved = await getCliCommand(
@@ -131,10 +130,10 @@ async function resolvePrismaInitCommand(
     {
       cwd: fixtureDir,
       programmatic: true,
-    },
+    }
   );
   if (!resolved) {
-    throw new Error("getCliCommand returned undefined for prisma init");
+    throw new Error('getCliCommand returned undefined for prisma init');
   }
   return resolved;
 }
@@ -149,17 +148,17 @@ async function resolvePrismaInitCommand(
 function expectPrismaInitContract(
   resolved: { command: string; args: string[]; cwd?: string },
   prismaProvider: string,
-  installSkills: boolean = SKILLS_DEFAULT,
+  installSkills: boolean = SKILLS_DEFAULT
 ): void {
   const { command, args } = resolved;
-  expect(typeof command).toBe("string");
+  expect(typeof command).toBe('string');
   expect(command.length).toBeGreaterThan(0);
 
-  const packageIdx = args.indexOf("prisma@7");
-  const initIdx = args.indexOf("init");
-  const providerFlagIdx = args.indexOf("--datasource-provider");
-  const noSkillsIdx = args.indexOf("--no-skills");
-  const outputIdx = args.indexOf("--output");
+  const packageIdx = args.indexOf('prisma@7');
+  const initIdx = args.indexOf('init');
+  const providerFlagIdx = args.indexOf('--datasource-provider');
+  const noSkillsIdx = args.indexOf('--no-skills');
+  const outputIdx = args.indexOf('--output');
 
   // Package spec present, then the subcommand.
   expect(packageIdx).toBeGreaterThan(-1);
@@ -173,7 +172,7 @@ function expectPrismaInitContract(
 
   // Adjacent flag/value pairs, verbatim.
   expect(args[providerFlagIdx + 1]).toBe(prismaProvider);
-  expect(args[outputIdx + 1]).toBe("../lib/generated/prisma");
+  expect(args[outputIdx + 1]).toBe('../lib/generated/prisma');
 
   if (installSkills) {
     // "Yes" → the flag is omitted entirely; prisma@7 then installs agent
@@ -184,12 +183,12 @@ function expectPrismaInitContract(
     // "No" (DXG default) → `--no-skills` exactly once, as a Prisma CLI flag.
     // Dropping it would flip Prisma into installing skills silently.
     expect(noSkillsIdx).toBeGreaterThan(initIdx);
-    expect(args.indexOf("--no-skills", noSkillsIdx + 1)).toBe(-1);
+    expect(args.indexOf('--no-skills', noSkillsIdx + 1)).toBe(-1);
   }
 
   // Signature of the @antfu/ni mis-resolution that the production
   // originalArgs workaround guards against.
-  expect(args).not.toContain("add");
+  expect(args).not.toContain('add');
 
   // ni's nlx resolution does not return a cwd; production falls back to
   // process.cwd() (the project root). If ni ever starts returning one it
@@ -197,68 +196,60 @@ function expectPrismaInitContract(
   expect(resolved.cwd ?? process.cwd()).toBe(process.cwd());
 }
 
-describe("prisma init argument contract (real @antfu/ni resolution)", () => {
-  test(
-    "every supported provider keeps <provider> + --no-skills through real resolution",
-    async () => {
-      // This test uses real @antfu/ni resolution against fixture projects which can be slow
-      // on CI/machines without warm npm cache. 30s timeout accommodates cold starts.
-      // Provider mapping is preserved (PlanetScale keeps its MySQL mapping).
-      expect(providerData.planetscale.prismaProvider).toBe("mysql");
+describe('prisma init argument contract (real @antfu/ni resolution)', () => {
+  test('every supported provider keeps <provider> + --no-skills through real resolution', async () => {
+    // This test uses real @antfu/ni resolution against fixture projects which can be slow
+    // on CI/machines without warm npm cache. 30s timeout accommodates cold starts.
+    // Provider mapping is preserved (PlanetScale keeps its MySQL mapping).
+    expect(providerData.planetscale.prismaProvider).toBe('mysql');
 
     const npmScenario = agentScenarios[0];
     for (const provider of Object.values(providerData)) {
       // The exact shape shared by BOTH production paths (primary call and
       // originalArgs fallback) for the DXG default (No → --no-skills).
       expect(buildPrismaInitArgs(provider.prismaProvider, false)).toEqual([
-        "prisma@7",
-        "init",
-        "--datasource-provider",
+        'prisma@7',
+        'init',
+        '--datasource-provider',
         provider.prismaProvider,
-        "--no-skills",
-        "--output",
-        "../lib/generated/prisma",
+        '--no-skills',
+        '--output',
+        '../lib/generated/prisma',
       ]);
       // And for "Yes": identical contract minus the --no-skills flag.
       expect(buildPrismaInitArgs(provider.prismaProvider, true)).toEqual([
-        "prisma@7",
-        "init",
-        "--datasource-provider",
+        'prisma@7',
+        'init',
+        '--datasource-provider',
         provider.prismaProvider,
-        "--output",
-        "../lib/generated/prisma",
+        '--output',
+        '../lib/generated/prisma',
       ]);
 
-      const resolved = await resolvePrismaInitCommand(
-        provider.prismaProvider,
-        npmScenario.files,
-      );
+      const resolved = await resolvePrismaInitCommand(provider.prismaProvider, npmScenario.files);
       expect(resolved.command).toBe(npmScenario.expectedCommand);
       expect(resolved.args.slice(0, 1)).toEqual(npmScenario.expectedArgsPrefix);
       expectPrismaInitContract(resolved, provider.prismaProvider);
     }
   }, 30000);
 
-  test("PlanetScale resolves with its mysql mapping + --no-skills", async () => {
+  test('PlanetScale resolves with its mysql mapping + --no-skills', async () => {
     const resolved = await resolvePrismaInitCommand(
       providerData.planetscale.prismaProvider,
-      agentScenarios[1].files, // pnpm
+      agentScenarios[1].files // pnpm
     );
-    expect(resolved.command).toBe("pnpm");
-    expectPrismaInitContract(resolved, "mysql");
+    expect(resolved.command).toBe('pnpm');
+    expectPrismaInitContract(resolved, 'mysql');
   });
 
   for (const scenario of agentScenarios) {
     test(`${scenario.name}: resolves to exactly the manual command (postgresql, skills=No)`, async () => {
-      const resolved = await resolvePrismaInitCommand(
-        "postgresql",
-        scenario.files,
-      );
+      const resolved = await resolvePrismaInitCommand('postgresql', scenario.files);
       expect(resolved.command).toBe(scenario.expectedCommand);
       expect(resolved.args.slice(0, scenario.expectedArgsPrefix.length)).toEqual(
-        scenario.expectedArgsPrefix,
+        scenario.expectedArgsPrefix
       );
-      expectPrismaInitContract(resolved, "postgresql");
+      expectPrismaInitContract(resolved, 'postgresql');
 
       // Byte-for-byte parity with the manual command a user would run.
       expect(serializeCommand(resolved)).toBe(
@@ -266,23 +257,19 @@ describe("prisma init argument contract (real @antfu/ni resolution)", () => {
           command: scenario.expectedCommand,
           args: [
             ...scenario.expectedArgsPrefix,
-            ...buildPrismaInitArgs("postgresql", false).slice(1),
+            ...buildPrismaInitArgs('postgresql', false).slice(1),
           ],
-        }),
+        })
       );
     });
 
     test(`${scenario.name}: resolves to exactly the manual command (postgresql, skills=Yes)`, async () => {
-      const resolved = await resolvePrismaInitCommand(
-        "postgresql",
-        scenario.files,
-        true,
-      );
+      const resolved = await resolvePrismaInitCommand('postgresql', scenario.files, true);
       expect(resolved.command).toBe(scenario.expectedCommand);
       expect(resolved.args.slice(0, scenario.expectedArgsPrefix.length)).toEqual(
-        scenario.expectedArgsPrefix,
+        scenario.expectedArgsPrefix
       );
-      expectPrismaInitContract(resolved, "postgresql", true);
+      expectPrismaInitContract(resolved, 'postgresql', true);
 
       // Byte-for-byte parity — no --no-skills, everything else verbatim.
       expect(serializeCommand(resolved)).toBe(
@@ -290,32 +277,31 @@ describe("prisma init argument contract (real @antfu/ni resolution)", () => {
           command: scenario.expectedCommand,
           args: [
             ...scenario.expectedArgsPrefix,
-            ...buildPrismaInitArgs("postgresql", true).slice(1),
+            ...buildPrismaInitArgs('postgresql', true).slice(1),
           ],
-        }),
+        })
       );
     });
   }
 
-  test("pnpm projects resolve byte-for-byte to the documented manual command", async () => {
+  test('pnpm projects resolve byte-for-byte to the documented manual command', async () => {
     const noSkills = await resolvePrismaInitCommand(
-      "postgresql",
-      agentScenarios[1].files, // pnpm
+      'postgresql',
+      agentScenarios[1].files // pnpm
     );
     expect(serializeCommand(noSkills)).toBe(
-      "pnpm dlx prisma@7 init --datasource-provider postgresql --no-skills --output ../lib/generated/prisma",
+      'pnpm dlx prisma@7 init --datasource-provider postgresql --no-skills --output ../lib/generated/prisma'
     );
 
     const withSkills = await resolvePrismaInitCommand(
-      "postgresql",
+      'postgresql',
       agentScenarios[1].files, // pnpm
-      true,
+      true
     );
     // "Yes" contract: same structure, skills flag omitted. prisma@7
     // installs the skills non-interactively on this path.
     expect(serializeCommand(withSkills)).toBe(
-      "pnpm dlx prisma@7 init --datasource-provider postgresql --output ../lib/generated/prisma",
+      'pnpm dlx prisma@7 init --datasource-provider postgresql --output ../lib/generated/prisma'
     );
   });
 });
-

@@ -9,32 +9,27 @@ import type {
   DoctorContext,
   DoctorReport,
   DoctorExitCode,
-} from "./types";
+} from './types';
 import type {
   RuntimeCheckContext,
   RuntimeCheckResult,
   RuntimeDoctorCategory,
   RuntimeDoctorReport,
-} from "./runtime-checks/types";
-import { getDefaultChecks, runCheck } from "./registry";
-import {
-  getDefaultRuntimeChecks,
-  runRuntimeChecks,
-} from "./runtime-checks/registry";
+} from './runtime-checks/types';
+import { getDefaultChecks, runCheck } from './registry';
+import { getDefaultRuntimeChecks, runRuntimeChecks } from './runtime-checks/registry';
 
 /**
  * Run all default checks (or filtered by category) and return an aggregated report.
  */
-export async function runDoctor(
-  ctx: DoctorContext
-): Promise<DoctorReport> {
+export async function runDoctor(ctx: DoctorContext): Promise<DoctorReport> {
   const categories = ctx.options.category;
   const checks = getDefaultChecks(categories);
 
   const allResults: DoctorCheckResult[] = [];
 
   // Run all checks in parallel
-  const checkPromises = checks.map(async (entry) => {
+  const checkPromises = checks.map(async entry => {
     try {
       const result = await runCheck(entry.id, ctx);
       // Handle both single result and array of results
@@ -46,7 +41,7 @@ export async function runDoctor(
         id: entry.id,
         name: `Check failed: ${entry.category}`,
         category: entry.category,
-        severity: "error",
+        severity: 'error',
         message: `Check execution failed: ${error instanceof Error ? error.message : String(error)}`,
         fixable: false,
       });
@@ -97,9 +92,7 @@ export async function runDoctor(
  * Run runtime checks and return an aggregated report.
  * Only runs checks that don't require a live database if noRuntime is false and runtimeOnly is false.
  */
-export async function runRuntimeDoctor(
-  ctx: RuntimeCheckContext
-): Promise<RuntimeDoctorReport> {
+export async function runRuntimeDoctor(ctx: RuntimeCheckContext): Promise<RuntimeDoctorReport> {
   const categories = ctx.options.category as RuntimeDoctorCategory[];
   const runtimeOnly = ctx.options.runtimeOnly ?? false;
   const noRuntime = ctx.options.noRuntime ?? false;
@@ -115,7 +108,7 @@ export async function runRuntimeDoctor(
   // If runtimeOnly is true, skip checks that don't require live DB
   // Otherwise, run all checks but mark those requiring live DB as skipped if no DB URL
   if (runtimeOnly) {
-    checks = checks.filter((c) => c.requiresLiveDatabase);
+    checks = checks.filter(c => c.requiresLiveDatabase);
   }
 
   // Run checks with timeout support
@@ -154,7 +147,7 @@ export async function runRuntimeDoctor(
   };
 
   for (const result of allResults) {
-    if (result.severity === "info" && result.message.startsWith("Skipped")) {
+    if (result.severity === 'info' && result.message.startsWith('Skipped')) {
       summary.skipped++;
     } else {
       summary[result.severity]++;
@@ -285,10 +278,7 @@ export function combineReports(
  * Apply fixes for all fixable checks in the report.
  * Returns the number of fixes applied.
  */
-export async function applyFixes(
-  report: DoctorReport,
-  ctx: DoctorContext
-): Promise<number> {
+export async function applyFixes(report: DoctorReport, ctx: DoctorContext): Promise<number> {
   let applied = 0;
 
   for (const [, results] of Object.entries(report.results)) {
@@ -359,7 +349,7 @@ export async function runCategoryChecks(
         id: entry.id,
         name: `Check failed: ${category}`,
         category,
-        severity: "error",
+        severity: 'error',
         message: `Check execution failed: ${error instanceof Error ? error.message : String(error)}`,
         fixable: false,
       });

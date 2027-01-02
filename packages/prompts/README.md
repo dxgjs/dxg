@@ -1,10 +1,10 @@
-# @dxgjs/prompts
+## @dxgjs/prompts
 
 Interactive prompt system for DXG, built on `@clack/prompts` with DXG styling.
 
 > Internal package of the [DXG](https://github.com/dxgjs/dxg) monorepo. If you want to use DXG, install the CLI instead: `npx @dxgjs/cli`.
 
-## Installation
+### Installation
 
 ```bash
 npm i @dxgjs/prompts
@@ -12,16 +12,17 @@ npm i @dxgjs/prompts
 pnpm add @dxgjs/prompts
 ```
 
-## Requirements
+### Requirements
 
 - Node.js >= 22.18
 - ESM only
 
-## Exports
+### Exports
 
-### `prompt(questions)`
+#### `prompt(questions)`
 
 Main function to ask a list of questions. Supports:
+
 - `input` — text input
 - `confirm` — yes/no
 - `select` — single selection
@@ -29,56 +30,69 @@ Main function to ask a list of questions. Supports:
 - `text` — alias for `input`
 
 ```typescript
-import { prompt, type PromptQuestion } from "@dxgjs/prompts";
+import { prompt, type PromptQuestion } from '@dxgjs/prompts';
 
 const answers = await prompt<Record<string, unknown>>([
-  { type: "input", name: "name", message: "Project name?" },
-  { type: "confirm", name: "proceed", message: "Continue?", initialValue: true },
-  { type: "select", name: "provider", message: "Provider?", choices: [{ name: "PostgreSQL", value: "postgresql" }] },
-  { type: "multiselect", name: "features", message: "Features?", choices: [{ name: "Auth", value: "auth" }, { name: "Database", value: "db" }] },
+  { type: 'input', name: 'name', message: 'Project name?' },
+  { type: 'confirm', name: 'proceed', message: 'Continue?', initialValue: true },
+  {
+    type: 'select',
+    name: 'provider',
+    message: 'Provider?',
+    choices: [{ name: 'PostgreSQL', value: 'postgresql' }],
+  },
+  {
+    type: 'multiselect',
+    name: 'features',
+    message: 'Features?',
+    choices: [
+      { name: 'Auth', value: 'auth' },
+      { name: 'Database', value: 'db' },
+    ],
+  },
 ]);
 ```
 
-### `PromptQuestion` type
+#### `PromptQuestion` type
 
 The `PromptQuestion` interface defines the shape of each question passed to `prompt()`:
 
 ```typescript
 interface PromptQuestion {
-  type: "input" | "confirm" | "select" | "multiselect" | "text";
+  type: 'input' | 'confirm' | 'select' | 'multiselect' | 'text';
   name: string;
   message: string;
-  default?: unknown;          // Legacy: default value (function or static)
-  initialValue?: unknown;     // Preferred: initial value (function or static)
+  default?: unknown; // Legacy: default value (function or static)
+  initialValue?: unknown; // Preferred: initial value (function or static)
   choices?: Array<{ name: string; value: string; hint?: string }>;
   validate?: (input: unknown) => boolean | string;
 }
 ```
 
-| Property | Required | Description |
-|----------|----------|-------------|
-| `type` | Yes | One of: `input`, `confirm`, `select`, `multiselect`, `text` |
-| `name` | Yes | Key used in the returned answers object |
-| `message` | Yes | Prompt message shown to user |
-| `default` | No | Legacy default value (function or static) |
-| `initialValue` | No | Preferred initial value (function or static) |
-| `choices` | For select/multiselect | Array of `{ name, value, hint? }` objects |
-| `validate` | No | Validation function returning `true`, error string, or `false` |
+| Property       | Required               | Description                                                    |
+| -------------- | ---------------------- | -------------------------------------------------------------- |
+| `type`         | Yes                    | One of: `input`, `confirm`, `select`, `multiselect`, `text`    |
+| `name`         | Yes                    | Key used in the returned answers object                        |
+| `message`      | Yes                    | Prompt message shown to user                                   |
+| `default`      | No                     | Legacy default value (function or static)                      |
+| `initialValue` | No                     | Preferred initial value (function or static)                   |
+| `choices`      | For select/multiselect | Array of `{ name, value, hint? }` objects                      |
+| `validate`     | No                     | Validation function returning `true`, error string, or `false` |
 
-### `spinner(options?)`
+#### `spinner(options?)`
 
 Progress spinner (headless-safe: uses Clack spinner on TTY, plain text on non-TTY).
 
 ```typescript
-import { spinner } from "@dxgjs/prompts";
+import { spinner } from '@dxgjs/prompts';
 
-const s = spinner({ message: "Installing..." });
+const s = spinner({ message: 'Installing...' });
 s.start();
 // ... do work ...
-s.stop("Done!");
+s.stop('Done!');
 ```
 
-### Re-exported from `@clack/prompts`
+#### Re-exported from `@clack/prompts`
 
 - `text` — single-line text input
 - `confirm` — yes/no confirmation
@@ -90,20 +104,20 @@ s.stop("Done!");
 - `cancel` — cancellation token
 - `isCancel` — check if error is cancellation
 
-## Multiselect Support
+### Multiselect Support
 
 The `multiselect` type allows selecting multiple options:
 
 ```typescript
 const { features } = await prompt([
   {
-    type: "multiselect",
-    name: "features",
-    message: "Which features to enable?",
+    type: 'multiselect',
+    name: 'features',
+    message: 'Which features to enable?',
     choices: [
-      { name: "Authentication", value: "auth", hint: "Better Auth" },
-      { name: "Database", value: "db", hint: "Prisma ORM" },
-      { name: "Email", value: "email", hint: "React Email" },
+      { name: 'Authentication', value: 'auth', hint: 'Better Auth' },
+      { name: 'Database', value: 'db', hint: 'Prisma ORM' },
+      { name: 'Email', value: 'email', hint: 'React Email' },
     ],
     // initialValue can be an array for pre-selection
   },
@@ -111,7 +125,7 @@ const { features } = await prompt([
 // features is string[] e.g. ["auth", "db"]
 ```
 
-## Integration with @dxgjs/terminal
+### Integration with @dxgjs/terminal
 
 Generators should use `UnifiedPrompts` from `@dxgjs/terminal` instead of calling `@dxgjs/prompts` directly. `UnifiedPrompts` provides:
 
@@ -131,11 +145,11 @@ const definitions: PromptDefinition[] = [
 const answers = await UnifiedPrompts.ask(definitions, ctx);
 ```
 
-## Links
+### Links
 
 - Repository: https://github.com/dxgjs/dxg
 - Issues: https://github.com/dxgjs/dxg/issues
 
-## License
+### License
 
 MIT

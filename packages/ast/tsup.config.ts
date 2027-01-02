@@ -1,9 +1,9 @@
 export default {
-  entry: ["src/index.ts"],
+  entry: ['src/index.ts'],
   splitting: false,
   sourcemap: true,
   clean: true,
   dts: true,
-  format: ["esm"],
-  external: ["magicast", "@dxgjs/fs"],
+  format: ['esm'],
+  external: ['magicast', '@dxgjs/fs'],
 };

@@ -9,6 +9,8 @@ Options:
   --dry-run                      Run a simulation without modifying files
   --force                        Overwrite existing conflicting files
   -h, --help                     Display help for command
+  --json                         Output machine-readable JSON instead of
+                                 human-readable output
   --non-interactive              Disable prompts and fail if required flags are
                                  missing
 

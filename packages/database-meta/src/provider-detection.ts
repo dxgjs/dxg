@@ -1,13 +1,16 @@
-export type { PrismaState } from "./types";
+export type { PrismaState } from './types';
 
 /**
  * Normalizes a Prisma datasource provider string to the canonical DXG provider key.
  * Handles "postgres" -> "postgresql" and "prisma-postgres" -> "prismapostgres" aliases.
  */
 export function normalizePrismaProvider(raw: string): string {
-  const normalized = raw.trim().toLowerCase().replace(/^["']|["']$/g, "");
-  if (normalized === "postgres") return "postgresql";
-  if (normalized === "prisma-postgres") return "prismapostgres";
+  const normalized = raw
+    .trim()
+    .toLowerCase()
+    .replace(/^["']|["']$/g, '');
+  if (normalized === 'postgres') return 'postgresql';
+  if (normalized === 'prisma-postgres') return 'prismapostgres';
   return normalized;
 }
 
@@ -17,15 +20,13 @@ export function normalizePrismaProvider(raw: string): string {
  */
 export function extractProviderFromSchema(schemaText: string): string | null {
   // Remove single-line comments
-  const withoutSingleLineComments = schemaText.replace(/\/\/.*$/gm, "");
+  const withoutSingleLineComments = schemaText.replace(/\/\/.*$/gm, '');
   // Remove multi-line comments
-  const withoutComments = withoutSingleLineComments.replace(/\/\*[\s\S]*?\*\//g, "");
+  const withoutComments = withoutSingleLineComments.replace(/\/\*[\s\S]*?\*\//g, '');
 
   // Find datasource block and extract provider
   // Matches: datasource db { provider = "postgresql" } or datasource db { provider = "postgres" }
-  const datasourceMatch = withoutComments.match(
-    /datasource\s+\w+\s*\{([\s\S]*?)\}/,
-  );
+  const datasourceMatch = withoutComments.match(/datasource\s+\w+\s*\{([\s\S]*?)\}/);
   if (!datasourceMatch) return null;
 
   const block = datasourceMatch[1];
@@ -41,19 +42,15 @@ export function extractProviderFromSchema(schemaText: string): string | null {
  */
 export function extractProviderFromConfig(configText: string): string | null {
   // Remove comments
-  const withoutSingleLineComments = configText.replace(/\/\/.*$/gm, "");
-  const withoutComments = withoutSingleLineComments.replace(/\/\*[\s\S]*?\*\//g, "");
+  const withoutSingleLineComments = configText.replace(/\/\/.*$/gm, '');
+  const withoutComments = withoutSingleLineComments.replace(/\/\*[\s\S]*?\*\//g, '');
 
   // Pattern 1: datasourceProvider: "postgresql"
-  const directMatch = /datasourceProvider\s*:\s*["']([^"']+)["']/.exec(
-    withoutComments,
-  );
+  const directMatch = /datasourceProvider\s*:\s*["']([^"']+)["']/.exec(withoutComments);
   if (directMatch) return normalizePrismaProvider(directMatch[1]);
 
   // Pattern 2: datasource: { provider: "postgresql" }
-  const datasourceBlockMatch = /datasource\s*:\s*\{([\s\S]*?)\}/.exec(
-    withoutComments,
-  );
+  const datasourceBlockMatch = /datasource\s*:\s*\{([\s\S]*?)\}/.exec(withoutComments);
   if (datasourceBlockMatch) {
     const block = datasourceBlockMatch[1];
     const providerMatch = /provider\s*:\s*["']([^"']+)["']/.exec(block);

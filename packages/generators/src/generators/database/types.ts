@@ -1,16 +1,15 @@
-
-import type { PlanDatabaseResult } from "./plan";
+import type { PlanDatabaseResult } from './plan';
 
 /**
  * DatabaseAnswers: User-provided answers from prompts or CLI flags.
  */
 export interface DatabaseAnswers {
-  orm?: "prisma" | "drizzle";
+  orm?: 'prisma' | 'drizzle';
   provider?: string;
   databaseUrl?: string;
   configureDatabaseUrl?: boolean;
   installPrismaSkills?: boolean;
-  databaseScripts?: "recommended" | "customize" | "skip" | string[];
+  databaseScripts?: 'recommended' | 'customize' | 'skip' | string[];
   helperPath?: string;
   [key: string]: unknown;
 }
@@ -28,7 +27,7 @@ export interface DatabaseExecResult {
   created: string[];
   updated: string[];
   skipped: string[];
-  conflicts: { path: string; existsAs: "file" | "directory" }[];
+  conflicts: { path: string; existsAs: 'file' | 'directory' }[];
   wouldRun: string[];
   warnings: string[];
 }
@@ -37,11 +36,13 @@ export interface DatabaseExecResult {
  * DatabaseDetectionData: Data returned by the detect phase.
  */
 export interface DatabaseDetectionData {
-  prismaState: Awaited<ReturnType<typeof import("./detect-prisma-state").detectPrismaState>>;
-  orm: "prisma" | "drizzle";
+  prismaState: Awaited<ReturnType<typeof import('./detect-prisma-state').detectPrismaState>>;
+  orm: 'prisma' | 'drizzle';
 }
 
 /**
  * Type helper to extract the exec result type from executeDatabase.
  */
-export type DatabaseExecResultType = Awaited<ReturnType<typeof import("./execute").executeDatabase>>;
+export type DatabaseExecResultType = Awaited<
+  ReturnType<typeof import('./execute').executeDatabase>
+>;

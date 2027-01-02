@@ -17,12 +17,12 @@
  * Nothing executes — resolution only. No registry, no network.
  */
 
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { afterEach, describe, expect, test } from "vitest";
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, test } from 'vitest';
 // The REAL @antfu/ni — deliberately NOT mocked in this file.
-import { getCliCommand, parseNi, parseNlx, serializeCommand } from "@antfu/ni";
+import { getCliCommand, parseNi, parseNlx, serializeCommand } from '@antfu/ni';
 
 /**
  * Fixture projects that make @antfu/ni agent detection deterministic: the
@@ -47,70 +47,69 @@ const agentScenarios: {
   files: Record<string, string>;
 }[] = [
   {
-    name: "npm",
-    expectedDevPrefix: ["i", "-D"],
-    expectedRegularPrefix: ["i"],
-    expectedDevCommand: "npm",
-    expectedRegularCommand: "npm",
-    expectedDlxCommand: "npx",
+    name: 'npm',
+    expectedDevPrefix: ['i', '-D'],
+    expectedRegularPrefix: ['i'],
+    expectedDevCommand: 'npm',
+    expectedRegularCommand: 'npm',
+    expectedDlxCommand: 'npx',
     expectedDlxPrefix: [],
     files: {
-      "package.json": '{"name":"dxg-fixture","private":true}',
-      "package-lock.json": '{"lockfileVersion":3}',
+      'package.json': '{"name":"dxg-fixture","private":true}',
+      'package-lock.json': '{"lockfileVersion":3}',
     },
   },
   {
-    name: "pnpm",
-    expectedDevPrefix: ["add", "-D"],
-    expectedRegularPrefix: ["add"],
-    expectedDevCommand: "pnpm",
-    expectedRegularCommand: "pnpm",
-    expectedDlxCommand: "pnpm",
-    expectedDlxPrefix: ["dlx"],
+    name: 'pnpm',
+    expectedDevPrefix: ['add', '-D'],
+    expectedRegularPrefix: ['add'],
+    expectedDevCommand: 'pnpm',
+    expectedRegularCommand: 'pnpm',
+    expectedDlxCommand: 'pnpm',
+    expectedDlxPrefix: ['dlx'],
     files: {
-      "package.json": '{"name":"dxg-fixture","private":true}',
-      "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+      'package.json': '{"name":"dxg-fixture","private":true}',
+      'pnpm-lock.yaml': "lockfileVersion: '9.0'\n",
     },
   },
   {
-    name: "yarn v1",
-    expectedDevPrefix: ["add", "-D"],
-    expectedRegularPrefix: ["add"],
-    expectedDevCommand: "yarn",
-    expectedRegularCommand: "yarn",
+    name: 'yarn v1',
+    expectedDevPrefix: ['add', '-D'],
+    expectedRegularPrefix: ['add'],
+    expectedDevCommand: 'yarn',
+    expectedRegularCommand: 'yarn',
     // yarn v1 has no dlx; package-manager-detector maps its `execute` to npx.
-    expectedDlxCommand: "npx",
+    expectedDlxCommand: 'npx',
     expectedDlxPrefix: [],
     files: {
-      "package.json": '{"name":"dxg-fixture","private":true}',
-      "yarn.lock": "# yarn lockfile v1\n\n",
+      'package.json': '{"name":"dxg-fixture","private":true}',
+      'yarn.lock': '# yarn lockfile v1\n\n',
     },
   },
   {
-    name: "yarn berry",
-    expectedDevPrefix: ["add", "-D"],
-    expectedRegularPrefix: ["add"],
-    expectedDevCommand: "yarn",
-    expectedRegularCommand: "yarn",
-    expectedDlxCommand: "yarn",
-    expectedDlxPrefix: ["dlx"],
+    name: 'yarn berry',
+    expectedDevPrefix: ['add', '-D'],
+    expectedRegularPrefix: ['add'],
+    expectedDevCommand: 'yarn',
+    expectedRegularCommand: 'yarn',
+    expectedDlxCommand: 'yarn',
+    expectedDlxPrefix: ['dlx'],
     files: {
-      "package.json":
-        '{"name":"dxg-fixture","packageManager":"yarn@4.1.1","private":true}',
+      'package.json': '{"name":"dxg-fixture","packageManager":"yarn@4.1.1","private":true}',
     },
   },
   {
-    name: "bun",
+    name: 'bun',
     // bun's dev flag is lowercase "-d" (observed).
-    expectedDevPrefix: ["add", "-d"],
-    expectedRegularPrefix: ["add"],
-    expectedDevCommand: "bun",
-    expectedRegularCommand: "bun",
-    expectedDlxCommand: "bun",
-    expectedDlxPrefix: ["x"],
+    expectedDevPrefix: ['add', '-d'],
+    expectedRegularPrefix: ['add'],
+    expectedDevCommand: 'bun',
+    expectedRegularCommand: 'bun',
+    expectedDlxCommand: 'bun',
+    expectedDlxPrefix: ['x'],
     files: {
-      "package.json": '{"name":"dxg-fixture","private":true}',
-      "bun.lock": "",
+      'package.json': '{"name":"dxg-fixture","private":true}',
+      'bun.lock': '',
     },
   },
 ];
@@ -118,10 +117,10 @@ const agentScenarios: {
 const tempDirs: string[] = [];
 
 function createFixtureProject(files: Record<string, string>): string {
-  const dir = mkdtempSync(join(tmpdir(), "dxg-install-res-"));
+  const dir = mkdtempSync(join(tmpdir(), 'dxg-install-res-'));
   tempDirs.push(dir);
   for (const [name, content] of Object.entries(files)) {
-    writeFileSync(join(dir, name), content, "utf8");
+    writeFileSync(join(dir, name), content, 'utf8');
   }
   return dir;
 }
@@ -137,7 +136,7 @@ afterEach(() => {
 /** Mirrors installer.install's resolution call exactly (cwd + programmatic). */
 async function resolveInstall(
   args: string[],
-  files: Record<string, string>,
+  files: Record<string, string>
 ): Promise<{ command: string; args: string[] }> {
   const fixtureDir = createFixtureProject(files);
   const resolved = await getCliCommand(parseNi, args, {
@@ -145,7 +144,7 @@ async function resolveInstall(
     programmatic: true,
   });
   if (!resolved) {
-    throw new Error(`getCliCommand returned undefined for: ${args.join(" ")}`);
+    throw new Error(`getCliCommand returned undefined for: ${args.join(' ')}`);
   }
   return resolved;
 }
@@ -154,119 +153,121 @@ async function resolveInstall(
 // over the 5s default for tests resolving across all five agents.
 const RESOLVE_TIMEOUT = 30_000;
 
-describe("install batch resolution (real @antfu/ni, all agents)", () => {
-  test("dev batch: '-D first' resolves to the agent's dev-install with verbatim specs", async () => {
-    for (const scenario of agentScenarios) {
-      const resolved = await resolveInstall(
-        ["-D", "prisma@^7.10.1", "tsx"],
-        scenario.files,
-      );
-      expect(resolved.command, `${scenario.name}: executable`).toBe(
-        scenario.expectedDevCommand,
-      );
-      // Prefix: "<agent> i/add -D" (bun rewrites the flag to lowercase -d).
-      expect(
-        resolved.args.slice(0, scenario.expectedDevPrefix.length),
-        `${scenario.name}: dev prefix`,
-      ).toEqual(scenario.expectedDevPrefix);
-      // Specs verbatim after the dev flag.
-      const specs = resolved.args.slice(scenario.expectedDevPrefix.length);
-      expect(specs).toEqual(["prisma@^7.10.1", "tsx"]);
-    }
-  }, RESOLVE_TIMEOUT);
+describe('install batch resolution (real @antfu/ni, all agents)', () => {
+  test(
+    "dev batch: '-D first' resolves to the agent's dev-install with verbatim specs",
+    async () => {
+      for (const scenario of agentScenarios) {
+        const resolved = await resolveInstall(['-D', 'prisma@^7.10.1', 'tsx'], scenario.files);
+        expect(resolved.command, `${scenario.name}: executable`).toBe(scenario.expectedDevCommand);
+        // Prefix: "<agent> i/add -D" (bun rewrites the flag to lowercase -d).
+        expect(
+          resolved.args.slice(0, scenario.expectedDevPrefix.length),
+          `${scenario.name}: dev prefix`
+        ).toEqual(scenario.expectedDevPrefix);
+        // Specs verbatim after the dev flag.
+        const specs = resolved.args.slice(scenario.expectedDevPrefix.length);
+        expect(specs).toEqual(['prisma@^7.10.1', 'tsx']);
+      }
+    },
+    RESOLVE_TIMEOUT
+  );
 
-  test("regular batch: plain specs resolve to the agent's install with verbatim specs", async () => {
-    for (const scenario of agentScenarios) {
-      const resolved = await resolveInstall(
-        ["@prisma/client@^7.10.1", "better-sqlite3@^12.6.0", "dotenv"],
-        scenario.files,
-      );
-      expect(resolved.command, `${scenario.name}: executable`).toBe(
-        scenario.expectedRegularCommand,
-      );
-      expect(
-        resolved.args.slice(0, scenario.expectedRegularPrefix.length),
-        `${scenario.name}: regular prefix`,
-      ).toEqual(scenario.expectedRegularPrefix);
-      const specs = resolved.args.slice(scenario.expectedRegularPrefix.length);
-      expect(specs).toEqual([
-        "@prisma/client@^7.10.1",
-        "better-sqlite3@^12.6.0",
-        "dotenv",
-      ]);
-    }
-  }, RESOLVE_TIMEOUT);
+  test(
+    "regular batch: plain specs resolve to the agent's install with verbatim specs",
+    async () => {
+      for (const scenario of agentScenarios) {
+        const resolved = await resolveInstall(
+          ['@prisma/client@^7.10.1', 'better-sqlite3@^12.6.0', 'dotenv'],
+          scenario.files
+        );
+        expect(resolved.command, `${scenario.name}: executable`).toBe(
+          scenario.expectedRegularCommand
+        );
+        expect(
+          resolved.args.slice(0, scenario.expectedRegularPrefix.length),
+          `${scenario.name}: regular prefix`
+        ).toEqual(scenario.expectedRegularPrefix);
+        const specs = resolved.args.slice(scenario.expectedRegularPrefix.length);
+        expect(specs).toEqual(['@prisma/client@^7.10.1', 'better-sqlite3@^12.6.0', 'dotenv']);
+      }
+    },
+    RESOLVE_TIMEOUT
+  );
 
-  test("approval-only specs never reach the resolver (the installer filters them out first)", async () => {
-    // The installer's batch construction drops approvalOnly entries BEFORE
-    // resolution — the transitive @prisma/engines is never a CLI arg.
-    // Pinned as the plan shape's contract: the batch args the installer
-    // builds for the database plan never contain it.
-    const devBatchArgs = ["-D", "prisma@^7.10.1", "@types/node"];
-    const regularBatchArgs = [
-      "@prisma/client@^7.10.1",
-      "@prisma/adapter-better-sqlite3",
-      "better-sqlite3@^12.6.0",
-      "dotenv",
-    ];
-    expect(devBatchArgs).not.toContain("@prisma/engines");
-    expect(regularBatchArgs).not.toContain("@prisma/engines");
+  test(
+    'approval-only specs never reach the resolver (the installer filters them out first)',
+    async () => {
+      // The installer's batch construction drops approvalOnly entries BEFORE
+      // resolution — the transitive @prisma/engines is never a CLI arg.
+      // Pinned as the plan shape's contract: the batch args the installer
+      // builds for the database plan never contain it.
+      const devBatchArgs = ['-D', 'prisma@^7.10.1', '@types/node'];
+      const regularBatchArgs = [
+        '@prisma/client@^7.10.1',
+        '@prisma/adapter-better-sqlite3',
+        'better-sqlite3@^12.6.0',
+        'dotenv',
+      ];
+      expect(devBatchArgs).not.toContain('@prisma/engines');
+      expect(regularBatchArgs).not.toContain('@prisma/engines');
 
-    // And the shapes resolve cleanly on every agent.
-    for (const scenario of agentScenarios) {
-      const dev = await resolveInstall(devBatchArgs, scenario.files);
-      expect(dev.args).not.toContain("@prisma/engines");
-      const regular = await resolveInstall(regularBatchArgs, scenario.files);
-      expect(regular.args).not.toContain("@prisma/engines");
-    }
-  }, RESOLVE_TIMEOUT);
+      // And the shapes resolve cleanly on every agent.
+      for (const scenario of agentScenarios) {
+        const dev = await resolveInstall(devBatchArgs, scenario.files);
+        expect(dev.args).not.toContain('@prisma/engines');
+        const regular = await resolveInstall(regularBatchArgs, scenario.files);
+        expect(regular.args).not.toContain('@prisma/engines');
+      }
+    },
+    RESOLVE_TIMEOUT
+  );
 });
 
-describe("prisma generate dlx resolution (real @antfu/ni, all agents)", () => {
-  test("resolves to the agent's dlx command with the prisma@7 generate args verbatim", async () => {
-    for (const scenario of agentScenarios) {
-      const fixtureDir = createFixtureProject(scenario.files);
-      const resolved = await getCliCommand(
-        parseNlx,
-        // The exact production shape (executeDatabase): --no-hints is
-        // Prisma's official flag suppressing the interactive agent-skills
-        // offer and NPS survey while keeping errors/warnings printed.
-        ["prisma@7", "generate", "--no-hints"],
-        {
-          cwd: fixtureDir,
-          programmatic: true,
-        },
-      );
-      expect(resolved, scenario.name).toBeDefined();
-      if (!resolved) continue;
+describe('prisma generate dlx resolution (real @antfu/ni, all agents)', () => {
+  test(
+    "resolves to the agent's dlx command with the prisma@7 generate args verbatim",
+    async () => {
+      for (const scenario of agentScenarios) {
+        const fixtureDir = createFixtureProject(scenario.files);
+        const resolved = await getCliCommand(
+          parseNlx,
+          // The exact production shape (executeDatabase): --no-hints is
+          // Prisma's official flag suppressing the interactive agent-skills
+          // offer and NPS survey while keeping errors/warnings printed.
+          ['prisma@7', 'generate', '--no-hints'],
+          {
+            cwd: fixtureDir,
+            programmatic: true,
+          }
+        );
+        expect(resolved, scenario.name).toBeDefined();
+        if (!resolved) continue;
 
-      expect(resolved.command).toBe(scenario.expectedDlxCommand);
-      expect(
-        resolved.args.slice(0, scenario.expectedDlxPrefix.length),
-        `${scenario.name}: dlx prefix`,
-      ).toEqual(scenario.expectedDlxPrefix);
-      // The prisma args ride verbatim after the dlx/x prefix (empty for
-      // npx — the args ARE the command line there).
-      expect(resolved.args.slice(scenario.expectedDlxPrefix.length)).toEqual([
-        "prisma@7",
-        "generate",
-        "--no-hints",
-      ]);
-      // The mis-resolution signature the production guard checks for.
-      expect(resolved.args).not.toContain("add");
+        expect(resolved.command).toBe(scenario.expectedDlxCommand);
+        expect(
+          resolved.args.slice(0, scenario.expectedDlxPrefix.length),
+          `${scenario.name}: dlx prefix`
+        ).toEqual(scenario.expectedDlxPrefix);
+        // The prisma args ride verbatim after the dlx/x prefix (empty for
+        // npx — the args ARE the command line there).
+        expect(resolved.args.slice(scenario.expectedDlxPrefix.length)).toEqual([
+          'prisma@7',
+          'generate',
+          '--no-hints',
+        ]);
+        // The mis-resolution signature the production guard checks for.
+        expect(resolved.args).not.toContain('add');
 
-      // Byte-for-byte parity with the manual command a user would run.
-      expect(serializeCommand(resolved)).toBe(
-        serializeCommand({
-          command: scenario.expectedDlxCommand,
-          args: [
-            ...scenario.expectedDlxPrefix,
-            "prisma@7",
-            "generate",
-            "--no-hints",
-          ],
-        }),
-      );
-    }
-  }, RESOLVE_TIMEOUT);
+        // Byte-for-byte parity with the manual command a user would run.
+        expect(serializeCommand(resolved)).toBe(
+          serializeCommand({
+            command: scenario.expectedDlxCommand,
+            args: [...scenario.expectedDlxPrefix, 'prisma@7', 'generate', '--no-hints'],
+          })
+        );
+      }
+    },
+    RESOLVE_TIMEOUT
+  );
 });

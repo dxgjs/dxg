@@ -1,5 +1,5 @@
-import type { DatabaseScriptCatalog } from "./types";
-export type { DatabaseScriptCatalog, DatabaseScriptCatalogEntry } from "./types";
+import type { DatabaseScriptCatalog } from './types';
+export type { DatabaseScriptCatalog, DatabaseScriptCatalogEntry } from './types';
 
 // Database script contract — owned by the database domain.
 //
@@ -19,40 +19,41 @@ export type { DatabaseScriptCatalog, DatabaseScriptCatalogEntry } from "./types"
 // "Seed the database?" prompt, never by db seed). The recommended set
 // stays minimal and seed stays opt-in because seeding is
 // workflow-dependent.
-export const SEED_SCRIPT_NAME = "db:seed";
-export const SEED_FILE_PATH = "prisma/seed.ts";
+export const SEED_SCRIPT_NAME = 'db:seed';
+export const SEED_FILE_PATH = 'prisma/seed.ts';
 export const SEED_CONFIG_COMMAND = `tsx ${SEED_FILE_PATH}`;
 
 export const databaseScriptCatalog: DatabaseScriptCatalog = {
-  "db:generate": {
-    command: "prisma generate",
-    hint: "Generate Prisma Client",
+  'db:generate': {
+    command: 'prisma generate',
+    hint: 'Generate Prisma Client',
     recommended: true,
   },
-  "db:push": {
-    command: "prisma db push",
-    hint: "Push the Prisma schema to the database",
+  'db:push': {
+    command: 'prisma db push',
+    hint: 'Push the Prisma schema to the database',
     recommended: true,
   },
-  "db:studio": {
-    command: "prisma studio",
-    hint: "Open Prisma Studio",
+  'db:studio': {
+    command: 'prisma studio',
+    hint: 'Open Prisma Studio',
     recommended: true,
   },
-  "db:pull": {
-    command: "prisma db pull",
-    hint: "Pull the database schema into Prisma schema",
+  'db:pull': {
+    command: 'prisma db pull',
+    hint: 'Pull the database schema into Prisma schema',
     recommended: true,
   },
   [SEED_SCRIPT_NAME]: {
-    command: "prisma db seed",
-    hint: "Seed the database",
+    command: 'prisma db seed',
+    hint: 'Seed the database',
     recommended: false,
   },
 };
 
 /** Scripts offered for a given provider key. */
-export function providerScripts(_: string): string[] { // eslint-disable-line @typescript-eslint/no-unused-vars
+export function providerScripts(_: string): string[] {
+  // eslint-disable-line @typescript-eslint/no-unused-vars
   // All providers now get the same script catalogue since migrations
   // are not managed by DXG.
   return Object.keys(databaseScriptCatalog);
@@ -60,9 +61,7 @@ export function providerScripts(_: string): string[] { // eslint-disable-line @t
 
 /** The recommended script names for a given provider key. */
 export function recommendedScripts(providerKey: string): string[] {
-  return providerScripts(providerKey).filter(
-    (name) => databaseScriptCatalog[name].recommended,
-  );
+  return providerScripts(providerKey).filter(name => databaseScriptCatalog[name].recommended);
 }
 
 /**
@@ -80,22 +79,17 @@ export function recommendedScripts(providerKey: string): string[] {
  * (existing cancellation convention: primitives resolve with the symbol,
  * `prompt()` throws it, `run` catches isCancel).
  */
-export function resolveDatabaseScripts(
-  decision: unknown,
-  providerKey: string,
-): string[] {
-  if (decision === "skip") {
+export function resolveDatabaseScripts(decision: unknown, providerKey: string): string[] {
+  if (decision === 'skip') {
     return [];
   }
-  if (decision === "recommended") {
+  if (decision === 'recommended') {
     return recommendedScripts(providerKey);
   }
   if (Array.isArray(decision)) {
     // Pre-resolved selection (tests / programmatic answers).
     const offered = new Set(providerScripts(providerKey));
-    return decision.filter(
-      (name): name is string => typeof name === "string" && offered.has(name),
-    );
+    return decision.filter((name): name is string => typeof name === 'string' && offered.has(name));
   }
   return recommendedScripts(providerKey);
 }

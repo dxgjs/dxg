@@ -7,6 +7,11 @@
   "exports": {
     ".": "./index.mjs"
   },
+  "scripts": {
+    "format": "prettier --write --cache . --ignore-path=../../.prettierignore",
+    "format:check": "prettier --check --cache . --ignore-path=../../.prettierignore",
+    "check": "pnpm format:check"
+  },
   "dependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "10.17.0",
@@ -17,6 +22,7 @@
   },
   "devDependencies": {
     "@types/node": "26.6.12",
+    "prettier": "^3.10.3",
     "typescript": "^6.0.3"
   }
 }

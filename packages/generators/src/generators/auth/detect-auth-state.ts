@@ -5,7 +5,7 @@
  * Pure inspection — no side effects, no writes.
  */
 
-import type { GeneratorContext } from "../../types";
+import type { GeneratorContext } from '../../types';
 import {
   AUTH_CONFIG_PATH,
   AUTH_CLIENT_PATH,
@@ -15,7 +15,7 @@ import {
   LIB_EMAIL_DIR,
   PRISMA_SCHEMA_PATH,
   BETTER_AUTH_CORE_MODELS,
-} from "./auth-meta";
+} from './auth-meta';
 
 export interface AuthState {
   installed: boolean;
@@ -36,7 +36,7 @@ export interface AuthState {
  * Convert readFile result (string | Uint8Array) to string.
  */
 function readFileAsString(content: string | Uint8Array): string {
-  return typeof content === "string" ? content : content.toString();
+  return typeof content === 'string' ? content : content.toString();
 }
 
 export async function detectAuthState(ctx: GeneratorContext): Promise<AuthState> {
@@ -61,28 +61,28 @@ export async function detectAuthState(ctx: GeneratorContext): Promise<AuthState>
   }
 
   // Check installed packages
-  const pkgJsonExists = await fs.pathExists("package.json");
+  const pkgJsonExists = await fs.pathExists('package.json');
   let hasBetterAuth = false;
   let hasPrismaAdapterPg = false;
   let hasNodemailer = false;
   let hasReactEmail = false;
   if (pkgJsonExists) {
-    const pkg = await fs.readJson<Record<string, unknown>>("package.json");
+    const pkg = await fs.readJson<Record<string, unknown>>('package.json');
     const allDeps = {
-      ...(pkg.dependencies as Record<string, string> ?? {}),
-      ...(pkg.devDependencies as Record<string, string> ?? {}),
+      ...((pkg.dependencies as Record<string, string>) ?? {}),
+      ...((pkg.devDependencies as Record<string, string>) ?? {}),
     };
-    hasBetterAuth = "better-auth" in allDeps;
-    hasPrismaAdapterPg = "@prisma/adapter-pg" in allDeps;
-    hasNodemailer = "nodemailer" in allDeps;
-    hasReactEmail = "@react-email/components" in allDeps || "react-email" in allDeps;
+    hasBetterAuth = 'better-auth' in allDeps;
+    hasPrismaAdapterPg = '@prisma/adapter-pg' in allDeps;
+    hasNodemailer = 'nodemailer' in allDeps;
+    hasReactEmail = '@react-email/components' in allDeps || 'react-email' in allDeps;
   }
 
   const installed =
     authConfigExists &&
     hasBetterAuth &&
     hasPrismaAdapterPg &&
-    BETTER_AUTH_CORE_MODELS.every((m) => schemaModels.includes(m));
+    BETTER_AUTH_CORE_MODELS.every(m => schemaModels.includes(m));
 
   // Detect OAuth providers from auth config if exists
   let oauthProviders: string[] = [];
@@ -97,7 +97,7 @@ export async function detectAuthState(ctx: GeneratorContext): Promise<AuthState>
 
   return {
     installed,
-    provider: installed ? "better-auth" : null,
+    provider: installed ? 'better-auth' : null,
     hasEmailModule,
     has2FA,
     oauthProviders,
@@ -123,15 +123,7 @@ function extractModelsFromSchema(schemaContent: string): string[] {
 
 function detectOAuthProviders(configContent: string): string[] {
   const providers: string[] = [];
-  const providerKeys = [
-    "github",
-    "google",
-    "gitlab",
-    "discord",
-    "twitter",
-    "microsoft",
-    "apple",
-  ];
+  const providerKeys = ['github', 'google', 'gitlab', 'discord', 'twitter', 'microsoft', 'apple'];
 
   for (const provider of providerKeys) {
     // Check for provider() call or provider: { ... }
@@ -141,7 +133,7 @@ function detectOAuthProviders(configContent: string): string[] {
       new RegExp(`"${provider}"`),
       new RegExp(`'${provider}'`),
     ];
-    if (patterns.some((p) => p.test(configContent))) {
+    if (patterns.some(p => p.test(configContent))) {
       providers.push(provider);
     }
   }
@@ -156,7 +148,7 @@ function detectTwoFactor(configContent: string): boolean {
     /'twoFactor'/,
     /twoFactorPlugin/,
   ];
-  return patterns.some((p) => p.test(configContent));
+  return patterns.some(p => p.test(configContent));
 }
 
 export async function hasExistingAuthConfig(ctx: GeneratorContext): Promise<boolean> {
@@ -166,7 +158,7 @@ export async function hasExistingAuthConfig(ctx: GeneratorContext): Promise<bool
 
 export async function getAuthConflictInfo(
   ctx: GeneratorContext,
-  requestedOAuthProviders: string[],
+  requestedOAuthProviders: string[]
 ): Promise<{
   hasConflict: boolean;
   existingProviders: string[];
@@ -175,11 +167,16 @@ export async function getAuthConflictInfo(
 }> {
   const state = await detectAuthState(ctx);
   if (!state.installed) {
-    return { hasConflict: false, existingProviders: [], conflictingProviders: [], message: "" };
+    return {
+      hasConflict: false,
+      existingProviders: [],
+      conflictingProviders: [],
+      message: '',
+    };
   }
 
-  const conflictingProviders = requestedOAuthProviders.filter((p) =>
-    state.oauthProviders.includes(p),
+  const conflictingProviders = requestedOAuthProviders.filter(p =>
+    state.oauthProviders.includes(p)
   );
 
   if (conflictingProviders.length > 0) {
@@ -188,8 +185,8 @@ export async function getAuthConflictInfo(
       existingProviders: state.oauthProviders,
       conflictingProviders,
       message:
-        `Better Auth already configured with providers: ${state.oauthProviders.join(", ")}. ` +
-        `Requested providers already configured: ${conflictingProviders.join(", ")}. ` +
+        `Better Auth already configured with providers: ${state.oauthProviders.join(', ')}. ` +
+        `Requested providers already configured: ${conflictingProviders.join(', ')}. ` +
         `Use --force to overwrite or choose different providers.`,
     };
   }
@@ -198,6 +195,6 @@ export async function getAuthConflictInfo(
     hasConflict: false,
     existingProviders: state.oauthProviders,
     conflictingProviders: [],
-    message: "",
+    message: '',
   };
 }

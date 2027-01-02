@@ -3,7 +3,7 @@ import databaseGenerator from './generators/database';
 // Import the auth generator
 import authGenerator from './generators/auth';
 // Import the Generator type
-import type { Generator, GeneratorContext } from './types';
+import type { Generator, GeneratorContext, GeneratorExecutionResult } from './types';
 // Import the defineGenerator factory
 import { defineGenerator } from './define-generator';
 
@@ -11,7 +11,14 @@ import { defineGenerator } from './define-generator';
 // which builds the installer seam in prepareContext)
 export * from './install';
 
-export { databaseGenerator, authGenerator, Generator, GeneratorContext, defineGenerator };
+export {
+  databaseGenerator,
+  authGenerator,
+  Generator,
+  GeneratorContext,
+  GeneratorExecutionResult,
+  defineGenerator,
+};
 
 /** All available generators — add new generators here. */
 export const generators = [databaseGenerator, authGenerator] as const;

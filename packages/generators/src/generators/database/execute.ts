@@ -1,13 +1,14 @@
-
-import type { GeneratorContext } from "../../types";
-import { resolvePackageManagerCommand, type PackageManagerAgent } from "@dxgjs/fs";
-import { executeCommand } from "@dxgjs/fs";
-import { parseNlx, getCliCommand } from "@antfu/ni";
-import type { ExecaError } from "execa";
-import type { DependencyInstallResult } from "../../install/types";
-import { installerFailureHint } from "../../install/installer";
-import { withDlxBuildApprovals } from "../../install/dlx";
-import { join, sep } from "path";
+import type { GeneratorContext } from '../../types';
+import { resolvePackageManagerCommand, type PackageManagerAgent } from '@dxgjs/fs';
+import { executeCommand } from '@dxgjs/fs';
+import { parseNlx, getCliCommand } from '@antfu/ni';
+import type { ExecaError } from 'execa';
+import type { DependencyInstallResult } from '../../install/types';
+import { installerFailureHint } from '../../install/installer';
+import { withDlxBuildApprovals } from '../../install/dlx';
+import { join, sep, dirname, resolve } from 'path';
+import { fileURLToPath } from 'url';
+import { existsSync } from 'fs';
 
 // DXG Error types
 import {
@@ -15,7 +16,7 @@ import {
   TemplateMissingError,
   InstallerFailureError,
   SpawnError,
-} from "@dxgjs/errors";
+} from '@dxgjs/errors';
 
 // Shared database meta
 import {
@@ -28,43 +29,84 @@ import {
   buildPrismaInitArgs,
   resolveDatabaseScripts,
   normalizeContent,
-} from "@dxgjs/database-meta";
+} from '@dxgjs/database-meta';
 
-// Caller-based template path resolution
-import {
-  getTemplateBasePath,
-  createTemplateResolver,
-} from "@dxgjs/templates";
-
-import { writeEnvFile } from "../../lib/env-scripts";
-import { applySeedConfigToPrismaFile } from "./seed-config";
-import { addPackageScripts } from "@dxgjs/fs";
-import type { PlanDatabaseResult } from "./plan";
+import { writeEnvFile } from '../../lib/env-scripts';
+import { applySeedConfigToPrismaFile } from './seed-config';
+import { addPackageScripts } from '@dxgjs/fs';
+import type { PlanDatabaseResult } from './plan';
 
 /** Execution result shape for the database generator. */
 export interface DatabaseExecResult {
   created: string[];
   updated: string[];
   skipped: string[];
-  conflicts: { path: string; existsAs: "file" | "directory" }[];
+  conflicts: { path: string; existsAs: 'file' | 'directory' }[];
   wouldRun: string[];
   warnings: string[];
 }
-import { spinner, note } from "@dxgjs/prompts";
+import { spinner, note } from '@dxgjs/prompts';
 
-// Caller-based template base path resolution
-// In source: packages/generators/src/generators/database/templates/
-// In dist: packages/generators/dist/generators/database/templates/
-const databaseTemplateBasePath = getTemplateBasePath(import.meta.url);
-const resolveDbTemplate = createTemplateResolver(databaseTemplateBasePath);
+/**
+ * Robust template base path resolution that works in both source and dist contexts,
+ * even when the code is inlined into the main bundle.
+ *
+ * The templates are located at:
+ * - Source: packages/generators/src/generators/database/templates/
+ * - Dist (separate bundle): packages/generators/dist/generators/database/templates/
+ * - Dist (inlined in main bundle): packages/generators/dist/generators/database/templates/
+ *
+ * This function finds the package root by traversing up from the current file's
+ * directory until it finds the @dxgjs/generators package.json, then resolves
+ * the templates directory from there.
+ */
+function resolveDatabaseTemplateBasePath(): string {
+  const currentFileUrl = import.meta.url;
+  let currentDir = dirname(fileURLToPath(currentFileUrl));
 
-// Patch providerData with correct template paths using caller-based resolution
+  // Traverse up to find the package root (where package.json has name @dxgjs/generators)
+  while (currentDir !== resolve(currentDir, '..')) {
+    const packageJsonPath = join(currentDir, 'package.json');
+    if (existsSync(packageJsonPath)) {
+      try {
+        const packageJson = JSON.parse(require('fs').readFileSync(packageJsonPath, 'utf8'));
+        if (packageJson.name === '@dxgjs/generators') {
+          // Found the generators package root
+          // Templates are at dist/generators/database/templates/ in dist
+          // or src/generators/database/templates/ in source
+          const isDist = currentDir.endsWith('dist') || currentDir.endsWith(`${sep}dist`);
+          const templatesDir = isDist
+            ? join(currentDir, 'generators', 'database', 'templates')
+            : join(currentDir, 'src', 'generators', 'database', 'templates');
+          if (existsSync(templatesDir)) {
+            return templatesDir;
+          }
+        }
+      } catch {
+        // Ignore parse errors, continue traversing
+      }
+    }
+    currentDir = resolve(currentDir, '..');
+  }
+
+  // Fallback: use caller-based resolution (works when not inlined)
+  const callerDir = dirname(fileURLToPath(import.meta.url));
+  return join(callerDir, 'templates');
+}
+
+const databaseTemplateBasePath = resolveDatabaseTemplateBasePath();
+
+// Simple template resolver without validation (validation happens at use site)
+function resolveDbTemplate(templateName: string): string {
+  return join(databaseTemplateBasePath, templateName);
+}
+
+// Patch providerData with correct template paths
 const patchedProviderData = { ...providerData };
 for (const key of Object.keys(patchedProviderData)) {
   const provider = patchedProviderData[key];
   if (provider.templatePath) {
-    const templateName =
-      provider.templatePath.split(sep).pop() || provider.templatePath;
+    const templateName = provider.templatePath.split(sep).pop() || provider.templatePath;
     patchedProviderData[key] = {
       ...provider,
       templatePath: resolveDbTemplate(templateName),
@@ -77,22 +119,22 @@ const providerDataLocal = patchedProviderData;
 export async function executeDatabase(
   answers: Record<string, unknown>,
   ctx: GeneratorContext,
-  plan?: PlanDatabaseResult,
+  plan?: PlanDatabaseResult
 ): Promise<{
   created: string[];
   updated: string[];
   skipped: string[];
-  conflicts: { path: string; existsAs: "file" | "directory" }[];
+  conflicts: { path: string; existsAs: 'file' | 'directory' }[];
   wouldRun: string[];
   warnings: string[];
 }> {
   const { fs } = ctx;
-  const planToUse = plan ?? (await import("./plan")).planDatabase(answers);
+  const planToUse = plan ?? (await import('./plan')).planDatabase(answers);
   const result: {
     created: string[];
     updated: string[];
     skipped: string[];
-    conflicts: { path: string; existsAs: "file" | "directory" }[];
+    conflicts: { path: string; existsAs: 'file' | 'directory' }[];
     wouldRun: string[];
     warnings: string[];
   } = {
@@ -114,8 +156,8 @@ export async function executeDatabase(
   if (!ctx.dryRun) {
     if (!ctx.installer) {
       throw new InstallerFailureError(
-        "installer-unavailable",
-        "Dependency installer unavailable: the generator context was built without one (package manager could not be detected).",
+        'installer-unavailable',
+        'Dependency installer unavailable: the generator context was built without one (package manager could not be detected).'
       );
     }
     // Reconciliation visibility: the Prisma packages were intentionally
@@ -125,26 +167,29 @@ export async function executeDatabase(
     // the declared provider-deps drop, a fully-reconciled rerun has EMPTY
     // batches, and the omission still deserves its summary line.
     if (planToUse.prismaDeclarationsSatisfied) {
-      const providerObj =
-        providerDataLocal[planToUse.provider as keyof typeof providerDataLocal];
+      const providerObj = providerDataLocal[planToUse.provider as keyof typeof providerDataLocal];
       const skippedPrisma = [];
-      if (planToUse.devPackages.some((p) => p.startsWith("prisma@")) === false &&
-          planToUse.regularPackages.some((p) => p.startsWith("prisma@")) === false) {
+      if (
+        planToUse.devPackages.some(p => p.startsWith('prisma@')) === false &&
+        planToUse.regularPackages.some(p => p.startsWith('prisma@')) === false
+      ) {
         // Check if prisma was in the original provider devDependencies
-        if (providerObj.devDependencies.some((p) => p.startsWith("prisma@"))) {
-          skippedPrisma.push("prisma");
+        if (providerObj.devDependencies.some(p => p.startsWith('prisma@'))) {
+          skippedPrisma.push('prisma');
         }
       }
-      if (planToUse.devPackages.some((p) => p.startsWith("@prisma/client@")) === false &&
-          planToUse.regularPackages.some((p) => p.startsWith("@prisma/client@")) === false) {
+      if (
+        planToUse.devPackages.some(p => p.startsWith('@prisma/client@')) === false &&
+        planToUse.regularPackages.some(p => p.startsWith('@prisma/client@')) === false
+      ) {
         // Check if @prisma/client was in the original provider dependencies
-        if (providerObj.dependencies.some((p) => p.startsWith("@prisma/client@"))) {
-          skippedPrisma.push("@prisma/client");
+        if (providerObj.dependencies.some(p => p.startsWith('@prisma/client@'))) {
+          skippedPrisma.push('@prisma/client');
         }
       }
       if (skippedPrisma.length > 0) {
         result.skipped.push(
-          `${skippedPrisma.join(" and ")} reinstall (already declared at the verified pin)`,
+          `${skippedPrisma.join(' and ')} reinstall (already declared at the verified pin)`
         );
       }
     }
@@ -152,23 +197,18 @@ export async function executeDatabase(
     // the plan (declared in the manifest → not reinstalled).
     if (planToUse.declaredProviderDepsDropped.length > 0) {
       result.skipped.push(
-        `${planToUse.declaredProviderDepsDropped.join(", ")} reinstall (already declared)`,
+        `${planToUse.declaredProviderDepsDropped.join(', ')} reinstall (already declared)`
       );
     }
-    if (
-      planToUse.devPackages.length > 0 ||
-      planToUse.regularPackages.length > 0
-    ) {
+    if (planToUse.devPackages.length > 0 || planToUse.regularPackages.length > 0) {
       const installLabel = [
-        planToUse.devPackages.length > 0
-          ? `dev: ${planToUse.devPackages.join(", ")}`
-          : null,
+        planToUse.devPackages.length > 0 ? `dev: ${planToUse.devPackages.join(', ')}` : null,
         planToUse.regularPackages.length > 0
-          ? `deps: ${planToUse.regularPackages.join(", ")}`
+          ? `deps: ${planToUse.regularPackages.join(', ')}`
           : null,
       ]
         .filter(Boolean)
-        .join(" | ");
+        .join(' | ');
 
       const s = spinner();
       s.start(`Installing dependencies (${installLabel})`);
@@ -178,37 +218,35 @@ export async function executeDatabase(
           cwd: ctx.awareness.projectRoot,
         });
       } catch (error) {
-        s.stop("Failed to install dependencies");
+        s.stop('Failed to install dependencies');
         throw new InstallerFailureError(
-          "unknown",
+          'unknown',
           error instanceof Error ? error.message : String(error),
-          { cause: error instanceof Error ? error : undefined },
+          { cause: error instanceof Error ? error : undefined }
         );
       }
 
       if (!installResult.success) {
-        s.stop("Failed to install dependencies");
+        s.stop('Failed to install dependencies');
         // Normalized failure: reason is machine-usable, hint/suggestion
         // carry the manager's own remediation. A build-script-blocked
         // outcome is reported as what it is — an approval gap, not a
         // broken install.
         const hint = installerFailureHint(installResult);
-        if (installResult.reason === "build-script-blocked") {
+        if (installResult.reason === 'build-script-blocked') {
           // Extract blocked package names from the hint/output
           const blockedMatch = installResult.output.match(
-            /build scripts for ([\w@/,-]+) \(blocked/,
+            /build scripts for ([\w@/,-]+) \(blocked/
           );
-          const blockedPackages = blockedMatch
-            ? blockedMatch[1].split(", ")
-            : ["unknown"];
+          const blockedPackages = blockedMatch ? blockedMatch[1].split(', ') : ['unknown'];
           throw new BuildBlockedError(blockedPackages, {
             cause: new Error(hint),
           });
         }
         throw new InstallerFailureError(
           installResult.reason,
-          installResult.output.trim().split("\n").slice(-8).join("\n"),
-          { cause: new Error(hint) },
+          installResult.output.trim().split('\n').slice(-8).join('\n'),
+          { cause: new Error(hint) }
         );
       }
 
@@ -222,37 +260,37 @@ export async function executeDatabase(
       if (installResult.blockedBuilds.length > 0) {
         note(
           [
-            "Some dependency build scripts were blocked by your package manager:",
-            ...installResult.blockedBuilds.map((name) => `  • ${name}`),
-            "  Native artifacts (e.g. .node bindings) may be missing until the builds are approved.",
-          ].join("\n"),
-          "Install scripts blocked",
+            'Some dependency build scripts were blocked by your package manager:',
+            ...installResult.blockedBuilds.map(name => `  • ${name}`),
+            '  Native artifacts (e.g. .node bindings) may be missing until the builds are approved.',
+          ].join('\n'),
+          'Install scripts blocked'
         );
         result.skipped.push(
-          `build scripts for ${installResult.blockedBuilds.join(", ")} (blocked by package manager)`,
+          `build scripts for ${installResult.blockedBuilds.join(', ')} (blocked by package manager)`
         );
       }
       if (installResult.approvedBuilds.length > 0) {
         result.updated.push(
-          `pre-approved build scripts for ${installResult.approvedBuilds.join(", ")}`,
+          `pre-approved build scripts for ${installResult.approvedBuilds.join(', ')}`
         );
       }
     }
   } else {
     // Dry-run: record the planned installs for the summary in package-manager-aware format
     // Resolve package manager commands using the new unified API (fallback to npm if unknown)
-    const agent = (ctx.awareness.packageManager as PackageManagerAgent) ?? "npm";
+    const agent = (ctx.awareness.packageManager as PackageManagerAgent) ?? 'npm';
     let addCmd: string;
     let addDevCmd: string;
     try {
-      const addResult = resolvePackageManagerCommand(agent, "add", planToUse.regularPackages);
-      const addDevResult = resolvePackageManagerCommand(agent, "addDev", planToUse.devPackages);
+      const addResult = resolvePackageManagerCommand(agent, 'add', planToUse.regularPackages);
+      const addDevResult = resolvePackageManagerCommand(agent, 'addDev', planToUse.devPackages);
       addCmd = addResult.display;
       addDevCmd = addDevResult.display;
     } catch {
       // Fallback to npm
-      addCmd = `npm install ${planToUse.regularPackages.join(" ")}`;
-      addDevCmd = `npm install -D ${planToUse.devPackages.join(" ")}`;
+      addCmd = `npm install ${planToUse.regularPackages.join(' ')}`;
+      addDevCmd = `npm install -D ${planToUse.devPackages.join(' ')}`;
     }
 
     // Regular dependencies (production)
@@ -266,7 +304,7 @@ export async function executeDatabase(
     // Build approval names
     if (planToUse.buildApprovalNames.length > 0) {
       result.wouldRun.push(
-        `pre-approve build scripts (${planToUse.buildApprovalNames.join(", ")})`,
+        `pre-approve build scripts (${planToUse.buildApprovalNames.join(', ')})`
       );
     }
   }
@@ -296,52 +334,48 @@ export async function executeDatabase(
   const hasIndividualLines = Boolean(planToUse.envIndividualLines);
   if (ctx.dryRun) {
     if (!planToUse.envExists) {
-      const parts = ["create minimal .env (header only"];
-      if (planToUse.envDatabaseUrlLine) parts.push("DATABASE_URL");
-      if (hasIndividualLines) parts.push("individual params");
-      result.wouldRun.push(parts.join(" + ") + ")");
+      const parts = ['create minimal .env (header only'];
+      if (planToUse.envDatabaseUrlLine) parts.push('DATABASE_URL');
+      if (hasIndividualLines) parts.push('individual params');
+      result.wouldRun.push(parts.join(' + ') + ')');
     } else if (!planToUse.envHasDatabaseUrl) {
-      const isServerProvider = planToUse.provider !== "sqlite";
+      const isServerProvider = planToUse.provider !== 'sqlite';
       const hasDatabaseUrlLine = Boolean(planToUse.envDatabaseUrlLine);
       if (isServerProvider && !hasDatabaseUrlLine && !hasIndividualLines) {
-        result.wouldRun.push(
-          "skip .env DATABASE_URL (server provider, user configures later)",
-        );
+        result.wouldRun.push('skip .env DATABASE_URL (server provider, user configures later)');
       } else {
-        const parts = ["append"];
-        if (hasDatabaseUrlLine) parts.push("DATABASE_URL");
-        if (hasIndividualLines) parts.push("individual params");
-        result.wouldRun.push(parts.join(" + ") + " to .env");
+        const parts = ['append'];
+        if (hasDatabaseUrlLine) parts.push('DATABASE_URL');
+        if (hasIndividualLines) parts.push('individual params');
+        result.wouldRun.push(parts.join(' + ') + ' to .env');
       }
     } else {
       // Check if individual params are missing even when DATABASE_URL exists
       if (hasIndividualLines) {
         // In dry-run we can't check actual .env content, so we note the possibility
-        result.wouldRun.push(
-          "check .env for missing individual params (mysql/sqlserver)",
-        );
+        result.wouldRun.push('check .env for missing individual params (mysql/sqlserver)');
       } else {
-        result.wouldRun.push("skip .env (already has DATABASE_URL)");
+        result.wouldRun.push('skip .env (already has DATABASE_URL)');
       }
     }
   } else {
-    const envPath = join(ctx.awareness.projectRoot, ".env");
+    const envPath = join(ctx.awareness.projectRoot, '.env');
     // decideEnvDatabaseUrl returns the full `DATABASE_URL="..."` line;
-    // writeEnvFile already emits `${key}=${value}`, so pass the value only.
+    // writeEnvFile already emits `${key}=${value}`, so extract the value only (with quotes).
     const databaseUrlLine = planToUse.envDatabaseUrlLine;
     const databaseUrlValue = databaseUrlLine
-      ? databaseUrlLine.slice("DATABASE_URL=".length)
+      ? databaseUrlLine.replace(/^DATABASE_URL\s*=/, '')
       : undefined;
     const individualLines = planToUse.envIndividualLines;
     const individualEntries: [string, string][] = [];
     if (individualLines) {
-      for (const line of individualLines.split("\n")) {
+      for (const line of individualLines.split('\n')) {
         // buildIndividualEnvLines emits `KEY="value"`; writeEnvFile already
         // emits `${key}=${value}`, so pass the value only (everything after
         // the first '=', quotes included) to avoid `KEY=KEY="value"`.
-        const [varName, ...valueParts] = line.split("=");
+        const [varName, ...valueParts] = line.split('=');
         if (!varName) continue;
-        individualEntries.push([varName, valueParts.join("=")]);
+        individualEntries.push([varName, valueParts.join('=')]);
       }
     }
     const providerPlaceholder = providerPlaceholders[planToUse.provider];
@@ -352,7 +386,7 @@ export async function executeDatabase(
       // Windows `.\env` vs `.env` in the mock store) that would otherwise make
       // writeEnvFile treat an existing .env as a new file and add a header.
       const envText = planToUse.envContent;
-      const envExists = typeof envText === "string";
+      const envExists = typeof envText === 'string';
       const header: string[] = [];
       const replace: Record<string, string> = {};
       const addIfMissing: Record<string, string> = {};
@@ -360,7 +394,7 @@ export async function executeDatabase(
 
       if (!envExists) {
         // New file: the header is written only on creation.
-        header.push("# Environment variables — declared by the database layer");
+        header.push('# Environment variables — declared by the database layer');
         if (databaseUrlValue) replace.DATABASE_URL = databaseUrlValue;
         for (const [key, value] of individualEntries) addIfMissing[key] = value;
       } else {
@@ -379,63 +413,61 @@ export async function executeDatabase(
         for (const [key, value] of individualEntries) addIfMissing[key] = value;
       }
 
-      const result2 = await writeEnvFile(envPath, {
-        header,
-        addIfMissing,
-        replace,
-      }, envExists ? envText : undefined);
+      const result2 = await writeEnvFile(
+        envPath,
+        {
+          header,
+          addIfMissing,
+          replace,
+        },
+        envExists ? envText : undefined
+      );
       envCreatedOrUpdated = result2.changed;
 
-      if (result2.action === "created") {
+      if (result2.action === 'created') {
         const parts: string[] = [];
-        if (databaseUrlValue) parts.push("DATABASE_URL");
-        if (individualEntries.length > 0) parts.push("individual params");
+        if (databaseUrlValue) parts.push('DATABASE_URL');
+        if (individualEntries.length > 0) parts.push('individual params');
         result.created.push(
           parts.length > 0
-            ? `.env (minimal, ${parts.join(" + ")})`
-            : ".env (minimal, header only — server provider, user configures later)",
+            ? `.env (minimal, ${parts.join(' + ')})`
+            : '.env (minimal, header only — server provider, user configures later)'
         );
-      } else if (result2.action === "updated") {
-        const replacedPlaceholder = result2.replaced.includes("DATABASE_URL");
-        const appendedDatabaseUrl = result2.added.includes("DATABASE_URL");
-        const addedIndividual = individualEntries.filter(
-          ([key]) => result2.added.includes(key),
-        );
+      } else if (result2.action === 'updated') {
+        const replacedPlaceholder = result2.replaced.includes('DATABASE_URL');
+        const appendedDatabaseUrl = result2.added.includes('DATABASE_URL');
+        const addedIndividual = individualEntries.filter(([key]) => result2.added.includes(key));
         if (replacedPlaceholder && addedIndividual.length > 0) {
-          result.updated.push(
-            ".env (DATABASE_URL (replaced placeholder) + individual params)",
-          );
+          result.updated.push('.env (DATABASE_URL (replaced placeholder) + individual params)');
         } else if (replacedPlaceholder) {
-          result.updated.push(".env (replaced placeholder DATABASE_URL)");
+          result.updated.push('.env (replaced placeholder DATABASE_URL)');
         } else if (appendedDatabaseUrl && addedIndividual.length > 0) {
-          result.updated.push(".env (appended DATABASE_URL + individual params)");
+          result.updated.push('.env (appended DATABASE_URL + individual params)');
         } else if (appendedDatabaseUrl) {
-          result.updated.push(".env (appended DATABASE_URL)");
+          result.updated.push('.env (appended DATABASE_URL)');
         } else if (addedIndividual.length > 0) {
-          result.updated.push(".env (individual params)");
+          result.updated.push('.env (individual params)');
         } else {
-          result.updated.push(".env (already has DATABASE_URL)");
+          result.updated.push('.env (already has DATABASE_URL)');
         }
       } else {
         // skipped: nothing changed on disk.
         if (individualEntries.length > 0) {
-          result.skipped.push(
-            ".env (already has DATABASE_URL and individual params)",
-          );
+          result.skipped.push('.env (already has DATABASE_URL and individual params)');
         } else if (hasDatabaseUrl) {
-          result.skipped.push(".env (already has DATABASE_URL)");
+          result.skipped.push('.env (already has DATABASE_URL)');
         } else {
           result.skipped.push(
-            ".env (no DATABASE_URL added — server provider, user configures later)",
+            '.env (no DATABASE_URL added — server provider, user configures later)'
           );
         }
       }
     } catch (writeError) {
       throw new SpawnError(
-        ".env",
-        ["write"],
+        '.env',
+        ['write'],
         writeError instanceof Error ? writeError.message : String(writeError),
-        { cause: writeError instanceof Error ? writeError : undefined },
+        { cause: writeError instanceof Error ? writeError : undefined }
       );
     }
   }
@@ -447,16 +479,13 @@ export async function executeDatabase(
   // If schema is missing but config exists, init runs to create the schema
   // (clobbers config - known limitation), otherwise `prisma generate` fails.
   // Now runs AFTER .env reconciliation so .env already has correct DATABASE_URL.
-  const providerObj =
-    providerDataLocal[planToUse.provider as keyof typeof providerDataLocal];
+  const providerObj = providerDataLocal[planToUse.provider as keyof typeof providerDataLocal];
   if (!ctx.dryRun && !planToUse.initRequired) {
-    result.skipped.push("Prisma initialization (schema.prisma already exists)");
+    result.skipped.push('Prisma initialization (schema.prisma already exists)');
   } else if (!ctx.dryRun) {
     try {
       const s = spinner();
-      s.start(
-        `Initializing Prisma with provider ${providerObj.prismaProvider}...`,
-      );
+      s.start(`Initializing Prisma with provider ${providerObj.prismaProvider}...`);
 
       // The skills decision (DXG-owned) is translated here into the exact
       // prisma init argument contract. This array is the single source of
@@ -465,25 +494,17 @@ export async function executeDatabase(
       const prismaInitArguments = buildPrismaInitArgs(
         providerObj.prismaProvider,
         planToUse.installPrismaSkills === true,
-        planToUse.prismaInitOutput,
+        planToUse.prismaInitOutput
       );
 
       // Use the existing command execution infrastructure
-      const prismaResolved = await getCliCommand(
-        parseNlx,
-        prismaInitArguments,
-        {
-          cwd: process.cwd(),
-          programmatic: true,
-        },
-      );
+      const prismaResolved = await getCliCommand(parseNlx, prismaInitArguments, {
+        cwd: process.cwd(),
+        programmatic: true,
+      });
 
       if (!prismaResolved) {
-        throw new SpawnError(
-          "prisma",
-          ["init"],
-          "Failed to resolve prisma command",
-        );
+        throw new SpawnError('prisma', ['init'], 'Failed to resolve prisma command');
       }
 
       const {
@@ -503,11 +524,11 @@ export async function executeDatabase(
       if (
         originalArgs.length >= 2 &&
         originalArgs[0] === pinnedPrismaSpec &&
-        originalArgs[1] === "init" &&
-        prismaArgs.includes("add")
+        originalArgs[1] === 'init' &&
+        prismaArgs.includes('add')
       ) {
         // Correct the command to use npx (universal)
-        prismaCmd = "npx";
+        prismaCmd = 'npx';
         // Use the intended arguments
         prismaArgs = originalArgs;
       }
@@ -518,11 +539,7 @@ export async function executeDatabase(
       // the transitive @prisma/engines postinstall into ignoredBuilds and
       // (TTY) prompts "Choose which packages to build" inside this spinner,
       // or (non-TTY) silently skips the schema-engine binary download.
-      prismaArgs = withDlxBuildApprovals(
-        prismaCmd,
-        prismaArgs,
-        planToUse.dependencyPlan,
-      );
+      prismaArgs = withDlxBuildApprovals(prismaCmd, prismaArgs, planToUse.dependencyPlan);
 
       const prismaExecuteCwd = prismaResolvedCwd ?? process.cwd();
 
@@ -531,11 +548,9 @@ export async function executeDatabase(
         // Output is only surfaced on failure for diagnostics.
         const result = await executeCommand(prismaCmd, prismaArgs, {
           cwd: prismaExecuteCwd,
-          stdio: "pipe",
+          stdio: 'pipe',
         });
-        s.stop(
-          `Prisma initialized successfully with provider ${providerObj.prismaProvider}`,
-        );
+        s.stop(`Prisma initialized successfully with provider ${providerObj.prismaProvider}`);
         // Success: output is intentionally discarded to keep the terminal clean.
         // The Clack spinner provides the user-facing progress indication.
         void result; // Acknowledge captured output is intentionally unused on success.
@@ -543,15 +558,11 @@ export async function executeDatabase(
         s.stop(`Failed to initialize Prisma`);
         // Capture stdout/stderr from the error for diagnostics.
         const errorOutput =
-          executeError instanceof Error && "stdout" in executeError
-            ? ((executeError as ExecaError).stdout ??
-              (executeError as ExecaError).stderr ??
-              "")
-            : "";
+          executeError instanceof Error && 'stdout' in executeError
+            ? ((executeError as ExecaError).stdout ?? (executeError as ExecaError).stderr ?? '')
+            : '';
         const errorMessage =
-          executeError instanceof Error
-            ? executeError.message
-            : String(executeError);
+          executeError instanceof Error ? executeError.message : String(executeError);
         // Include captured output in the error message for actionable diagnostics.
         const fullMessage = errorOutput
           ? `${errorMessage}\n\nCaptured output:\n${errorOutput}`
@@ -562,10 +573,10 @@ export async function executeDatabase(
       }
     } catch (error) {
       throw new SpawnError(
-        "prisma",
-        ["init"],
+        'prisma',
+        ['init'],
         error instanceof Error ? error.message : String(error),
-        { cause: error instanceof Error ? error : undefined },
+        { cause: error instanceof Error ? error : undefined }
       );
     }
   }
@@ -593,65 +604,58 @@ export async function executeDatabase(
   // path (idempotent by construction).
   if (envCreatedOrUpdated) {
     if (ctx.dryRun) {
-      result.wouldRun.push("ensure .gitignore covers .env");
+      result.wouldRun.push('ensure .gitignore covers .env');
     } else {
-      const gitignorePath = join(ctx.awareness.projectRoot, ".gitignore");
+      const gitignorePath = join(ctx.awareness.projectRoot, '.gitignore');
       // pathExists BEFORE readFile: readFile throws ENOENT on a missing
       // file (there is no pre-run inspection for .gitignore — unlike
       // .env's envExists marker), so existence is checked here.
       const gitignoreText = (await fs.pathExists(gitignorePath))
         ? ((await fs.readFile(gitignorePath, {
-            encoding: "utf8",
+            encoding: 'utf8',
           })) as string)
         : undefined;
-      const lines =
-        typeof gitignoreText === "string" ? gitignoreText.split(/\r?\n/) : [];
-      const coversEnv = lines.some((line) =>
-        [".env", ".env*", "*.env"].includes(line.trimEnd()),
-      );
-      const negatesEnv = lines.some((line) => line.trimEnd() === "!.env");
+      const lines = typeof gitignoreText === 'string' ? gitignoreText.split(/\r?\n/) : [];
+      const coversEnv = lines.some(line => ['.env', '.env*', '*.env'].includes(line.trimEnd()));
+      const negatesEnv = lines.some(line => line.trimEnd() === '!.env');
       if (!coversEnv && !negatesEnv) {
-        if (typeof gitignoreText !== "string") {
-          await fs.writeFile(gitignorePath, ".env\n", "utf8");
-          result.created.push(".gitignore (covers .env)");
+        if (typeof gitignoreText !== 'string') {
+          await fs.writeFile(gitignorePath, '.env\n', 'utf8');
+          result.created.push('.gitignore (covers .env)');
         } else {
-          const needsLeadingNewline =
-            gitignoreText.length > 0 && !gitignoreText.endsWith("\n");
+          const needsLeadingNewline = gitignoreText.length > 0 && !gitignoreText.endsWith('\n');
           await fs.writeFile(
             gitignorePath,
-            `${gitignoreText}${needsLeadingNewline ? "\n" : ""}.env\n`,
-            "utf8",
+            `${gitignoreText}${needsLeadingNewline ? '\n' : ''}.env\n`,
+            'utf8'
           );
-          result.updated.push(".gitignore (appended .env)");
+          result.updated.push('.gitignore (appended .env)');
         }
       } else if (coversEnv && !negatesEnv) {
         // .gitignore already covers .env — nothing to do
-        result.skipped.push(".gitignore (already covers .env)");
+        result.skipped.push('.gitignore (already covers .env)');
       }
 
       // Task 7: Add WARN when DXG writes real DATABASE_URL (not placeholder)
       // and .gitignore doesn't cover .env
       if (!planToUse.envWrotePlaceholder && !coversEnv && !negatesEnv) {
         result.warnings.push(
-          "WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.",
+          'WARN: .env contains a real DATABASE_URL but .gitignore does not cover .env. Consider adding .env to .gitignore to avoid committing secrets.'
         );
       }
     }
   } else if (planToUse.envExists && planToUse.envHasDatabaseUrl) {
     // .env already has DATABASE_URL — check if .gitignore covers it for summary
-    const gitignorePath = join(ctx.awareness.projectRoot, ".gitignore");
+    const gitignorePath = join(ctx.awareness.projectRoot, '.gitignore');
     const gitignoreText = (await fs.pathExists(gitignorePath))
       ? ((await fs.readFile(gitignorePath, {
-          encoding: "utf8",
+          encoding: 'utf8',
         })) as string)
       : undefined;
-    const lines =
-      typeof gitignoreText === "string" ? gitignoreText.split(/\r?\n/) : [];
-    const coversEnv = lines.some((line) =>
-      [".env", ".env*", "*.env"].includes(line.trimEnd()),
-    );
+    const lines = typeof gitignoreText === 'string' ? gitignoreText.split(/\r?\n/) : [];
+    const coversEnv = lines.some(line => ['.env', '.env*', '*.env'].includes(line.trimEnd()));
     if (coversEnv) {
-      result.skipped.push(".gitignore (already covers .env)");
+      result.skipped.push('.gitignore (already covers .env)');
     }
   }
 
@@ -664,41 +668,41 @@ export async function executeDatabase(
   // run (fresh or reconcile) for SQLite because schema changes between runs
   // would leave the database stale. `prisma db push` is idempotent on an
   // unchanged schema (verified empirically).
-  if (!ctx.dryRun && planToUse.provider === "sqlite") {
+  if (!ctx.dryRun && planToUse.provider === 'sqlite') {
     try {
       const s = spinner();
-      s.start("Pushing schema to database (prisma db push)");
+      s.start('Pushing schema to database (prisma db push)');
 
       // Use the locally installed Prisma binary via the package manager's
       // exec command (pnpm prisma, npx prisma, yarn prisma, bunx prisma)
       // instead of dlx (which downloads Prisma fresh each time). This is
       // faster since Prisma is already installed as a dev dependency.
-      const agent = (ctx.installer?.agent ?? "npm") as PackageManagerAgent;
-      const execResult = resolvePackageManagerCommand(agent, "execute-local", ["prisma", "db", "push"]);
+      const agent = (ctx.installer?.agent ?? 'npm') as PackageManagerAgent;
+      const execResult = resolvePackageManagerCommand(agent, 'execute-local', [
+        'prisma',
+        'db',
+        'push',
+      ]);
 
       try {
         // Use stdio: "pipe" to capture output and prevent leakage into the terminal.
         // Output is only surfaced on failure for diagnostics.
         const result = await executeCommand(execResult.command, execResult.args, {
           cwd: process.cwd(),
-          stdio: "pipe",
+          stdio: 'pipe',
         });
-        s.stop("Schema pushed to database (prisma db push)");
+        s.stop('Schema pushed to database (prisma db push)');
         // Success: output is intentionally discarded to keep the terminal clean.
         void result;
       } catch (executeError) {
         s.stop(`Failed to push schema to database`);
         // Capture stdout/stderr from the error for diagnostics.
         const errorOutput =
-          executeError instanceof Error && "stdout" in executeError
-            ? ((executeError as ExecaError).stdout ??
-              (executeError as ExecaError).stderr ??
-              "")
-            : "";
+          executeError instanceof Error && 'stdout' in executeError
+            ? ((executeError as ExecaError).stdout ?? (executeError as ExecaError).stderr ?? '')
+            : '';
         const errorMessage =
-          executeError instanceof Error
-            ? executeError.message
-            : String(executeError);
+          executeError instanceof Error ? executeError.message : String(executeError);
         // Include captured output in the error message for actionable diagnostics.
         const fullMessage = errorOutput
           ? `${errorMessage}\n\nCaptured output:\n${errorOutput}`
@@ -709,13 +713,13 @@ export async function executeDatabase(
       }
     } catch (error) {
       throw new SpawnError(
-        "prisma",
-        ["db", "push"],
+        'prisma',
+        ['db', 'push'],
         error instanceof Error ? error.message : String(error),
-        { cause: error instanceof Error ? error : undefined },
+        { cause: error instanceof Error ? error : undefined }
       );
     }
-  } else if (planToUse.provider === "sqlite") {
+  } else if (planToUse.provider === 'sqlite') {
     // Dry-run: record the planned prisma db push (SQLite only).
     // NOTE: This is intentionally NOT added here to avoid duplication.
     // The dry-run block below (step 3e) adds it in the correct logical order.
@@ -743,37 +747,37 @@ export async function executeDatabase(
     // faster since Prisma is already installed as a dev dependency.
     try {
       const s = spinner();
-      s.start("Generating Prisma Client");
+      s.start('Generating Prisma Client');
 
       // Map agent to exec command for running local binaries
-      const agent = (ctx.installer?.agent ?? "npm") as PackageManagerAgent;
-      const execResult = resolvePackageManagerCommand(agent, "execute-local", ["prisma", "generate", "--no-hints"]);
+      const agent = (ctx.installer?.agent ?? 'npm') as PackageManagerAgent;
+      const execResult = resolvePackageManagerCommand(agent, 'execute-local', [
+        'prisma',
+        'generate',
+        '--no-hints',
+      ]);
 
       try {
         // Use stdio: "pipe" to capture output and prevent leakage into the terminal.
         // Output is only surfaced on failure for diagnostics.
         const generateResult = await executeCommand(execResult.command, execResult.args, {
           cwd: process.cwd(),
-          stdio: "pipe",
+          stdio: 'pipe',
         });
-        s.stop("Prisma Client generated");
+        s.stop('Prisma Client generated');
         // Success: output is intentionally discarded to keep the terminal clean.
         void generateResult; // Acknowledge captured output is intentionally unused on success.
         // Report Prisma Client generation in the operation summary.
-        result.created.push("Prisma Client generated");
+        result.created.push('Prisma Client generated');
       } catch (executeError) {
         s.stop(`Failed to generate Prisma Client`);
         // Capture stdout/stderr from the error for diagnostics.
         const errorOutput =
-          executeError instanceof Error && "stdout" in executeError
-            ? ((executeError as ExecaError).stdout ??
-              (executeError as ExecaError).stderr ??
-              "")
-            : "";
+          executeError instanceof Error && 'stdout' in executeError
+            ? ((executeError as ExecaError).stdout ?? (executeError as ExecaError).stderr ?? '')
+            : '';
         const errorMessage =
-          executeError instanceof Error
-            ? executeError.message
-            : String(executeError);
+          executeError instanceof Error ? executeError.message : String(executeError);
         // Include captured output in the error message for actionable diagnostics.
         const fullMessage = errorOutput
           ? `${errorMessage}\n\nCaptured output:\n${errorOutput}`
@@ -784,10 +788,10 @@ export async function executeDatabase(
       }
     } catch (error) {
       throw new SpawnError(
-        "prisma",
-        ["generate", "--no-hints"],
+        'prisma',
+        ['generate', '--no-hints'],
         error instanceof Error ? error.message : String(error),
-        { cause: error instanceof Error ? error : undefined },
+        { cause: error instanceof Error ? error : undefined }
       );
     }
   } else {
@@ -802,7 +806,7 @@ export async function executeDatabase(
 
     // 2. Initialization & Files
     if (!planToUse.initRequired) {
-      result.skipped.push("Prisma initialization (schema.prisma already exists)");
+      result.skipped.push('Prisma initialization (schema.prisma already exists)');
     } else {
       // Reflect the DXG-owned skills decision in the planned command:
       // No (default) → "--no-skills" is part of the planned arguments;
@@ -811,38 +815,33 @@ export async function executeDatabase(
       const plannedArgs = buildPrismaInitArgs(
         providerObj.prismaProvider,
         planToUse.installPrismaSkills === true,
-        planToUse.prismaInitOutput,
+        planToUse.prismaInitOutput
       )
         .slice(1) // drop the "prisma@7" package spec for display
-        .join(" ");
+        .join(' ');
       result.wouldRun.push(`prisma ${plannedArgs}`);
       // Prisma-owned files created by prisma init
-      result.wouldRun.push(
-        "create prisma/schema.prisma, prisma7.config.ts, .env (Prisma-owned)",
-      );
+      result.wouldRun.push('create prisma/schema.prisma, prisma7.config.ts, .env (Prisma-owned)');
     }
 
     // 3. Environment Configuration (already added above in the dry-run block for step 3b)
     // The .env reconciliation dry-run entries were added earlier in the function.
 
     // 4. Schema Synchronization (SQLite only)
-    if (planToUse.provider === "sqlite") {
-      result.wouldRun.push("prisma db push");
+    if (planToUse.provider === 'sqlite') {
+      result.wouldRun.push('prisma db push');
     }
 
     // 5. Client Generation
-    result.wouldRun.push("prisma generate --no-hints");
+    result.wouldRun.push('prisma generate --no-hints');
   }
 
   // Step 4: Add the selected database scripts to package.json
-  const selectedScripts = resolveDatabaseScripts(
-    answers.databaseScripts,
-    planToUse.provider,
-  );
+  const selectedScripts = resolveDatabaseScripts(answers.databaseScripts, planToUse.provider);
   if (selectedScripts.length === 0) {
     // "Skip" (or an empty customize selection): package.json is left
     // untouched; the summary makes the skip visible.
-    result.skipped.push("database scripts (skipped)");
+    result.skipped.push('database scripts (skipped)');
   } else if (!ctx.dryRun) {
     // Declared with let (not const) because addPackageScripts is the
     // sole assignment; the initial value documents the empty-result shape
@@ -867,8 +866,10 @@ export async function executeDatabase(
       // package manager just recorded: node_modules had Prisma, the manifest
       // no longer declared it, and a later `pnpm prisma ...` pruned the
       // "extraneous" packages. ProjectAwareness stays read-only knowledge.
-      const packageJsonPath = join(ctx.awareness.projectRoot, "package.json");
-      let currentPackageJson: Record<string, unknown> & { scripts?: Record<string, string> };
+      const packageJsonPath = join(ctx.awareness.projectRoot, 'package.json');
+      let currentPackageJson: Record<string, unknown> & {
+        scripts?: Record<string, string>;
+      };
       try {
         currentPackageJson = await ctx.fs.readJson<
           Record<string, unknown> & { scripts?: Record<string, string> }
@@ -887,7 +888,7 @@ export async function executeDatabase(
           readJson: ctx.fs.readJson,
           writeJson: ctx.fs.writeJson,
         },
-        scriptsToAdd,
+        scriptsToAdd
       );
 
       // Seed support (Prisma 7 contract): `prisma db seed` resolves its
@@ -899,17 +900,15 @@ export async function executeDatabase(
         const seedConfigResult = await applySeedConfigToPrismaFile(
           ctx.fs,
           ctx.awareness.projectRoot,
-          ctx.force ?? false,
+          ctx.force ?? false
         );
         if (seedConfigResult.conflictExisting !== undefined) {
           result.conflicts.push({
             path: `${PRISMA_CONFIG_PATH} migrations.seed (existing: ${seedConfigResult.conflictExisting})`,
-            existsAs: "file",
+            existsAs: 'file',
           });
         } else if (seedConfigResult.added) {
-          result.updated.push(
-            `${PRISMA_CONFIG_PATH} migrations.seed (${SEED_CONFIG_COMMAND})`,
-          );
+          result.updated.push(`${PRISMA_CONFIG_PATH} migrations.seed (${SEED_CONFIG_COMMAND})`);
         }
         // skipped → already configured identically; the summary reports
         // it through the script result (db:seed already exists).
@@ -919,27 +918,23 @@ export async function executeDatabase(
       // rendered once by summarizeDatabase, never narrated mid-run.
       if (scriptResult.added.length > 0) {
         // If we added scripts, we've updated package.json
-        result.updated.push("package.json");
+        result.updated.push('package.json');
         result.updated.push(
-          ...scriptResult.added.map(
-            (script) => `package.json scripts (${script})`,
-          ),
+          ...scriptResult.added.map(script => `package.json scripts (${script})`)
         );
       }
       if (scriptResult.skipped.length > 0) {
         result.skipped.push(
-          ...scriptResult.skipped.map(
-            (script) => `package.json script ${script} (already exists)`,
-          ),
+          ...scriptResult.skipped.map(script => `package.json script ${script} (already exists)`)
         );
       }
       if (scriptResult.conflicted.length > 0) {
         const conflictDetails = scriptResult.conflicted
-          .map((c) => `${c.script} (existing: ${c.existingCommand})`)
-          .join(", ");
+          .map(c => `${c.script} (existing: ${c.existingCommand})`)
+          .join(', ');
         result.conflicts.push({
           path: `package.json scripts (${conflictDetails})`,
-          existsAs: "file",
+          existsAs: 'file',
         });
       }
     } catch (error) {
@@ -948,14 +943,12 @@ export async function executeDatabase(
       // so it earns a single dedicated note (not part of the success summary).
       note(
         `Failed to add database scripts: ${error instanceof Error ? error.message : String(error)}`,
-        "Warning",
+        'Warning'
       );
     }
   } else {
     // Dry-run: record the planned script additions for the summary
-    result.wouldRun.push(
-      `add database scripts to package.json (${selectedScripts.join(", ")})`,
-    );
+    result.wouldRun.push(`add database scripts to package.json (${selectedScripts.join(', ')})`);
   }
 
   // Step 4: Handle DXG-owned application template (Prisma Client integration)
@@ -964,7 +957,7 @@ export async function executeDatabase(
     let template: string;
     try {
       template = (await fs.readFile(templatePath, {
-        encoding: "utf8",
+        encoding: 'utf8',
       })) as string;
     } catch (error) {
       throw new TemplateMissingError(templatePath, {
@@ -982,12 +975,12 @@ export async function executeDatabase(
 
       if (isDirectory) {
         // Directory collision - expected path is occupied by a directory
-        result.conflicts.push({ path, existsAs: "directory" });
+        result.conflicts.push({ path, existsAs: 'directory' });
         continue;
       }
 
       // It's a file, check content (normalize line endings and trailing spaces for idempotence)
-      const current = (await fs.readFile(path, { encoding: "utf8" })) as string;
+      const current = (await fs.readFile(path, { encoding: 'utf8' })) as string;
       if (normalizeContent(current) === normalizeContent(rendered)) {
         result.skipped.push(path);
         continue;
@@ -996,30 +989,30 @@ export async function executeDatabase(
       // File exists with different content - handle based on dryRun and force flags
       if (ctx.dryRun) {
         // In dry-run mode, report as conflict (would need user interaction or force to resolve)
-        result.conflicts.push({ path, existsAs: "file" });
+        result.conflicts.push({ path, existsAs: 'file' });
         continue;
       }
 
       if (ctx.force) {
         // Force overwrite
-        await fs.writeFile(path, rendered, "utf8");
+        await fs.writeFile(path, rendered, 'utf8');
         result.updated.push(path);
         continue;
       }
 
       // Without force, treat as conflict
-      result.conflicts.push({ path, existsAs: "file" });
+      result.conflicts.push({ path, existsAs: 'file' });
       continue;
     } else {
       // Path doesn't exist, check if parent directory would be a file collision
-      const dir = path.split("/").slice(0, -1).join("/");
+      const dir = path.split('/').slice(0, -1).join('/');
       if (dir) {
         const dirExists = await fs.pathExists(dir);
         if (dirExists) {
           const dirStats = await fs.stat(dir);
           if (dirStats.isFile()) {
             // Parent path is occupied by a file
-            result.conflicts.push({ path: dir, existsAs: "file" });
+            result.conflicts.push({ path: dir, existsAs: 'file' });
             continue;
           }
         }
@@ -1031,7 +1024,7 @@ export async function executeDatabase(
         if (dir && !(await fs.pathExists(dir))) {
           await fs.mkdir(dir, { recursive: true });
         }
-        await fs.writeFile(path, rendered, "utf8");
+        await fs.writeFile(path, rendered, 'utf8');
       }
       result.created.push(path);
     }

@@ -1,24 +1,11 @@
-import {
-  describe,
-  test,
-  expect,
-  vi,
-  beforeEach,
-  afterEach,
-  afterAll,
-} from "vitest";
-import * as fs from "@dxgjs/fs";
-import * as path from "path";
-import * as os from "os";
+import { describe, test, expect, vi, beforeEach, afterEach, afterAll } from 'vitest';
+import * as fs from '@dxgjs/fs';
+import * as path from 'path';
+import * as os from 'os';
 
-import {
-  getPlanDatabase,
-  getFsMockStore,
-  resetMocks,
-  cleanupGlobals,
-} from "./test-setup";
+import { getPlanDatabase, getFsMockStore, resetMocks, cleanupGlobals } from './test-setup';
 
-describe("Database Generator - Planning", () => {
+describe('Database Generator - Planning', () => {
   let originalCwd: string;
   let tempDir: string;
   let originalIsTTY: boolean;
@@ -27,8 +14,8 @@ describe("Database Generator - Planning", () => {
     originalCwd = process.cwd();
     originalIsTTY = process.stdout.isTTY;
     try {
-      vi.stubEnv("CI", "");
-      Object.defineProperty(process.stdout, "isTTY", {
+      vi.stubEnv('CI', '');
+      Object.defineProperty(process.stdout, 'isTTY', {
         value: true,
         writable: true,
         configurable: true,
@@ -37,10 +24,12 @@ describe("Database Generator - Planning", () => {
       fs.mkdirSync(tempDir, { recursive: true });
       process.chdir(tempDir);
       resetMocks();
-      await fs.writeFile("package.json", '{"devDependencies":{}}', { encoding: "utf8" });
+      await fs.writeFile('package.json', '{"devDependencies":{}}', {
+        encoding: 'utf8',
+      });
     } catch (e) {
       try {
-        Object.defineProperty(process.stdout, "isTTY", {
+        Object.defineProperty(process.stdout, 'isTTY', {
           value: originalIsTTY,
           writable: true,
           configurable: true,
@@ -56,7 +45,7 @@ describe("Database Generator - Planning", () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
-    Object.defineProperty(process.stdout, "isTTY", {
+    Object.defineProperty(process.stdout, 'isTTY', {
       value: originalIsTTY,
       writable: true,
       configurable: true,
@@ -69,73 +58,79 @@ describe("Database Generator - Planning", () => {
     cleanupGlobals();
   });
 
-  test("should plan correctly for SQLite provider with default helper path", async () => {
+  test('should plan correctly for SQLite provider with default helper path', async () => {
     const planDatabase = getPlanDatabase();
-    const plan = await planDatabase({ provider: "sqlite" });
-    expect(plan.provider).toBe("sqlite");
-    expect(plan.helperPath).toBe("lib/prisma.ts");
-    expect(plan.generatorOutput).toBe("lib/generated/prisma");
-    expect(plan.devPackages.some(p => p.startsWith("prisma@"))).toBe(true);
-    expect(plan.regularPackages.some(p => p.startsWith("@prisma/client@"))).toBe(true);
+    const plan = await planDatabase({ provider: 'sqlite' });
+    expect(plan.provider).toBe('sqlite');
+    expect(plan.helperPath).toBe('lib/prisma.ts');
+    expect(plan.generatorOutput).toBe('lib/generated/prisma');
+    expect(plan.devPackages.some(p => p.startsWith('prisma@'))).toBe(true);
+    expect(plan.regularPackages.some(p => p.startsWith('@prisma/client@'))).toBe(true);
   });
 
-  test("should plan correctly for SQLite provider with custom helper path", async () => {
+  test('should plan correctly for SQLite provider with custom helper path', async () => {
     const planDatabase = getPlanDatabase();
-    const plan = await planDatabase({ provider: "sqlite", helperPath: "lib2/prisma.ts" });
-    expect(plan.provider).toBe("sqlite");
-    expect(plan.helperPath).toBe("lib2/prisma.ts");
-    expect(plan.generatorOutput).toBe("lib2/generated/prisma");
+    const plan = await planDatabase({
+      provider: 'sqlite',
+      helperPath: 'lib2/prisma.ts',
+    });
+    expect(plan.provider).toBe('sqlite');
+    expect(plan.helperPath).toBe('lib2/prisma.ts');
+    expect(plan.generatorOutput).toBe('lib2/generated/prisma');
   });
 
-  test("should plan correctly for PostgreSQL provider with default helper path", async () => {
+  test('should plan correctly for PostgreSQL provider with default helper path', async () => {
     const planDatabase = getPlanDatabase();
-    const plan = await planDatabase({ provider: "postgresql" });
-    expect(plan.provider).toBe("postgresql");
-    expect(plan.helperPath).toBe("lib/prisma.ts");
-    expect(plan.generatorOutput).toBe("lib/generated/prisma");
+    const plan = await planDatabase({ provider: 'postgresql' });
+    expect(plan.provider).toBe('postgresql');
+    expect(plan.helperPath).toBe('lib/prisma.ts');
+    expect(plan.generatorOutput).toBe('lib/generated/prisma');
   });
 
-  test("should plan correctly for PostgreSQL provider with custom helper path", async () => {
+  test('should plan correctly for PostgreSQL provider with custom helper path', async () => {
     const planDatabase = getPlanDatabase();
-    const plan = await planDatabase({ provider: "postgresql", helperPath: "lib2/prisma.ts" });
-    expect(plan.provider).toBe("postgresql");
-    expect(plan.helperPath).toBe("lib2/prisma.ts");
-    expect(plan.generatorOutput).toBe("lib2/generated/prisma");
+    const plan = await planDatabase({
+      provider: 'postgresql',
+      helperPath: 'lib2/prisma.ts',
+    });
+    expect(plan.provider).toBe('postgresql');
+    expect(plan.helperPath).toBe('lib2/prisma.ts');
+    expect(plan.generatorOutput).toBe('lib2/generated/prisma');
   });
 
-  test("should plan correctly for MySQL provider with default helper path", async () => {
+  test('should plan correctly for MySQL provider with default helper path', async () => {
     const planDatabase = getPlanDatabase();
-    const plan = await planDatabase({ provider: "mysql" });
-    expect(plan.provider).toBe("mysql");
-    expect(plan.helperPath).toBe("lib/prisma.ts");
+    const plan = await planDatabase({ provider: 'mysql' });
+    expect(plan.provider).toBe('mysql');
+    expect(plan.helperPath).toBe('lib/prisma.ts');
   });
 
-  test("should plan correctly for SQL Server provider with default helper path", async () => {
+  test('should plan correctly for SQL Server provider with default helper path', async () => {
     const planDatabase = getPlanDatabase();
-    const plan = await planDatabase({ provider: "sqlserver" });
-    expect(plan.provider).toBe("sqlserver");
-    expect(plan.helperPath).toBe("lib/prisma.ts");
+    const plan = await planDatabase({ provider: 'sqlserver' });
+    expect(plan.provider).toBe('sqlserver');
+    expect(plan.helperPath).toBe('lib/prisma.ts');
   });
 
-  test("should plan correctly for CockroachDB provider with default helper path", async () => {
+  test('should plan correctly for CockroachDB provider with default helper path', async () => {
     const planDatabase = getPlanDatabase();
-    const plan = await planDatabase({ provider: "cockroachdb" });
-    expect(plan.provider).toBe("cockroachdb");
-    expect(plan.helperPath).toBe("lib/prisma.ts");
+    const plan = await planDatabase({ provider: 'cockroachdb' });
+    expect(plan.provider).toBe('cockroachdb');
+    expect(plan.helperPath).toBe('lib/prisma.ts');
   });
 
-  test("should plan correctly for PlanetScale provider with default helper path", async () => {
+  test('should plan correctly for PlanetScale provider with default helper path', async () => {
     const planDatabase = getPlanDatabase();
-    const plan = await planDatabase({ provider: "planetscale" });
-    expect(plan.provider).toBe("planetscale");
-    expect(plan.helperPath).toBe("lib/prisma.ts");
+    const plan = await planDatabase({ provider: 'planetscale' });
+    expect(plan.provider).toBe('planetscale');
+    expect(plan.helperPath).toBe('lib/prisma.ts');
   });
 
-  test("should plan correctly for Prisma Postgres provider with default helper path", async () => {
+  test('should plan correctly for Prisma Postgres provider with default helper path', async () => {
     const planDatabase = getPlanDatabase();
-    const plan = await planDatabase({ provider: "prismapostgres" });
-    expect(plan.provider).toBe("prismapostgres");
-    expect(plan.helperPath).toBe("lib/prisma.ts");
+    const plan = await planDatabase({ provider: 'prismapostgres' });
+    expect(plan.provider).toBe('prismapostgres');
+    expect(plan.helperPath).toBe('lib/prisma.ts');
   });
 
   test("uses the user schema's declared generator output when the schema owns one", async () => {
@@ -145,16 +140,16 @@ describe("Database Generator - Planning", () => {
     const mockInspection = {
       schemaExists: true,
       schemaHasGenerator: true,
-      generatorOutput: "custom/output/path",
+      generatorOutput: 'custom/output/path',
       generatorOutputEscapesRoot: false,
       // Other required fields with defaults
       configExists: false,
       prismaDirExists: true,
       prismaDirEmpty: false,
       datasourceLegacyForm: false,
-      prismaVersion: "missing" as const,
+      prismaVersion: 'missing' as const,
       prismaDeclaredSpec: undefined,
-      clientVersion: "missing" as const,
+      clientVersion: 'missing' as const,
       clientDeclaredSpec: undefined,
       providerDependenciesMissing: [],
       seedRunnerDeclared: false,
@@ -164,11 +159,11 @@ describe("Database Generator - Planning", () => {
       envHasDatabaseUrl: false,
       envContent: undefined,
       helperCandidates: [],
-      defaultHelperPath: "lib/prisma.ts",
+      defaultHelperPath: 'lib/prisma.ts',
     };
 
-    const plan = await planDatabase({ provider: "postgresql" }, mockInspection);
-    expect(plan.generatorOutput).toBe("custom/output/path");
+    const plan = await planDatabase({ provider: 'postgresql' }, mockInspection);
+    expect(plan.generatorOutput).toBe('custom/output/path');
   });
 
   test("falls back to the helper-derived default when the schema's output escapes the root", async () => {
@@ -177,44 +172,44 @@ describe("Database Generator - Planning", () => {
 
     // Schema output that would escape project root
     fsMockStore._files.set(
-      "prisma/schema.prisma",
+      'prisma/schema.prisma',
       `generator client {
   provider = "prisma-client"
   output = "../../outside/root"
 }
 datasource db {
   provider = "postgresql"
-}`,
+}`
     );
-    fsMockStore._directories.add("prisma");
+    fsMockStore._directories.add('prisma');
 
-    const plan = await planDatabase({ provider: "postgresql" });
+    const plan = await planDatabase({ provider: 'postgresql' });
     // Should fall back to default helper-derived path
-    expect(plan.generatorOutput).toBe("lib/generated/prisma");
+    expect(plan.generatorOutput).toBe('lib/generated/prisma');
   });
 
-  test("falls back to the helper-derived default when the schema has no generator block", async () => {
+  test('falls back to the helper-derived default when the schema has no generator block', async () => {
     const planDatabase = getPlanDatabase();
     const fsMockStore = getFsMockStore();
 
     // Schema without generator block
     fsMockStore._files.set(
-      "prisma/schema.prisma",
+      'prisma/schema.prisma',
       `datasource db {
   provider = "postgresql"
-}`,
+}`
     );
-    fsMockStore._directories.add("prisma");
+    fsMockStore._directories.add('prisma');
 
-    const plan = await planDatabase({ provider: "postgresql" });
-    expect(plan.generatorOutput).toBe("lib/generated/prisma");
+    const plan = await planDatabase({ provider: 'postgresql' });
+    expect(plan.generatorOutput).toBe('lib/generated/prisma');
   });
 
-  test("falls back to the helper-derived default on a fresh project (no schema)", async () => {
+  test('falls back to the helper-derived default on a fresh project (no schema)', async () => {
     const planDatabase = getPlanDatabase();
 
     // No schema.prisma at all
-    const plan = await planDatabase({ provider: "postgresql" });
-    expect(plan.generatorOutput).toBe("lib/generated/prisma");
+    const plan = await planDatabase({ provider: 'postgresql' });
+    expect(plan.generatorOutput).toBe('lib/generated/prisma');
   });
 });

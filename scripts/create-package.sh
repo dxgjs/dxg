@@ -32,31 +32,65 @@ echo "Directory: ${PACKAGE_DIR}"
 # Create package directory structure
 mkdir -p "${PACKAGE_DIR}/src"
 
-# Copy and render template files
-for template in "${TEMPLATE_DIR}"/*; do
-  filename=$(basename "${template}")
-  output="${PACKAGE_DIR}/${filename}"
+# Use Node.js for ALL template rendering to avoid shell injection vulnerabilities
+# Pass inputs via base64 encoding and command line arguments
 
-  # Replace placeholders
-  sed -e "s/{{name}}/${PACKAGE_NAME}/g" \
-      -e "s/{{description}}/${DESCRIPTION}/g" \
-      "${template}" > "${output}"
+# Generate base64 encoded description once
+DESC_B64=$(node -e "console.log(Buffer.from(process.argv[1], 'utf-8').toString('base64'))" "${DESCRIPTION}")
 
-  echo "Created: ${output}"
-done
+# Render all template files using Node.js
+node -e "
+const fs = require('fs');
+const path = require('path');
+
+const packageName = process.argv[1];
+const description = Buffer.from(process.argv[2], 'base64').toString('utf-8');
+const templateDir = process.argv[3];
+const outputDir = process.argv[4];
+
+const templates = fs.readdirSync(templateDir);
+
+for (const filename of templates) {
+  const templatePath = path.join(templateDir, filename);
+  const outputPath = path.join(outputDir, filename);
+
+  if (!fs.statSync(templatePath).isFile()) continue;
+
+  let template = fs.readFileSync(templatePath, 'utf-8');
+
+  if (filename === 'package.json') {
+    const escapedDescription = JSON.stringify(description).slice(1, -1);
+    template = template
+      .replace(/\\{\\{name\\}\\}/g, packageName)
+      .replace(/\\{\\{description\\}\\}/g, escapedDescription);
+  } else {
+    const safeDescription = description
+      .replace(/\\\\/g, '\\\\\\\\')
+      .replace(/\//g, '\\\\/')
+      .replace(/&/g, '\\\\&');
+    template = template
+      .replace(/\\{\\{name\\}\\}/g, packageName)
+      .replace(/\\{\\{description\\}\\}/g, safeDescription);
+  }
+
+  fs.writeFileSync(outputPath, template);
+  console.log('Created: ' + outputPath.replace(/\\\\/g, '/'));
+}
+" "${PACKAGE_NAME}" "${DESC_B64}" "${TEMPLATE_DIR}" "${PACKAGE_DIR}"
 
 # Create basic src/index.ts
-cat > "${PACKAGE_DIR}/src/index.ts" << 'EOF'
-/**
- * @dxgjs/'${PACKAGE_NAME}' - ${DESCRIPTION}
- */
+node -e "
+const fs = require('fs');
+const path = require('path');
 
-export { } from './main';
-
-console.log('${PACKAGE_NAME} loaded');
-EOF
-
-echo "Created: ${PACKAGE_DIR}/src/index.ts"
+const packageName = process.argv[1];
+const description = Buffer.from(process.argv[2], 'base64').toString('utf-8');
+const outputDir = process.argv[3];
+const indexPath = path.join(outputDir, 'src', 'index.ts');
+const content = '/**\\n * @dxgjs/' + packageName + ' - ' + description + '\\n */\\n\\nexport { } from \'./main\';\n\\nconsole.log(\'' + packageName + ' loaded\');\n';
+fs.writeFileSync(indexPath, content);
+console.log('Created: ' + indexPath.replace(/\\\\/g, '/'));
+" "${PACKAGE_NAME}" "${DESC_B64}" "${PACKAGE_DIR}"
 
 echo ""
 echo "Package @dxgjs/${PACKAGE_NAME} created successfully!"

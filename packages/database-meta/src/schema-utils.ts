@@ -13,9 +13,10 @@ export function schemaHasLegacyDatasource(schemaText: string): boolean {
  * - { present: false } when there is no generator block at all (generate
  *   exits 0 having generated NOTHING — the false-success case).
  */
-export function parseGeneratorOutput(
-  schemaText: string,
-): { present: boolean; output?: string } {
+export function parseGeneratorOutput(schemaText: string): {
+  present: boolean;
+  output?: string;
+} {
   const block = /generator\s+client\s*\{([\s\S]*?)\}/.exec(schemaText);
   if (!block) return { present: false };
   const output = /^\s*output\s*=\s*"([^"]+)"/m.exec(block[1]);

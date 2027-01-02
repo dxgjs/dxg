@@ -1,20 +1,20 @@
-import type { Command } from "commander";
-import { join } from "path";
-import { pathExists } from "@dxgjs/fs";
-import { isCancel, cancel, intro, note } from "@dxgjs/prompts";
-import { generators, type Generator } from "@dxgjs/generators";
-import { authPrompts } from "@dxgjs/generators/auth";
-import { databasePrompts } from "@dxgjs/generators/database";
+import type { Command } from 'commander';
+import { join } from 'path';
+import { pathExists } from '@dxgjs/fs';
+import { isCancel, cancel, intro, note } from '@dxgjs/prompts';
+import { generators, type Generator, type GeneratorExecutionResult } from '@dxgjs/generators';
+import { authPrompts } from '@dxgjs/generators/auth';
+import { databasePrompts } from '@dxgjs/generators/database';
 import {
   formatError,
   DXGError,
   ValidationError,
   isExpectedError,
   getBugReportUrl,
-} from "@dxgjs/errors";
-import { TerminalRenderer } from "@dxgjs/terminal";
-import type { GeneratorContext } from "@dxgjs/generators";
-import type { ProjectAwareness } from "@dxgjs/workspace";
+} from '@dxgjs/errors';
+import { TerminalRenderer } from '@dxgjs/terminal';
+import type { GeneratorContext } from '@dxgjs/generators';
+import type { ProjectAwareness } from '@dxgjs/workspace';
 import {
   type CommanderOptions,
   detectProjectAwarenessSilently,
@@ -23,9 +23,9 @@ import {
   runInTargetDirectory,
   findProjectRoot,
   validateFrameworkSupport,
-} from "../generator-run";
-import pc from "picocolors";
-import pkg from "../../package.json" with { type: "json" };
+} from '../generator-run';
+import pc from 'picocolors';
+import pkg from '../../package.json' with { type: 'json' };
 
 /**
  * Builds imperative CLI help description from GeneratorPrompt.
@@ -34,8 +34,8 @@ import pkg from "../../package.json" with { type: "json" };
  * prompt), returns a neutral label instead of crashing the whole CLI at load
  * time (which would break even `dxg --version`).
  */
-function getHelpDescription(prompt: typeof authPrompts[number] | undefined): string {
-  return prompt?.helpDescription ?? prompt?.message ?? "Configure this option";
+function getHelpDescription(prompt: (typeof authPrompts)[number] | undefined): string {
+  return prompt?.helpDescription ?? prompt?.message ?? 'Configure this option';
 }
 
 /**
@@ -44,14 +44,38 @@ function getHelpDescription(prompt: typeof authPrompts[number] | undefined): str
  */
 function setupIntroLabel(generatorName: string): string {
   switch (generatorName) {
-    case "db":
-    case "database":
-      return " DXG Database Setup ";
-    case "auth":
-      return " DXG Auth Setup ";
+    case 'db':
+    case 'database':
+      return ' DXG Database Setup ';
+    case 'auth':
+      return ' DXG Auth Setup ';
     default:
-      return " DXG Setup ";
+      return ' DXG Setup ';
   }
+}
+
+/**
+ * Formats generator execution result for JSON output.
+ */
+function formatGeneratorOutputJSON(
+  generatorName: string,
+  result: GeneratorExecutionResult
+): object {
+  return {
+    generator: generatorName,
+    success: result.success,
+    dryRun: result.dryRun,
+    generatorType: result.generatorType,
+    createdFiles: result.createdFiles ?? [],
+    updatedFiles: result.updatedFiles ?? [],
+    skippedFiles: result.skippedFiles ?? [],
+    conflicts: result.conflicts ?? [],
+    commandsRun: result.commandsRun ?? [],
+    wouldRun: result.wouldRun ?? [],
+    warnings: result.warnings ?? [],
+    errors: result.errors ?? [],
+    timestamp: new Date().toISOString(),
+  };
 }
 
 /**
@@ -59,72 +83,79 @@ function setupIntroLabel(generatorName: string): string {
  */
 export function registerAddCommand(program: Command): void {
   const addCmd = program
-    .command("add [generator]")
-    .description("Add a generator to the Next.js App Router project")
-    .option("--dry-run", "Run a simulation without modifying files")
-    .option("--force", "Overwrite existing conflicting files")
-    .option(
-      "--non-interactive",
-      "Disable prompts and fail if required flags are missing",
-    )
+    .command('add [generator]')
+    .description('Add a generator to the Next.js App Router project')
+    .option('--dry-run', 'Run a simulation without modifying files')
+    .option('--force', 'Overwrite existing conflicting files')
+    .option('--non-interactive', 'Disable prompts and fail if required flags are missing')
+    .option('--json', 'Output machine-readable JSON instead of human-readable output')
     .addHelpText(
-      "after",
+      'after',
       `
 Available generators:
 ${generators
-  .map((g) => `  ${g.command}${g.name !== g.command ? `, ${g.name}` : ""}     ${g.description}`)
-  .join("\n")}
+  .map(g => `  ${g.command}${g.name !== g.command ? `, ${g.name}` : ''}     ${g.description}`)
+  .join('\n')}
 
 Run "dxg add <generator> --help" for generator-specific options and examples.
-`,
+`
     );
 
   // ========================================================================
   // AUTH SUBCOMMAND
   // ========================================================================
   const authCmd = addCmd
-    .command("auth")
-    .alias("authentication")
-    .description("Add Better Auth with React Email to Next.js App Router")
+    .command('auth')
+    .alias('authentication')
+    .description('Add Better Auth with React Email to Next.js App Router')
     // Auth-specific options (imperative descriptions from helpDescription)
     .option(
-      "--auth-client-path <path>",
-      `${getHelpDescription(authPrompts.find((p) => p.name === "authClientPath")!)} (default: "lib/auth-client.ts")`,
+      '--auth-client-path <path>',
+      `${getHelpDescription(authPrompts.find(p => p.name === 'authClientPath')!)} (default: "lib/auth-client.ts")`
     )
     .option(
-      "--auth-helper-path <path>",
-      `${getHelpDescription(authPrompts.find((p) => p.name === "authHelperPath")!)} (default: "lib/auth.ts")`,
+      '--auth-helper-path <path>',
+      `${getHelpDescription(authPrompts.find(p => p.name === 'authHelperPath')!)} (default: "lib/auth.ts")`
     )
     .option(
-      "--auth-scripts <mode>",
-      `${getHelpDescription(authPrompts.find((p) => p.name === "authScripts")!)} (default: "recommended")`,
+      '--auth-scripts <mode>',
+      `${getHelpDescription(authPrompts.find(p => p.name === 'authScripts')!)} (default: "recommended")`
     )
     .option(
-      "--email-dir <path>",
-      `${getHelpDescription(authPrompts.find((p) => p.name === "emailDir")!)} (default: "lib/email")`,
+      '--email-dir <path>',
+      `${getHelpDescription(authPrompts.find(p => p.name === 'emailDir')!)} (default: "emails")`
     )
     .option(
-      "--email-provider <provider>",
-      `${getHelpDescription(authPrompts.find((p) => p.name === "emailProvider")!)}`,
+      '--email-provider <provider>',
+      `${getHelpDescription(authPrompts.find(p => p.name === 'emailProvider')!)}`
     )
     .option(
-      "--enable-email-password",
-      `${getHelpDescription(authPrompts.find((p) => p.name === "enableEmailPassword")!)} (default: true)`,
+      '--enable-email-password',
+      `${getHelpDescription(authPrompts.find(p => p.name === 'enableEmailPassword')!)} (default: true)`
     )
     .option(
-      "--enable-email-verification",
-      `${getHelpDescription(authPrompts.find((p) => p.name === "enableEmailVerification")!)} (default: true)`,
+      '--enable-email-verification',
+      `${getHelpDescription(authPrompts.find(p => p.name === 'enableEmailVerification')!)} (default: true)`
     )
     .option(
-      "--add-middleware",
-      `${getHelpDescription(authPrompts.find((p) => p.name === "addMiddleware")!)} (default: true)`,
+      '--add-middleware',
+      `${getHelpDescription(authPrompts.find(p => p.name === 'addMiddleware')!)} (default: true)`
     )
     .option(
-      "--install-auth-skills",
-      `${getHelpDescription(authPrompts.find((p) => p.name === "installAuthSkills")!)} (default: false)`,
+      '--social-providers <providers>',
+      `${getHelpDescription(authPrompts.find(p => p.name === 'socialProviders')!)} (comma-separated, e.g., "github,google")`
     )
+    .option(
+      '--plugins <plugins>',
+      `${getHelpDescription(authPrompts.find(p => p.name === 'plugins')!)} (comma-separated, e.g., "twoFactor,organization")`
+    )
+    .option(
+      '--install-auth-skills',
+      `${getHelpDescription(authPrompts.find(p => p.name === 'installAuthSkills')!)} (default: false)`
+    )
+    .option('--json', 'Output machine-readable JSON instead of human-readable output')
     .addHelpText(
-      "after",
+      'after',
       `
 Examples:
   # Interactive setup
@@ -135,43 +166,44 @@ Examples:
 
   # Preview changes without writing files
   $ dxg add auth --dry-run
-`,
+`
     );
 
   // ========================================================================
   // DATABASE SUBCOMMAND
   // ========================================================================
   const dbCmd = addCmd
-    .command("db")
-    .alias("database")
-    .description("Add Prisma ORM with a selected database provider")
+    .command('db')
+    .alias('database')
+    .description('Add Prisma ORM with a selected database provider')
     // Database-specific options
     .option(
-      "--orm <type>",
-      `${getHelpDescription(databasePrompts.find((p) => p.name === "orm")!)} (default: "prisma")`,
+      '--orm <type>',
+      `${getHelpDescription(databasePrompts.find(p => p.name === 'orm')!)} (default: "prisma")`
     )
     .option(
-      "--provider <value>",
-      `${getHelpDescription(databasePrompts.find((p) => p.name === "provider")!)}`,
+      '--provider <value>',
+      `${getHelpDescription(databasePrompts.find(p => p.name === 'provider')!)}`
     )
     .option(
-      "--database-url <url>",
-      `${getHelpDescription(databasePrompts.find((p) => p.name === "databaseUrl")!)}`,
+      '--database-url <url>',
+      `${getHelpDescription(databasePrompts.find(p => p.name === 'databaseUrl')!)}`
     )
     .option(
-      "--helper-path <path>",
-      `${getHelpDescription(databasePrompts.find((p) => p.name === "helperPath")!)} (default: "lib/prisma.ts")`,
+      '--helper-path <path>',
+      `${getHelpDescription(databasePrompts.find(p => p.name === 'helperPath')!)} (default: "lib/prisma.ts")`
     )
     .option(
-      "--database-scripts <mode>",
-      `${getHelpDescription(databasePrompts.find((p) => p.name === "databaseScripts")!)} (default: "recommended")`,
+      '--database-scripts <mode>',
+      `${getHelpDescription(databasePrompts.find(p => p.name === 'databaseScripts')!)} (default: "recommended")`
     )
     .option(
-      "--install-prisma-skills",
-      `${getHelpDescription(databasePrompts.find((p) => p.name === "installPrismaSkills")!)} (default: false)`,
+      '--install-prisma-skills',
+      `${getHelpDescription(databasePrompts.find(p => p.name === 'installPrismaSkills')!)} (default: false)`
     )
+    .option('--json', 'Output machine-readable JSON instead of human-readable output')
     .addHelpText(
-      "after",
+      'after',
       `
 Examples:
   # Interactive setup
@@ -185,17 +217,13 @@ Examples:
 
   # Preview changes without writing files
   $ dxg add db --dry-run
-`,
+`
     );
 
   // ========================================================================
   // ACTION HANDLERS
   // ========================================================================
-  const runGenerator = async (
-    generatorName: string,
-    _options: CommanderOptions,
-    cmd: Command,
-  ) => {
+  const runGenerator = async (generatorName: string, _options: CommanderOptions, cmd: Command) => {
     // Merge local options with the root's global options so flags given
     // before the subcommand (e.g. `dxg --dry-run add db`) are honored
     // too. Commander's root parser consumes the flag wherever it appears;
@@ -210,6 +238,7 @@ Examples:
 
     let awareness: ProjectAwareness | undefined;
     let introShown = false;
+    const isJson = mergedOptions.json === true;
 
     try {
       // Use silent detection for dry-run (handles missing package.json gracefully)
@@ -223,7 +252,7 @@ Examples:
       // error and returns a minimal awareness, which would let validateFrameworkSupport
       // pass silently on detected: false. Guard here so an empty directory cannot
       // slip through without a project.
-      if (!(await pathExists(join(projectRoot, "package.json")))) {
+      if (!(await pathExists(join(projectRoot, 'package.json')))) {
         throw new ValidationError(
           `No package.json found in ${projectRoot}. Run this command from the root of your project.`
         );
@@ -257,16 +286,42 @@ Examples:
 
       // Show the generator intro once (centralized here so validation errors
       // thrown before the generator runs still get a consistent intro).
-      intro(pc.bgCyan(pc.black(setupIntroLabel(generatorName))));
+      // Skip intro in JSON mode
+      if (!isJson) {
+        intro(pc.bgCyan(pc.black(setupIntroLabel(generatorName))));
+      }
       introShown = true;
+
+      let executionResult: GeneratorExecutionResult | undefined;
 
       // Run generator in project root directory
       await runInTargetDirectory(projectRoot, async () => {
         const context = await prepareContext(mergedOptions, awareness!);
         // Cast context to match GeneratorContext expected by generators
         // The context has all required properties (fs, logger, templates, awareness, etc.)
-        await generator.run(cliAnswers, context as GeneratorContext);
+        const result = await generator.run(cliAnswers, context as GeneratorContext);
+        // generator.run() returns void | GeneratorExecutionResult; handle void case
+        executionResult = result ?? {
+          success: true,
+          dryRun: isDryRun,
+          createdFiles: [],
+          updatedFiles: [],
+          skippedFiles: [],
+          conflicts: [],
+          commandsRun: [],
+          wouldRun: [],
+          warnings: [],
+          errors: [],
+          generatorType: generatorName,
+        };
       });
+
+      // Output JSON if requested
+      if (isJson && executionResult) {
+        console.log(
+          JSON.stringify(formatGeneratorOutputJSON(generatorName, executionResult), null, 2)
+        );
+      }
 
       // Natural exit (code 0)
     } catch (err) {
@@ -274,7 +329,7 @@ Examples:
       // not an error. Render the cancellation message once at the top level
       // for consistent styling, then exit cleanly.
       if (isCancel(err)) {
-        cancel("Operation cancelled");
+        cancel('Operation cancelled');
         return;
       }
 
@@ -288,7 +343,7 @@ Examples:
           intro(pc.bgCyan(pc.black(setupIntroLabel(generatorName))));
         }
 
-        note(formatError(err), pc.red("Error"));
+        note(formatError(err), pc.red('Error'));
 
         // Route the failure outro through TerminalRenderer so every outro in the
         // CLI is formatted by OutroRenderer instead of raw outro() calls.
@@ -296,18 +351,42 @@ Examples:
         // (OutroRenderer.format never reads it); for an unknown generator there
         // is no type to attribute, so the message stays neutral: "setup failed".
         let setupType: string | undefined;
-        if (generatorName === "db" || generatorName === "database") {
-          setupType = "Database";
-        } else if (generatorName === "auth") {
-          setupType = "Auth";
+        if (generatorName === 'db' || generatorName === 'database') {
+          setupType = 'Database';
+        } else if (generatorName === 'auth') {
+          setupType = 'Auth';
         }
 
         TerminalRenderer.renderOutro({
           success: false,
           dryRun: isDryRun,
-          generatorType: setupType === "Database" ? "database" : "auth",
-          customMessage: setupType ? `${setupType} setup failed` : "setup failed",
+          generatorType: setupType === 'Database' ? 'database' : 'auth',
+          customMessage: setupType ? `${setupType} setup failed` : 'setup failed',
         });
+
+        // Output JSON if requested
+        if (isJson) {
+          console.log(
+            JSON.stringify(
+              formatGeneratorOutputJSON(generatorName, {
+                success: false,
+                dryRun: isDryRun,
+                createdFiles: [],
+                updatedFiles: [],
+                skippedFiles: [],
+                conflicts: [],
+                commandsRun: [],
+                wouldRun: [],
+                warnings: [],
+                errors: [{ code: err.code, message: err.message }],
+                generatorType: generatorName,
+              }),
+              null,
+              2
+            )
+          );
+        }
+
         process.exitCode = 1;
         return;
       }
@@ -333,12 +412,12 @@ Examples:
   // Auth subcommand action
   // Commander passes (options, command) to subcommand actions
   authCmd.action(async (options, cmd) => {
-    await runGenerator("auth", options, cmd);
+    await runGenerator('auth', options, cmd);
   });
 
   // Database subcommand action
   dbCmd.action(async (options, cmd) => {
-    await runGenerator("db", options, cmd);
+    await runGenerator('db', options, cmd);
   });
 
   // Parent add command action (when no subcommand specified)

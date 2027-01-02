@@ -1,4 +1,4 @@
-# Changesets
+## Changesets
 
 All version bumps and changelogs for this project are managed by [changesets](https://github.com/changesets/changesets).
 

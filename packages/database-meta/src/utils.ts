@@ -4,10 +4,10 @@
  */
 export function normalizeContent(content: string): string {
   return content
-    .replace(/\r\n/g, "\n") // CRLF -> LF
-    .split("\n")
-    .map((line) => line.trimEnd()) // trim trailing spaces
-    .join("\n");
+    .replace(/\r\n/g, '\n') // CRLF -> LF
+    .split('\n')
+    .map(line => line.trimEnd()) // trim trailing spaces
+    .join('\n');
 }
 
 /**
@@ -18,10 +18,10 @@ export function normalizeContent(content: string): string {
  */
 export function sanitizeEnvValue(value: string): string {
   return value
-    .replace(/[\r\n]/g, "") // Remove newlines and carriage returns
-    .replace(/\\/g, "\\\\") // Escape backslashes FIRST
-    .replace(/\$/g, "\\$") // Escape $ to prevent variable expansion
-    .replace(/`/g, "\\`") // Escape backticks to prevent command substitution
+    .replace(/[\r\n]/g, '') // Remove newlines and carriage returns
+    .replace(/\\/g, '\\\\') // Escape backslashes FIRST
+    .replace(/\$/g, '\\$') // Escape $ to prevent variable expansion
+    .replace(/`/g, '\\`') // Escape backticks to prevent command substitution
     .replace(/"/g, '\\"'); // Escape double quotes to prevent quote breaking
 }
 

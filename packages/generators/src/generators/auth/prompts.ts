@@ -1,4 +1,4 @@
-import { GeneratorPrompt } from "../../types";
+import { GeneratorPrompt } from '../../types';
 import {
   emailProviderPresets,
   DEFAULT_EMAIL_PROVIDER,
@@ -7,40 +7,39 @@ import {
   AUTH_CONFIG_PATH,
   AUTH_CLIENT_PATH,
   EMAIL_DIR,
-} from "./auth-meta";
-import { validateRelativeTsPath, validateRelativeDirPath } from "./validation";
-import { multiselect, isCancel } from "@dxgjs/prompts";
+} from './auth-meta';
+import { validateRelativeTsPath, validateRelativeDirPath } from './validation';
+import { multiselect, isCancel } from '@dxgjs/prompts';
 
 // Prompt questions for the auth generator
 export const authPrompts: GeneratorPrompt[] = [
   // 1. Email & Password
   {
-    type: "confirm" as const,
-    name: "enableEmailPassword",
-    message: "Would you like to enable email & password authentication?",
-    helpDescription: "Enable email & password authentication",
+    type: 'confirm' as const,
+    name: 'enableEmailPassword',
+    message: 'Would you like to enable email & password authentication?',
+    helpDescription: 'Enable email & password authentication',
     default: true,
   },
 
   // 2. Full Email Verification flow (sign-up, email change, verification callbacks)
   // (only shown in run() when enableEmailPassword === true)
   {
-    type: "confirm" as const,
-    name: "enableEmailVerification",
-    message: "Would you like to enable email verification flows?",
-    helpDescription: "Enable email verification flows",
+    type: 'confirm' as const,
+    name: 'enableEmailVerification',
+    message: 'Would you like to enable email verification flows?',
+    helpDescription: 'Enable email verification flows',
     default: true,
   },
 
   // 5. Email Provider preset
   {
-    type: "select" as const,
-    name: "emailProvider",
-    message: "Which email provider preset would you like to use?",
-    helpDescription:
-      "Select email provider preset (gmail, sendgrid, mailgun, resend, custom)",
+    type: 'select' as const,
+    name: 'emailProvider',
+    message: 'Which email provider preset would you like to use?',
+    helpDescription: 'Select email provider preset (gmail, sendgrid, mailgun, resend, custom)',
     default: DEFAULT_EMAIL_PROVIDER,
-    choices: emailProviderPresets.map((p) => ({
+    choices: emailProviderPresets.map(p => ({
       name: p.displayName,
       value: p.key,
     })),
@@ -48,20 +47,19 @@ export const authPrompts: GeneratorPrompt[] = [
 
   // 6. Next.js Middleware & Route Scanner (auth-routes.ts + generate-routes.ts)
   {
-    type: "confirm" as const,
-    name: "addMiddleware",
-    message: "Would you like to add Next.js middleware & route scanner?",
-    helpDescription: "Add Next.js middleware & route scanner",
+    type: 'confirm' as const,
+    name: 'addMiddleware',
+    message: 'Would you like to add Next.js middleware & route scanner?',
+    helpDescription: 'Add Next.js middleware & route scanner',
     default: true,
   },
 
   // 7. Server auth instance path (mirrors helperPath in databasePrompts)
   {
-    type: "text" as const,
-    name: "authHelperPath",
-    message: "Where should the Better Auth server instance be created?",
-    helpDescription:
-      "Set path for the Better Auth server instance (relative to workspace root)",
+    type: 'text' as const,
+    name: 'authHelperPath',
+    message: 'Where should the Better Auth server instance be created?',
+    helpDescription: 'Set path for the Better Auth server instance (relative to workspace root)',
     default: AUTH_CONFIG_PATH, // "lib/auth.ts"
     initialValue: AUTH_CONFIG_PATH,
     validate: validateRelativeTsPath,
@@ -69,11 +67,10 @@ export const authPrompts: GeneratorPrompt[] = [
 
   // 8. Client auth instance path
   {
-    type: "text" as const,
-    name: "authClientPath",
-    message: "Where should the Better Auth React client be created?",
-    helpDescription:
-      "Set path for the Better Auth React client (relative to workspace root)",
+    type: 'text' as const,
+    name: 'authClientPath',
+    message: 'Where should the Better Auth React client be created?',
+    helpDescription: 'Set path for the Better Auth React client (relative to workspace root)',
     default: AUTH_CLIENT_PATH, // "lib/auth-client.ts"
     initialValue: AUTH_CLIENT_PATH,
     validate: validateRelativeTsPath,
@@ -81,11 +78,10 @@ export const authPrompts: GeneratorPrompt[] = [
 
   // 9. Email templates & senders directory
   {
-    type: "text" as const,
-    name: "emailDir",
-    message: "Where should the email templates & senders be created?",
-    helpDescription:
-      "Set directory for email templates & senders (relative to workspace root)",
+    type: 'text' as const,
+    name: 'emailDir',
+    message: 'Where should the email templates & senders be created?',
+    helpDescription: 'Set directory for email templates & senders (relative to workspace root)',
     default: EMAIL_DIR, // "emails"
     initialValue: EMAIL_DIR,
     validate: validateRelativeDirPath,
@@ -93,25 +89,24 @@ export const authPrompts: GeneratorPrompt[] = [
 
   // 10. Auth scripts in package.json
   {
-    type: "select" as const,
-    name: "authScripts",
-    message: "How would you like to configure auth scripts?",
-    helpDescription:
-      "Configure auth scripts mode (recommended, customize, skip)",
-    default: "recommended",
+    type: 'select' as const,
+    name: 'authScripts',
+    message: 'How would you like to configure auth scripts?',
+    helpDescription: 'Configure auth scripts mode (recommended, customize, skip)',
+    default: 'recommended',
     choices: [
-      { name: "Recommended", value: "recommended" },
-      { name: "Customize", value: "customize" },
-      { name: "Skip", value: "skip" },
+      { name: 'Recommended', value: 'recommended' },
+      { name: 'Customize', value: 'customize' },
+      { name: 'Skip', value: 'skip' },
     ],
   },
 
   // 11. Install AI agent skills/docs
   {
-    type: "confirm" as const,
-    name: "installAuthSkills",
-    message: "Would you like to install Better Auth agent skills & docs?",
-    helpDescription: "Install Better Auth agent skills & docs",
+    type: 'confirm' as const,
+    name: 'installAuthSkills',
+    message: 'Would you like to install Better Auth agent skills & docs?',
+    helpDescription: 'Install Better Auth agent skills & docs',
     default: false,
   },
 ];
@@ -121,16 +116,14 @@ export const authPrompts: GeneratorPrompt[] = [
  * Uses required: true with a clear hint since empty selection = "Skip" was the alternative. */
 export async function promptCustomScripts(
   _providerKey: string,
-  _ctx: import("../../types").GeneratorContext,
+  _ctx: import('../../types').GeneratorContext
 ): Promise<string[]> {
   void _providerKey;
   void _ctx;
-  const offered = Object.keys(authScriptCatalog).filter((k) =>
-    RECOMMENDED_AUTH_SCRIPTS.includes(k),
-  );
+  const offered = Object.keys(authScriptCatalog).filter(k => RECOMMENDED_AUTH_SCRIPTS.includes(k));
   const selected = await multiselect({
-    message: "Select auth scripts to add",
-    options: offered.map((name) => ({
+    message: 'Select auth scripts to add',
+    options: offered.map(name => ({
       label: name,
       value: name,
       hint: authScriptCatalog[name].hint,

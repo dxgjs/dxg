@@ -12,8 +12,8 @@
  * package-manager knowledge is a single agent-aware installed-probe.
  */
 
-import type { GeneratorContext } from "../../types";
-import type { PackageManagerAgent } from "../../install/types";
+import type { GeneratorContext } from '../../types';
+import type { PackageManagerAgent } from '../../install/types';
 
 // Shared database meta (single source of truth for Prisma version, providers, scripts, paths)
 import {
@@ -31,7 +31,7 @@ import {
   resolveGeneratorOutput,
   isValidPrismaClientHelper,
   type DatabaseInspection,
-} from "@dxgjs/database-meta";
+} from '@dxgjs/database-meta';
 
 // Re-export database-meta functions for backward compatibility with tests and consumers
 export {
@@ -49,7 +49,7 @@ export {
   schemaHasLegacyDatasource,
   type DatabaseInspection,
   type PrismaVersionClass,
-} from "@dxgjs/database-meta";
+} from '@dxgjs/database-meta';
 
 /**
  * Installed-state probe, agent-aware (decision document, section 4).
@@ -65,30 +65,30 @@ export {
  * `@prisma/client` (the latter's entry starts with `"@prisma/client@`).
  */
 export async function isPackageInstalled(
-  fs: GeneratorContext["fs"],
+  fs: GeneratorContext['fs'],
   agent: PackageManagerAgent | undefined,
-  name: string,
+  name: string
 ): Promise<boolean> {
   if (await fs.pathExists(`node_modules/${name}/package.json`)) {
     return true;
   }
-  if (agent !== "yarn@berry") return false;
+  if (agent !== 'yarn@berry') return false;
   // Absent lockfile → not installed. Guarded explicitly: the REAL @dxgjs/fs
   // readFile rejects with ENOENT on a missing file (found by real E2E — the
   // in-memory test mock resolves undefined and masked this), and a yarn@berry
   // project may legitimately have no yarn.lock yet (fresh, never installed).
-  if (!(await fs.pathExists("yarn.lock"))) return false;
+  if (!(await fs.pathExists('yarn.lock'))) return false;
   let lockfile: unknown;
   try {
-    lockfile = await fs.readFile("yarn.lock", { encoding: "utf8" });
+    lockfile = await fs.readFile('yarn.lock', { encoding: 'utf8' });
   } catch {
     return false; // unreadable lockfile (locked, perms) — not "installed"
   }
-  if (typeof lockfile !== "string") return false;
+  if (typeof lockfile !== 'string') return false;
   // Anchored: entry key must start exactly with "name@ — no substring match
   // across a longer package name (@prisma/client would not match prisma).
   const anchor = `"${name}@`;
-  for (const line of lockfile.split("\n")) {
+  for (const line of lockfile.split('\n')) {
     if (line.trimStart().startsWith(anchor)) return true;
   }
   return false;
@@ -103,25 +103,23 @@ export async function isPackageInstalled(
  * seam as production, and nothing here mutates state.
  */
 export async function inspectDatabase(
-  ctx: Pick<GeneratorContext, "fs"> & {
+  ctx: Pick<GeneratorContext, 'fs'> & {
     installer?: { agent: PackageManagerAgent };
   },
-  providerKey: string,
+  providerKey: string
 ): Promise<DatabaseInspection> {
   const fs = ctx.fs;
 
   const schemaExists = await fs.pathExists(SCHEMA_PATH);
   const configExists = await fs.pathExists(CONFIG_PATH);
-  const prismaDirExists = await fs.pathExists("prisma");
+  const prismaDirExists = await fs.pathExists('prisma');
 
   // prisma/ exists but there is no schema to generate from AND init cannot
   // run (it refuses any existing prisma/ folder — verified empirically).
   let prismaDirEmpty = false;
   if (prismaDirExists && !schemaExists) {
-    const entries = (await fs
-      .readdir("prisma")
-      .catch(() => [] as string[])) as string[];
-    prismaDirEmpty = !entries.some((e) => e === "schema.prisma");
+    const entries = (await fs.readdir('prisma').catch(() => [] as string[])) as string[];
+    prismaDirEmpty = !entries.some(e => e === 'schema.prisma');
   }
 
   let schemaHasGenerator = false;
@@ -130,9 +128,9 @@ export async function inspectDatabase(
   let datasourceLegacyForm = false;
   if (schemaExists) {
     const schemaText = (await fs.readFile(SCHEMA_PATH, {
-      encoding: "utf8",
+      encoding: 'utf8',
     })) as string | undefined;
-    if (typeof schemaText === "string" && schemaText.trim() !== "") {
+    if (typeof schemaText === 'string' && schemaText.trim() !== '') {
       const gen = parseGeneratorOutput(schemaText);
       schemaHasGenerator = gen.present;
       if (gen.present && gen.output !== undefined) {
@@ -162,14 +160,14 @@ export async function inspectDatabase(
           dependencies?: Record<string, string>;
         })
       | undefined
-    >("package.json");
+    >('package.json');
   } catch {
     // package.json doesn't exist - use undefined (will result in default/empty versions)
     packageJson = undefined;
   }
 
-  const prismaDeclaredSpec = declaredVersion(packageJson, "prisma");
-  const clientDeclaredSpec = declaredVersion(packageJson, "@prisma/client");
+  const prismaDeclaredSpec = declaredVersion(packageJson, 'prisma');
+  const clientDeclaredSpec = declaredVersion(packageJson, '@prisma/client');
   const prismaVersion = classifyPrismaVersion(prismaDeclaredSpec);
   const clientVersion = classifyPrismaVersion(clientDeclaredSpec);
 
@@ -178,8 +176,8 @@ export async function inspectDatabase(
   const provider = providerData[providerKey as keyof typeof providerData];
   const providerDeps: string[] = provider
     ? [...provider.dependencies, ...provider.devDependencies]
-        .map((spec) => specName(spec))
-        .filter((name) => name !== "prisma" && name !== "@prisma/client")
+        .map(spec => specName(spec))
+        .filter(name => name !== 'prisma' && name !== '@prisma/client')
     : [];
   const providerDependenciesMissing: string[] = [];
   for (const name of providerDeps) {
@@ -192,22 +190,19 @@ export async function inspectDatabase(
   // planDatabase pushes tsx into the dev batch only when db:seed is
   // selected AND the project does not declare it — this field is the
   // rerun-side idempotence gate for that push.
-  const seedRunnerDeclared = declaredVersion(packageJson, "tsx") !== undefined;
+  const seedRunnerDeclared = declaredVersion(packageJson, 'tsx') !== undefined;
 
   const agent = ctx.installer?.agent;
-  const prismaInstalled = await isPackageInstalled(fs, agent, "prisma");
-  const clientInstalled = await isPackageInstalled(fs, agent, "@prisma/client");
+  const prismaInstalled = await isPackageInstalled(fs, agent, 'prisma');
+  const clientInstalled = await isPackageInstalled(fs, agent, '@prisma/client');
 
   const envExists = await fs.pathExists(ENV_PATH);
   let envHasDatabaseUrl = false;
   let envContent: string | undefined;
   if (envExists) {
-    envContent = (await fs.readFile(ENV_PATH, { encoding: "utf8" })) as
-      | string
-      | undefined;
+    envContent = (await fs.readFile(ENV_PATH, { encoding: 'utf8' })) as string | undefined;
     envHasDatabaseUrl =
-      typeof envContent === "string" &&
-      /^\s*(?:export\s+)?DATABASE_URL\s*=/m.test(envContent);
+      typeof envContent === 'string' && /^\s*(?:export\s+)?DATABASE_URL\s*=/m.test(envContent);
   }
 
   // Helper candidates: paths a previous DXG run may have created. Discovery
@@ -215,14 +210,10 @@ export async function inspectDatabase(
   // imports/initialization patterns, not just file existence).
   const helperCandidates: string[] = [];
   // Plausible locations where DXG may have created the helper
-  const plausibleHelperPaths = [
-    DEFAULT_HELPER_PATH,
-    "src/lib/prisma.ts",
-    "lib2/prisma.ts",
-  ];
+  const plausibleHelperPaths = [DEFAULT_HELPER_PATH, 'src/lib/prisma.ts', 'lib2/prisma.ts'];
   for (const candidate of plausibleHelperPaths) {
     if (await fs.pathExists(candidate)) {
-      const content = (await fs.readFile(candidate, { encoding: "utf8" })) as string | undefined;
+      const content = (await fs.readFile(candidate, { encoding: 'utf8' })) as string | undefined;
       if (content && isValidPrismaClientHelper(content)) {
         helperCandidates.push(candidate);
       }

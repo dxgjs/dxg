@@ -27,24 +27,24 @@ export function createMemoryFS(files: Record<string, string> = {}): MemoryFS {
   }
 
   function normalizePath(path: string): string {
-    return path.replace(/\\/g, "/").replace(/\/+/g, "/");
+    return path.replace(/\\/g, '/').replace(/\/+/g, '/');
   }
 
   function dirname(path: string): string {
     const normalized = normalizePath(path);
-    const parts = normalized.split("/");
+    const parts = normalized.split('/');
     parts.pop();
-    return parts.join("/") || "/";
+    return parts.join('/') || '/';
   }
 
   async function ensureDir(dirPath: string): Promise<void> {
     const normalized = normalizePath(dirPath);
-    const parts = normalized.split("/").filter(Boolean);
-    let current = "";
+    const parts = normalized.split('/').filter(Boolean);
+    let current = '';
     for (const part of parts) {
-      current += (current ? "/" : "") + part;
+      current += (current ? '/' : '') + part;
       if (!fs.has(current)) {
-        fs.set(current, ""); // Directory marker
+        fs.set(current, ''); // Directory marker
       }
     }
   }
@@ -57,7 +57,7 @@ export function createMemoryFS(files: Record<string, string> = {}): MemoryFS {
       if (content === undefined) {
         throw new Error(`ENOENT: no such file or directory, open '${filePath}'`);
       }
-      if (typeof content !== "string") {
+      if (typeof content !== 'string') {
         throw new Error(`EISDIR: illegal operation on a directory, read '${filePath}'`);
       }
       return content; // Always return string, encoding ignored for memory fs
@@ -84,7 +84,7 @@ export function createMemoryFS(files: Record<string, string> = {}): MemoryFS {
         if (!(await this.pathExists(parent))) {
           throw new Error(`ENOENT: no such file or directory, mkdir '${dirPath}'`);
         }
-        fs.set(normalized, "");
+        fs.set(normalized, '');
       }
     },
 
@@ -95,7 +95,7 @@ export function createMemoryFS(files: Record<string, string> = {}): MemoryFS {
       }
       if (options.recursive) {
         // Remove all files under this directory
-        const prefix = normalized.endsWith("/") ? normalized : normalized + "/";
+        const prefix = normalized.endsWith('/') ? normalized : normalized + '/';
         for (const key of fs.keys()) {
           if (key === normalized || key.startsWith(prefix)) {
             fs.delete(key);
@@ -107,13 +107,10 @@ export function createMemoryFS(files: Record<string, string> = {}): MemoryFS {
     },
 
     async glob(pattern: string, options: { cwd?: string } = {}): Promise<string[]> {
-      const cwd = options.cwd ? normalizePath(options.cwd) : "/";
+      const cwd = options.cwd ? normalizePath(options.cwd) : '/';
       // Simple glob implementation - just filter by pattern
       // Convert glob pattern to regex
-      const regexPattern = pattern
-        .replace(/\./g, "\\.")
-        .replace(/\*/g, ".*")
-        .replace(/\?/g, ".");
+      const regexPattern = pattern.replace(/\./g, '\\.').replace(/\*/g, '.*').replace(/\?/g, '.');
       const regex = new RegExp(`^${regexPattern}$`);
       const results: string[] = [];
       for (const key of fs.keys()) {
@@ -129,12 +126,12 @@ export function createMemoryFS(files: Record<string, string> = {}): MemoryFS {
       if (!fs.has(normalized)) {
         throw new Error(`ENOENT: no such file or directory, scandir '${dirPath}'`);
       }
-      const prefix = normalized === "/" ? "" : normalized + "/";
+      const prefix = normalized === '/' ? '' : normalized + '/';
       const results: string[] = [];
       for (const key of fs.keys()) {
         if (key.startsWith(prefix)) {
           const relative = key.slice(prefix.length);
-          if (relative && !relative.includes("/")) {
+          if (relative && !relative.includes('/')) {
             results.push(relative);
           }
         }

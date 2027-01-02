@@ -12,7 +12,7 @@
       "cache": false
     },
     "check": {
-      "dependsOn": ["^check"]
+      "dependsOn": ["^check", "format:check", "lint", "typecheck"]
     },
     "clean": {
       "dependsOn": ["^clean"]
@@ -26,6 +26,14 @@
     "test": {
       "dependsOn": ["^test"],
       "env": ["DATABASE_URL", "FORCE_COLOR"]
+    },
+    "format": {
+      "dependsOn": ["^format"],
+      "cache": false
+    },
+    "format:check": {
+      "dependsOn": ["^format:check"],
+      "outputs": []
     }
   }
 }

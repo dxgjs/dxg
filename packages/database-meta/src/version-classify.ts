@@ -1,4 +1,4 @@
-export type { PrismaVersionClass } from "./types";
+export type { PrismaVersionClass } from './types';
 
 /**
  * Minimal semver parsing — major.minor.patch as numbers, prerelease kept as
@@ -12,12 +12,12 @@ export function parseVersion(raw: string): {
   prerelease: string;
 } {
   const m = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?/.exec(raw.trim());
-  if (!m) return { major: NaN, minor: NaN, patch: NaN, prerelease: "" };
+  if (!m) return { major: NaN, minor: NaN, patch: NaN, prerelease: '' };
   return {
     major: Number(m[1]),
     minor: Number(m[2]),
     patch: Number(m[3]),
-    prerelease: m[4] ?? "",
+    prerelease: m[4] ?? '',
   };
 }
 
@@ -27,7 +27,7 @@ export function parseVersion(raw: string): {
  */
 function isValid7xVersion(raw: string): boolean {
   const parsed = parseVersion(raw.trim());
-  return parsed.major === 7 && parsed.prerelease === "";
+  return parsed.major === 7 && parsed.prerelease === '';
 }
 
 /**
@@ -38,14 +38,14 @@ function isValid7xVersion(raw: string): boolean {
 function rangeAcceptsValid7x(range: string): boolean {
   const parts = range.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return false;
-  if (parts.some((p) => /-\w/.test(p))) return false; // prerelease/RC
+  if (parts.some(p => /-\w/.test(p))) return false; // prerelease/RC
   let floorMinor = -1; // the range's lowest possible 7.x minor
   for (const part of parts) {
     const floor = /^(\^|~|>=)(\d+)\.(\d+)(?:\.\d+)?$/.exec(part);
     if (floor) {
       const [, op, M, m] = floor;
       if (Number(M) !== 7) return false;
-      if (op === "^" || op === "~" || op === ">=") {
+      if (op === '^' || op === '~' || op === '>=') {
         const minor = Number(m);
         floorMinor = floorMinor === -1 ? minor : Math.max(floorMinor, minor);
       }
@@ -83,14 +83,14 @@ function rangeAcceptsValid7x(range: string): boolean {
  * 7.x verification policy. Exported for tests.
  */
 export function classifyPrismaVersion(
-  declared: string | undefined,
-): "satisfied" | "incompatible" | "missing" {
-  if (declared === undefined) return "missing";
+  declared: string | undefined
+): 'satisfied' | 'incompatible' | 'missing' {
+  if (declared === undefined) return 'missing';
   const raw = declared.trim();
-  if (raw === "" || raw === "*" || raw === "latest") return "missing"; // no usable pin — treat as absent
-  if (isValid7xVersion(raw)) return "satisfied";
-  if (rangeAcceptsValid7x(raw)) return "satisfied";
-  return "incompatible";
+  if (raw === '' || raw === '*' || raw === 'latest') return 'missing'; // no usable pin — treat as absent
+  if (isValid7xVersion(raw)) return 'satisfied';
+  if (rangeAcceptsValid7x(raw)) return 'satisfied';
+  return 'incompatible';
 }
 
 /** Reads a dependency spec from a freshly-read package.json object. */
@@ -101,11 +101,9 @@ export function declaredVersion(
         dependencies?: Record<string, string>;
       })
     | undefined,
-  name: string,
+  name: string
 ): string | undefined {
-  return (
-    packageJson?.devDependencies?.[name] ?? packageJson?.dependencies?.[name]
-  );
+  return packageJson?.devDependencies?.[name] ?? packageJson?.dependencies?.[name];
 }
 
 /**
@@ -115,6 +113,6 @@ export function declaredVersion(
  * match a batch "prisma@7").
  */
 export function specName(spec: string): string {
-  const at = spec.indexOf("@", 1);
+  const at = spec.indexOf('@', 1);
   return at === -1 ? spec : spec.slice(0, at);
 }

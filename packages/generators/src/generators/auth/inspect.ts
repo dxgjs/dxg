@@ -5,9 +5,9 @@
  * Returns comprehensive state for planAuth to make idempotent decisions.
  */
 
-import { join } from "node:path";
+import { join } from 'node:path';
 
-import type { GeneratorContext } from "../../types";
+import type { GeneratorContext } from '../../types';
 import {
   PRISMA_SCHEMA_PATH,
   AUTH_CONFIG_PATH,
@@ -30,19 +30,19 @@ import {
   placeholderSecrets,
   type AuthInspection,
   emptyAuthInspection,
-} from "./auth-meta";
+} from './auth-meta';
 
 /**
  * Convert readFile result (string | Uint8Array) to string.
  */
 function readFileAsString(content: string | Uint8Array): string {
-  return typeof content === "string" ? content : content.toString();
+  return typeof content === 'string' ? content : content.toString();
 }
 
 /**
  * Check if a path exists and is a directory.
  */
-async function pathExists(fs: GeneratorContext["fs"], path: string): Promise<boolean> {
+async function pathExists(fs: GeneratorContext['fs'], path: string): Promise<boolean> {
   try {
     await fs.stat(path);
     return true;
@@ -53,7 +53,7 @@ async function pathExists(fs: GeneratorContext["fs"], path: string): Promise<boo
 
 export async function inspectAuth(
   ctx: GeneratorContext,
-  _options: { includeDevDeps?: boolean } = {},
+  _options: { includeDevDeps?: boolean } = {}
 ): Promise<AuthInspection> {
   void _options;
   const inspection = emptyAuthInspection();
@@ -100,24 +100,30 @@ export async function inspectAuth(
  * Uses lastIndexOf to find the version separator, not the scope prefix.
  */
 function extractPackageName(spec: string): string {
-  const at = spec.lastIndexOf("@");
+  const at = spec.lastIndexOf('@');
   return at > 0 ? spec.slice(0, at) : spec;
 }
 
 async function inspectPackageJson(
   ctx: GeneratorContext,
-  inspection: AuthInspection,
+  inspection: AuthInspection
 ): Promise<void> {
   const fs = ctx.fs;
-  const pkgPath = "package.json";
+  const pkgPath = 'package.json';
   if (!(await pathExists(fs, pkgPath))) {
     inspection.packageJsonExists = false;
     return;
   }
   inspection.packageJsonExists = true;
 
-  const pkg = await fs.readJson(pkgPath) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
-  const allDeps = { ...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {}) };
+  const pkg = (await fs.readJson(pkgPath)) as {
+    dependencies?: Record<string, string>;
+    devDependencies?: Record<string, string>;
+  };
+  const allDeps = {
+    ...(pkg.dependencies ?? {}),
+    ...(pkg.devDependencies ?? {}),
+  };
 
   // Check auth dependencies
   for (const dep of authDependencies) {
@@ -152,12 +158,12 @@ async function inspectPackageJson(
 
 function semverSatisfies(installed: string, required: string): boolean {
   // Simple semver check: extract version from "pkg@^1.2.3" or "pkg@~1.2.3"
-  const requiredVersion = required.split("@")[1]?.replace(/^[\^~]/, "") ?? "";
-  const installedVersion = installed.replace(/^[\^~]/, "");
+  const requiredVersion = required.split('@')[1]?.replace(/^[\^~]/, '') ?? '';
+  const installedVersion = installed.replace(/^[\^~]/, '');
   if (!requiredVersion || !installedVersion) return true;
 
-  const [reqMajor, reqMinor] = requiredVersion.split(".").map(Number);
-  const [insMajor, insMinor] = installedVersion.split(".").map(Number);
+  const [reqMajor, reqMinor] = requiredVersion.split('.').map(Number);
+  const [insMajor, insMinor] = installedVersion.split('.').map(Number);
 
   if (isNaN(reqMajor) || isNaN(insMajor)) return true;
   return insMajor > reqMajor || (insMajor === reqMajor && insMinor >= reqMinor);
@@ -165,7 +171,7 @@ function semverSatisfies(installed: string, required: string): boolean {
 
 async function inspectPrismaSchema(
   ctx: GeneratorContext,
-  inspection: AuthInspection,
+  inspection: AuthInspection
 ): Promise<void> {
   const fs = ctx.fs;
   if (!(await pathExists(fs, PRISMA_SCHEMA_PATH))) {
@@ -185,9 +191,7 @@ async function inspectPrismaSchema(
     }
   }
 
-  inspection.schemaHasOrgModels = BETTER_AUTH_ORG_MODELS.every((m) =>
-    models.includes(m),
-  );
+  inspection.schemaHasOrgModels = BETTER_AUTH_ORG_MODELS.every(m => models.includes(m));
 }
 
 function extractModelsFromSchema(schemaContent: string): string[] {
@@ -202,7 +206,7 @@ function extractModelsFromSchema(schemaContent: string): string[] {
 
 async function inspectAuthConfigFiles(
   ctx: GeneratorContext,
-  inspection: AuthInspection,
+  inspection: AuthInspection
 ): Promise<void> {
   const fs = ctx.fs;
   inspection.authConfigExists = await pathExists(fs, AUTH_CONFIG_PATH);
@@ -213,7 +217,7 @@ async function inspectAuthConfigFiles(
 
 async function inspectEmailModule(
   ctx: GeneratorContext,
-  inspection: AuthInspection,
+  inspection: AuthInspection
 ): Promise<void> {
   const fs = ctx.fs;
   inspection.emailModuleExists = await pathExists(fs, LIB_EMAIL_DIR);
@@ -221,15 +225,12 @@ async function inspectEmailModule(
   if (await pathExists(fs, EMAIL_DIR)) {
     const files = await fs.readdir(EMAIL_DIR);
     inspection.emailTemplatesExist = files
-      .filter((f) => f.endsWith(".tsx") || f.endsWith(".ts"))
-      .map((f) => f.replace(/\.(tsx?)$/, ""));
+      .filter(f => f.endsWith('.tsx') || f.endsWith('.ts'))
+      .map(f => f.replace(/\.(tsx?)$/, ''));
   }
 }
 
-async function inspectAuthRoutes(
-  ctx: GeneratorContext,
-  inspection: AuthInspection,
-): Promise<void> {
+async function inspectAuthRoutes(ctx: GeneratorContext, inspection: AuthInspection): Promise<void> {
   const fs = ctx.fs;
   inspection.authRoutesExist = await pathExists(fs, AUTH_ROUTES_PATH);
   inspection.generatedRoutesExist = await pathExists(fs, GENERATED_ROUTES_PATH);
@@ -237,7 +238,7 @@ async function inspectAuthRoutes(
 
 async function inspectActionsAndHooks(
   ctx: GeneratorContext,
-  inspection: AuthInspection,
+  inspection: AuthInspection
 ): Promise<void> {
   const fs = ctx.fs;
   inspection.actionsExist = await pathExists(fs, ACTIONS_DIR);
@@ -246,30 +247,23 @@ async function inspectActionsAndHooks(
 
 async function inspectAuthComponents(
   ctx: GeneratorContext,
-  inspection: AuthInspection,
+  inspection: AuthInspection
 ): Promise<void> {
   const fs = ctx.fs;
-  const dirs = [
-    COMPONENTS_AUTH_FORMS_DIR,
-    COMPONENTS_AUTH_BUTTONS_DIR,
-    COMPONENTS_AUTH_CARDS_DIR,
-  ];
+  const dirs = [COMPONENTS_AUTH_FORMS_DIR, COMPONENTS_AUTH_BUTTONS_DIR, COMPONENTS_AUTH_CARDS_DIR];
 
   for (const dir of dirs) {
     if (await pathExists(fs, dir)) {
       const files = await fs.readdir(dir);
       const componentNames = files
-        .filter((f) => f.endsWith(".tsx") || f.endsWith(".ts"))
-        .map((f) => f.replace(/\.(tsx?)$/, ""));
+        .filter(f => f.endsWith('.tsx') || f.endsWith('.ts'))
+        .map(f => f.replace(/\.(tsx?)$/, ''));
       inspection.componentsAuthExist.push(...componentNames);
     }
   }
 }
 
-async function inspectAuthPages(
-  ctx: GeneratorContext,
-  inspection: AuthInspection,
-): Promise<void> {
+async function inspectAuthPages(ctx: GeneratorContext, inspection: AuthInspection): Promise<void> {
   const fs = ctx.fs;
   if (!(await pathExists(fs, APP_AUTH_DIR))) return;
 
@@ -277,7 +271,7 @@ async function inspectAuthPages(
   inspection.pagesAuthExist = pages;
 }
 
-async function findPageFiles(fs: GeneratorContext["fs"], dir: string): Promise<string[]> {
+async function findPageFiles(fs: GeneratorContext['fs'], dir: string): Promise<string[]> {
   const pages: string[] = [];
   const entries = await fs.readdir(dir);
   for (const entry of entries) {
@@ -287,10 +281,13 @@ async function findPageFiles(fs: GeneratorContext["fs"], dir: string): Promise<s
       if (stat.isDirectory()) {
         const subPages = await findPageFiles(fs, fullPath);
         pages.push(...subPages);
-      } else if (entry === "page.tsx" || entry === "page.ts") {
+      } else if (entry === 'page.tsx' || entry === 'page.ts') {
         // Return relative path from app/(auth)
-        const relPath = fullPath.replace(`${APP_AUTH_DIR}/`, "").replace("/page.tsx", "").replace("/page.ts", "");
-        pages.push(relPath || "root");
+        const relPath = fullPath
+          .replace(`${APP_AUTH_DIR}/`, '')
+          .replace('/page.tsx', '')
+          .replace('/page.ts', '');
+        pages.push(relPath || 'root');
       }
     } catch {
       // Ignore stat errors
@@ -299,24 +296,21 @@ async function findPageFiles(fs: GeneratorContext["fs"], dir: string): Promise<s
   return pages;
 }
 
-async function inspectEnvFile(
-  ctx: GeneratorContext,
-  inspection: AuthInspection,
-): Promise<void> {
+async function inspectEnvFile(ctx: GeneratorContext, inspection: AuthInspection): Promise<void> {
   const fs = ctx.fs;
-  const envPath = join(ctx.awareness.projectRoot, ".env");
+  const envPath = join(ctx.awareness.projectRoot, '.env');
   inspection.envExists = await pathExists(fs, envPath);
 
   if (!inspection.envExists) return;
 
   const envContent = await fs.readFile(envPath);
-  const envLines = readFileAsString(envContent).split("\n");
+  const envLines = readFileAsString(envContent).split('\n');
   const envVars = new Set<string>();
 
   for (const line of envLines) {
     const trimmed = line.trim();
-    if (trimmed && !trimmed.startsWith("#")) {
-      const eqIndex = trimmed.indexOf("=");
+    if (trimmed && !trimmed.startsWith('#')) {
+      const eqIndex = trimmed.indexOf('=');
       if (eqIndex > 0) {
         envVars.add(trimmed.substring(0, eqIndex).trim());
       }
@@ -338,7 +332,7 @@ async function inspectEnvFile(
 }
 
 function getEnvValue(content: string, key: string): string | null {
-  const regex = new RegExp(`^${key}\\s*=\\s*(.*)$`, "m");
+  const regex = new RegExp(`^${key}\\s*=\\s*(.*)$`, 'm');
   const match = content.match(regex);
   return match ? match[1].trim() : null;
 }
@@ -347,32 +341,34 @@ function isPlaceholderValue(key: string, value: string): boolean {
   const placeholder = placeholderSecrets[key];
   if (!placeholder) return false;
   // Check if value looks like a placeholder (contains "your-" or "generate-")
-  return value.includes("your-") || value.includes("generate-") || value === placeholder;
+  return value.includes('your-') || value.includes('generate-') || value === placeholder;
 }
 
-async function inspectUiConfig(
-  ctx: GeneratorContext,
-  inspection: AuthInspection,
-): Promise<void> {
+async function inspectUiConfig(ctx: GeneratorContext, inspection: AuthInspection): Promise<void> {
   const fs = ctx.fs;
-  inspection.componentsJsonExists = await pathExists(fs, "components.json");
+  inspection.componentsJsonExists = await pathExists(fs, 'components.json');
 
   if (inspection.componentsJsonExists) {
-    const componentsJson = await fs.readJson("components.json") as { $schema?: string };
-    inspection.hasShadcnUi = !!componentsJson.$schema?.includes("shadcn");
+    const componentsJson = (await fs.readJson('components.json')) as {
+      $schema?: string;
+    };
+    inspection.hasShadcnUi = !!componentsJson.$schema?.includes('shadcn');
   }
 
-  if (await pathExists(fs, "package.json")) {
-    const pkg = await fs.readJson("package.json") as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
-    const allDeps = { ...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {}) };
-    inspection.hasTailwindV4 = "@tailwindcss/postcss" in allDeps || "tailwindcss@^4" in allDeps;
+  if (await pathExists(fs, 'package.json')) {
+    const pkg = (await fs.readJson('package.json')) as {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
+    const allDeps = {
+      ...(pkg.dependencies ?? {}),
+      ...(pkg.devDependencies ?? {}),
+    };
+    inspection.hasTailwindV4 = '@tailwindcss/postcss' in allDeps || 'tailwindcss@^4' in allDeps;
   }
 }
 
-async function inspectBlocklist(
-  ctx: GeneratorContext,
-  inspection: AuthInspection,
-): Promise<void> {
+async function inspectBlocklist(ctx: GeneratorContext, inspection: AuthInspection): Promise<void> {
   const fs = ctx.fs;
   const blocklistPath = `${DATA_DIR}/disposable-domains.json`;
   inspection.blocklistExists = await pathExists(fs, blocklistPath);

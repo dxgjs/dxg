@@ -1,0 +1,501 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Doctor - Runner Characterization > should run doctor with all checks > full-doctor-run 1`] = `
+{
+  "hasErrors": true,
+  "hasFixes": true,
+  "hasWarnings": true,
+  "results": {
+    "auth": [],
+    "database": [
+      {
+        "category": "database",
+        "detail": "prisma<NUM>.config.ts missing but prisma/schema.prisma exists",
+        "fixable": false,
+        "id": "database:prisma-schema",
+        "message": "Incomplete Prisma setup",
+        "name": "Prisma schema exists",
+        "severity": "error",
+      },
+      {
+        "category": "database",
+        "detail": "prisma/schema.prisma exists but prisma<NUM>.config.ts is missing",
+        "fixable": false,
+        "id": "database:prisma-config",
+        "message": "Prisma <NUM> config (prisma<NUM>.config.ts) not found",
+        "name": "Prisma config exists",
+        "severity": "warn",
+      },
+      {
+        "category": "database",
+        "fixable": false,
+        "id": "database:provider",
+        "message": "Provider configured: PostgreSQL",
+        "name": "Database provider configured",
+        "severity": "ok",
+      },
+      {
+        "category": "database",
+        "detail": "Add output path to generator block, then run 'pnpm prisma generate'",
+        "fix": [Function],
+        "fixable": true,
+        "id": "database:prisma-client",
+        "message": "Prisma Client not generated and generator output missing in schema.prisma",
+        "name": "Prisma Client generated",
+        "severity": "warn",
+      },
+      {
+        "category": "database",
+        "detail": "Run dxg add db to create the Prisma client helper (lib/prisma.ts)",
+        "fix": [Function],
+        "fixable": true,
+        "id": "database:helper-file",
+        "message": "Prisma helper file not found",
+        "name": "Prisma helper file exists",
+        "severity": "warn",
+      },
+      {
+        "category": "database",
+        "detail": "Generator adds seed config when db:seed script is selected",
+        "fixable": false,
+        "id": "database:seed-config",
+        "message": "Skipped — db:seed script not configured",
+        "name": "Seed configuration present",
+        "severity": "info",
+      },
+      {
+        "category": "database",
+        "detail": "Configure DATABASE_URL to enable connectivity check",
+        "fixable": false,
+        "id": "database:connectivity",
+        "message": "Skipped — DATABASE_URL not set in .env",
+        "name": "Database connectivity",
+        "severity": "info",
+      },
+    ],
+    "env": [
+      {
+        "category": "env",
+        "detail": "For SQLite: use file:./dev.db. For server providers: add your connection string",
+        "fixable": false,
+        "id": "env:database-url",
+        "message": "DATABASE_URL is empty in .env",
+        "name": "DATABASE_URL configured",
+        "severity": "warn",
+      },
+      {
+        "category": "env",
+        "fixable": false,
+        "id": "env:database-url-format",
+        "message": "Skipped — DATABASE_URL is empty",
+        "name": "DATABASE_URL format valid",
+        "severity": "info",
+      },
+      {
+        "category": "env",
+        "fixable": false,
+        "id": "env:dotenv-local",
+        "message": "No .env.local file (recommended)",
+        "name": ".env.local not recommended",
+        "severity": "ok",
+      },
+      {
+        "category": "env",
+        "fixable": false,
+        "id": "env:dotenv-exists",
+        "message": ".env file exists",
+        "name": "Dotenv file exists",
+        "severity": "ok",
+      },
+      {
+        "category": "env",
+        "fixable": false,
+        "id": "env:no-secrets-in-git",
+        "message": "No .env* files tracked by git",
+        "name": "No secrets committed to git",
+        "severity": "ok",
+      },
+    ],
+    "project": [
+      {
+        "category": "project",
+        "fixable": false,
+        "id": "project:package-json",
+        "message": "package.json is valid",
+        "name": "package.json exists",
+        "severity": "ok",
+      },
+      {
+        "category": "project",
+        "detail": "Create .gitignore to exclude .env (database generator adds this)",
+        "fix": [Function],
+        "fixable": true,
+        "id": "project:gitignore",
+        "message": ".gitignore not found",
+        "name": ".gitignore configured",
+        "severity": "warn",
+      },
+      {
+        "category": "project",
+        "fixable": false,
+        "id": "project:framework",
+        "message": "Framework: Next.js App Router (supported)",
+        "name": "Framework support",
+        "severity": "ok",
+      },
+    ],
+    "scripts": [
+      {
+        "category": "scripts",
+        "fixable": false,
+        "id": "scripts:package-json-scripts",
+        "message": "package.json scripts valid (<NUM> scripts)",
+        "name": "package.json scripts valid",
+        "severity": "ok",
+      },
+      {
+        "category": "scripts",
+        "detail": "Generator adds <NUM> scripts. Run dxg add db to add missing ones (db:seed is optional)",
+        "fix": [Function],
+        "fixable": true,
+        "id": "scripts:prisma-scripts",
+        "message": "Missing Prisma scripts: db:generate, db:push, db:studio, db:pull",
+        "name": "Prisma scripts configured",
+        "severity": "warn",
+      },
+    ],
+  },
+  "summary": {
+    "error": 1,
+    "fixable": 4,
+    "info": 3,
+    "ok": 7,
+    "warn": 6,
+  },
+}
+`;
+
+exports[`Doctor - Static Checks Characterization > Fresh project (no .env, no schema) > should produce expected results for env checks > env-checks-fresh-project 1`] = `
+[
+  {
+    "category": "env",
+    "detail": "Create .env if you need environment variables",
+    "fixable": false,
+    "id": "env:dotenv-exists",
+    "message": ".env file not found (optional)",
+    "name": "Dotenv file exists",
+    "severity": "info",
+  },
+  {
+    "category": "env",
+    "detail": "Run dxg add db to create .env with appropriate DATABASE_URL",
+    "fixable": false,
+    "id": "env:database-url",
+    "message": "Cannot check DATABASE_URL — no .env file",
+    "name": "DATABASE_URL configured",
+    "severity": "info",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:database-url-format",
+    "message": "Skipped — no .env file",
+    "name": "DATABASE_URL format valid",
+    "severity": "info",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:no-secrets-in-git",
+    "message": "No .env* files tracked by git",
+    "name": "No secrets committed to git",
+    "severity": "ok",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:dotenv-local",
+    "message": "No .env.local file (recommended)",
+    "name": ".env.local not recommended",
+    "severity": "ok",
+  },
+]
+`;
+
+exports[`Doctor - Static Checks Characterization > Project with .env but empty DATABASE_URL > should produce expected results for env checks > env-checks-project-with-env-empty-db 1`] = `
+[
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:dotenv-exists",
+    "message": ".env file exists",
+    "name": "Dotenv file exists",
+    "severity": "ok",
+  },
+  {
+    "category": "env",
+    "detail": "For SQLite: use file:./dev.db. For server providers: add your connection string",
+    "fixable": false,
+    "id": "env:database-url",
+    "message": "DATABASE_URL is empty in .env",
+    "name": "DATABASE_URL configured",
+    "severity": "warn",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:database-url-format",
+    "message": "Skipped — DATABASE_URL is empty",
+    "name": "DATABASE_URL format valid",
+    "severity": "info",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:no-secrets-in-git",
+    "message": "No .env* files tracked by git",
+    "name": "No secrets committed to git",
+    "severity": "ok",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:dotenv-local",
+    "message": "No .env.local file (recommended)",
+    "name": ".env.local not recommended",
+    "severity": "ok",
+  },
+]
+`;
+
+exports[`Doctor - Static Checks Characterization > Project with .env containing placeholder DATABASE_URL > should produce expected results for env checks > env-checks-project-with-env-placeholder 1`] = `
+[
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:dotenv-exists",
+    "message": ".env file exists",
+    "name": "Dotenv file exists",
+    "severity": "ok",
+  },
+  {
+    "category": "env",
+    "detail": "Replace USER, PASSWORD, HOST, DATABASE with your actual connection details",
+    "fixable": false,
+    "id": "env:database-url",
+    "message": "DATABASE_URL appears to be a placeholder",
+    "name": "DATABASE_URL configured",
+    "severity": "warn",
+  },
+  {
+    "category": "env",
+    "detail": "Format validation skipped for placeholder URL",
+    "fixable": false,
+    "id": "env:database-url-format",
+    "message": "Skipped — DATABASE_URL is a placeholder",
+    "name": "DATABASE_URL format valid",
+    "severity": "info",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:no-secrets-in-git",
+    "message": "No .env* files tracked by git",
+    "name": "No secrets committed to git",
+    "severity": "ok",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:dotenv-local",
+    "message": "No .env.local file (recommended)",
+    "name": ".env.local not recommended",
+    "severity": "ok",
+  },
+]
+`;
+
+exports[`Doctor - Static Checks Characterization > Project with .env.local file > should produce expected results for env checks > env-checks-project-with-env-local 1`] = `
+[
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:dotenv-exists",
+    "message": ".env file exists",
+    "name": "Dotenv file exists",
+    "severity": "ok",
+  },
+  {
+    "category": "env",
+    "detail": "For SQLite: use file:./dev.db. For server providers: add your connection string",
+    "fixable": false,
+    "id": "env:database-url",
+    "message": "DATABASE_URL is empty in .env",
+    "name": "DATABASE_URL configured",
+    "severity": "warn",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:database-url-format",
+    "message": "Skipped — DATABASE_URL is empty",
+    "name": "DATABASE_URL format valid",
+    "severity": "info",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:no-secrets-in-git",
+    "message": "No .env* files tracked by git",
+    "name": "No secrets committed to git",
+    "severity": "ok",
+  },
+  {
+    "category": "env",
+    "detail": "Use .env instead (gitignored by generator). .env.local may not be gitignored and could leak secrets.",
+    "fixable": false,
+    "id": "env:dotenv-local",
+    "message": ".env.local file found",
+    "name": ".env.local not recommended",
+    "severity": "warn",
+  },
+]
+`;
+
+exports[`Doctor - Static Checks Characterization > Project with Prisma schema but no .env > should produce expected results for env checks > env-checks-project-with-schema 1`] = `
+[
+  {
+    "category": "env",
+    "detail": "Database generator will create .env when needed",
+    "fix": [Function],
+    "fixable": true,
+    "id": "env:dotenv-exists",
+    "message": "No .env file found",
+    "name": "Dotenv file exists",
+    "severity": "warn",
+  },
+  {
+    "category": "env",
+    "detail": "Run dxg add db to create .env with appropriate DATABASE_URL",
+    "fixable": false,
+    "id": "env:database-url",
+    "message": "Cannot check DATABASE_URL — no .env file",
+    "name": "DATABASE_URL configured",
+    "severity": "info",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:database-url-format",
+    "message": "Skipped — no .env file",
+    "name": "DATABASE_URL format valid",
+    "severity": "info",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:no-secrets-in-git",
+    "message": "No .env* files tracked by git",
+    "name": "No secrets committed to git",
+    "severity": "ok",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:dotenv-local",
+    "message": "No .env.local file (recommended)",
+    "name": ".env.local not recommended",
+    "severity": "ok",
+  },
+]
+`;
+
+exports[`Doctor - Static Checks Characterization > Project with valid PostgreSQL DATABASE_URL > should produce expected results for env checks > env-checks-project-with-env-valid-postgres 1`] = `
+[
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:dotenv-exists",
+    "message": ".env file exists",
+    "name": "Dotenv file exists",
+    "severity": "ok",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:database-url",
+    "message": "DATABASE_URL is configured",
+    "name": "DATABASE_URL configured",
+    "severity": "ok",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:database-url-format",
+    "message": "DATABASE_URL format is valid",
+    "name": "DATABASE_URL format valid",
+    "severity": "ok",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:no-secrets-in-git",
+    "message": "No .env* files tracked by git",
+    "name": "No secrets committed to git",
+    "severity": "ok",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:dotenv-local",
+    "message": "No .env.local file (recommended)",
+    "name": ".env.local not recommended",
+    "severity": "ok",
+  },
+]
+`;
+
+exports[`Doctor - Static Checks Characterization > SQLite project with file: URL > should produce expected results for env checks > env-checks-sqlite-project 1`] = `
+[
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:dotenv-exists",
+    "message": ".env file exists",
+    "name": "Dotenv file exists",
+    "severity": "ok",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:database-url",
+    "message": "DATABASE_URL is configured",
+    "name": "DATABASE_URL configured",
+    "severity": "ok",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:database-url-format",
+    "message": "DATABASE_URL format is valid",
+    "name": "DATABASE_URL format valid",
+    "severity": "ok",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:no-secrets-in-git",
+    "message": "No .env* files tracked by git",
+    "name": "No secrets committed to git",
+    "severity": "ok",
+  },
+  {
+    "category": "env",
+    "fixable": false,
+    "id": "env:dotenv-local",
+    "message": "No .env.local file (recommended)",
+    "name": ".env.local not recommended",
+    "severity": "ok",
+  },
+]
+`;

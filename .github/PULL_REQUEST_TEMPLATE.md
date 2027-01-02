@@ -1,8 +1,8 @@
-## Description
+### Description
 
 Brief description of changes and motivation.
 
-## Type of Change
+### Type of Change
 
 - [ ] Bug fix (non-breaking change fixing an issue)
 - [ ] New feature (non-breaking change adding functionality)
@@ -11,7 +11,7 @@ Brief description of changes and motivation.
 - [ ] Refactor / code improvement (no functional change)
 - [ ] Chore (dependencies, CI, build, etc.)
 
-## Checklist
+### Checklist
 
 - [ ] `pnpm check` passes locally
 - [ ] `pnpm build` passes locally
@@ -19,11 +19,11 @@ Brief description of changes and motivation.
 - [ ] Tests added/updated for new functionality
 - [ ] No new lint/typecheck warnings introduced
 
-## Testing
+### Testing
 
 Describe how you tested your changes:
 
-## Related Issues
+### Related Issues
 
 Fixes # (issue number)
 

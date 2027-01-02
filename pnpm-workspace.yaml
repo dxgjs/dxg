@@ -1,7 +1,7 @@
 packages:
-  - "packages/*"
-  - "apps/*"
-  - "tooling/*"
-  - "scripts"
+  - 'packages/*'
+  - 'apps/*'
+  - 'tooling/*'
+  - 'scripts'
 allowBuilds:
   esbuild: true

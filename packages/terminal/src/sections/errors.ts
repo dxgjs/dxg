@@ -1,9 +1,4 @@
-import {
-  formatError,
-  formatErrorJSON,
-  getBugReportUrl,
-  isExpectedError,
-} from "@dxgjs/errors";
+import { formatError, formatErrorJSON, getBugReportUrl, isExpectedError } from '@dxgjs/errors';
 
 export class ErrorRenderer {
   static renderHuman(error: unknown): void {
@@ -16,7 +11,10 @@ export class ErrorRenderer {
 
   static getBugReportUrl(
     error: unknown,
-    options: { cliVersion?: string; framework?: { name: string; detected: boolean; version?: string } } = {}
+    options: {
+      cliVersion?: string;
+      framework?: { name: string; detected: boolean; version?: string };
+    } = {}
   ): string | null {
     return getBugReportUrl(error, options);
   }

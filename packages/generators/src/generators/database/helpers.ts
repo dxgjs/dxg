@@ -1,18 +1,14 @@
-
-import { open } from "@dxgjs/fs";
-import { posix } from "path";
+import { open } from '@dxgjs/fs';
+import { posix } from 'path';
 
 /**
  * Writes a file with restricted permissions (0o600) for sensitive files like .env.
  * Uses fs.open to explicitly set the mode, avoiding world-readable defaults.
  */
-export async function writeSecureFile(
-  filePath: string,
-  content: string,
-): Promise<void> {
-  const fd = await open(filePath, "w", 0o600);
+export async function writeSecureFile(filePath: string, content: string): Promise<void> {
+  const fd = await open(filePath, 'w', 0o600);
   try {
-    await fd.writeFile(content, "utf8");
+    await fd.writeFile(content, 'utf8');
   } finally {
     await fd.close();
   }
@@ -27,5 +23,5 @@ export async function writeSecureFile(
  * helper's subtree — even above the project root.)
  */
 export function computeDefaultGeneratorOutput(helperPath: string): string {
-  return posix.join(posix.dirname(helperPath), "generated", "prisma");
+  return posix.join(posix.dirname(helperPath), 'generated', 'prisma');
 }

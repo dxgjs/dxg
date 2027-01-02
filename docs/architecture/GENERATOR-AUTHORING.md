@@ -1,8 +1,8 @@
-# Generator Authoring Guide
+## Generator Authoring Guide
 
 This guide explains how to write DXG generators using the `@dxgjs/terminal` package for consistent terminal output and prompting.
 
-## Overview
+### Overview
 
 DXG generators are registered in the CLI and receive a `GeneratorContext` with filesystem access, project awareness, and flags. They use `@dxgjs/terminal` for:
 
@@ -13,18 +13,24 @@ DXG generators are registered in the CLI and receive a `GeneratorContext` with f
 **Affected API**: Documents `TerminalRenderer`, `UnifiedPrompts`, `OperationSummaryData`, `NextStepsData`, `OutroData`, `GeneratorContext`, `PromptDefinition`, `NextStep` from `@dxgjs/terminal`
 **Data Schemas**: All types listed above are documented in this guide
 
-## Generator Structure
+### Generator Structure
 
 ```typescript
-import { Generator, GeneratorContext } from "@dxgjs/generators";
-import { TerminalRenderer, UnifiedPrompts, type OperationSummaryData, type NextStepsData, type OutroData } from "@dxgjs/terminal";
+import { Generator, GeneratorContext } from '@dxgjs/generators';
+import {
+  TerminalRenderer,
+  UnifiedPrompts,
+  type OperationSummaryData,
+  type NextStepsData,
+  type OutroData,
+} from '@dxgjs/terminal';
 
 export const myGenerator: Generator = {
-  name: "my-feature",
-  description: "Adds my feature to the project",
+  name: 'my-feature',
+  description: 'Adds my feature to the project',
   prompts: [
-    { type: "text", name: "option", message: "Enter option:", required: true },
-    { type: "confirm", name: "enable", message: "Enable feature?", initialValue: true },
+    { type: 'text', name: 'option', message: 'Enter option:', required: true },
+    { type: 'confirm', name: 'enable', message: 'Enable feature?', initialValue: true },
   ],
   run: async (answers, ctx) => {
     // 1. Do the work
@@ -32,13 +38,13 @@ export const myGenerator: Generator = {
 
     // 2. Build summary data
     const summary: OperationSummaryData = {
-      title: "My Feature Setup",
-      detected: "none",
-      requested: "enabled",
+      title: 'My Feature Setup',
+      detected: 'none',
+      requested: 'enabled',
       created: result.createdFiles,
       updated: result.updatedFiles,
-      schemaAction: "created",
-      envAction: "created",
+      schemaAction: 'created',
+      envAction: 'created',
       scriptsAdded: result.scriptsAdded,
       commandsRun: result.commandsRun,
       skipped: [],
@@ -47,26 +53,26 @@ export const myGenerator: Generator = {
       warnings: [],
       dryRun: ctx.dryRun ?? false,
       packageManager: ctx.awareness.packageManager,
-      generatorType: "database",
+      generatorType: 'database',
     };
 
     // 3. Build next steps
     const nextSteps: NextStepsData = {
       steps: [
-        { number: 1, title: "Configure", instruction: "Edit config file..." },
-        { number: 2, title: "Run", command: "pnpm my:command" },
+        { number: 1, title: 'Configure', instruction: 'Edit config file...' },
+        { number: 2, title: 'Run', command: 'pnpm my:command' },
       ],
-      tips: ["Tip: ...", "Docs: https://..."],
+      tips: ['Tip: ...', 'Docs: https://...'],
     };
 
     // 4. Build outro
     const outro: OutroData = {
       success: true,
       dryRun: ctx.dryRun ?? false,
-      providerName: "My Feature",
-      adapterName: "@my/adapter",
-      clientPath: "lib/my-feature.ts",
-      customMessage: "My feature setup complete!",
+      providerName: 'My Feature',
+      adapterName: '@my/adapter',
+      clientPath: 'lib/my-feature.ts',
+      customMessage: 'My feature setup complete!',
     };
 
     // 5. Render complete flow
@@ -75,18 +81,23 @@ export const myGenerator: Generator = {
 };
 ```
 
-## Prompting with UnifiedPrompts
+### Prompting with UnifiedPrompts
 
-### Batch Prompting (Recommended)
+#### Batch Prompting (Recommended)
 
 ```typescript
 const definitions: PromptDefinition[] = [
-  { type: "text", name: "name", message: "Project name:", required: true },
-  { type: "select", name: "provider", message: "Provider:", options: [
-    { label: "PostgreSQL", value: "postgresql" },
-    { label: "MySQL", value: "mysql" },
-  ]},
-  { type: "confirm", name: "advanced", message: "Advanced options?", initialValue: false },
+  { type: 'text', name: 'name', message: 'Project name:', required: true },
+  {
+    type: 'select',
+    name: 'provider',
+    message: 'Provider:',
+    options: [
+      { label: 'PostgreSQL', value: 'postgresql' },
+      { label: 'MySQL', value: 'mysql' },
+    ],
+  },
+  { type: 'confirm', name: 'advanced', message: 'Advanced options?', initialValue: false },
 ];
 
 const answers = await UnifiedPrompts.ask(definitions, ctx);
@@ -94,38 +105,47 @@ const answers = await UnifiedPrompts.ask(definitions, ctx);
 // On cancel: throws Clack's cancel symbol
 ```
 
-### Convenience Methods
+#### Convenience Methods
 
 ```typescript
 // Confirm
-const enabled = await UnifiedPrompts.confirm("Enable feature?", true);
+const enabled = await UnifiedPrompts.confirm('Enable feature?', true);
 
 // Select
-const provider = await UnifiedPrompts.select("Database:", [
-  { label: "PostgreSQL", value: "postgresql" },
-  { label: "MySQL", value: "mysql" },
-], "postgresql");
+const provider = await UnifiedPrompts.select(
+  'Database:',
+  [
+    { label: 'PostgreSQL', value: 'postgresql' },
+    { label: 'MySQL', value: 'mysql' },
+  ],
+  'postgresql'
+);
 
 // Multi-select
-const features = await UnifiedPrompts.multiselect("Features:", [
-  { label: "Auth", value: "auth" },
-  { label: "Database", value: "database" },
-], ["database"]);
+const features = await UnifiedPrompts.multiselect(
+  'Features:',
+  [
+    { label: 'Auth', value: 'auth' },
+    { label: 'Database', value: 'database' },
+  ],
+  ['database']
+);
 
 // Text input
-const name = await UnifiedPrompts.text("Project name:", "my-app", "default-app");
+const name = await UnifiedPrompts.text('Project name:', 'my-app', 'default-app');
 ```
 
-### Non-Interactive Mode
+#### Non-Interactive Mode
 
 `UnifiedPrompts.ask()` returns `{}` when:
+
 - `ctx.nonInteractive === true`
 - `process.stdout.isTTY === false`
 - `process.env.CI` is set
 
 Generators should provide defaults for non-interactive runs.
 
-### Cancellation
+#### Cancellation
 
 All prompt methods throw Clack's cancel symbol on cancellation. The CLI catches this and exits gracefully.
 
@@ -141,80 +161,78 @@ try {
 }
 ```
 
-## TerminalRenderer Output
+### TerminalRenderer Output
 
-### Operation Summary
+#### Operation Summary
 
 ```typescript
 const summary: OperationSummaryData = {
-  title: "Database Setup",
-  detected: "postgresql",      // "none" | "postgresql" | "mysql" | ...
-  requested: "postgresql",     // what user asked for
-  created: ["prisma/schema.prisma", ".env"],
-  updated: ["package.json"],
-  schemaAction: "created",     // "created" | "merged" | "skipped"
-  envAction: "created",        // "created" | "appended" | "preserved" | "skipped"
-  scriptsAdded: ["db:push", "db:generate", "db:studio", "db:seed"],
+  title: 'Database Setup',
+  detected: 'postgresql', // "none" | "postgresql" | "mysql" | ...
+  requested: 'postgresql', // what user asked for
+  created: ['prisma/schema.prisma', '.env'],
+  updated: ['package.json'],
+  schemaAction: 'created', // "created" | "merged" | "skipped"
+  envAction: 'created', // "created" | "appended" | "preserved" | "skipped"
+  scriptsAdded: ['db:push', 'db:generate', 'db:studio', 'db:seed'],
   commandsRun: [
-    "$ pnpm add prisma@7.10.1 @prisma/client@7.10.1",
-    "$ prisma init --datasource-provider postgresql --no-skills",
+    '$ pnpm add prisma@7.10.1 @prisma/client@7.10.1',
+    '$ prisma init --datasource-provider postgresql --no-skills',
   ],
-  skipped: [],                 // files skipped (conflicts without --force)
-  conflicts: [],               // conflicting files
-  errors: [],                  // error messages
-  warnings: [],                // warning messages
-  dryRun: false,               // ctx.dryRun
-  packageManager: "pnpm",      // ctx.awareness.packageManager
-  helperPath: "lib/prisma.ts", // path to generated helper
-  generatorType: "database",   // "database" | "auth" - controls which detections are shown
+  skipped: [], // files skipped (conflicts without --force)
+  conflicts: [], // conflicting files
+  errors: [], // error messages
+  warnings: [], // warning messages
+  dryRun: false, // ctx.dryRun
+  packageManager: 'pnpm', // ctx.awareness.packageManager
+  helperPath: 'lib/prisma.ts', // path to generated helper
+  generatorType: 'database', // "database" | "auth" - controls which detections are shown
 };
 ```
 
-### Next Steps
+#### Next Steps
 
 ```typescript
 const nextSteps: NextStepsData = {
   steps: [
     {
       number: 1,
-      title: "Configure your connection",
-      instruction: "Edit .env and set DATABASE_URL...",
+      title: 'Configure your connection',
+      instruction: 'Edit .env and set DATABASE_URL...',
       // OR use command for runnable steps:
-      command: "pnpm db:push",
+      command: 'pnpm db:push',
       // OR use envLine/envLines for environment variable configuration:
-      envLine: "DATABASE_URL=postgresql://...",
+      envLine: 'DATABASE_URL=postgresql://...',
       // OR multiple env lines:
-      envLines: ["KEY1=value1", "KEY2=value2"],
+      envLines: ['KEY1=value1', 'KEY2=value2'],
     },
     // Blank line required before next list item
     {
       number: 2,
-      title: "Generate client",
-      command: "pnpm db:generate",
+      title: 'Generate client',
+      command: 'pnpm db:generate',
     },
   ],
-  tips: [
-    "Tip: Use pooled URL for Neon/Supabase",
-    "Docs: https://www.prisma.io/docs/...",
-  ],
-  docsUrl: "https://example.com/docs", // optional
+  tips: ['Tip: Use pooled URL for Neon/Supabase', 'Docs: https://www.prisma.io/docs/...'],
+  docsUrl: 'https://example.com/docs', // optional
 };
 ```
 
-### Outro
+#### Outro
 
 ```typescript
 const outro: OutroData = {
-  success: true,                    // false for failures
-  dryRun: false,                    // ctx.dryRun
-  providerName: "PostgreSQL",       // human-readable provider name
-  adapterName: "@prisma/adapter-pg", // Prisma adapter package (optional)
-  clientPath: "lib/prisma.ts",      // path to generated client (optional)
-  customMessage: "Database setup complete! Provider: PostgreSQL | Adapter: @prisma/adapter-pg | Client: lib/prisma.ts", // optional
+  success: true, // false for failures
+  dryRun: false, // ctx.dryRun
+  providerName: 'PostgreSQL', // human-readable provider name
+  adapterName: '@prisma/adapter-pg', // Prisma adapter package (optional)
+  clientPath: 'lib/prisma.ts', // path to generated client (optional)
+  customMessage:
+    'Database setup complete! Provider: PostgreSQL | Adapter: @prisma/adapter-pg | Client: lib/prisma.ts', // optional
 };
 ```
 
-### Rendering
+#### Rendering
 
 ```typescript
 // All at once (recommended)
@@ -226,17 +244,17 @@ const nextStepLines = TerminalRenderer.formatNextSteps(nextSteps);
 const outroMessage = TerminalRenderer.formatOutro(outro);
 
 // Print manually
-console.log(summaryLines.join("\n"));
-console.log(nextStepLines.join("\n"));
+console.log(summaryLines.join('\n'));
+console.log(nextStepLines.join('\n'));
 console.log(outroMessage);
 ```
 
-## Data Types Reference
+### Data Types Reference
 
-### PromptDefinition
+#### PromptDefinition
 
 ```typescript
-type PromptType = "text" | "confirm" | "select" | "multiselect";
+type PromptType = 'text' | 'confirm' | 'select' | 'multiselect';
 
 interface PromptDefinition {
   type: PromptType;
@@ -250,7 +268,7 @@ interface PromptDefinition {
 }
 ```
 
-### OperationSummaryData
+#### OperationSummaryData
 
 ```typescript
 interface OperationSummaryData {
@@ -261,12 +279,12 @@ interface OperationSummaryData {
   requested: string | string[];
   created: string[];
   updated: string[];
-  schemaAction: "created" | "merged" | "skipped";
+  schemaAction: 'created' | 'merged' | 'skipped';
   /** Models added/updated/preserved during schema merge (auth generator) */
   addedModels?: string[];
   updatedModels?: string[];
   preservedModels?: string[];
-  envAction: "created" | "appended" | "preserved" | "skipped";
+  envAction: 'created' | 'appended' | 'preserved' | 'skipped';
   scriptsAdded: string[];
   commandsRun: string[];
   skipped: string[];
@@ -277,30 +295,30 @@ interface OperationSummaryData {
   packageManager: string;
   helperPath?: string;
   /** Generator type: "database" | "auth" - controls which detections are shown in the summary */
-  generatorType?: "database" | "auth";
+  generatorType?: 'database' | 'auth';
 }
 ```
 
-### NextStepsData
+#### NextStepsData
 
 ```typescript
 interface NextStep {
   number: number;
   title: string;
-  instruction?: string;  // for manual steps
-  command?: string;      // for runnable commands
-  envLine?: string;      // single env var line (rendered in cyan)
-  envLines?: string[];   // multiple env var lines (rendered in cyan)
+  instruction?: string; // for manual steps
+  command?: string; // for runnable commands
+  envLine?: string; // single env var line (rendered in cyan)
+  envLines?: string[]; // multiple env var lines (rendered in cyan)
 }
 
 interface NextStepsData {
   steps: NextStep[];
   tips: string[];
-  docsUrl?: string;      // optional docs link (rendered dimmed)
+  docsUrl?: string; // optional docs link (rendered dimmed)
 }
 ```
 
-### OutroData
+#### OutroData
 
 ```typescript
 interface OutroData {
@@ -313,7 +331,7 @@ interface OutroData {
 }
 ```
 
-### GeneratorContext
+#### GeneratorContext
 
 ```typescript
 interface GeneratorContext {
@@ -333,7 +351,7 @@ interface GeneratorContext {
 }
 ```
 
-## Best Practices
+### Best Practices
 
 1. **Always use TerminalRenderer** - Don't use `console.log` or `pc` directly
 2. **Batch prompts with UnifiedPrompts.ask()** - Single call, better UX
@@ -343,7 +361,7 @@ interface GeneratorContext {
 6. **Pure output data** - Build data objects, let TerminalRenderer format
 7. **Structured errors** - Use `@dxgjs/errors` for failures
 
-## Example: Complete Generators
+### Example: Complete Generators
 
 See the following reference implementations:
 
@@ -359,14 +377,14 @@ See the following reference implementations:
 
 Both generators follow the pattern: `validate → plan → execute → verify → summarize`
 
-## Migration from Old API
+### Migration from Old API
 
-| Old | New |
-| --- | --- |
-| `pc.cyan(...)`, `pc.green(...)` | TerminalRenderer methods |
-| `intro()`, `outro()`, `note()` | UnifiedPrompts or TerminalRenderer |
-| `prompt()` with object | UnifiedPrompts.ask(definitions, ctx) |
-| `isCancel()` check | Thrown automatically |
-| Manual string formatting | Structured data + TerminalRenderer |
-| `schemaAction: "updated"` | `schemaAction: "merged"` (for schema merging) |
-| `envAction: "updated" \| "user-owned"` | `envAction: "appended" \| "preserved"` |
+| Old                                    | New                                           |
+| -------------------------------------- | --------------------------------------------- |
+| `pc.cyan(...)`, `pc.green(...)`        | TerminalRenderer methods                      |
+| `intro()`, `outro()`, `note()`         | UnifiedPrompts or TerminalRenderer            |
+| `prompt()` with object                 | UnifiedPrompts.ask(definitions, ctx)          |
+| `isCancel()` check                     | Thrown automatically                          |
+| Manual string formatting               | Structured data + TerminalRenderer            |
+| `schemaAction: "updated"`              | `schemaAction: "merged"` (for schema merging) |
+| `envAction: "updated" \| "user-owned"` | `envAction: "appended" \| "preserved"`        |

@@ -1,6 +1,6 @@
-import pc from "picocolors";
-import type { NextStepsData } from "../types";
-import { formatStepNumber, formatTip, formatDocsLink } from "../formatters";
+import pc from 'picocolors';
+import type { NextStepsData } from '../types';
+import { formatStepNumber, formatTip, formatDocsLink } from '../formatters';
 
 export class NextStepsRenderer {
   static format(data: NextStepsData): string[] {
@@ -14,7 +14,7 @@ export class NextStepsRenderer {
       stepLines.push(`${formatStepNumber(step.number)} ${pc.bold(step.title)}`);
 
       // Env lines (if present) - wrapped in cyan, support both single envLine and array envLines
-      const envLines = step.envLines?.length ? step.envLines : (step.envLine ? [step.envLine] : []);
+      const envLines = step.envLines?.length ? step.envLines : step.envLine ? [step.envLine] : [];
       for (const envLine of envLines) {
         stepLines.push(`   ${pc.cyan(envLine)}`);
       }
@@ -32,12 +32,12 @@ export class NextStepsRenderer {
         stepLines.push(`   ${step.instruction}`);
       }
 
-      lines.push(stepLines.join("\n"));
+      lines.push(stepLines.join('\n'));
     }
 
     // Tips (dimmed)
     if (data.tips.length > 0) {
-      lines.push(""); // blank line before tips
+      lines.push(''); // blank line before tips
       for (const tip of data.tips) {
         lines.push(formatTip(tip));
       }
@@ -45,7 +45,7 @@ export class NextStepsRenderer {
 
     // Docs link (dimmed) - only show if explicitly provided and not empty
     if (data.docsUrl && data.docsUrl.length > 0) {
-      lines.push("");
+      lines.push('');
       lines.push(formatDocsLink(data.docsUrl));
     }
 

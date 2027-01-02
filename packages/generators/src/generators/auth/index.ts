@@ -1,14 +1,13 @@
-
-import { authGenerator as _authGenerator } from "./auth-generator";
+import { authGenerator as _authGenerator } from './auth-generator';
 
 // Re-export all public API from split modules
-export * from "./validation";
-export * from "./prompts";
-export * from "./types";
-export * from "./plan";
-export * from "./execute";
-export * from "./verify";
-export * from "./summarize";
+export * from './validation';
+export * from './prompts';
+export * from './types';
+export * from './plan';
+export * from './execute';
+export * from './verify';
+export * from './summarize';
 
 // Re-export from auth-meta for backward compatibility
 export {
@@ -29,16 +28,25 @@ export {
   computeAuthTemplateData,
   BETTER_AUTH_CORE_MODELS,
   BETTER_AUTH_ORG_MODELS,
-} from "./auth-meta";
+} from './auth-meta';
 
-export { mergeAuthSchema, generateFullAuthSchema } from "./merge-schema";
+export { mergeAuthSchema, generateFullAuthSchema } from './merge-schema';
 
-export { detectAuthState, getAuthConflictInfo } from "./detect-auth-state";
-export { inspectAuth } from "./inspect";
+export { detectAuthState, getAuthConflictInfo } from './detect-auth-state';
+export { inspectAuth } from './inspect';
 
 // Re-export the main generator
 export const authGenerator = _authGenerator;
 export default _authGenerator;
 
 // Re-export types
-export type { AuthAnswers, AuthPlan, SchemaPlan, EnvPlan, ScriptPlan, VerificationPlan, AuthExecResult, AuthSummaryData } from "./types";
+export type {
+  AuthAnswers,
+  AuthPlan,
+  SchemaPlan,
+  EnvPlan,
+  ScriptPlan,
+  VerificationPlan,
+  AuthExecResult,
+  AuthSummaryData,
+} from './types';

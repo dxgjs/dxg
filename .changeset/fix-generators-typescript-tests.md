@@ -1,5 +1,5 @@
 ---
-"@dxgjs/generators": patch
+'@dxgjs/generators': patch
 ---
 
 fix(generators): resolve TypeScript errors in database generator tests

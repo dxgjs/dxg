@@ -1,7 +1,7 @@
-import { providerPlaceholders } from "./placeholders";
-import { providerData } from "./providers";
-import { sanitizeEnvValue } from "./utils";
-import { buildIndividualEnvLines } from "./individual-env-lines";
+import { providerPlaceholders } from './placeholders';
+import { providerData } from './providers';
+import { sanitizeEnvValue } from './utils';
+import { buildIndividualEnvLines } from './individual-env-lines';
 
 export interface EnvDecisionInput {
   providerKey: string;
@@ -32,7 +32,7 @@ export function decideEnvDatabaseUrl(input: EnvDecisionInput): EnvDecisionOutput
   }
 
   // If .env has a placeholder and user provides explicit URL, override the placeholder
-  const hasUserDatabaseUrl = typeof userDatabaseUrl === "string" && userDatabaseUrl.trim() !== "";
+  const hasUserDatabaseUrl = typeof userDatabaseUrl === 'string' && userDatabaseUrl.trim() !== '';
   if (envExists && envHasPlaceholder && hasUserDatabaseUrl) {
     // Fall through to write the user URL
   } else if (envExists && envHasDatabaseUrl && envHasPlaceholder && !hasUserDatabaseUrl) {
@@ -48,9 +48,9 @@ export function decideEnvDatabaseUrl(input: EnvDecisionInput): EnvDecisionOutput
   let individualLines: string | null = null;
   let wrotePlaceholder: boolean;
 
-  if (providerKey === "sqlite") {
+  if (providerKey === 'sqlite') {
     // SQLite always gets a DATABASE_URL
-    const url = hasUserDatabaseUrl ? userDatabaseUrl! : "file:./dev.db";
+    const url = hasUserDatabaseUrl ? userDatabaseUrl! : 'file:./dev.db';
     databaseUrlLine = `DATABASE_URL="${sanitizeEnvValue(url)}"`;
     wrotePlaceholder = !hasUserDatabaseUrl;
   } else if (hasUserDatabaseUrl) {
@@ -64,7 +64,10 @@ export function decideEnvDatabaseUrl(input: EnvDecisionInput): EnvDecisionOutput
   }
 
   // Individual params for mysql, sqlserver
-  if (provider?.instantiationPattern === "individualParams" && (hasUserDatabaseUrl || providerKey !== "sqlite")) {
+  if (
+    provider?.instantiationPattern === 'individualParams' &&
+    (hasUserDatabaseUrl || providerKey !== 'sqlite')
+  ) {
     const urlToParse = hasUserDatabaseUrl ? userDatabaseUrl! : providerPlaceholders[providerKey];
     const lines = buildIndividualEnvLines(providerKey, urlToParse);
     if (lines) {

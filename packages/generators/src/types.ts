@@ -1,20 +1,20 @@
-import type { ProjectAwareness } from "@dxgjs/workspace";
-import type { DependencyInstaller } from "./install/types";
-import type { TemplateData } from "@dxgjs/templates";
-type FS = typeof import("@dxgjs/fs");
+import type { ProjectAwareness } from '@dxgjs/workspace';
+import type { DependencyInstaller } from './install/types';
+import type { TemplateData } from '@dxgjs/templates';
+type FS = typeof import('@dxgjs/fs');
 
 export interface FSInterface {
-  pathExists: FS["pathExists"];
-  readFile: FS["readFile"];
-  writeFile: FS["writeFile"];
-  writeSecureFile: FS["writeSecureFile"];
-  stat: FS["stat"];
-  mkdir: FS["mkdir"];
-  readdir: FS["readdir"];
-  readJson: FS["readJson"];
-  writeJson: FS["writeJson"];
-  exists: FS["pathExists"];
-  glob: FS["glob"];
+  pathExists: FS['pathExists'];
+  readFile: FS['readFile'];
+  writeFile: FS['writeFile'];
+  writeSecureFile: FS['writeSecureFile'];
+  stat: FS['stat'];
+  mkdir: FS['mkdir'];
+  readdir: FS['readdir'];
+  readJson: FS['readJson'];
+  writeJson: FS['writeJson'];
+  exists: FS['pathExists'];
+  glob: FS['glob'];
   [key: string]: unknown;
 }
 
@@ -43,7 +43,7 @@ export interface GeneratorContext {
 }
 
 export interface GeneratorPrompt {
-  type: "text" | "confirm" | "select" | "multiselect";
+  type: 'text' | 'confirm' | 'select' | 'multiselect';
   name: string;
   message: string;
   /** Optional imperative description for CLI --help (e.g., "Enable email & password authentication"). If omitted, falls back to message. */
@@ -60,5 +60,37 @@ export interface Generator {
   command: string;
   description: string;
   prompts: GeneratorPrompt[];
-  run(answers: Record<string, unknown>, context: GeneratorContext): Promise<void>;
+  run(
+    answers: Record<string, unknown>,
+    context: GeneratorContext
+  ): Promise<void | GeneratorExecutionResult>;
+}
+
+/**
+ * Execution result returned by generators for machine-readable output (e.g., --json flag).
+ * Contains detailed information about what was created, updated, skipped, and any errors.
+ */
+export interface GeneratorExecutionResult {
+  /** Whether the generator completed successfully */
+  success: boolean;
+  /** Whether this was a dry-run (no filesystem changes) */
+  dryRun: boolean;
+  /** Files created during execution */
+  createdFiles: string[];
+  /** Files updated during execution */
+  updatedFiles: string[];
+  /** Files skipped (already existed, no changes needed) */
+  skippedFiles: string[];
+  /** File conflicts that need manual resolution */
+  conflicts: string[];
+  /** Commands that were run (for real runs) */
+  commandsRun: string[];
+  /** Commands that would run (for dry-runs) */
+  wouldRun: string[];
+  /** Warnings generated during execution */
+  warnings: string[];
+  /** Errors encountered during execution */
+  errors: Array<{ code: string; message: string }>;
+  /** Generator type (e.g., "database", "auth") */
+  generatorType: string;
 }

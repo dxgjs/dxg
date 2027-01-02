@@ -1,0 +1,10 @@
+{
+  "extends": "@dxgjs/typescript-config/base.json",
+  "compilerOptions": {
+    "paths": {
+      "@dxgjs/*": ["./packages/*/src", "./apps/*/src", "./tooling/*/src", "./scripts/src"]
+    }
+  },
+  "include": ["packages/**/src/**/*", "apps/**/src/**/*", "tooling/**/src/**/*", "scripts/**/*.ts"],
+  "exclude": ["node_modules", "dist", "**/node_modules/**"]
+}

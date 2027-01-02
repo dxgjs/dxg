@@ -16,7 +16,7 @@ export interface ProviderData {
   dependencies: string[];
   templatePath: string;
   templateOutputPath: string;
-  instantiationPattern: "connectionString" | "individualParams";
+  instantiationPattern: 'connectionString' | 'individualParams';
   notes: string;
   recommendedScripts: string[];
   supportsMigrations?: boolean;
@@ -32,9 +32,9 @@ export type DatabaseScriptCatalog = Record<string, DatabaseScriptCatalogEntry>;
 
 /** Prisma declaration classification (7.x verification policy). */
 export type PrismaVersionClass =
-  | "satisfied" // declares a valid 7.x version or range (not prerelease, not 8.x)
-  | "incompatible" // any 6.x / 8.x / prerelease — conflict, abort before install
-  | "missing"; // not declared at all (fresh project, or repairable install)
+  | 'satisfied' // declares a valid 7.x version or range (not prerelease, not 8.x)
+  | 'incompatible' // any 6.x / 8.x / prerelease — conflict, abort before install
+  | 'missing'; // not declared at all (fresh project, or repairable install)
 
 /** Read-only project inspection for the database generator/doctor. */
 export interface DatabaseInspection {
