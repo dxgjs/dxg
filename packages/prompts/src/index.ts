@@ -9,22 +9,22 @@ import {
   cancel,
   spinner as clackSpinner,
   note as clackNote,
-} from "@clack/prompts";
+} from '@clack/prompts';
 
 function note(message: string, title?: string) {
   // @clack/prompts' note appends a trailing blank line. Trim trailing newlines
   // so each note ends with exactly one line break (clack's own), never two.
-  const trimmed = message.replace(/\n+$/, "");
+  const trimmed = message.replace(/\n+$/, '');
   if (title) {
     return clackNote(trimmed, title);
   }
   return clackNote(trimmed);
 }
 
-import { styleText } from "node:util";
+import { styleText } from 'node:util';
 
 export interface PromptQuestion {
-  type: "input" | "confirm" | "select" | "multiselect" | "text";
+  type: 'input' | 'confirm' | 'select' | 'multiselect' | 'text';
   name: string;
   message: string;
   default?: unknown;
@@ -38,64 +38,59 @@ export interface PromptQuestion {
  * DXG-enhanced prompt function with consistent styling
  */
 export async function prompt<T extends Record<string, unknown>>(
-  questions: PromptQuestion[],
+  questions: PromptQuestion[]
 ): Promise<T> {
   const answers: Record<string, unknown> = {};
 
   for (const q of questions) {
     let result: unknown;
     switch (q.type) {
-      case "input": {
+      case 'input': {
         const { default: defaultVal, validate, initialValue } = q;
         const placeholder =
-          typeof defaultVal === "function"
+          typeof defaultVal === 'function'
             ? (defaultVal as () => string)()
-            : ((defaultVal as string) ?? "");
+            : ((defaultVal as string) ?? '');
         // Use initialValue if provided, otherwise fall back to placeholder for backward compatibility
         const initialVal: string | undefined =
-          initialValue !== undefined
-            ? String(initialValue)
-            : placeholder;
+          initialValue !== undefined ? String(initialValue) : placeholder;
         result = await text({
           message: q.message,
           placeholder,
           initialValue: initialVal,
-          validate: (input) => {
+          validate: input => {
             if (validate) {
               const v = validate(input);
-              if (v === true || v === undefined) return "";
-              return typeof v === "string" ? v : "Invalid input";
+              if (v === true || v === undefined) return '';
+              return typeof v === 'string' ? v : 'Invalid input';
             }
-            return "";
+            return '';
           },
         });
         break;
       }
-      case "confirm": {
+      case 'confirm': {
         const { default: defaultVal } = q;
         const boolVal =
-          typeof defaultVal === "function"
-            ? !!(defaultVal as () => unknown)()
-            : !!defaultVal;
+          typeof defaultVal === 'function' ? !!(defaultVal as () => unknown)() : !!defaultVal;
         result = await confirm({
           message: q.message,
           initialValue: boolVal,
         });
         break;
       }
-      case "select": {
+      case 'select': {
         const { choices, default: defaultVal } = q;
         // If defaultVal is a function, call it; else use as is.
         // We expect the default value to be one of the option values (string).
         const defaultValue =
-          typeof defaultVal === "function"
+          typeof defaultVal === 'function'
             ? (defaultVal as () => string)()
             : (defaultVal as string);
         // If defaultValue is undefined, we'll not set initialValue (let select decide).
         const selectOptions = {
           message: q.message,
-          options:
-            choices?.map((o) => ({ label: o.name, value: o.value })) ?? [],
+          options: choices?.map(o => ({ label: o.name, value: o.value })) ?? [],
         } as Parameters<typeof select>[0] & { initialValue?: string };
         if (defaultValue !== undefined) {
           selectOptions.initialValue = defaultValue;
@@ -103,17 +98,16 @@ export async function prompt<T extends Record<string, unknown>>(
         result = await select(selectOptions);
         break;
       }
-      case "multiselect": {
+      case 'multiselect': {
         const { choices, default: defaultVal } = q;
         // For multiselect, defaultVal should be an array of values
         const defaultValue =
-          typeof defaultVal === "function"
+          typeof defaultVal === 'function'
             ? (defaultVal as () => string[])()
             : (defaultVal as string[] | undefined);
         const multiselectOptions = {
           message: q.message,
-          options:
-            choices?.map((o) => ({ label: o.name, value: o.value })) ?? [],
+          options: choices?.map(o => ({ label: o.name, value: o.value })) ?? [],
         } as Parameters<typeof multiselect>[0] & { initialValues?: string[] };
         if (defaultValue !== undefined) {
           multiselectOptions.initialValues = defaultValue;
@@ -121,27 +115,25 @@ export async function prompt<T extends Record<string, unknown>>(
         result = await multiselect(multiselectOptions);
         break;
       }
-      case "text": {
+      case 'text': {
         const { default: defaultVal, validate, initialValue } = q;
         const placeholder =
-          typeof defaultVal === "function"
+          typeof defaultVal === 'function'
             ? (defaultVal as () => string)()
-            : ((defaultVal as string) ?? "");
+            : ((defaultVal as string) ?? '');
         const initialVal: string | undefined =
-          initialValue !== undefined
-            ? String(initialValue)
-            : placeholder;
+          initialValue !== undefined ? String(initialValue) : placeholder;
         result = await text({
           message: q.message,
           placeholder,
           initialValue: initialVal,
-          validate: (input) => {
+          validate: input => {
             if (validate) {
               const v = validate(input);
-              if (v === true || v === undefined) return "";
-              return typeof v === "string" ? v : "Invalid input";
+              if (v === true || v === undefined) return '';
+              return typeof v === 'string' ? v : 'Invalid input';
             }
-            return "";
+            return '';
           },
         });
         break;
@@ -184,42 +176,42 @@ type SpinnerResult = ReturnType<ClackSpinner>;
  */
 function createHeadlessSpinner(options?: SpinnerOptions): SpinnerResult {
   const output = options?.output ?? process.stdout;
-  let current = "";
+  let current = '';
   let active = false;
   let cancelled = false;
-  const stripTrailingDots = (message: string) => message.replace(/\.+$/, "");
+  const stripTrailingDots = (message: string) => message.replace(/\.+$/, '');
   const write = (line: string) => {
     output.write(`${line}\n`);
   };
-  const finish = (symbol: string, color: "green" | "red", message = "") => {
+  const finish = (symbol: string, color: 'green' | 'red', message = '') => {
     if (!active) return;
     active = false;
     if (message) current = stripTrailingDots(message);
     write(`${styleText(color, symbol)}  ${current}`.trimEnd());
   };
   return {
-    start(message = "") {
+    start(message = '') {
       active = true;
       cancelled = false;
       current = stripTrailingDots(message);
-      if (current) write(`${styleText("magenta", "◒")}  ${current}...`);
+      if (current) write(`${styleText('magenta', '◒')}  ${current}...`);
     },
-    message(message = "") {
+    message(message = '') {
       if (!active || !message) return;
       current = stripTrailingDots(message);
-      write(`${styleText("magenta", "◒")}  ${current}...`);
+      write(`${styleText('magenta', '◒')}  ${current}...`);
     },
-    stop(message = "") {
-      finish("[OK]", "green", message);
+    stop(message = '') {
+      finish('[OK]', 'green', message);
     },
-    cancel(message = "") {
+    cancel(message = '') {
       const wasActive = active;
       cancelled = true;
-      finish("[X]", "red", message);
+      finish('[X]', 'red', message);
       if (wasActive) options?.onCancel?.();
     },
-    error(message = "") {
-      finish("[ERR]", "red", message);
+    error(message = '') {
+      finish('[ERR]', 'red', message);
     },
     clear() {
       active = false;
@@ -244,7 +236,4 @@ export function spinner(options?: SpinnerOptions): SpinnerResult {
 }
 
 export { text, confirm, select, multiselect, intro, outro, isCancel, cancel, note };
-export {
-  createRelativeTsPathValidator,
-  createRelativeDirPathValidator,
-} from "./validators";
+export { createRelativeTsPathValidator, createRelativeDirPathValidator } from './validators';
