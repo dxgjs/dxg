@@ -45,7 +45,10 @@ function normalizeSnapshot(obj: unknown): unknown {
       .replace(/vitest[^)\s]*/g, 'vitest/<PATH>')
       // Normalize varying numbers of stack frames before Promise - collapse to 4
       // Match sequences of "at <FUNCTION> " repeated 3 or more times before "Promise"
-      .replace(/(at\s+<FUNCTION>\s+){3,}Promise\s+\(<anonymous>\)/g, 'at <FUNCTION> at <FUNCTION> at <FUNCTION> at <FUNCTION> Promise (<anonymous>)');
+      .replace(
+        /(at\s+<FUNCTION>\s+){3,}Promise\s+\(<anonymous>\)/g,
+        'at <FUNCTION> at <FUNCTION> at <FUNCTION> at <FUNCTION> Promise (<anonymous>)'
+      );
     return normalized;
   }
   if (Array.isArray(obj)) {
