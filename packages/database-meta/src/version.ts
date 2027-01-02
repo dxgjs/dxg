@@ -5,8 +5,8 @@
  * - PRISMA_PACKAGE_VERSION: Used for package.json dependencies.
  *   Uses "^7.10.1" semver range for the latest patch in the 7.x branch.
  */
-export const PRISMA_CLI_VERSION = "7";
-export const PRISMA_PACKAGE_VERSION = "^7.10.1";
+export const PRISMA_CLI_VERSION = '7';
+export const PRISMA_PACKAGE_VERSION = '^7.10.1';
 
 // Backward compatibility alias
 export const PRISMA_PINNED_VERSION = PRISMA_CLI_VERSION;

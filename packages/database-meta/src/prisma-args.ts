@@ -1,4 +1,4 @@
-import { PRISMA_PINNED_VERSION } from "./version";
+import { PRISMA_PINNED_VERSION } from './version';
 
 /**
  * Builds the exact `prisma init` argument contract. This is the single
@@ -24,15 +24,15 @@ import { PRISMA_PINNED_VERSION } from "./version";
 export function buildPrismaInitArgs(
   prismaProvider: string,
   installSkills: boolean,
-  outputPath?: string,
+  outputPath?: string
 ): string[] {
   return [
     `prisma@${PRISMA_PINNED_VERSION}`,
-    "init",
-    "--datasource-provider",
+    'init',
+    '--datasource-provider',
     prismaProvider,
-    ...(installSkills ? [] : ["--no-skills"]),
-    "--output",
-    outputPath ?? "../lib/generated/prisma",
+    ...(installSkills ? [] : ['--no-skills']),
+    '--output',
+    outputPath ?? '../lib/generated/prisma',
   ];
 }
