@@ -1,0 +1,47 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Errors - Base DXGError > should serialize to JSON correctly > dxgerror-tojson 1`] = `
+{
+  "cause": null,
+  "code": "DXG_ERR_TEST",
+  "docsUrl": "https://example.com",
+  "expected": true,
+  "hints": [
+    "Hint",
+  ],
+  "message": "Test error",
+  "name": "DXGError",
+  "recoverable": true,
+  "recoveryAction": "retry",
+  "stack": "DXGError: Test error
+    at <FUNCTION> JS <NUM>/dxg/packages/errors/src/__tests__/errors.characterization.test.ts:<NUM>:<NUM>
+    at <FUNCTION> at <FUNCTION> at <FUNCTION> at <FUNCTION> Promise (<anonymous>)
+    at <FUNCTION> (<PATH>)
+    at <FUNCTION> at <FUNCTION> Promise (<anonymous>)
+    at <FUNCTION> (<PATH>)
+    at file://<PATH>",
+}
+`;
+
+exports[`Errors - Formatters > formatErrorJSON > should format DXGError as JSON object > formaterrorjson-dxgerror 1`] = `
+{
+  "cause": null,
+  "code": "DXG_ERR_VALIDATION",
+  "docsUrl": "https://example.com",
+  "expected": true,
+  "hints": [
+    "Check input",
+  ],
+  "message": "Invalid input",
+  "name": "ValidationError",
+  "recoverable": true,
+  "recoveryAction": "reconfigure",
+  "stack": "ValidationError: Invalid input
+    at <FUNCTION> ValidationError (<PATH>)
+    at <FUNCTION> JS <NUM>/dxg/packages/errors/src/__tests__/errors.characterization.test.ts:<NUM>:<NUM>
+    at <FUNCTION> at <FUNCTION> at <FUNCTION> at <FUNCTION> Promise (<anonymous>)
+    at <FUNCTION> (<PATH>)
+    at <FUNCTION> at <FUNCTION> Promise (<anonymous>)
+    at <FUNCTION> (<PATH>)",
+}
+`;

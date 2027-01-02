@@ -1,0 +1,47 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Build outputs
+dist
+dist/**
+**/dist/**
+.next
+build
+*.tsbuildinfo
+
+# Turbo
+.turbo
+
+# Lockfiles
+pnpm-lock.yaml
+yarn.lock
+package-lock.json
+
+# Coverage
+coverage
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# Generated templates (contain placeholders)
+**/*.tmpl
+
+# Generated files
+*.generated.ts
+*.generated.js
+
+# Prettier cache
+.prettiercache
