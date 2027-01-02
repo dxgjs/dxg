@@ -8,31 +8,24 @@
  * the CLI cannot express non-interactively — it runs the same BUILT
  * generator code.
  */
-import { exec, execFile, execFileSync } from "node:child_process";
-import { promisify } from "node:util";
-import {
-  existsSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import * as crypto from "node:crypto";
-import * as os from "node:os";
-import * as path from "node:path";
-import { fileURLToPath } from "node:url";
+import { exec, execFile, execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import * as crypto from 'node:crypto';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const execAsync = promisify(exec);
 
 export const REPO_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "..",
-  "..",
+  '..',
+  '..',
+  '..'
 );
-export const CLI_BIN = path.join(REPO_ROOT, "apps", "cli", "bin", "index.js");
-export const DRIVER = path.join(REPO_ROOT, "apps", "cli", "e2e", "driver.mjs");
+export const CLI_BIN = path.join(REPO_ROOT, 'apps', 'cli', 'bin', 'index.js');
+export const DRIVER = path.join(REPO_ROOT, 'apps', 'cli', 'e2e', 'driver.mjs');
 
 export interface RunResult {
   code: number;
@@ -53,13 +46,13 @@ const MAX_BUFFER = 40 * 1024 * 1024;
 // prisma-init sequence hung as an execFile child with the default
 // stdin, and passed in ~5 min flat with stdio[0]="ignore". The dist
 // was exonerated — the spawn context alone was the channel.
-const HEADLESS_STDIO: ["ignore", "pipe", "pipe"] = ["ignore", "pipe", "pipe"];
+const HEADLESS_STDIO: ['ignore', 'pipe', 'pipe'] = ['ignore', 'pipe', 'pipe'];
 
 function childEnv(extra?: Record<string, string>): Record<string, string> {
   return {
     ...process.env,
     // Corepack's first-download prompt would hang a non-TTY spawn.
-    COREPACK_ENABLE_DOWNLOAD_PROMPT: "0",
+    COREPACK_ENABLE_DOWNLOAD_PROMPT: '0',
     ...extra,
   };
 }
@@ -73,10 +66,10 @@ function childEnv(extra?: Record<string, string>): Record<string, string> {
  * propagates when it fails.
  */
 function killTree(pid: number | undefined): void {
-  if (process.platform !== "win32" || pid === undefined) return;
+  if (process.platform !== 'win32' || pid === undefined) return;
   try {
-    execFileSync("taskkill", ["/PID", String(pid), "/T", "/F"], {
-      stdio: "ignore",
+    execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], {
+      stdio: 'ignore',
     });
   } catch {
     // hygiene only
@@ -87,7 +80,7 @@ function killTree(pid: number | undefined): void {
 export function runNode(
   jsFile: string,
   args: string[],
-  opts: { cwd: string; timeoutMs?: number; env?: Record<string, string> },
+  opts: { cwd: string; timeoutMs?: number; env?: Record<string, string> }
 ): Promise<RunResult> {
   const started = Date.now();
   return new Promise((resolve, reject) => {
@@ -113,7 +106,7 @@ export function runNode(
         // Original logic: if error but NO numeric code → reject (real error like timeout)
         // If error AND numeric code → process exited with code, RESOLVE with that code
         // If error is null → success (code may be undefined on Windows, treat as 0)
-        if (error !== null && typeof code !== "number") {
+        if (error !== null && typeof code !== 'number') {
           killTree((error as { pid?: number }).pid);
           reject(error);
           return;
@@ -121,12 +114,12 @@ export function runNode(
         // error is null OR code is a number → process exited, return the code
         // (code may be undefined on Windows for success, treat as 0)
         resolve({
-          code: typeof code === "number" ? code : 0,
+          code: typeof code === 'number' ? code : 0,
           stdout: stdoutStr,
           stderr: stderrStr,
           ms: Date.now() - started,
         });
-      },
+      }
     );
   });
 }
@@ -143,10 +136,10 @@ function quote(arg: string): string {
 export async function runPM(
   cmd: string,
   args: string[],
-  opts: { cwd: string; timeoutMs?: number; env?: Record<string, string> },
+  opts: { cwd: string; timeoutMs?: number; env?: Record<string, string> }
 ): Promise<RunResult> {
   const started = Date.now();
-  const commandLine = [cmd, ...args].map(quote).join(" ");
+  const commandLine = [cmd, ...args].map(quote).join(' ');
   try {
     const { stdout, stderr, code } = await execAsync(commandLine, {
       cwd: opts.cwd,
@@ -159,18 +152,18 @@ export async function runPM(
     // Windows + Node 24.15.0 + stdio:["ignore","pipe","pipe"] can return
     // undefined code even on success. Normalize: undefined → 0.
     return {
-      code: typeof code === "number" ? code : 0,
+      code: typeof code === 'number' ? code : 0,
       stdout: String(stdout),
       stderr: String(stderr),
       ms: Date.now() - started,
     };
   } catch (error) {
     const e = error as { code?: unknown; stdout?: string; stderr?: string };
-    if (typeof e.code === "number") {
+    if (typeof e.code === 'number') {
       return {
         code: e.code,
-        stdout: String(e.stdout ?? ""),
-        stderr: String(e.stderr ?? ""),
+        stdout: String(e.stdout ?? ''),
+        stderr: String(e.stderr ?? ''),
         ms: Date.now() - started,
       };
     }
@@ -182,9 +175,9 @@ export async function runPM(
 export function runDxg(
   dir: string,
   flags: string[],
-  opts: { timeoutMs?: number } = {},
+  opts: { timeoutMs?: number } = {}
 ): Promise<RunResult> {
-  return runNode(CLI_BIN, ["add", "db", ...flags], {
+  return runNode(CLI_BIN, ['add', 'db', ...flags], {
     cwd: dir,
     timeoutMs: opts.timeoutMs,
   });
@@ -194,7 +187,7 @@ export function runDxg(
 export function runDriver(
   dir: string,
   answers: Record<string, unknown>,
-  opts: { timeoutMs?: number } = {},
+  opts: { timeoutMs?: number } = {}
 ): Promise<RunResult> {
   return runNode(DRIVER, [dir, JSON.stringify(answers)], {
     cwd: dir,
@@ -203,14 +196,14 @@ export function runDriver(
 }
 
 /** Package managers officially supported by the generator's installer. */
-export type E2EPm = "npm" | "pnpm" | "yarn-classic" | "yarn-berry" | "bun";
+export type E2EPm = 'npm' | 'pnpm' | 'yarn-classic' | 'yarn-berry' | 'bun';
 
 export const PM_COMMAND: Record<E2EPm, string> = {
-  npm: "npm",
-  pnpm: "pnpm",
-  "yarn-classic": "yarn",
-  "yarn-berry": "yarn",
-  bun: "bun",
+  npm: 'npm',
+  pnpm: 'pnpm',
+  'yarn-classic': 'yarn',
+  'yarn-berry': 'yarn',
+  bun: 'bun',
 };
 
 /**
@@ -219,8 +212,8 @@ export const PM_COMMAND: Record<E2EPm, string> = {
  * is the detection trigger @antfu/ni uses to tell classic from berry.
  */
 export const PM_PACKAGE_MANAGER: Partial<Record<E2EPm, string>> = {
-  "yarn-classic": "yarn@1.22.22",
-  "yarn-berry": "yarn@4.9.2",
+  'yarn-classic': 'yarn@1.22.22',
+  'yarn-berry': 'yarn@4.9.2',
 };
 
 const pmAvailableCache = new Map<E2EPm, boolean>();
@@ -239,18 +232,18 @@ export async function pmAvailable(pm: E2EPm): Promise<boolean> {
   try {
     const pinned = PM_PACKAGE_MANAGER[pm];
     writeFileSync(
-      path.join(scratch, "package.json"),
+      path.join(scratch, 'package.json'),
       JSON.stringify({
-        name: "e2e-probe",
+        name: 'e2e-probe',
         private: true,
         ...(pinned === undefined ? {} : { packageManager: pinned }),
       }),
-      "utf8",
+      'utf8'
     );
-    if (pm === "yarn-berry") {
-      writeFileSync(path.join(scratch, "yarn.lock"), "", "utf8");
+    if (pm === 'yarn-berry') {
+      writeFileSync(path.join(scratch, 'yarn.lock'), '', 'utf8');
     }
-    const res = await runPM(PM_COMMAND[pm], ["--version"], {
+    const res = await runPM(PM_COMMAND[pm], ['--version'], {
       cwd: scratch,
       timeoutMs: 180_000,
     });
@@ -269,10 +262,7 @@ export async function pmAvailable(pm: E2EPm): Promise<boolean> {
  * failure the project is KEPT for diagnosis (path printed, then the
  * error is rethrown).
  */
-export async function withProject(
-  name: string,
-  fn: (dir: string) => Promise<void>,
-): Promise<void> {
+export async function withProject(name: string, fn: (dir: string) => Promise<void>): Promise<void> {
   const dir = mkdtempSync(path.join(os.tmpdir(), `dxg-e2e-${name}-`));
   try {
     await fn(dir);
@@ -308,33 +298,33 @@ export async function withProject(
 export async function bootstrapProject(
   dir: string,
   pm: E2EPm,
-  manifest: Record<string, unknown> = {},
+  manifest: Record<string, unknown> = {}
 ): Promise<number> {
   const pinned = PM_PACKAGE_MANAGER[pm];
   writeFileSync(
-    path.join(dir, "package.json"),
+    path.join(dir, 'package.json'),
     JSON.stringify(
       {
-        name: "e2e-fixture",
-        version: "0.0.0",
+        name: 'e2e-fixture',
+        version: '0.0.0',
         private: true,
         ...(pinned === undefined ? {} : { packageManager: pinned }),
         ...manifest,
       },
       null,
-      2,
+      2
     ),
-    "utf8",
+    'utf8'
   );
-  if (pm === "yarn-berry") {
+  if (pm === 'yarn-berry') {
     // Yarn Berry walks UP for a project root; a stray package.json or
     // yarn.lock anywhere above the temp dir would swallow the project
     // ("doesn't seem to be part of the project declared in ..."). An
     // empty yarn.lock marks THIS directory as its own project root —
     // the boundary berry's own error message recommends.
-    writeFileSync(path.join(dir, "yarn.lock"), "", "utf8");
+    writeFileSync(path.join(dir, 'yarn.lock'), '', 'utf8');
   }
-  if (pm === "pnpm") {
+  if (pm === 'pnpm') {
     // pnpm (strictDepBuilds on by default) fails an install with
     // unapproved build scripts. A bootstrap manifest that declares prisma
     // runs its lifecycle scripts during THIS install — pre-write the SAME
@@ -345,39 +335,33 @@ export async function bootstrapProject(
     // NOT read by the pnpm corepack resolves for lockfile-less temp
     // manifests (12.x here) — verified live in the bootstrap failures.
     const declared = [
-      ...Object.keys(
-        (manifest.devDependencies ?? {}) as Record<string, string>,
-      ),
+      ...Object.keys((manifest.devDependencies ?? {}) as Record<string, string>),
       ...Object.keys((manifest.dependencies ?? {}) as Record<string, string>),
     ];
-    const needsPrisma = declared.includes("prisma");
-    const needsBetterSqlite3 = declared.includes("better-sqlite3");
+    const needsPrisma = declared.includes('prisma');
+    const needsBetterSqlite3 = declared.includes('better-sqlite3');
     if (needsPrisma || needsBetterSqlite3) {
-      const lines = ["allowBuilds:"];
+      const lines = ['allowBuilds:'];
       if (needsPrisma) {
-        lines.push("  prisma: true");
+        lines.push('  prisma: true');
         lines.push("  '@prisma/engines': true");
       }
       if (needsBetterSqlite3) {
-        lines.push("  better-sqlite3: true");
+        lines.push('  better-sqlite3: true');
       }
-      writeFileSync(
-        path.join(dir, "pnpm-workspace.yaml"),
-        lines.join("\n") + "\n",
-        "utf8",
-      );
+      writeFileSync(path.join(dir, 'pnpm-workspace.yaml'), lines.join('\n') + '\n', 'utf8');
     }
   }
-  const res = await runPM(PM_COMMAND[pm], ["install"], {
+  const res = await runPM(PM_COMMAND[pm], ['install'], {
     cwd: dir,
     timeoutMs: 6 * 60_000,
   });
   if (res.code !== 0) {
     throw new Error(
-      `bootstrap: ${pm} install failed (exit ${res.code})\n${res.stdout}\n${res.stderr}`,
+      `bootstrap: ${pm} install failed (exit ${res.code})\n${res.stdout}\n${res.stderr}`
     );
   }
-  if (pm === "bun") {
+  if (pm === 'bun') {
     // Detection marker, written AFTER the install: bun DELETES an
     // empty lockfile when the manifest declares nothing to resolve
     // (live-proven, dxg-probe-bunlock 2026-10-10: bun.lock present →
@@ -390,11 +374,8 @@ export async function bootstrapProject(
     // bun.lock pins detection to THIS project (ni maps it to the bun
     // agent); bun add rewrites a stale/empty lockfile fine (verified
     // live: bun add ms, exit 0).
-    if (
-      !existsSync(path.join(dir, "bun.lock")) &&
-      !existsSync(path.join(dir, "bun.lockb"))
-    ) {
-      writeFileSync(path.join(dir, "bun.lock"), "", "utf8");
+    if (!existsSync(path.join(dir, 'bun.lock')) && !existsSync(path.join(dir, 'bun.lockb'))) {
+      writeFileSync(path.join(dir, 'bun.lock'), '', 'utf8');
     }
   }
   return res.ms;
@@ -411,7 +392,7 @@ export function readJson(dir: string, rel: string): Json {
 }
 
 export function readText(dir: string, rel: string): string {
-  return readFileSync(path.join(dir, rel), "utf8");
+  return readFileSync(path.join(dir, rel), 'utf8');
 }
 
 export function mustExist(dir: string, rel: string): string {
@@ -419,32 +400,27 @@ export function mustExist(dir: string, rel: string): string {
   if (!existsSync(file)) {
     throw new Error(`expected file missing: ${file}`);
   }
-  return readFileSync(file, "utf8");
+  return readFileSync(file, 'utf8');
 }
 
 export function sha(text: string): string {
-  return crypto.createHash("sha256").update(text).digest("hex");
+  return crypto.createHash('sha256').update(text).digest('hex');
 }
 
 /** SHA map of the user-facing files idempotence must preserve byte-for-byte. */
 export function snapshotUserFiles(dir: string): Record<string, string> {
-  const files = [
-    "prisma/schema.prisma",
-    "prisma7.config.ts",
-    "lib/prisma.ts",
-    ".env",
-  ];
+  const files = ['prisma/schema.prisma', 'prisma7.config.ts', 'lib/prisma.ts', '.env'];
   const out: Record<string, string> = {};
   for (const rel of files) {
     const file = path.join(dir, rel);
-    out[rel] = existsSync(file) ? sha(readFileSync(file, "utf8")) : "<absent>";
+    out[rel] = existsSync(file) ? sha(readFileSync(file, 'utf8')) : '<absent>';
   }
   return out;
 }
 
 export function depSection(
   pkg: Json,
-  section: "dependencies" | "devDependencies",
+  section: 'dependencies' | 'devDependencies'
 ): Record<string, string> {
   return (pkg[section] ?? {}) as Record<string, string>;
 }
@@ -486,21 +462,21 @@ export function scriptSection(pkg: Json): Record<string, string> {
  */
 export function unwrapped(output: string): string {
   // eslint-disable-next-line no-control-regex
-  const ANSI_CSI = new RegExp("\x1b\\[[0-9;:?]*[@-~]", "g"); // ANSI CSI (SGR colors…)
+  const ANSI_CSI = new RegExp('\x1b\\[[0-9;:?]*[@-~]', 'g'); // ANSI CSI (SGR colors…)
   const UNICODE_BORDERS = /[─-╿]/g; // unicode-mode borders (│ ─ ╮ ╯…)
   const ASCII_LEFT_BORDER = /^\s*(?:\|\s?)+/; // ASCII-mode left border pipe(s)
   const ASCII_RIGHT_BORDER = /(?:\s?\|)+\s*$/; // ASCII-mode right border pipe(s)
   return output
     .split(/\r?\n/)
-    .map((line) =>
+    .map(line =>
       line
-        .replace(ANSI_CSI, " ")
-        .replace(UNICODE_BORDERS, " ")
-        .replace(ASCII_LEFT_BORDER, "")
-        .replace(ASCII_RIGHT_BORDER, ""),
+        .replace(ANSI_CSI, ' ')
+        .replace(UNICODE_BORDERS, ' ')
+        .replace(ASCII_LEFT_BORDER, '')
+        .replace(ASCII_RIGHT_BORDER, '')
     )
-    .join(" ")
-    .replace(/\s+/g, " ")
+    .join(' ')
+    .replace(/\s+/g, ' ')
     .trim();
 }
 
@@ -542,21 +518,17 @@ export function nodeHasBrokenCjsInEsmFstat(version: string): boolean {
  * npm/pnpm/yarn-classic/bun. Yarn Berry PnP has no node_modules — the
  * resolved version is read from the real yarn.lock entry instead.
  */
-export function installedVersion(
-  dir: string,
-  name: string,
-  pm: E2EPm,
-): string | undefined {
-  const manifestPath = path.join(dir, "node_modules", name, "package.json");
+export function installedVersion(dir: string, name: string, pm: E2EPm): string | undefined {
+  const manifestPath = path.join(dir, 'node_modules', name, 'package.json');
   if (existsSync(manifestPath)) {
-    const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as Json;
-    return typeof manifest.version === "string" ? manifest.version : undefined;
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as Json;
+    return typeof manifest.version === 'string' ? manifest.version : undefined;
   }
-  if (pm === "yarn-berry") {
-    const lockPath = path.join(dir, "yarn.lock");
+  if (pm === 'yarn-berry') {
+    const lockPath = path.join(dir, 'yarn.lock');
     if (existsSync(lockPath)) {
-      const lock = readFileSync(lockPath, "utf8");
-      const m = new RegExp(`^\\s*"?${name}@npm:([^"\\s]+)`, "m").exec(lock);
+      const lock = readFileSync(lockPath, 'utf8');
+      const m = new RegExp(`^\\s*"?${name}@npm:([^"\\s]+)`, 'm').exec(lock);
       return m?.[1];
     }
   }
@@ -571,4 +543,3 @@ export function listDir(dir: string): string[] {
     return [];
   }
 }
-
