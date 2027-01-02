@@ -27,24 +27,26 @@ import {
 function normalizeSnapshot(obj: unknown): unknown {
   if (obj === null || obj === undefined) return obj;
   if (typeof obj === 'string') {
-    return (
-      obj
-        .replace(/\\/g, '/')
-        .replace(/[A-Za-z]:\\/g, '')
-        .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z/g, '<TIMESTAMP>')
-        .replace(/[\d.]+ms/g, '<DURATION>ms')
-        .replace(/\d+/g, '<NUM>')
-        .replace(/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/g, '<UUID>')
-        .replace(/@[a-z0-9-]+\/cli:[0-9.]+/g, '@dxgjs/cli:<VERSION>')
-        // Normalize stack trace paths and function names
-        .replace(/at\s+[^\s]+\s+\([^)]+\)/g, 'at <FUNCTION> (<PATH>)')
-        .replace(/at\s+[^\s]+\s+/g, 'at <FUNCTION> ')
-        .replace(/\([^)]+\.js:[^:]+:[^)]+\)/g, '(<PATH>)')
-        .replace(/\([^)]+\.ts:[^:]+:[^)]+\)/g, '(<PATH>)')
-        .replace(/file:\/\/[^)\s]+/g, 'file://<PATH>')
-        .replace(/node:internal\/[^)\s]+/g, 'node:internal/<PATH>')
-        .replace(/vitest[^)\s]*/g, 'vitest/<PATH>')
-    );
+    let normalized = obj
+      .replace(/\\/g, '/')
+      .replace(/[A-Za-z]:\\/g, '')
+      .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z/g, '<TIMESTAMP>')
+      .replace(/[\d.]+ms/g, '<DURATION>ms')
+      .replace(/\d+/g, '<NUM>')
+      .replace(/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/g, '<UUID>')
+      .replace(/@[a-z0-9-]+\/cli:[0-9.]+/g, '@dxgjs/cli:<VERSION>')
+      // Normalize stack trace paths and function names
+      .replace(/at\s+[^\s]+\s+\([^)]+\)/g, 'at <FUNCTION> (<PATH>)')
+      .replace(/at\s+[^\s]+\s+/g, 'at <FUNCTION> ')
+      .replace(/\([^)]+\.js:[^:]+:[^)]+\)/g, '(<PATH>)')
+      .replace(/\([^)]+\.ts:[^:]+:[^)]+\)/g, '(<PATH>)')
+      .replace(/file:\/\/[^)\s]+/g, 'file://<PATH>')
+      .replace(/node:internal\/[^)\s]+/g, 'node:internal/<PATH>')
+      .replace(/vitest[^)\s]*/g, 'vitest/<PATH>')
+      // Normalize varying numbers of stack frames before Promise - collapse to 4
+      // Match sequences of "at <FUNCTION> " repeated 3 or more times before "Promise"
+      .replace(/(at\s+<FUNCTION>\s+){3,}Promise\s+\(<anonymous>\)/g, 'at <FUNCTION> at <FUNCTION> at <FUNCTION> at <FUNCTION> Promise (<anonymous>)');
+    return normalized;
   }
   if (Array.isArray(obj)) {
     return obj.map(normalizeSnapshot);
