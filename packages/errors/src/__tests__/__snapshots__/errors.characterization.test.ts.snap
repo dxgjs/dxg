@@ -14,7 +14,6 @@ exports[`Errors - Base DXGError > should serialize to JSON correctly > dxgerror-
   "recoverable": true,
   "recoveryAction": "retry",
   "stack": "DXGError: Test error
-    at <FUNCTION> JS <NUM>/dxg/packages/errors/src/__tests__/errors.characterization.test.ts:<NUM>:<NUM>
     at <FUNCTION> at <FUNCTION> at <FUNCTION> at <FUNCTION> Promise (<anonymous>)
     at <FUNCTION> (<PATH>)
     at <FUNCTION> at <FUNCTION> Promise (<anonymous>)
@@ -38,7 +37,6 @@ exports[`Errors - Formatters > formatErrorJSON > should format DXGError as JSON 
   "recoveryAction": "reconfigure",
   "stack": "ValidationError: Invalid input
     at <FUNCTION> ValidationError (<PATH>)
-    at <FUNCTION> JS <NUM>/dxg/packages/errors/src/__tests__/errors.characterization.test.ts:<NUM>:<NUM>
     at <FUNCTION> at <FUNCTION> at <FUNCTION> at <FUNCTION> Promise (<anonymous>)
     at <FUNCTION> (<PATH>)
     at <FUNCTION> at <FUNCTION> Promise (<anonymous>)

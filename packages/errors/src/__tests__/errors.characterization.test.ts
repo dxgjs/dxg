@@ -43,6 +43,11 @@ function normalizeSnapshot(obj: unknown): unknown {
       .replace(/file:\/\/[^)\s]+/g, 'file://<PATH>')
       .replace(/node:internal\/[^)\s]+/g, 'node:internal/<PATH>')
       .replace(/vitest[^)\s]*/g, 'vitest/<PATH>')
+      // Remove environment-specific test file line from stack traces (with optional leading whitespace)
+      .replace(
+        /^\s*at\s+<FUNCTION>\s+JS\s+<NUM>\/dxg\/packages\/errors\/src\/__tests__\/errors\.characterization\.test\.ts:<NUM>:<NUM>\n/gm,
+        ''
+      )
       // Normalize varying numbers of stack frames before Promise - collapse to 4
       // Match sequences of "at <FUNCTION> " repeated 3 or more times before "Promise"
       .replace(
