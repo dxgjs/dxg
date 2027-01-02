@@ -7,9 +7,9 @@
  * both source (development) and bundled (dist) contexts.
  */
 
-import { dirname, join, normalize, resolve, basename } from "node:path";
-import { fileURLToPath } from "node:url";
-import { realpathSync } from "node:fs";
+import { dirname, join, normalize, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { realpathSync } from 'node:fs';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Public API
@@ -36,7 +36,7 @@ import { realpathSync } from "node:fs";
  */
 export function getTemplateBasePath(importMetaUrl: string): string {
   const callerDir = dirname(fileURLToPath(importMetaUrl));
-  return join(callerDir, "templates");
+  return join(callerDir, 'templates');
 }
 
 /**
@@ -64,8 +64,8 @@ function validateTemplatePath(basePath: string, resolvedPath: string): string {
   const normalizedResolved = normalize(resolve(resolvedPath));
 
   // Quick traversal check using relative path logic
-  const baseParts = normalizedBase.split(/[\\/]/).filter((p) => p.length > 0);
-  const resolvedParts = normalizedResolved.split(/[\\/]/).filter((p) => p.length > 0);
+  const baseParts = normalizedBase.split(/[\\/]/).filter(p => p.length > 0);
+  const resolvedParts = normalizedResolved.split(/[\\/]/).filter(p => p.length > 0);
 
   let commonLength = 0;
   const minLength = Math.min(baseParts.length, resolvedParts.length);
@@ -94,7 +94,7 @@ function validateTemplatePath(basePath: string, resolvedPath: string): string {
   }
 
   // Final symlink-safe check: ensure real resolved path is within real base path
-  const sep = require("node:path").sep;
+  const sep = require('node:path').sep;
   if (!realResolved.startsWith(realBase + sep) && realResolved !== realBase) {
     throw new Error(
       `Template path traversal detected (symlink): "${resolvedPath}" escapes base directory "${basePath}"`
