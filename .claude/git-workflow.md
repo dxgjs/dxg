@@ -1,4 +1,4 @@
-# Git & changesets workflow
+## Git & changesets workflow
 
 Rules for any AI agent working in this repository.
 

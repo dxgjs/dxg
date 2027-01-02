@@ -11,6 +11,7 @@ Learn the conventions first: `.changeset/config.json`, existing changesets, comm
 Group the changes into atomic, dependency-ordered commits (foundation packages first, then consumers, then CLI, then docs/CI/chore). Each commit must be one logical unit, self-contained (new files + tests + `package.json`/lockfile changes together), and ideally buildable on its own.
 
 Show me the plan first and STOP:
+
 - for each commit: Conventional Commit message, exact file list (and hunks if partial), 1-2 line rationale
 - for each changeset: package, bump type with justification (respect 0.x conventions), changeset text, and which commit it ships with
 - the "no changeset needed" cases with the reason

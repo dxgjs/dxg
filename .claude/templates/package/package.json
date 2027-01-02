@@ -33,21 +33,24 @@
     "build": "tsup",
     "clean": "rimraf dist",
     "prepack": "pnpm build",
+    "format": "prettier --write --cache . --ignore-path=../../.prettierignore",
+    "format:check": "prettier --check --cache . --ignore-path=../../.prettierignore",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
-    "check": "pnpm lint && pnpm typecheck && pnpm test"
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@dxgjs/eslint-config": "workspace:*",
     "@dxgjs/typescript-config": "workspace:*",
-    "@types/node": "^22",
-    "eslint": "^10.8.1",
-    "tsup": "^8.5.1",
-    "typescript": "^5.9.3",
-    "vitest": "^4.1.10",
-    "rimraf": "^6.1.4"
+    "@types/node": "^26",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "rimraf": "^6.1.6"
   },
   "dependencies": {
     "@dxgjs/prompts": "workspace:*",
