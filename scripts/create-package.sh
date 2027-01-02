@@ -32,23 +32,57 @@ echo "Directory: ${PACKAGE_DIR}"
 # Create package directory structure
 mkdir -p "${PACKAGE_DIR}/src"
 
-# Copy and render template files
+# Escape description for sed replacement (used in other template files)
+# We need to escape: forward slash, backslash, ampersand
+SED_DESCRIPTION=$(printf '%s' "${DESCRIPTION}" | sed 's/[/\\&]/\\&/g')
+
+# Copy and render template files (except package.json which we handle with Node.js)
 for template in "${TEMPLATE_DIR}"/*; do
   filename=$(basename "${template}")
   output="${PACKAGE_DIR}/${filename}"
 
+  # Skip package.json - we'll generate it with Node.js for proper JSON escaping
+  if [ "${filename}" = "package.json" ]; then
+    continue
+  fi
+
   # Replace placeholders
   sed -e "s/{{name}}/${PACKAGE_NAME}/g" \
-      -e "s/{{description}}/${DESCRIPTION}/g" \
+      -e "s/{{description}}/${SED_DESCRIPTION}/g" \
       "${template}" > "${output}"
 
   echo "Created: ${output}"
 done
 
-# Create basic src/index.ts
-cat > "${PACKAGE_DIR}/src/index.ts" << 'EOF'
+# Generate package.json using Node.js for reliable JSON escaping
+# Use Node.js for base64 encoding to avoid shell dependency
+DESC_B64=$(node -e "console.log(Buffer.from(process.argv[1], 'utf-8').toString('base64'))" "${DESCRIPTION}")
+
+node -e "
+const fs = require('fs');
+const path = require('path');
+const packageName = process.argv[1];
+const description = Buffer.from(process.argv[2], 'base64').toString('utf-8');
+const templateDir = process.argv[3];
+const outputDir = process.argv[4];
+const templatePath = path.join(templateDir, 'package.json');
+const outputPath = path.join(outputDir, 'package.json');
+const template = fs.readFileSync(templatePath, 'utf-8');
+// JSON-escape the description for safe insertion into JSON string
+const escapedDescription = JSON.stringify(description).slice(1, -1);
+const rendered = template
+  .replace(/\{\{name\}\}/g, packageName)
+  .replace(/\{\{description\}\}/g, escapedDescription);
+fs.writeFileSync(outputPath, rendered);
+// Normalize path separators for consistent output
+const displayPath = outputPath.replace(/\\\\/g, '/');
+console.log('Created: ' + displayPath);
+" "${PACKAGE_NAME}" "${DESC_B64}" "${TEMPLATE_DIR}" "${PACKAGE_DIR}"
+
+# Create basic src/index.ts (no special escaping needed for comments)
+cat > "${PACKAGE_DIR}/src/index.ts" << EOF
 /**
- * @dxgjs/'${PACKAGE_NAME}' - ${DESCRIPTION}
+ * @dxgjs/${PACKAGE_NAME} - ${DESCRIPTION}
  */
 
 export { } from './main';

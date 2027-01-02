@@ -1,8 +1,9 @@
 {
+  "//": "Generated for {{name}} - {{description}}",
   "extends": "@dxgjs/typescript-config/base.json",
   "compilerOptions": {
     "outDir": "dist",
     "rootDir": "src"
   },
-  "include": ["src"]
+  "include": ["src/**/*"]
 }
