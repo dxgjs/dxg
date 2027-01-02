@@ -9,8 +9,33 @@ permissions:
   contents: read
 
 jobs:
+  format-check:
+    name: Format Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # Use npmjs.org registry (default for pnpm on GitHub Actions)
+      - name: Configure npm registry (TLS bypass)
+        run: npm config set registry https://registry.npmjs.org
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+
+      - name: Check formatting
+        run: pnpm format:check
+
   build:
     name: Build
+    needs: format-check
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

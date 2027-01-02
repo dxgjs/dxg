@@ -1,7 +1,7 @@
-name: "Bug Report"
-description: "Report a bug in @dxgjs/cli or its generators"
-title: "bug: "
-labels: ["bug"]
+name: 'Bug Report'
+description: 'Report a bug in @dxgjs/cli or its generators'
+title: 'bug: '
+labels: ['bug']
 body:
   - type: markdown
     attributes:
@@ -16,17 +16,17 @@ body:
   - type: input
     id: command
     attributes:
-      label: "Command executed"
-      description: "The exact command you ran (e.g., npx @dxgjs/cli, dxg add db, dxg doctor)"
-      placeholder: "dxg add db --provider postgresql"
+      label: 'Command executed'
+      description: 'The exact command you ran (e.g., npx @dxgjs/cli, dxg add db, dxg doctor)'
+      placeholder: 'dxg add db --provider postgresql'
     validations:
       required: true
 
   - type: textarea
     id: description
     attributes:
-      label: "Description"
-      description: "What happened vs. what you expected to happen"
+      label: 'Description'
+      description: 'What happened vs. what you expected to happen'
       placeholder: |
         I ran `dxg add db --provider postgresql` and expected it to configure Prisma with PostgreSQL.
         Instead, I got an error saying "Provider mismatch: Prisma is already configured with sqlite".
@@ -37,8 +37,8 @@ body:
   - type: textarea
     id: logs
     attributes:
-      label: "Error output and dxg doctor logs"
-      description: "Full error output, and output of `dxg doctor` if applicable"
+      label: 'Error output and dxg doctor logs'
+      description: 'Full error output, and output of `dxg doctor` if applicable'
       render: shell
       placeholder: |
         $ dxg add db --provider postgresql
@@ -56,8 +56,8 @@ body:
   - type: textarea
     id: environment
     attributes:
-      label: "Environment"
-      description: "@dxgjs/cli version, Node.js, OS, package manager, Next.js version (if applicable)"
+      label: 'Environment'
+      description: '@dxgjs/cli version, Node.js, OS, package manager, Next.js version (if applicable)'
       placeholder: |
         @dxgjs/cli: 0.1.0
         Node.js: v22.18.0

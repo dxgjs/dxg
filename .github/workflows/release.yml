@@ -60,9 +60,9 @@ jobs:
         with:
           version-script: pnpm changeset version
           publish-script: pnpm changeset publish
-          pr-title: "chore: version packages"
-          commit-message: "chore: version packages"
+          pr-title: 'chore: version packages'
+          commit-message: 'chore: version packages'
         env:
           # Needed by @changesets/changelog-github when running `changeset version`.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_CONFIG_PROVENANCE: "true"
+          NPM_CONFIG_PROVENANCE: 'true'
